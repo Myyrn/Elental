@@ -1,0 +1,49 @@
+{
+ "countries": {
+  "family": {
+   "name": "Family",
+   "color": "#1e5b2e",
+   "titularNations": [
+    "family"
+   ],
+   "isPlayer": false,
+   "aiProfile": "default"
+  },
+  "alatyr": {
+   "name": "Alatyr",
+   "color": "#f4f1ea",
+   "titularNations": [
+    "gospels"
+   ],
+   "isPlayer": false,
+   "aiProfile": "default"
+  },
+  "yuku": {
+   "name": "Yuku",
+   "color": "#b5651d",
+   "titularNations": [
+    "yukan"
+   ],
+   "isPlayer": false,
+   "aiProfile": "default"
+  },
+  "venz": {
+   "name": "Venz",
+   "color": "#c0392b",
+   "titularNations": [
+    "venzs"
+   ],
+   "isPlayer": true,
+   "aiProfile": null
+  },
+  "retlaytiland": {
+   "name": "Retlaytiland",
+   "color": "#1abc9c",
+   "titularNations": [
+    "retlaytilanian"
+   ],
+   "isPlayer": false,
+   "aiProfile": "default"
+  }
+ }
+}

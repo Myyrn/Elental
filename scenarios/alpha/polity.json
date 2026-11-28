@@ -1,0 +1,2347 @@
+{
+ "estates": {
+  "peasants": {
+   "label": "Peasantry",
+   "populationShare": 0.86,
+   "wealthPerCap": 0.5,
+   "prefBaseline": {
+    "extraction_investment": 0.3,
+    "conservatism_reformism": -0.2
+   },
+   "labourShare": {
+    "Agriculture": 0.4,
+    "Mining": 0.04,
+    "Woodcraft": 0.04,
+    "Fishing": 0.01,
+    "Crafting/Industry": 0.2,
+    "Trade/Commerce": 0.02,
+    "Medicine": 0.01,
+    "Builders": 0.01,
+    "Teaching": 0.005,
+    "Culture": 0.005,
+    "Shock Infantry": 0.02,
+    "Pike Infantry": 0.01,
+    "Skirmishers": 0.01
+   }
+  },
+  "nobility": {
+   "label": "Nobility",
+   "populationShare": 0.04,
+   "wealthPerCap": 6,
+   "prefBaseline": {
+    "extraction_investment": -0.5,
+    "conservatism_reformism": -0.6
+   },
+   "labourShare": {
+    "Bureaucrats": 0.25,
+    "Cavalry": 0.15,
+    "Diplomacy": 0.05,
+    "Espionage": 0.04,
+    "Culture": 0.05,
+    "Teaching": 0.05
+   }
+  },
+  "clergy": {
+   "label": "Clergy",
+   "populationShare": 0.04,
+   "wealthPerCap": 3,
+   "prefBaseline": {
+    "conservatism_reformism": -0.4,
+    "fervor_secular": 0.5
+   },
+   "labourShare": {
+    "Culture": 0.25,
+    "Teaching": 0.25,
+    "Medicine": 0.1,
+    "Meteomancy/Theurgy": 0.1,
+    "Bureaucrats": 0.1,
+    "Diplomacy": 0.03
+   }
+  },
+  "burghers": {
+   "label": "Burghers",
+   "populationShare": 0.06,
+   "wealthPerCap": 3,
+   "prefBaseline": {
+    "extraction_investment": -0.3,
+    "homogenizing_pluralist": -0.2
+   },
+   "labourShare": {
+    "Crafting/Industry": 0.3,
+    "Trade/Commerce": 0.3,
+    "Builders": 0.05,
+    "Bureaucrats": 0.08,
+    "Culture": 0.04,
+    "Teaching": 0.04,
+    "Medicine": 0.03,
+    "Diplomacy": 0.03
+   }
+  }
+ },
+ "lawTemplates": {
+  "family": {
+   "rights": {
+    "Council": [
+     {
+      "scope": {
+       "kind": "estate",
+       "estate": "nobility"
+      },
+      "value": true,
+      "declaredTurn": 0
+     }
+    ],
+    "Veto.taxLaw": [
+     {
+      "scope": {
+       "kind": "estate",
+       "estate": "nobility"
+      },
+      "value": true,
+      "declaredTurn": 0
+     }
+    ],
+    "Veto.market": [
+     {
+      "scope": {
+       "kind": "estate",
+       "estate": "nobility"
+      },
+      "value": true,
+      "declaredTurn": 0
+     }
+    ],
+    "Veto.war": [
+     {
+      "scope": {
+       "kind": "estate",
+       "estate": "nobility"
+      },
+      "value": true,
+      "declaredTurn": 0
+     }
+    ],
+    "LegalImmunity": [
+     {
+      "scope": {
+       "kind": "estate",
+       "estate": "nobility"
+      },
+      "value": true,
+      "declaredTurn": 0
+     }
+    ],
+    "MovementAutonomy": [
+     {
+      "scope": {
+       "kind": "estate",
+       "estate": "peasants"
+      },
+      "value": false,
+      "declaredTurn": 0
+     }
+    ],
+    "MarriageAutonomy": [
+     {
+      "scope": {
+       "kind": "estate",
+       "estate": "peasants"
+      },
+      "value": false,
+      "declaredTurn": 0
+     }
+    ],
+    "Petition": [
+     {
+      "scope": {
+       "kind": "estate",
+       "estate": "peasants"
+      },
+      "value": false,
+      "declaredTurn": 0
+     }
+    ]
+   },
+   "duties": {
+    "Taxation": [
+     {
+      "scope": {
+       "kind": "empire"
+      },
+      "value": {
+       "market": 0.05,
+       "wealth": 0
+      },
+      "declaredTurn": 0
+     }
+    ],
+    "Corvee": [
+     {
+      "scope": {
+       "kind": "estate",
+       "estate": "peasants"
+      },
+      "value": 0.4,
+      "declaredTurn": 0
+     }
+    ]
+   },
+   "requisitions": []
+  },
+  "alatyr": {
+   "rights": {
+    "Council": [
+     {
+      "scope": {
+       "kind": "estate",
+       "estate": "clergy"
+      },
+      "value": true,
+      "declaredTurn": 0
+     }
+    ],
+    "Veto.taxLaw": [
+     {
+      "scope": {
+       "kind": "estate",
+       "estate": "clergy"
+      },
+      "value": true,
+      "declaredTurn": 0
+     }
+    ],
+    "LegalImmunity": [
+     {
+      "scope": {
+       "kind": "estate",
+       "estate": "clergy"
+      },
+      "value": true,
+      "declaredTurn": 0
+     }
+    ],
+    "MarriageAutonomy": [
+     {
+      "scope": {
+       "kind": "estate",
+       "estate": "peasants"
+      },
+      "value": false,
+      "declaredTurn": 0
+     }
+    ]
+   },
+   "duties": {
+    "Taxation": [
+     {
+      "scope": {
+       "kind": "empire"
+      },
+      "value": {
+       "market": 0.06,
+       "wealth": 0
+      },
+      "declaredTurn": 0
+     }
+    ],
+    "Corvee": [
+     {
+      "scope": {
+       "kind": "estate",
+       "estate": "peasants"
+      },
+      "value": 0.15,
+      "declaredTurn": 0
+     }
+    ]
+   },
+   "requisitions": []
+  },
+  "yuku": {
+   "rights": {
+    "Veto.war": [
+     {
+      "scope": {
+       "kind": "estate",
+       "estate": "nobility"
+      },
+      "value": true,
+      "declaredTurn": 0
+     }
+    ],
+    "Veto.market": [
+     {
+      "scope": {
+       "kind": "estate",
+       "estate": "nobility"
+      },
+      "value": true,
+      "declaredTurn": 0
+     }
+    ],
+    "LegalImmunity": [
+     {
+      "scope": {
+       "kind": "estate",
+       "estate": "nobility"
+      },
+      "value": true,
+      "declaredTurn": 0
+     }
+    ],
+    "MovementAutonomy": [
+     {
+      "scope": {
+       "kind": "estate",
+       "estate": "peasants"
+      },
+      "value": false,
+      "declaredTurn": 0
+     }
+    ],
+    "MarriageAutonomy": [
+     {
+      "scope": {
+       "kind": "estate",
+       "estate": "peasants"
+      },
+      "value": false,
+      "declaredTurn": 0
+     }
+    ],
+    "Petition": [
+     {
+      "scope": {
+       "kind": "estate",
+       "estate": "peasants"
+      },
+      "value": false,
+      "declaredTurn": 0
+     }
+    ],
+    "Lending": [
+     {
+      "scope": {
+       "kind": "estate",
+       "estate": "peasants"
+      },
+      "value": false,
+      "declaredTurn": 0
+     }
+    ]
+   },
+   "duties": {
+    "Taxation": [
+     {
+      "scope": {
+       "kind": "empire"
+      },
+      "value": {
+       "market": 0.08,
+       "wealth": 0
+      },
+      "declaredTurn": 0
+     }
+    ],
+    "Corvee": [
+     {
+      "scope": {
+       "kind": "estate",
+       "estate": "peasants"
+      },
+      "value": 0.6,
+      "declaredTurn": 0
+     }
+    ]
+   },
+   "requisitions": []
+  },
+  "venz": {
+   "rights": {
+    "Council": [
+     {
+      "scope": {
+       "kind": "estate",
+       "estate": "nobility"
+      },
+      "value": true,
+      "declaredTurn": 0
+     }
+    ],
+    "Veto.taxLaw": [
+     {
+      "scope": {
+       "kind": "estate",
+       "estate": "nobility"
+      },
+      "value": true,
+      "declaredTurn": 0
+     }
+    ],
+    "Veto.market": [
+     {
+      "scope": {
+       "kind": "estate",
+       "estate": "nobility"
+      },
+      "value": true,
+      "declaredTurn": 0
+     }
+    ],
+    "MovementAutonomy": [
+     {
+      "scope": {
+       "kind": "estate",
+       "estate": "peasants"
+      },
+      "value": false,
+      "declaredTurn": 0
+     }
+    ]
+   },
+   "duties": {
+    "Taxation": [
+     {
+      "scope": {
+       "kind": "empire"
+      },
+      "value": {
+       "market": 0.05,
+       "wealth": 0
+      },
+      "declaredTurn": 0
+     }
+    ],
+    "Corvee": [
+     {
+      "scope": {
+       "kind": "estate",
+       "estate": "peasants"
+      },
+      "value": 0.2,
+      "declaredTurn": 0
+     }
+    ]
+   },
+   "requisitions": []
+  },
+  "retlaytiland": {
+   "rights": {
+    "Council": [
+     {
+      "scope": {
+       "kind": "estate",
+       "estate": "burghers"
+      },
+      "value": true,
+      "declaredTurn": 0
+     }
+    ],
+    "Veto.taxLaw": [
+     {
+      "scope": {
+       "kind": "estate",
+       "estate": "burghers"
+      },
+      "value": true,
+      "declaredTurn": 0
+     }
+    ],
+    "Veto.market": [
+     {
+      "scope": {
+       "kind": "estate",
+       "estate": "burghers"
+      },
+      "value": true,
+      "declaredTurn": 0
+     }
+    ]
+   },
+   "duties": {
+    "Taxation": [
+     {
+      "scope": {
+       "kind": "empire"
+      },
+      "value": {
+       "market": 0.04,
+       "wealth": 0
+      },
+      "declaredTurn": 0
+     }
+    ]
+   },
+   "requisitions": []
+  }
+ },
+ "countryLaws": {
+  "family": {
+   "template": "family",
+   "overrides": {
+    "estateLabels": {
+     "nobility": "Nobility",
+     "peasants": "Peasantry (serfs)"
+    }
+   }
+  },
+  "alatyr": {
+   "template": "alatyr",
+   "overrides": {
+    "estateLabels": {
+     "clergy": "Clergy",
+     "peasants": "Peasantry"
+    }
+   }
+  },
+  "yuku": {
+   "template": "yuku",
+   "overrides": {
+    "estateLabels": {
+     "nobility": "Overlords",
+     "peasants": "Slaves",
+     "burghers": "Free people"
+    }
+   }
+  },
+  "venz": {
+   "template": "venz",
+   "overrides": {
+    "estateLabels": {
+     "nobility": "Nobility",
+     "peasants": "Peasantry (serfs)"
+    }
+   }
+  },
+  "retlaytiland": {
+   "template": "retlaytiland",
+   "overrides": {
+    "estateLabels": {
+     "burghers": "Burghers",
+     "peasants": "Peasantry (free)"
+    }
+   }
+  }
+ },
+ "cells": {
+  "retlaytilanian|peasants|r1": {
+   "population": 17813,
+   "wealth": 8907,
+   "labour": {
+    "Agriculture": 7125,
+    "Mining": 713,
+    "Woodcraft": 713,
+    "Fishing": 178,
+    "Crafting/Industry": 3563,
+    "Trade/Commerce": 356,
+    "Medicine": 178,
+    "Builders": 178,
+    "Teaching": 89,
+    "Culture": 89,
+    "Shock Infantry": 356,
+    "Pike Infantry": 178,
+    "Skirmishers": 178
+   }
+  },
+  "retlaytilanian|nobility|r1": {
+   "population": 800,
+   "wealth": 4800,
+   "labour": {
+    "Bureaucrats": 200,
+    "Cavalry": 120,
+    "Diplomacy": 40,
+    "Espionage": 32,
+    "Culture": 40,
+    "Teaching": 40
+   }
+  },
+  "retlaytilanian|clergy|r1": {
+   "population": 856,
+   "wealth": 2568,
+   "labour": {
+    "Culture": 214,
+    "Teaching": 214,
+    "Medicine": 86,
+    "Meteomancy/Theurgy": 86,
+    "Bureaucrats": 86,
+    "Diplomacy": 26
+   }
+  },
+  "retlaytilanian|burghers|r1": {
+   "population": 1196,
+   "wealth": 3588,
+   "labour": {
+    "Crafting/Industry": 359,
+    "Trade/Commerce": 359,
+    "Builders": 60,
+    "Bureaucrats": 96,
+    "Culture": 48,
+    "Teaching": 48,
+    "Medicine": 36,
+    "Diplomacy": 36
+   }
+  },
+  "retlaytilanian|peasants|r2": {
+   "population": 5490,
+   "wealth": 2745,
+   "labour": {
+    "Agriculture": 2196,
+    "Mining": 220,
+    "Woodcraft": 220,
+    "Fishing": 55,
+    "Crafting/Industry": 1098,
+    "Trade/Commerce": 110,
+    "Medicine": 55,
+    "Builders": 55,
+    "Teaching": 27,
+    "Culture": 27,
+    "Shock Infantry": 110,
+    "Pike Infantry": 55,
+    "Skirmishers": 55
+   }
+  },
+  "retlaytilanian|nobility|r2": {
+   "population": 253,
+   "wealth": 1518,
+   "labour": {
+    "Bureaucrats": 63,
+    "Cavalry": 38,
+    "Diplomacy": 13,
+    "Espionage": 10,
+    "Culture": 13,
+    "Teaching": 13
+   }
+  },
+  "retlaytilanian|clergy|r2": {
+   "population": 245,
+   "wealth": 735,
+   "labour": {
+    "Culture": 61,
+    "Teaching": 61,
+    "Medicine": 25,
+    "Meteomancy/Theurgy": 25,
+    "Bureaucrats": 25,
+    "Diplomacy": 7
+   }
+  },
+  "retlaytilanian|burghers|r2": {
+   "population": 393,
+   "wealth": 1179,
+   "labour": {
+    "Crafting/Industry": 118,
+    "Trade/Commerce": 118,
+    "Builders": 20,
+    "Bureaucrats": 31,
+    "Culture": 16,
+    "Teaching": 16,
+    "Medicine": 12,
+    "Diplomacy": 12
+   }
+  },
+  "retlaytilanian|peasants|r3": {
+   "population": 11671,
+   "wealth": 5836,
+   "labour": {
+    "Agriculture": 4668,
+    "Mining": 467,
+    "Woodcraft": 467,
+    "Fishing": 117,
+    "Crafting/Industry": 2334,
+    "Trade/Commerce": 233,
+    "Medicine": 117,
+    "Builders": 117,
+    "Teaching": 58,
+    "Culture": 58,
+    "Shock Infantry": 233,
+    "Pike Infantry": 117,
+    "Skirmishers": 117
+   }
+  },
+  "retlaytilanian|nobility|r3": {
+   "population": 519,
+   "wealth": 3114,
+   "labour": {
+    "Bureaucrats": 130,
+    "Cavalry": 78,
+    "Diplomacy": 26,
+    "Espionage": 21,
+    "Culture": 26,
+    "Teaching": 26
+   }
+  },
+  "retlaytilanian|clergy|r3": {
+   "population": 550,
+   "wealth": 1650,
+   "labour": {
+    "Culture": 138,
+    "Teaching": 138,
+    "Medicine": 55,
+    "Meteomancy/Theurgy": 55,
+    "Bureaucrats": 55,
+    "Diplomacy": 17
+   }
+  },
+  "retlaytilanian|burghers|r3": {
+   "population": 843,
+   "wealth": 2529,
+   "labour": {
+    "Crafting/Industry": 253,
+    "Trade/Commerce": 253,
+    "Builders": 42,
+    "Bureaucrats": 67,
+    "Culture": 34,
+    "Teaching": 34,
+    "Medicine": 25,
+    "Diplomacy": 25
+   }
+  },
+  "retlaytilanian|peasants|r4": {
+   "population": 17986,
+   "wealth": 8993,
+   "labour": {
+    "Agriculture": 7194,
+    "Mining": 719,
+    "Woodcraft": 719,
+    "Fishing": 180,
+    "Crafting/Industry": 3597,
+    "Trade/Commerce": 360,
+    "Medicine": 180,
+    "Builders": 180,
+    "Teaching": 90,
+    "Culture": 90,
+    "Shock Infantry": 360,
+    "Pike Infantry": 180,
+    "Skirmishers": 180
+   }
+  },
+  "retlaytilanian|nobility|r4": {
+   "population": 863,
+   "wealth": 5178,
+   "labour": {
+    "Bureaucrats": 216,
+    "Cavalry": 129,
+    "Diplomacy": 43,
+    "Espionage": 35,
+    "Culture": 43,
+    "Teaching": 43
+   }
+  },
+  "retlaytilanian|clergy|r4": {
+   "population": 893,
+   "wealth": 2679,
+   "labour": {
+    "Culture": 223,
+    "Teaching": 223,
+    "Medicine": 89,
+    "Meteomancy/Theurgy": 89,
+    "Bureaucrats": 89,
+    "Diplomacy": 27
+   }
+  },
+  "retlaytilanian|burghers|r4": {
+   "population": 1358,
+   "wealth": 4074,
+   "labour": {
+    "Crafting/Industry": 407,
+    "Trade/Commerce": 407,
+    "Builders": 68,
+    "Bureaucrats": 109,
+    "Culture": 54,
+    "Teaching": 54,
+    "Medicine": 41,
+    "Diplomacy": 41
+   }
+  },
+  "family|peasants|r5": {
+   "population": 659,
+   "wealth": 330,
+   "labour": {
+    "Agriculture": 264,
+    "Mining": 26,
+    "Woodcraft": 26,
+    "Fishing": 7,
+    "Crafting/Industry": 132,
+    "Trade/Commerce": 13,
+    "Medicine": 7,
+    "Builders": 7,
+    "Teaching": 3,
+    "Culture": 3,
+    "Shock Infantry": 13,
+    "Pike Infantry": 7,
+    "Skirmishers": 7
+   }
+  },
+  "family|nobility|r5": {
+   "population": 32,
+   "wealth": 192,
+   "labour": {
+    "Bureaucrats": 8,
+    "Cavalry": 5,
+    "Diplomacy": 2,
+    "Espionage": 1,
+    "Culture": 2,
+    "Teaching": 2
+   }
+  },
+  "family|clergy|r5": {
+   "population": 31,
+   "wealth": 93,
+   "labour": {
+    "Culture": 8,
+    "Teaching": 8,
+    "Medicine": 3,
+    "Meteomancy/Theurgy": 3,
+    "Bureaucrats": 3,
+    "Diplomacy": 1
+   }
+  },
+  "family|burghers|r5": {
+   "population": 45,
+   "wealth": 135,
+   "labour": {
+    "Crafting/Industry": 14,
+    "Trade/Commerce": 14,
+    "Builders": 2,
+    "Bureaucrats": 4,
+    "Culture": 2,
+    "Teaching": 2,
+    "Medicine": 1,
+    "Diplomacy": 1
+   }
+  },
+  "venzs|peasants|r5": {
+   "population": 2077,
+   "wealth": 1039,
+   "labour": {
+    "Agriculture": 831,
+    "Mining": 83,
+    "Woodcraft": 83,
+    "Fishing": 21,
+    "Crafting/Industry": 415,
+    "Trade/Commerce": 42,
+    "Medicine": 21,
+    "Builders": 21,
+    "Teaching": 10,
+    "Culture": 10,
+    "Shock Infantry": 42,
+    "Pike Infantry": 21,
+    "Skirmishers": 21
+   }
+  },
+  "venzs|nobility|r5": {
+   "population": 96,
+   "wealth": 576,
+   "labour": {
+    "Bureaucrats": 24,
+    "Cavalry": 14,
+    "Diplomacy": 5,
+    "Espionage": 4,
+    "Culture": 5,
+    "Teaching": 5
+   }
+  },
+  "venzs|clergy|r5": {
+   "population": 100,
+   "wealth": 300,
+   "labour": {
+    "Culture": 25,
+    "Teaching": 25,
+    "Medicine": 10,
+    "Meteomancy/Theurgy": 10,
+    "Bureaucrats": 10,
+    "Diplomacy": 3
+   }
+  },
+  "venzs|burghers|r5": {
+   "population": 140,
+   "wealth": 420,
+   "labour": {
+    "Crafting/Industry": 42,
+    "Trade/Commerce": 42,
+    "Builders": 7,
+    "Bureaucrats": 11,
+    "Culture": 6,
+    "Teaching": 6,
+    "Medicine": 4,
+    "Diplomacy": 4
+   }
+  },
+  "family|peasants|r6": {
+   "population": 2793,
+   "wealth": 1397,
+   "labour": {
+    "Agriculture": 1117,
+    "Mining": 112,
+    "Woodcraft": 112,
+    "Fishing": 28,
+    "Crafting/Industry": 559,
+    "Trade/Commerce": 56,
+    "Medicine": 28,
+    "Builders": 28,
+    "Teaching": 14,
+    "Culture": 14,
+    "Shock Infantry": 56,
+    "Pike Infantry": 28,
+    "Skirmishers": 28
+   }
+  },
+  "family|nobility|r6": {
+   "population": 129,
+   "wealth": 774,
+   "labour": {
+    "Bureaucrats": 32,
+    "Cavalry": 19,
+    "Diplomacy": 6,
+    "Espionage": 5,
+    "Culture": 6,
+    "Teaching": 6
+   }
+  },
+  "family|clergy|r6": {
+   "population": 132,
+   "wealth": 396,
+   "labour": {
+    "Culture": 33,
+    "Teaching": 33,
+    "Medicine": 13,
+    "Meteomancy/Theurgy": 13,
+    "Bureaucrats": 13,
+    "Diplomacy": 4
+   }
+  },
+  "family|burghers|r6": {
+   "population": 188,
+   "wealth": 564,
+   "labour": {
+    "Crafting/Industry": 56,
+    "Trade/Commerce": 56,
+    "Builders": 9,
+    "Bureaucrats": 15,
+    "Culture": 8,
+    "Teaching": 8,
+    "Medicine": 6,
+    "Diplomacy": 6
+   }
+  },
+  "venzs|peasants|r6": {
+   "population": 30135,
+   "wealth": 15068,
+   "labour": {
+    "Agriculture": 12054,
+    "Mining": 1205,
+    "Woodcraft": 1205,
+    "Fishing": 301,
+    "Crafting/Industry": 6027,
+    "Trade/Commerce": 603,
+    "Medicine": 301,
+    "Builders": 301,
+    "Teaching": 151,
+    "Culture": 151,
+    "Shock Infantry": 603,
+    "Pike Infantry": 301,
+    "Skirmishers": 301
+   }
+  },
+  "venzs|nobility|r6": {
+   "population": 1353,
+   "wealth": 8118,
+   "labour": {
+    "Bureaucrats": 338,
+    "Cavalry": 203,
+    "Diplomacy": 68,
+    "Espionage": 54,
+    "Culture": 68,
+    "Teaching": 68
+   }
+  },
+  "venzs|clergy|r6": {
+   "population": 1315,
+   "wealth": 3945,
+   "labour": {
+    "Culture": 329,
+    "Teaching": 329,
+    "Medicine": 132,
+    "Meteomancy/Theurgy": 132,
+    "Bureaucrats": 132,
+    "Diplomacy": 39
+   }
+  },
+  "venzs|burghers|r6": {
+   "population": 2032,
+   "wealth": 6096,
+   "labour": {
+    "Crafting/Industry": 610,
+    "Trade/Commerce": 610,
+    "Builders": 102,
+    "Bureaucrats": 163,
+    "Culture": 81,
+    "Teaching": 81,
+    "Medicine": 61,
+    "Diplomacy": 61
+   }
+  },
+  "family|peasants|r7": {
+   "population": 970,
+   "wealth": 485,
+   "labour": {
+    "Agriculture": 388,
+    "Mining": 39,
+    "Woodcraft": 39,
+    "Fishing": 10,
+    "Crafting/Industry": 194,
+    "Trade/Commerce": 19,
+    "Medicine": 10,
+    "Builders": 10,
+    "Teaching": 5,
+    "Culture": 5,
+    "Shock Infantry": 19,
+    "Pike Infantry": 10,
+    "Skirmishers": 10
+   }
+  },
+  "family|nobility|r7": {
+   "population": 44,
+   "wealth": 264,
+   "labour": {
+    "Bureaucrats": 11,
+    "Cavalry": 7,
+    "Diplomacy": 2,
+    "Espionage": 2,
+    "Culture": 2,
+    "Teaching": 2
+   }
+  },
+  "family|clergy|r7": {
+   "population": 44,
+   "wealth": 132,
+   "labour": {
+    "Culture": 11,
+    "Teaching": 11,
+    "Medicine": 4,
+    "Meteomancy/Theurgy": 4,
+    "Bureaucrats": 4,
+    "Diplomacy": 1
+   }
+  },
+  "family|burghers|r7": {
+   "population": 71,
+   "wealth": 213,
+   "labour": {
+    "Crafting/Industry": 21,
+    "Trade/Commerce": 21,
+    "Builders": 4,
+    "Bureaucrats": 6,
+    "Culture": 3,
+    "Teaching": 3,
+    "Medicine": 2,
+    "Diplomacy": 2
+   }
+  },
+  "venzs|peasants|r7": {
+   "population": 63816,
+   "wealth": 31908,
+   "labour": {
+    "Agriculture": 25526,
+    "Mining": 2553,
+    "Woodcraft": 2553,
+    "Fishing": 638,
+    "Crafting/Industry": 12763,
+    "Trade/Commerce": 1276,
+    "Medicine": 638,
+    "Builders": 638,
+    "Teaching": 319,
+    "Culture": 319,
+    "Shock Infantry": 1276,
+    "Pike Infantry": 638,
+    "Skirmishers": 638
+   }
+  },
+  "venzs|nobility|r7": {
+   "population": 2966,
+   "wealth": 17796,
+   "labour": {
+    "Bureaucrats": 742,
+    "Cavalry": 445,
+    "Diplomacy": 148,
+    "Espionage": 119,
+    "Culture": 148,
+    "Teaching": 148
+   }
+  },
+  "venzs|clergy|r7": {
+   "population": 2872,
+   "wealth": 8616,
+   "labour": {
+    "Culture": 718,
+    "Teaching": 718,
+    "Medicine": 287,
+    "Meteomancy/Theurgy": 287,
+    "Bureaucrats": 287,
+    "Diplomacy": 86
+   }
+  },
+  "venzs|burghers|r7": {
+   "population": 4280,
+   "wealth": 12840,
+   "labour": {
+    "Crafting/Industry": 1284,
+    "Trade/Commerce": 1284,
+    "Builders": 214,
+    "Bureaucrats": 342,
+    "Culture": 171,
+    "Teaching": 171,
+    "Medicine": 128,
+    "Diplomacy": 128
+   }
+  },
+  "family|peasants|r8": {
+   "population": 2215,
+   "wealth": 1108,
+   "labour": {
+    "Agriculture": 886,
+    "Mining": 89,
+    "Woodcraft": 89,
+    "Fishing": 22,
+    "Crafting/Industry": 443,
+    "Trade/Commerce": 44,
+    "Medicine": 22,
+    "Builders": 22,
+    "Teaching": 11,
+    "Culture": 11,
+    "Shock Infantry": 44,
+    "Pike Infantry": 22,
+    "Skirmishers": 22
+   }
+  },
+  "family|nobility|r8": {
+   "population": 111,
+   "wealth": 666,
+   "labour": {
+    "Bureaucrats": 28,
+    "Cavalry": 17,
+    "Diplomacy": 6,
+    "Espionage": 4,
+    "Culture": 6,
+    "Teaching": 6
+   }
+  },
+  "family|clergy|r8": {
+   "population": 108,
+   "wealth": 324,
+   "labour": {
+    "Culture": 27,
+    "Teaching": 27,
+    "Medicine": 11,
+    "Meteomancy/Theurgy": 11,
+    "Bureaucrats": 11,
+    "Diplomacy": 3
+   }
+  },
+  "family|burghers|r8": {
+   "population": 158,
+   "wealth": 474,
+   "labour": {
+    "Crafting/Industry": 47,
+    "Trade/Commerce": 47,
+    "Builders": 8,
+    "Bureaucrats": 13,
+    "Culture": 6,
+    "Teaching": 6,
+    "Medicine": 5,
+    "Diplomacy": 5
+   }
+  },
+  "venzs|peasants|r8": {
+   "population": 26297,
+   "wealth": 13149,
+   "labour": {
+    "Agriculture": 10519,
+    "Mining": 1052,
+    "Woodcraft": 1052,
+    "Fishing": 263,
+    "Crafting/Industry": 5259,
+    "Trade/Commerce": 526,
+    "Medicine": 263,
+    "Builders": 263,
+    "Teaching": 131,
+    "Culture": 131,
+    "Shock Infantry": 526,
+    "Pike Infantry": 263,
+    "Skirmishers": 263
+   }
+  },
+  "venzs|nobility|r8": {
+   "population": 1195,
+   "wealth": 7170,
+   "labour": {
+    "Bureaucrats": 299,
+    "Cavalry": 179,
+    "Diplomacy": 60,
+    "Espionage": 48,
+    "Culture": 60,
+    "Teaching": 60
+   }
+  },
+  "venzs|clergy|r8": {
+   "population": 1266,
+   "wealth": 3798,
+   "labour": {
+    "Culture": 317,
+    "Teaching": 317,
+    "Medicine": 127,
+    "Meteomancy/Theurgy": 127,
+    "Bureaucrats": 127,
+    "Diplomacy": 38
+   }
+  },
+  "venzs|burghers|r8": {
+   "population": 1815,
+   "wealth": 5445,
+   "labour": {
+    "Crafting/Industry": 545,
+    "Trade/Commerce": 545,
+    "Builders": 91,
+    "Bureaucrats": 145,
+    "Culture": 73,
+    "Teaching": 73,
+    "Medicine": 54,
+    "Diplomacy": 54
+   }
+  },
+  "family|peasants|r9": {
+   "population": 1532,
+   "wealth": 766,
+   "labour": {
+    "Agriculture": 613,
+    "Mining": 61,
+    "Woodcraft": 61,
+    "Fishing": 15,
+    "Crafting/Industry": 306,
+    "Trade/Commerce": 31,
+    "Medicine": 15,
+    "Builders": 15,
+    "Teaching": 8,
+    "Culture": 8,
+    "Shock Infantry": 31,
+    "Pike Infantry": 15,
+    "Skirmishers": 15
+   }
+  },
+  "family|nobility|r9": {
+   "population": 65,
+   "wealth": 390,
+   "labour": {
+    "Bureaucrats": 16,
+    "Cavalry": 10,
+    "Diplomacy": 3,
+    "Espionage": 3,
+    "Culture": 3,
+    "Teaching": 3
+   }
+  },
+  "family|clergy|r9": {
+   "population": 71,
+   "wealth": 213,
+   "labour": {
+    "Culture": 18,
+    "Teaching": 18,
+    "Medicine": 7,
+    "Meteomancy/Theurgy": 7,
+    "Bureaucrats": 7,
+    "Diplomacy": 2
+   }
+  },
+  "family|burghers|r9": {
+   "population": 103,
+   "wealth": 309,
+   "labour": {
+    "Crafting/Industry": 31,
+    "Trade/Commerce": 31,
+    "Builders": 5,
+    "Bureaucrats": 8,
+    "Culture": 4,
+    "Teaching": 4,
+    "Medicine": 3,
+    "Diplomacy": 3
+   }
+  },
+  "venzs|peasants|r9": {
+   "population": 25479,
+   "wealth": 12740,
+   "labour": {
+    "Agriculture": 10192,
+    "Mining": 1019,
+    "Woodcraft": 1019,
+    "Fishing": 255,
+    "Crafting/Industry": 5096,
+    "Trade/Commerce": 510,
+    "Medicine": 255,
+    "Builders": 255,
+    "Teaching": 127,
+    "Culture": 127,
+    "Shock Infantry": 510,
+    "Pike Infantry": 255,
+    "Skirmishers": 255
+   }
+  },
+  "venzs|nobility|r9": {
+   "population": 1171,
+   "wealth": 7026,
+   "labour": {
+    "Bureaucrats": 293,
+    "Cavalry": 176,
+    "Diplomacy": 59,
+    "Espionage": 47,
+    "Culture": 59,
+    "Teaching": 59
+   }
+  },
+  "venzs|clergy|r9": {
+   "population": 1089,
+   "wealth": 3267,
+   "labour": {
+    "Culture": 272,
+    "Teaching": 272,
+    "Medicine": 109,
+    "Meteomancy/Theurgy": 109,
+    "Bureaucrats": 109,
+    "Diplomacy": 33
+   }
+  },
+  "venzs|burghers|r9": {
+   "population": 1706,
+   "wealth": 5118,
+   "labour": {
+    "Crafting/Industry": 512,
+    "Trade/Commerce": 512,
+    "Builders": 85,
+    "Bureaucrats": 136,
+    "Culture": 68,
+    "Teaching": 68,
+    "Medicine": 51,
+    "Diplomacy": 51
+   }
+  },
+  "family|peasants|r10": {
+   "population": 426,
+   "wealth": 213,
+   "labour": {
+    "Agriculture": 170,
+    "Mining": 17,
+    "Woodcraft": 17,
+    "Fishing": 4,
+    "Crafting/Industry": 85,
+    "Trade/Commerce": 9,
+    "Medicine": 4,
+    "Builders": 4,
+    "Teaching": 2,
+    "Culture": 2,
+    "Shock Infantry": 9,
+    "Pike Infantry": 4,
+    "Skirmishers": 4
+   }
+  },
+  "family|nobility|r10": {
+   "population": 20,
+   "wealth": 120,
+   "labour": {
+    "Bureaucrats": 5,
+    "Cavalry": 3,
+    "Diplomacy": 1,
+    "Espionage": 1,
+    "Culture": 1,
+    "Teaching": 1
+   }
+  },
+  "family|clergy|r10": {
+   "population": 21,
+   "wealth": 63,
+   "labour": {
+    "Culture": 5,
+    "Teaching": 5,
+    "Medicine": 2,
+    "Meteomancy/Theurgy": 2,
+    "Bureaucrats": 2,
+    "Diplomacy": 1
+   }
+  },
+  "family|burghers|r10": {
+   "population": 31,
+   "wealth": 93,
+   "labour": {
+    "Crafting/Industry": 9,
+    "Trade/Commerce": 9,
+    "Builders": 2,
+    "Bureaucrats": 2,
+    "Culture": 1,
+    "Teaching": 1,
+    "Medicine": 1,
+    "Diplomacy": 1
+   }
+  },
+  "venzs|peasants|r10": {
+   "population": 3196,
+   "wealth": 1598,
+   "labour": {
+    "Agriculture": 1278,
+    "Mining": 128,
+    "Woodcraft": 128,
+    "Fishing": 32,
+    "Crafting/Industry": 639,
+    "Trade/Commerce": 64,
+    "Medicine": 32,
+    "Builders": 32,
+    "Teaching": 16,
+    "Culture": 16,
+    "Shock Infantry": 64,
+    "Pike Infantry": 32,
+    "Skirmishers": 32
+   }
+  },
+  "venzs|nobility|r10": {
+   "population": 145,
+   "wealth": 870,
+   "labour": {
+    "Bureaucrats": 36,
+    "Cavalry": 22,
+    "Diplomacy": 7,
+    "Espionage": 6,
+    "Culture": 7,
+    "Teaching": 7
+   }
+  },
+  "venzs|clergy|r10": {
+   "population": 142,
+   "wealth": 426,
+   "labour": {
+    "Culture": 36,
+    "Teaching": 36,
+    "Medicine": 14,
+    "Meteomancy/Theurgy": 14,
+    "Bureaucrats": 14,
+    "Diplomacy": 4
+   }
+  },
+  "venzs|burghers|r10": {
+   "population": 205,
+   "wealth": 615,
+   "labour": {
+    "Crafting/Industry": 62,
+    "Trade/Commerce": 62,
+    "Builders": 10,
+    "Bureaucrats": 16,
+    "Culture": 8,
+    "Teaching": 8,
+    "Medicine": 6,
+    "Diplomacy": 6
+   }
+  },
+  "gospels|peasants|r11": {
+   "population": 10510,
+   "wealth": 5255,
+   "labour": {
+    "Agriculture": 4204,
+    "Mining": 420,
+    "Woodcraft": 420,
+    "Fishing": 105,
+    "Crafting/Industry": 2102,
+    "Trade/Commerce": 210,
+    "Medicine": 105,
+    "Builders": 105,
+    "Teaching": 53,
+    "Culture": 53,
+    "Shock Infantry": 210,
+    "Pike Infantry": 105,
+    "Skirmishers": 105
+   }
+  },
+  "gospels|nobility|r11": {
+   "population": 471,
+   "wealth": 2826,
+   "labour": {
+    "Bureaucrats": 118,
+    "Cavalry": 71,
+    "Diplomacy": 24,
+    "Espionage": 19,
+    "Culture": 24,
+    "Teaching": 24
+   }
+  },
+  "gospels|clergy|r11": {
+   "population": 483,
+   "wealth": 1449,
+   "labour": {
+    "Culture": 121,
+    "Teaching": 121,
+    "Medicine": 48,
+    "Meteomancy/Theurgy": 48,
+    "Bureaucrats": 48,
+    "Diplomacy": 14
+   }
+  },
+  "gospels|burghers|r11": {
+   "population": 706,
+   "wealth": 2118,
+   "labour": {
+    "Crafting/Industry": 212,
+    "Trade/Commerce": 212,
+    "Builders": 35,
+    "Bureaucrats": 56,
+    "Culture": 28,
+    "Teaching": 28,
+    "Medicine": 21,
+    "Diplomacy": 21
+   }
+  },
+  "gospels|peasants|r12": {
+   "population": 4318,
+   "wealth": 2159,
+   "labour": {
+    "Agriculture": 1727,
+    "Mining": 173,
+    "Woodcraft": 173,
+    "Fishing": 43,
+    "Crafting/Industry": 864,
+    "Trade/Commerce": 86,
+    "Medicine": 43,
+    "Builders": 43,
+    "Teaching": 22,
+    "Culture": 22,
+    "Shock Infantry": 86,
+    "Pike Infantry": 43,
+    "Skirmishers": 43
+   }
+  },
+  "gospels|nobility|r12": {
+   "population": 210,
+   "wealth": 1260,
+   "labour": {
+    "Bureaucrats": 53,
+    "Cavalry": 32,
+    "Diplomacy": 11,
+    "Espionage": 8,
+    "Culture": 11,
+    "Teaching": 11
+   }
+  },
+  "gospels|clergy|r12": {
+   "population": 207,
+   "wealth": 621,
+   "labour": {
+    "Culture": 52,
+    "Teaching": 52,
+    "Medicine": 21,
+    "Meteomancy/Theurgy": 21,
+    "Bureaucrats": 21,
+    "Diplomacy": 6
+   }
+  },
+  "gospels|burghers|r12": {
+   "population": 315,
+   "wealth": 945,
+   "labour": {
+    "Crafting/Industry": 95,
+    "Trade/Commerce": 95,
+    "Builders": 16,
+    "Bureaucrats": 25,
+    "Culture": 13,
+    "Teaching": 13,
+    "Medicine": 9,
+    "Diplomacy": 9
+   }
+  },
+  "gospels|peasants|r13": {
+   "population": 3009,
+   "wealth": 1505,
+   "labour": {
+    "Agriculture": 1204,
+    "Mining": 120,
+    "Woodcraft": 120,
+    "Fishing": 30,
+    "Crafting/Industry": 602,
+    "Trade/Commerce": 60,
+    "Medicine": 30,
+    "Builders": 30,
+    "Teaching": 15,
+    "Culture": 15,
+    "Shock Infantry": 60,
+    "Pike Infantry": 30,
+    "Skirmishers": 30
+   }
+  },
+  "gospels|nobility|r13": {
+   "population": 136,
+   "wealth": 816,
+   "labour": {
+    "Bureaucrats": 34,
+    "Cavalry": 20,
+    "Diplomacy": 7,
+    "Espionage": 5,
+    "Culture": 7,
+    "Teaching": 7
+   }
+  },
+  "gospels|clergy|r13": {
+   "population": 143,
+   "wealth": 429,
+   "labour": {
+    "Culture": 36,
+    "Teaching": 36,
+    "Medicine": 14,
+    "Meteomancy/Theurgy": 14,
+    "Bureaucrats": 14,
+    "Diplomacy": 4
+   }
+  },
+  "gospels|burghers|r13": {
+   "population": 202,
+   "wealth": 606,
+   "labour": {
+    "Crafting/Industry": 61,
+    "Trade/Commerce": 61,
+    "Builders": 10,
+    "Bureaucrats": 16,
+    "Culture": 8,
+    "Teaching": 8,
+    "Medicine": 6,
+    "Diplomacy": 6
+   }
+  },
+  "gospels|peasants|r14": {
+   "population": 17974,
+   "wealth": 8987,
+   "labour": {
+    "Agriculture": 7190,
+    "Mining": 719,
+    "Woodcraft": 719,
+    "Fishing": 180,
+    "Crafting/Industry": 3595,
+    "Trade/Commerce": 359,
+    "Medicine": 180,
+    "Builders": 180,
+    "Teaching": 90,
+    "Culture": 90,
+    "Shock Infantry": 359,
+    "Pike Infantry": 180,
+    "Skirmishers": 180
+   }
+  },
+  "gospels|nobility|r14": {
+   "population": 784,
+   "wealth": 4704,
+   "labour": {
+    "Bureaucrats": 196,
+    "Cavalry": 118,
+    "Diplomacy": 39,
+    "Espionage": 31,
+    "Culture": 39,
+    "Teaching": 39
+   }
+  },
+  "gospels|clergy|r14": {
+   "population": 843,
+   "wealth": 2529,
+   "labour": {
+    "Culture": 211,
+    "Teaching": 211,
+    "Medicine": 84,
+    "Meteomancy/Theurgy": 84,
+    "Bureaucrats": 84,
+    "Diplomacy": 25
+   }
+  },
+  "gospels|burghers|r14": {
+   "population": 1200,
+   "wealth": 3600,
+   "labour": {
+    "Crafting/Industry": 360,
+    "Trade/Commerce": 360,
+    "Builders": 60,
+    "Bureaucrats": 96,
+    "Culture": 48,
+    "Teaching": 48,
+    "Medicine": 36,
+    "Diplomacy": 36
+   }
+  },
+  "gospels|peasants|r15": {
+   "population": 4749,
+   "wealth": 2375,
+   "labour": {
+    "Agriculture": 1900,
+    "Mining": 190,
+    "Woodcraft": 190,
+    "Fishing": 47,
+    "Crafting/Industry": 950,
+    "Trade/Commerce": 95,
+    "Medicine": 47,
+    "Builders": 47,
+    "Teaching": 24,
+    "Culture": 24,
+    "Shock Infantry": 95,
+    "Pike Infantry": 47,
+    "Skirmishers": 47
+   }
+  },
+  "gospels|nobility|r15": {
+   "population": 210,
+   "wealth": 1260,
+   "labour": {
+    "Bureaucrats": 53,
+    "Cavalry": 32,
+    "Diplomacy": 11,
+    "Espionage": 8,
+    "Culture": 11,
+    "Teaching": 11
+   }
+  },
+  "gospels|clergy|r15": {
+   "population": 223,
+   "wealth": 669,
+   "labour": {
+    "Culture": 56,
+    "Teaching": 56,
+    "Medicine": 22,
+    "Meteomancy/Theurgy": 22,
+    "Bureaucrats": 22,
+    "Diplomacy": 7
+   }
+  },
+  "gospels|burghers|r15": {
+   "population": 319,
+   "wealth": 957,
+   "labour": {
+    "Crafting/Industry": 96,
+    "Trade/Commerce": 96,
+    "Builders": 16,
+    "Bureaucrats": 26,
+    "Culture": 13,
+    "Teaching": 13,
+    "Medicine": 10,
+    "Diplomacy": 10
+   }
+  },
+  "gospels|peasants|r16": {
+   "population": 9359,
+   "wealth": 4680,
+   "labour": {
+    "Agriculture": 3744,
+    "Mining": 374,
+    "Woodcraft": 374,
+    "Fishing": 94,
+    "Crafting/Industry": 1872,
+    "Trade/Commerce": 187,
+    "Medicine": 94,
+    "Builders": 94,
+    "Teaching": 47,
+    "Culture": 47,
+    "Shock Infantry": 187,
+    "Pike Infantry": 94,
+    "Skirmishers": 94
+   }
+  },
+  "gospels|nobility|r16": {
+   "population": 441,
+   "wealth": 2646,
+   "labour": {
+    "Bureaucrats": 110,
+    "Cavalry": 66,
+    "Diplomacy": 22,
+    "Espionage": 18,
+    "Culture": 22,
+    "Teaching": 22
+   }
+  },
+  "gospels|clergy|r16": {
+   "population": 432,
+   "wealth": 1296,
+   "labour": {
+    "Culture": 108,
+    "Teaching": 108,
+    "Medicine": 43,
+    "Meteomancy/Theurgy": 43,
+    "Bureaucrats": 43,
+    "Diplomacy": 13
+   }
+  },
+  "gospels|burghers|r16": {
+   "population": 680,
+   "wealth": 2040,
+   "labour": {
+    "Crafting/Industry": 204,
+    "Trade/Commerce": 204,
+    "Builders": 34,
+    "Bureaucrats": 54,
+    "Culture": 27,
+    "Teaching": 27,
+    "Medicine": 20,
+    "Diplomacy": 20
+   }
+  },
+  "family|peasants|r17": {
+   "population": 13900,
+   "wealth": 6950,
+   "labour": {
+    "Agriculture": 5560,
+    "Mining": 556,
+    "Woodcraft": 556,
+    "Fishing": 139,
+    "Crafting/Industry": 2780,
+    "Trade/Commerce": 278,
+    "Medicine": 139,
+    "Builders": 139,
+    "Teaching": 70,
+    "Culture": 70,
+    "Shock Infantry": 278,
+    "Pike Infantry": 139,
+    "Skirmishers": 139
+   }
+  },
+  "family|nobility|r17": {
+   "population": 688,
+   "wealth": 4128,
+   "labour": {
+    "Bureaucrats": 172,
+    "Cavalry": 103,
+    "Diplomacy": 34,
+    "Espionage": 28,
+    "Culture": 34,
+    "Teaching": 34
+   }
+  },
+  "family|clergy|r17": {
+   "population": 667,
+   "wealth": 2001,
+   "labour": {
+    "Culture": 167,
+    "Teaching": 167,
+    "Medicine": 67,
+    "Meteomancy/Theurgy": 67,
+    "Bureaucrats": 67,
+    "Diplomacy": 20
+   }
+  },
+  "family|burghers|r17": {
+   "population": 1068,
+   "wealth": 3204,
+   "labour": {
+    "Crafting/Industry": 320,
+    "Trade/Commerce": 320,
+    "Builders": 53,
+    "Bureaucrats": 85,
+    "Culture": 43,
+    "Teaching": 43,
+    "Medicine": 32,
+    "Diplomacy": 32
+   }
+  },
+  "venzs|peasants|r17": {
+   "population": 898,
+   "wealth": 449,
+   "labour": {
+    "Agriculture": 359,
+    "Mining": 36,
+    "Woodcraft": 36,
+    "Fishing": 9,
+    "Crafting/Industry": 180,
+    "Trade/Commerce": 18,
+    "Medicine": 9,
+    "Builders": 9,
+    "Teaching": 4,
+    "Culture": 4,
+    "Shock Infantry": 18,
+    "Pike Infantry": 9,
+    "Skirmishers": 9
+   }
+  },
+  "venzs|nobility|r17": {
+   "population": 42,
+   "wealth": 252,
+   "labour": {
+    "Bureaucrats": 11,
+    "Cavalry": 6,
+    "Diplomacy": 2,
+    "Espionage": 2,
+    "Culture": 2,
+    "Teaching": 2
+   }
+  },
+  "venzs|clergy|r17": {
+   "population": 42,
+   "wealth": 126,
+   "labour": {
+    "Culture": 11,
+    "Teaching": 11,
+    "Medicine": 4,
+    "Meteomancy/Theurgy": 4,
+    "Bureaucrats": 4,
+    "Diplomacy": 1
+   }
+  },
+  "venzs|burghers|r17": {
+   "population": 68,
+   "wealth": 204,
+   "labour": {
+    "Crafting/Industry": 20,
+    "Trade/Commerce": 20,
+    "Builders": 3,
+    "Bureaucrats": 5,
+    "Culture": 3,
+    "Teaching": 3,
+    "Medicine": 2,
+    "Diplomacy": 2
+   }
+  },
+  "gospels|peasants|r18": {
+   "population": 76,
+   "wealth": 38,
+   "labour": {
+    "Agriculture": 30,
+    "Mining": 3,
+    "Woodcraft": 3,
+    "Fishing": 1,
+    "Crafting/Industry": 15,
+    "Trade/Commerce": 2,
+    "Medicine": 1,
+    "Builders": 1,
+    "Teaching": 0,
+    "Culture": 0,
+    "Shock Infantry": 2,
+    "Pike Infantry": 1,
+    "Skirmishers": 1
+   }
+  },
+  "gospels|nobility|r18": {
+   "population": 3,
+   "wealth": 18,
+   "labour": {
+    "Bureaucrats": 1,
+    "Cavalry": 0,
+    "Diplomacy": 0,
+    "Espionage": 0,
+    "Culture": 0,
+    "Teaching": 0
+   }
+  },
+  "gospels|clergy|r18": {
+   "population": 3,
+   "wealth": 9,
+   "labour": {
+    "Culture": 1,
+    "Teaching": 1,
+    "Medicine": 0,
+    "Meteomancy/Theurgy": 0,
+    "Bureaucrats": 0,
+    "Diplomacy": 0
+   }
+  },
+  "gospels|burghers|r18": {
+   "population": 5,
+   "wealth": 15,
+   "labour": {
+    "Crafting/Industry": 2,
+    "Trade/Commerce": 2,
+    "Builders": 0,
+    "Bureaucrats": 0,
+    "Culture": 0,
+    "Teaching": 0,
+    "Medicine": 0,
+    "Diplomacy": 0
+   }
+  },
+  "gospels|peasants|r20": {
+   "population": 70,
+   "wealth": 35,
+   "labour": {
+    "Agriculture": 28,
+    "Mining": 3,
+    "Woodcraft": 3,
+    "Fishing": 1,
+    "Crafting/Industry": 14,
+    "Trade/Commerce": 1,
+    "Medicine": 1,
+    "Builders": 1,
+    "Teaching": 0,
+    "Culture": 0,
+    "Shock Infantry": 1,
+    "Pike Infantry": 1,
+    "Skirmishers": 1
+   }
+  },
+  "gospels|nobility|r20": {
+   "population": 3,
+   "wealth": 18,
+   "labour": {
+    "Bureaucrats": 1,
+    "Cavalry": 0,
+    "Diplomacy": 0,
+    "Espionage": 0,
+    "Culture": 0,
+    "Teaching": 0
+   }
+  },
+  "gospels|clergy|r20": {
+   "population": 3,
+   "wealth": 9,
+   "labour": {
+    "Culture": 1,
+    "Teaching": 1,
+    "Medicine": 0,
+    "Meteomancy/Theurgy": 0,
+    "Bureaucrats": 0,
+    "Diplomacy": 0
+   }
+  },
+  "gospels|burghers|r20": {
+   "population": 5,
+   "wealth": 15,
+   "labour": {
+    "Crafting/Industry": 2,
+    "Trade/Commerce": 2,
+    "Builders": 0,
+    "Bureaucrats": 0,
+    "Culture": 0,
+    "Teaching": 0,
+    "Medicine": 0,
+    "Diplomacy": 0
+   }
+  },
+  "yukan|nobility|r12": {
+   "population": 2,
+   "wealth": 12,
+   "labour": {
+    "Bureaucrats": 1,
+    "Cavalry": 0,
+    "Diplomacy": 0,
+    "Espionage": 0,
+    "Culture": 0,
+    "Teaching": 0
+   }
+  },
+  "yukan|peasants|r12": {
+   "population": 90,
+   "wealth": 45,
+   "labour": {
+    "Agriculture": 36,
+    "Mining": 4,
+    "Woodcraft": 4,
+    "Fishing": 1,
+    "Crafting/Industry": 18,
+    "Trade/Commerce": 2,
+    "Medicine": 1,
+    "Builders": 1,
+    "Teaching": 0,
+    "Culture": 0,
+    "Shock Infantry": 2,
+    "Pike Infantry": 1,
+    "Skirmishers": 1
+   }
+  },
+  "yukan|burghers|r12": {
+   "population": 20,
+   "wealth": 60,
+   "labour": {
+    "Crafting/Industry": 6,
+    "Trade/Commerce": 6,
+    "Builders": 1,
+    "Bureaucrats": 2,
+    "Culture": 1,
+    "Teaching": 1,
+    "Medicine": 1,
+    "Diplomacy": 1
+   }
+  },
+  "yukan|nobility|r18": {
+   "population": 305,
+   "wealth": 1830,
+   "labour": {
+    "Bureaucrats": 76,
+    "Cavalry": 46,
+    "Diplomacy": 15,
+    "Espionage": 12,
+    "Culture": 15,
+    "Teaching": 15
+   }
+  },
+  "yukan|peasants|r18": {
+   "population": 12193,
+   "wealth": 6097,
+   "labour": {
+    "Agriculture": 4877,
+    "Mining": 488,
+    "Woodcraft": 488,
+    "Fishing": 122,
+    "Crafting/Industry": 2439,
+    "Trade/Commerce": 244,
+    "Medicine": 122,
+    "Builders": 122,
+    "Teaching": 61,
+    "Culture": 61,
+    "Shock Infantry": 244,
+    "Pike Infantry": 122,
+    "Skirmishers": 122
+   }
+  },
+  "yukan|burghers|r18": {
+   "population": 2743,
+   "wealth": 8229,
+   "labour": {
+    "Crafting/Industry": 823,
+    "Trade/Commerce": 823,
+    "Builders": 137,
+    "Bureaucrats": 219,
+    "Culture": 110,
+    "Teaching": 110,
+    "Medicine": 82,
+    "Diplomacy": 82
+   }
+  },
+  "yukan|nobility|r19": {
+   "population": 34,
+   "wealth": 204,
+   "labour": {
+    "Bureaucrats": 9,
+    "Cavalry": 5,
+    "Diplomacy": 2,
+    "Espionage": 1,
+    "Culture": 2,
+    "Teaching": 2
+   }
+  },
+  "yukan|peasants|r19": {
+   "population": 1346,
+   "wealth": 673,
+   "labour": {
+    "Agriculture": 538,
+    "Mining": 54,
+    "Woodcraft": 54,
+    "Fishing": 13,
+    "Crafting/Industry": 269,
+    "Trade/Commerce": 27,
+    "Medicine": 13,
+    "Builders": 13,
+    "Teaching": 7,
+    "Culture": 7,
+    "Shock Infantry": 27,
+    "Pike Infantry": 13,
+    "Skirmishers": 13
+   }
+  },
+  "yukan|burghers|r19": {
+   "population": 303,
+   "wealth": 909,
+   "labour": {
+    "Crafting/Industry": 91,
+    "Trade/Commerce": 91,
+    "Builders": 15,
+    "Bureaucrats": 24,
+    "Culture": 12,
+    "Teaching": 12,
+    "Medicine": 9,
+    "Diplomacy": 9
+   }
+  },
+  "yukan|nobility|r20": {
+   "population": 36,
+   "wealth": 216,
+   "labour": {
+    "Bureaucrats": 9,
+    "Cavalry": 5,
+    "Diplomacy": 2,
+    "Espionage": 1,
+    "Culture": 2,
+    "Teaching": 2
+   }
+  },
+  "yukan|peasants|r20": {
+   "population": 1450,
+   "wealth": 725,
+   "labour": {
+    "Agriculture": 580,
+    "Mining": 58,
+    "Woodcraft": 58,
+    "Fishing": 15,
+    "Crafting/Industry": 290,
+    "Trade/Commerce": 29,
+    "Medicine": 15,
+    "Builders": 15,
+    "Teaching": 7,
+    "Culture": 7,
+    "Shock Infantry": 29,
+    "Pike Infantry": 15,
+    "Skirmishers": 15
+   }
+  },
+  "yukan|burghers|r20": {
+   "population": 326,
+   "wealth": 978,
+   "labour": {
+    "Crafting/Industry": 98,
+    "Trade/Commerce": 98,
+    "Builders": 16,
+    "Bureaucrats": 26,
+    "Culture": 13,
+    "Teaching": 13,
+    "Medicine": 10,
+    "Diplomacy": 10
+   }
+  },
+  "yukan|nobility|r21": {
+   "population": 698,
+   "wealth": 4188,
+   "labour": {
+    "Bureaucrats": 175,
+    "Cavalry": 105,
+    "Diplomacy": 35,
+    "Espionage": 28,
+    "Culture": 35,
+    "Teaching": 35
+   }
+  },
+  "yukan|peasants|r21": {
+   "population": 27937,
+   "wealth": 13969,
+   "labour": {
+    "Agriculture": 11175,
+    "Mining": 1117,
+    "Woodcraft": 1117,
+    "Fishing": 279,
+    "Crafting/Industry": 5587,
+    "Trade/Commerce": 559,
+    "Medicine": 279,
+    "Builders": 279,
+    "Teaching": 140,
+    "Culture": 140,
+    "Shock Infantry": 559,
+    "Pike Infantry": 279,
+    "Skirmishers": 279
+   }
+  },
+  "yukan|burghers|r21": {
+   "population": 6286,
+   "wealth": 18858,
+   "labour": {
+    "Crafting/Industry": 1886,
+    "Trade/Commerce": 1886,
+    "Builders": 314,
+    "Bureaucrats": 503,
+    "Culture": 251,
+    "Teaching": 251,
+    "Medicine": 189,
+    "Diplomacy": 189
+   }
+  },
+  "yukan|nobility|r22": {
+   "population": 200,
+   "wealth": 1200,
+   "labour": {
+    "Bureaucrats": 50,
+    "Cavalry": 30,
+    "Diplomacy": 10,
+    "Espionage": 8,
+    "Culture": 10,
+    "Teaching": 10
+   }
+  },
+  "yukan|peasants|r22": {
+   "population": 8012,
+   "wealth": 4006,
+   "labour": {
+    "Agriculture": 3205,
+    "Mining": 320,
+    "Woodcraft": 320,
+    "Fishing": 80,
+    "Crafting/Industry": 1602,
+    "Trade/Commerce": 160,
+    "Medicine": 80,
+    "Builders": 80,
+    "Teaching": 40,
+    "Culture": 40,
+    "Shock Infantry": 160,
+    "Pike Infantry": 80,
+    "Skirmishers": 80
+   }
+  },
+  "yukan|burghers|r22": {
+   "population": 1803,
+   "wealth": 5409,
+   "labour": {
+    "Crafting/Industry": 541,
+    "Trade/Commerce": 541,
+    "Builders": 90,
+    "Bureaucrats": 144,
+    "Culture": 72,
+    "Teaching": 72,
+    "Medicine": 54,
+    "Diplomacy": 54
+   }
+  },
+  "yukan|nobility|r23": {
+   "population": 447,
+   "wealth": 2682,
+   "labour": {
+    "Bureaucrats": 112,
+    "Cavalry": 67,
+    "Diplomacy": 22,
+    "Espionage": 18,
+    "Culture": 22,
+    "Teaching": 22
+   }
+  },
+  "yukan|peasants|r23": {
+   "population": 17863,
+   "wealth": 8932,
+   "labour": {
+    "Agriculture": 7145,
+    "Mining": 715,
+    "Woodcraft": 715,
+    "Fishing": 179,
+    "Crafting/Industry": 3573,
+    "Trade/Commerce": 357,
+    "Medicine": 179,
+    "Builders": 179,
+    "Teaching": 89,
+    "Culture": 89,
+    "Shock Infantry": 357,
+    "Pike Infantry": 179,
+    "Skirmishers": 179
+   }
+  },
+  "yukan|burghers|r23": {
+   "population": 4019,
+   "wealth": 12057,
+   "labour": {
+    "Crafting/Industry": 1206,
+    "Trade/Commerce": 1206,
+    "Builders": 201,
+    "Bureaucrats": 322,
+    "Culture": 161,
+    "Teaching": 161,
+    "Medicine": 121,
+    "Diplomacy": 121
+   }
+  }
+ },
+ "governments": {
+  "family": {
+   "ledger": 325,
+   "commitBureaucrats": 1
+  },
+  "alatyr": {
+   "ledger": 1036,
+   "commitBureaucrats": 1
+  },
+  "yuku": {
+   "ledger": 1511,
+   "commitBureaucrats": 1
+  },
+  "venz": {
+   "ledger": 3307,
+   "commitBureaucrats": 1
+  },
+  "retlaytiland": {
+   "ledger": 1124,
+   "commitBureaucrats": 1
+  }
+ }
+}

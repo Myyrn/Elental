@@ -1,0 +1,7 @@
+{
+ "schemaVersion": 1,
+ "id": "alpha",
+ "name": "Alpha — five Countries",
+ "description": "Generated alpha world (seed 20261131); worldgen__spec.md stages 1-14, placeholder numbers (attempt 4: earlier seeds failed the constraints)",
+ "seed": 20261131
+}
