@@ -1,10 +1,11 @@
-// administration/module.js — Control dial -> involuntary compliance; Observation; the Question slate and the assembly queue (step 6); debate extensions; resolution of a debate by decision.
+// administration/module.js — Control dial -> involuntary compliance; Observation; the Question slate and the assembly queue (step 6); debate extensions; resolution of a debate by decision; Emergency Powers (emergency.js).
 import { resolveAllocation, grantFor } from '../../kernel/allocation.js'
 import { parseCellKey } from '../../kernel/ids.js'
 import { covers } from '../../kernel/scope.js'
 import { step6, questionPriority, addressed, extensionShare, questionScope, countryOf } from './step.js'
 import { openDebates, agendaOf, parseAssembly, regionOf } from './queue.js'
 import { decideDebates, onAct as concede } from './decision.js'
+import { emergencyFactors, applyEmergencyCosts, emergencyReadout } from './emergency.js'
 export function scopeCtx(ctx, country) {
   const keys = Object.keys(ctx.state.polity.cells).filter(k => ctx.derive.worldmap.regionOwner(parseCellKey(k).region) === country)
   return { country, cellKeys: () => keys, cellCountry: k => ctx.derive.worldmap.regionOwner(parseCellKey(k).region), T: ctx.T }
@@ -24,14 +25,16 @@ export function slateReadout(ctx, country) {
   const asms = [...new Set([...questions.map(q => (q.scope === 'region' ? `region:${regionOf(q)}` : `empire:${country}`)), ...Object.values(D).map(d => d.assembly).filter(a => a && a.endsWith(`:${country}`))])].sort()
   return { attention: g.attention ?? [], standing: g.standing ?? [], questions, unaddressed: questions.filter(q => q.status === 'unaddressed').map(q => q.key), waiting: questions.filter(q => q.status === 'waiting').map(q => q.key),
     assemblies: asms.map(asm => { const a = agendaOf(ctx, parseAssembly(asm)); return { assembly: asm, cap: a.cap, slots: a.slots, open: Object.values(D).filter(d => d.assembly === asm && !d.expired && !d.decided).length } }) } }
-export const administrationModule = { id: 'administration', steps: { 6: ctx => { step6(ctx); decideDebates(ctx); openDebates(ctx) } },      // slate, then the votes of open debates (a decided debate frees its slot), then the queue
+export const administrationModule = { id: 'administration', steps: { 6: ctx => { applyEmergencyCosts(ctx); step6(ctx); decideDebates(ctx); openDebates(ctx) } },      // Emergency Powers' legitimacy cost, then the slate, then the votes of open debates (a decided debate frees its slot), then the queue
   onAct: (ctx, a, t) => concede(ctx, a, t),                                                                                          // engine hook before an action applies: a Right granted during a debate is a concession
   derive: {
-  controlSupply: (ctx, country) => Math.max(0, (gov(ctx, country).controlSupply ?? ctx.derive.economics.produceCCO(country).control) + (gov(ctx, country).controlBonus ?? 0) - (ctx.derive.war?.martialCost?.(country) ?? 0)) * (1 - extensionShare(ctx, country)),   // minus the martial-law Control cost of held cells; controlBonus: coercion gains (Demotion Duty); the share held by debate extensions is taken off
+  controlSupply: (ctx, country) => Math.max(0, (gov(ctx, country).controlSupply ?? ctx.derive.economics.produceCCO(country).control) + (gov(ctx, country).controlBonus ?? 0) - (ctx.derive.war?.martialCost?.(country) ?? 0)) * (1 - extensionShare(ctx, country)) * emergencyFactors(ctx, country).control,   // minus the martial-law Control cost of held cells; controlBonus: coercion gains (Demotion Duty); the share held by debate extensions is taken off; Emergency Powers boost it
   controlResult: (ctx, country) => resolveAllocation(gov(ctx, country).controlDial ?? { entries: [] }, ctx.derive.administration.controlSupply(country), scopeCtx(ctx, country)),
   controlGrant: (ctx, key) => { const c = ctx.derive.worldmap.regionOwner(parseCellKey(key).region)
     return grantFor(ctx.derive.administration.controlResult(c), key) },
-  coordinationSupply: (ctx, country) => Math.max(0, gov(ctx, country).coordinationSupply ?? ctx.derive.economics.produceCCO(country).coordination) * (1 - extensionShare(ctx, country)),   // the slate's budget; the share held by debate extensions is taken off; Emergency Powers' cost will be subtracted here
+  coordinationSupply: (ctx, country) => Math.max(0, gov(ctx, country).coordinationSupply ?? ctx.derive.economics.produceCCO(country).coordination) * (1 - extensionShare(ctx, country)) * emergencyFactors(ctx, country).coordination,   // the slate's budget; the share held by debate extensions is taken off; Emergency Powers cost Coordination
+  observationSupply: (ctx, country) => Math.max(0, gov(ctx, country).observationSupply ?? ctx.derive.economics.produceCCO(country).observation) * emergencyFactors(ctx, country).observation,   // produced Observation, less what Emergency Powers cost (the Observation dial is not built yet)
   extensionShare: (ctx, country) => extensionShare(ctx, country),
+  emergency: emergencyReadout,
   slate: slateReadout,
 } }

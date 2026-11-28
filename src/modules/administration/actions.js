@@ -1,10 +1,11 @@
-// administration/actions.js — `extendDebates` (commitment), `liftExtendDebates` (event), `persuade` (event) and `proposeAnswer` (event). Kb: administration__kb.md, Assembly Queue (Extending a debate, 2026-11-20; Resolution by decision, 2026-11-24/25); internal_politics__kb.md, Compliance and Question handling (2026-11-22, confirmed 2026-11-24).
+// administration/actions.js — `extendDebates` (commitment), `liftExtendDebates` (event), `persuade` (event) and `proposeAnswer` (event); Emergency Powers (emergency.js) is registered from here. Kb: administration__kb.md, Assembly Queue (Extending a debate, 2026-11-20; Resolution by decision, 2026-11-24/25); internal_politics__kb.md, Compliance and Question handling (2026-11-22, confirmed 2026-11-24).
 // The extension's cost is a SHARE taken off the produced Control and Coordination (`derive.administration.{controlSupply, coordinationSupply}` multiply by 1 − extensionShare), not a claim, so `costs()` is [].
 import { parseCellKey } from '../../kernel/ids.js'
 import { addOpinionMod } from '../polity/cellstate.js'
 import { opinionModDecay } from '../polity/transfer.js'
 import { extensions, isListed, addressed, factionOf, countryOf } from './step.js'
 import { NOT_ANSWERS } from './decision.js'
+import { registerEmergencyActions } from './emergency.js'
 const no = m => ({ ok: false, reasons: [m] })
 const liveQuestion = (ctx, key) => ctx.derive.polity.questions().find(x => x.key === key)
 /** What Question-time Persuasion costs the Ledger: persuade.costK × amount × the population of the faction that raised the Question / persuade.popUnit. */
@@ -62,4 +63,5 @@ export function registerAdministrationActions(reg) {
       return { ok: true } },
     apply: (ctx, a) => { const d = ctx.state.polity.debate?.[a.params.questionKey]; if (d) d.proposal = { act: { type: a.params.act.type, params: structuredClone(a.params.act.params ?? {}) }, turn: ctx.state.meta.turn } },
     affectedCells: () => [] })
+  registerEmergencyActions(reg)
 }
