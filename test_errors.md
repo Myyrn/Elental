@@ -55,3 +55,60 @@
 [32m✔ the entitlement size measure is the act's impact: loss = cost, gain = relief; a Right as a concession = concession.rightK × the mean gain over the faction, loss not subtracted [90m(0.694134ms)[39m[39m
 [32m✔ a Right granted during a debate counts as a concession (module hook before the act applies); Persuasion and acts outside a debate do not; a comparable concession leaves no expiry modifier [90m(1.115073ms)[39m[39m
 [32m✔ the proposeAnswer form builds an order; the Action type is registered; both new tuning keys exist [90m(0.408291ms)[39m[39m
+[32m✔ state shape: no stored aggregate of Leverage; the four categories are readouts, scope = a Country or an alliance bloc [90m(253.142056ms)[39m[39m
+[32m✔ Reputational Leverage: decaying per-(observer, subject) stack, separate from everything else; an active Alliance adds a standing bonus as a readout [90m(26.919604ms)[39m[39m
+[32m✔ proposals: an AI recipient decides at once; a player recipient answers; Dependency burdens are refused; identical pending proposals are rejected [90m(3429.128878ms)[39m[39m
+[32m✔ ratification consults the treaty Veto holders like any gated act: a cell holding Veto.treaty can refuse what the Government accepts [90m(1293.332953ms)[39m[39m
+[32m✔ CBs: state-based while the fact holds (occupation, no timer); structural derived (claims, nationalism, militaristic); event-based decay and persistence scales with tier [90m(39.860706ms)[39m[39m
+[32m✔ Sanctions: ad hoc ones give the target a Grievance CB, great-power-backed ones do not; stripsCB removes external recognition of the target's CBs [90m(1867.663257ms)[39m[39m
+[32m✔ overreach is judged against the goals claimed and applied PER OBSERVER, scaled by closeness to the victim — never global [90m(1290.042847ms)[39m[39m
+[32m✔ war chain = treaty-graph propagation: Guarantee and Defensive defend, StandingOffensive/Coalition follow the attacker, Defensive needs a recognised cause, treaties forbid wars between partners [90m(3084.604117ms)[39m[39m
+[32m✔ denouncing a treaty is a broken promise: reputation loss with the other party, an event-based CB held by the wronged party; lifting a Sanction is no breach [90m(1777.428889ms)[39m[39m
+[32m✔ axis hooks: MilitaryCap bounds fielding, ResourceExportBan/TradeAccess zero the edge, DomainVeto is a foreign Veto that cannot be forced, ForeignPolicy needs the grantee's consent [90m(4386.675999ms)[39m[39m
+[32m✔ recognition route: rebels take it (independence goal / refused), a foreign Government recognises, backing secession is CB-generating against the parent, a Guarantee pulls the guarantor into the war [90m(15644.303491ms)[39m[39m
+[32m✔ recognition is only open to rebels who took the route (a concession-seeking bloc is not recognisable until refused); AI kin-states recognise and guarantee on their own [90m(6690.698657ms)[39m[39m
+[32m✔ FacilitationGrant: a real zero-sum transfer of a good from the grantor's warehouse to a bloc's held province [90m(1331.761057ms)[39m[39m
+[32m✔ demo run: diplomacy orders mid-run keep the world consistent and deterministic [90m(24335.905525ms)[39m[39m
+[32m✔ turn runs end-to-end; deterministic and pure [90m(18.495097ms)[39m[39m
+[32m✔ production: extraction scales with labour (diminishing) and Wasteland yields nothing [90m(18.985452ms)[39m[39m
+[32m✔ cascade: well supplied cells are fully satisfied; goods are conserved (no creation by buying) [90m(2.633984ms)[39m[39m
+[32m✔ cascade is tier-first under a cash limit: subsistence is bought before comfort [90m(1.977342ms)[39m[39m
+[32m✔ taxation: delivered = claimed x involuntary compliance; Wealth never negative [90m(3.806464ms)[39m[39m
+[32m✔ Ledger: spending dial vs start-of-turn balance; never negative; unmet upkeep fraction [90m(2.15567ms)[39m[39m
+[32m✔ requisition: delivered scaled by involuntary compliance, goods land in Government inventory [90m(3.196633ms)[39m[39m
+[32m✔ polity: shortage accumulates existential grievance fast, then Question + momentum + rung; recovery decays slowly [90m(13.068796ms)[39m[39m
+[32m✔ polity: Question exists iff grievance > compliance (independent of slate) [90m(1.66034ms)[39m[39m
+[32m✔ credit: shortfall cells borrow from cash-rich cells via explicit obligation records (no anonymous debts) [90m(3.506917ms)[39m[39m
+[32m✔ produceCCO: no committed units gives nothing [90m(2.548691ms)[39m[39m
+[32m✔ produceCCO is linear in committed units (kb rev 2: no division by total units) [90m(1.224539ms)[39m[39m
+[32m✔ produceCCO: poolUnmet[pool] = 0.5 halves that pool only [90m(0.353295ms)[39m[39m
+[32m✔ Allocation Dial rows carry the entry pool tag [90m(0.519178ms)[39m[39m
+[32m✔ poolUnmetFrom: only mandatory tagged rows, grants over floors per pool, met pools absent [90m(0.295733ms)[39m[39m
+[32m✔ ledger: poolUnmet written per pool from tagged mandatory rows; replaced every turn; degrades produceCCO next turn [90m(15.802633ms)[39m[39m
+[32m✔ ledger: no tagged rows leaves poolUnmet empty [90m(3.885971ms)[39m[39m
+[32m✔ zones: an unrestricted border does not split a zone (zones are not bounded by Country borders) [90m(10.159818ms)[39m[39m
+[32m✔ zones: a single-owner world is unchanged [90m(0.623131ms)[39m[39m
+[32m✔ zones: an embargo or a ban on every good closes the border and splits the zone [90m(1.316319ms)[39m[39m
+[32m✔ zones: partial restriction scales the pull but does not split above the floor [90m(0.750761ms)[39m[39m
+[32m✔ zones: below zone.openFloor (0.1) a border counts as closed; above it, open [90m(1.591838ms)[39m[39m
+[32m✔ zones: unowned land or water never pulls across an owner boundary [90m(0.613567ms)[39m[39m
+[32m✔ zoneEdges: a split gives one edge between the two hubs; a merged zone has none [90m(0.962386ms)[39m[39m
+[32m✔ borderOpenness: 1 unrestricted / same owner / unowned; 0 under embargo [90m(1.34807ms)[39m[39m
+[32m✔ ownerTradeFactor agrees with treaties.tradeFactor for every good, in both directions [90m(3.151237ms)[39m[39m
+[32m✔ the demo package validates without errors; the numbers-pass worklist lists placeholders [90m(44.638501ms)[39m[39m
+[32m✔ patch engine: apply then inverse restores the documents exactly (objects and arrays) [90m(4.639703ms)[39m[39m
+[32m✔ store: terrain painting clamps forestation, marks provinces manual, undo/redo, and a brush stroke (mergeKey) is ONE undo step [90m(203.672189ms)[39m[39m
+[32m✔ validators catch broken data with a jump-to path [90m(362.816723ms)[39m[39m
+[32m✔ setSurface to sea turns the province into an unowned, empty Sea province (every hex stays a province): presence, warehouse and river/pass edges go; the cell sums then need reseeding [90m(213.441641ms)[39m[39m
+[32m✔ setSurface: sea <-> lake only changes waterBody; back to land makes a fresh Claimed/Frontier province [90m(142.982518ms)[39m[39m
+[32m✔ generators: seedCells satisfies the sum constraints; derivedWaterSource follows the precedence (river first); normalisePresence fixes sums [90m(189.099174ms)[39m[39m
+[32m✔ editor -> game round trip: a blank scenario from the template is valid, can be edited, saved, bundled, loaded and played headless [90m(1077.089753ms)[39m[39m
+[32m✔ declare: a Government order, magnitude in (0, max], known needs; declaring again replaces; lifting removes [90m(2.781544ms)[39m[39m
+[32m✔ Control up, Coordination and Observation down: the supplies are multiplied by (1 + m), (1 - m coordK) and (1 - m obsK) [90m(0.543144ms)[39m[39m
+[32m✔ the cost of a turn is magnitude x (1 - acceptance) as a Fairness modifier on every cell; in a live crisis the same powers cost less than in calm [90m(2.351227ms)[39m[39m
+[32m✔ no duration term: the same circumstances cost the same on turn 0 and on turn 5 (the only time dependence is the decay of modifiers already applied) [90m(0.809848ms)[39m[39m
+[32m✔ step 6 charges the Country's cells before the slate; the readout shows the multipliers, the mean acceptance and the cost per turn; a Country without the powers pays nothing [90m(12.39195ms)[39m[39m
+[32m✔ resolveTurn is pure and deterministic; steps run in order; RNG only advances state [90m(5.370375ms)[39m[39m
+[32m✔ gating: refusal blocks; forceThroughControl executes and registers entitlement loss [90m(0.772787ms)[39m[39m
+[32m✔ scheduler: war declaration resolves at step 7 now and hostilities at step 4 next turn [90m(0.444126ms)[39m[39m
+[32m✔ registry rejects threshold-bound types without targetScale [90m(0.25188ms)[39m[39m
