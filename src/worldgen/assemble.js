@@ -14,7 +14,8 @@ const AXES = ['ruthlessness_restraint', 'conservatism_reformism', 'extraction_in
 const pref = v => Object.fromEntries(AXES.map((a, i) => [a, v[i]]))
 
 /** The five Countries. `at` = target position on the grid (fractions of w, h: "north", "centre"...), `weight` = size pull (Venz is the mega-country), `hint` = terrain preferred for the capital,
- *  `grant` / `deny` = Rights (to / from Estates), `corvee` = per Estate duty, `labels` = the relabelled Estates (two of the four per Country, nations__kb.md). */
+ *  `grant` / `deny` = Rights (to / from Estates), `corvee` = per Estate duty, `labels` = the relabelled Estates (two of the four per Country, nations__kb.md),
+ *  `shares` = the Estate split of the titular Nation where it is not the global one (Yuku, designer 2026-11-28: Overlords 2%, Slaves 80%, Free people 18% = the nobility, peasants and burghers Estates; no clergy). */
 export const COUNTRIES = [
   { id: 'family', name: 'Family', color: '#1e5b2e', at: [0.5, 0.1], weight: 1, hint: ['Arctic', 'Hill', 'Jungle'], nation: { id: 'family', name: 'Family', temperament: 0.4, affinity: { 'Shock Infantry': 1.1, Woodcraft: 1.2 } }, pref: pref([0.2, 0.8, 0.5, 0, 0.3]),
     labels: { nobility: 'Nobility', peasants: 'Peasantry (serfs)' }, grant: { Council: ['nobility'], 'Veto.taxLaw': ['nobility'], 'Veto.market': ['nobility'], 'Veto.war': ['nobility'], LegalImmunity: ['nobility'] },
@@ -22,12 +23,12 @@ export const COUNTRIES = [
   { id: 'alatyr', name: 'Alatyr', color: '#f4f1ea', at: [0.5, 0.9], weight: 1, hint: [], nation: { id: 'gospels', name: 'Gospels', temperament: 0.5, affinity: { Culture: 1.2, Teaching: 1.2 } }, pref: pref([-0.2, 0.5, 0, 0.2, 0.9]),
     labels: { clergy: 'Clergy', peasants: 'Peasantry' }, grant: { Council: ['clergy'], 'Veto.taxLaw': ['clergy'], LegalImmunity: ['clergy'] }, deny: { MarriageAutonomy: ['peasants'] }, corvee: { peasants: 0.15 }, tax: 0.06 },
   { id: 'yuku', name: 'Yuku', color: '#b5651d', at: [0.9, 0.5], weight: 1, hint: ['Desert', 'Jungle', 'Steppe'], nation: { id: 'yukan', name: 'Yukan', temperament: 0.8, affinity: { Cavalry: 1.3 } }, pref: pref([1, 0.2, 1, -0.5, 0.5]),
-    labels: { nobility: 'Overlords', peasants: 'Slaves' }, grant: { 'Veto.war': ['nobility'], 'Veto.market': ['nobility'], LegalImmunity: ['nobility'] },
+    labels: { nobility: 'Overlords', peasants: 'Slaves', burghers: 'Free people' }, shares: { nobility: 0.02, peasants: 0.8, burghers: 0.18 }, grant: { 'Veto.war': ['nobility'], 'Veto.market': ['nobility'], LegalImmunity: ['nobility'] },
     deny: { MovementAutonomy: ['peasants'], MarriageAutonomy: ['peasants'], Petition: ['peasants'], Lending: ['peasants'] }, corvee: { peasants: 0.6 }, tax: 0.08 },
   { id: 'venz', name: 'Venz', color: '#c0392b', at: [0.5, 0.5], weight: 2.5, hint: [], nation: { id: 'venzs', name: 'Venzs', temperament: 0.5, affinity: { Bureaucrats: 1.1 } }, pref: pref([0.2, 0.4, 0.5, -0.2, 0.5]),
     labels: { nobility: 'Nobility', peasants: 'Peasantry (serfs)' }, grant: { Council: ['nobility'], 'Veto.taxLaw': ['nobility'], 'Veto.market': ['nobility'] }, deny: { MovementAutonomy: ['peasants'] }, corvee: { peasants: 0.2 }, tax: 0.05 },
   { id: 'retlaytiland', name: 'Retlaytiland', color: '#1abc9c', at: [0.08, 0.5], weight: 1, hint: ['Wetland', 'Grassland', 'Jungle'], coastal: true,
-    nation: { id: 'retlay', name: 'Retlays', temperament: 0.6, affinity: { 'Trade/Commerce': 1.2, Fishing: 1.2 } }, pref: pref([-0.5, 0, -0.2, -0.2, 0.15]),     // the kb names no Nation for Retlaytiland: 'Retlays' is a placeholder
+    nation: { id: 'retlaytilanian', name: 'Retlaytilanian', temperament: 0.6, affinity: { 'Trade/Commerce': 1.2, Fishing: 1.2 } }, pref: pref([-0.5, 0, -0.2, -0.2, 0.15]),     // designer 2026-11-28
     labels: { burghers: 'Burghers', peasants: 'Peasantry (free)' }, grant: { Council: ['burghers'], 'Veto.taxLaw': ['burghers'], 'Veto.market': ['burghers'] }, deny: {}, corvee: {}, tax: 0.04 },
 ]
 
@@ -43,7 +44,7 @@ const ESTATES = {      // four Estates everywhere (alpha scope); population shar
 }
 
 export const ALPHA = {
-  countries: COUNTRIES, playerCountry: 'venz',                                    // the player Country is a placeholder choice
+  countries: COUNTRIES, playerCountry: 'venz',                                    // the player Country: Venz (designer 2026-11-28)
   rivers: { count: 8, minLen: 3 }, passes: { extraPerRange: 1, minRange: 4 }, lanes: { degree: 2, maxDist: 6 }, fortress: { pass: 0.6, river: 0.15 },
   terrainCost: { Grassland: 1, Steppe: 1, Hill: 1.5, Taiga: 1.5, Wetland: 1.8, Jungle: 2, Desert: 2, Arctic: 2.5, Mountain: 3 }, riverFriction: 1.3, overseas: { base: 8, perHex: 2.5 },
   capital: { minSpacing: 4, minArable: 0.3 }, radii: { settled: 4, frontierMult: 2.2 },                       // path-cost radii, scaled by sqrt(Country weight)
@@ -161,6 +162,10 @@ export function assembleAlpha(seed = ALPHA_SEED, over = {}) {
   const docs = { manifest: { schemaVersion: 1, id: 'alpha', name: 'Alpha — five Countries', description: `Generated alpha world (seed ${seed}); worldgen__spec.md stages 1-14, placeholder numbers`, seed },
     world, nations: { nations, presence }, countries: { countries }, polity, relations: { claims: [], treaties: [], confederations: [] }, scenario: { startTurn: 0, playerCountry: A.playerCountry, options: { fogOfWar: false } } }
   docs.polity.cells = seedCells(docs, { noise: A.cellNoise, seed })[0].value                                      // stage 14: the same generator the Editor uses (sums hold by construction)
+  for (const c of C) if (c.shares) { const n = c.nation.id, pops = {}                                           // a Nation with its own Estate split: its cells are rebuilt from the Region totals the generator produced
+    for (const [k, cell] of Object.entries(docs.polity.cells)) { const [kn, , r] = k.split('|'); if (kn === n) { pops[r] = (pops[r] ?? 0) + cell.population; delete docs.polity.cells[k] } }
+    for (const [r, pop] of Object.entries(pops)) for (const [eid, sh] of Object.entries(c.shares)) { const e = docs.polity.estates[eid], Pp = Math.round(pop * sh); if (Pp < 1) continue
+      docs.polity.cells[`${n}|${eid}|${r}`] = { population: Pp, wealth: Math.round(Pp * (e.wealthPerCap ?? 0)), labour: Object.fromEntries(Object.entries(e.labourShare ?? {}).map(([k, v]) => [k, Math.round(Pp * v)])) } } }
 
   // ---- stage 15 (the part that exists): report and constraints
   const owned = land.filter(id => P[id].owner), perCountry = Object.fromEntries(C.map((c, ci) => { const mine = land.filter(id => P[id].owner === c.id)
