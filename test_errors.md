@@ -112,3 +112,168 @@
 [32m✔ gating: refusal blocks; forceThroughControl executes and registers entitlement loss [90m(0.772787ms)[39m[39m
 [32m✔ scheduler: war declaration resolves at step 7 now and hostilities at step 4 next turn [90m(0.444126ms)[39m[39m
 [32m✔ registry rejects threshold-bound types without targetScale [90m(0.25188ms)[39m[39m
+[32m✔ the demo now carries Espionage labour, and the free pool is the labour not yet committed to operations or counter-intelligence [90m(50.535612ms)[39m[39m
+[32m✔ threshold: binary, no refund, no benefit beyond it; scaled by the TARGET Region's population and never by the opponent's size [90m(258.594574ms)[39m[39m
+[32m✔ overt propaganda exports the sender's Portrait into the target Region's cells, is open (no CB, sender known); covert pushes any point [90m(104.96285ms)[39m[39m
+[32m✔ covert influence writes Opinion (target-agnostic) and injects Grievance into that Region only [90m(29.347127ms)[39m[39m
+[32m✔ detection = Observation + counter-intelligence (additive); act detected at the concealment threshold, sender revealed only at the higher one [90m(19.810459ms)[39m[39m
+[32m✔ revealing the sender gives the victim a CB (Rights for influence, Grievance for propaganda) and costs the sender Reputational Leverage; a merely detected act names nobody [90m(95.099691ms)[39m[39m
+[32m✔ false flag: the blame lands on the apparent sender until detection reaches the false-flag threshold; seeing through it exposes the TRUE sender (Reputation + CB) [90m(18.405093ms)[39m[39m
+[32m✔ actions: zero-sum Espionage labour, own-Region counter-intelligence, validation, lift; ops run each turn through the engine; Observation dial reallocates detection [90m(7120.915401ms)[39m[39m
+[32m✔ whole run with standing operations is deterministic and keeps State sane [90m(17835.424203ms)[39m[39m
+[32m✔ the scope of a Question is the scope of its faction: one Region, several Regions, or cells from more than half of the Country's Regions [90m(3.863747ms)[39m[39m
+[32m✔ the length and the assembly of a debate follow that scope: Region 1 turn in its Region's assembly; several Regions 3 and country-wide 5 turns in the Country's assembly [90m(13.087493ms)[39m[39m
+[32m✔ handling is derived: debated (a petitioning cell, discussed), consulted (no Petition, discussed), ignored (not discussed) [90m(1.993397ms)[39m[39m
+[32m✔ petition: a Question of a petitioning cell that nobody discusses takes a large, slowly decaying Fairness modifier on that cell ONCE after the grace; a cell without Petition has no clock [90m(1.250187ms)[39m[39m
+[32m✔ an expired debate leaves the minor modifier, and a MODERATE one (petition.expiryMult) on a petitioning cell; a concession of comparable size leaves none [90m(1.650726ms)[39m[39m
+[32m✔ persuade: needs a Question that is being discussed, a positive amount and a Ledger that can pay; the Ledger pays, the faction gets a decaying Opinion modifier, the debate records the concession [90m(0.837537ms)[39m[39m
+[32m✔ the persuade form builds an order and is a registered Action type [90m(0.262399ms)[39m[39m
+[32m✔ no Retinue Right -> no armed rung, however angry; with the Right the cell raises a bloc, a war side that is not a Country [90m(1732.07758ms)[39m[39m
+[32m✔ rebel units fight on the same machinery: they are supplied from held territory and the Government can besiege/retake it [90m(29104.067302ms)[39m[39m
+[32m✔ suppression: rebels destroyed -> war ends, held provinces released, retinue labour released, martial law on the member cells costs Control and expires [90m(49065.268859ms)[39m[39m
+[32m✔ concession: the Government offers Rights/Duties terms at the Peace Conference; accepted -> entries applied, armies disbanded, war ended; an empty offer to independence-seekers is refused [90m(2423.941262ms)[39m[39m
+[32m✔ concession by grievance addressed: if every member cell calms (rung 0) for civil.calm.turns the conflict ends without terms [90m(2137.707737ms)[39m[39m
+[32m✔ secession: holding all home provinces free of Government armies for civil.secede.turns forms a new Country (Formation); armies and provinces pass to it; the world keeps running [90m(6781.901023ms)[39m[39m
+[32m✔ peace terms that grant secession form the Country too (Formation is a peace-conference outcome) [90m(1607.844725ms)[39m[39m
+[32m✔ an AI Government fights the bloc with the same Action API; whole run deterministic, no negative stocks [90m(30527.780378ms)[39m[39m
+[32m✔ scope coverage and specificity (Region broader than Estate/Nation) [90m(1.859635ms)[39m[39m
+[32m✔ Rights resolve by most specific scope; Estate vs Nation tie -> latest declared; silence undefined [90m(0.35141ms)[39m[39m
+[32m✔ Control stacks additively [90m(0.203207ms)[39m[39m
+[32m✔ ModifierStack decays, has no spend [90m(0.301288ms)[39m[39m
+[32m✔ Allocation Dial: floors by priority, shortfall truncates lowest, surplus by ratio, cap overflow redistributes [90m(0.715266ms)[39m[39m
+[32m✔ Spending dial: reserve floor protects balance from discretionary; mandatory may dip; sink keeps [90m(0.27251ms)[39m[39m
+[32m✔ Threshold binary, no refund; types must declare targetScale [90m(0.344692ms)[39m[39m
+[32m✔ ClaimLedger is zero-sum and all-or-nothing [90m(0.291559ms)[39m[39m
+[32m✔ Rng deterministic and resumable [90m(0.385455ms)[39m[39m
+[32m✔ schema: validates types/enums/refs, fills defaults, lists placeholders [90m(0.936697ms)[39m[39m
+[32m✔ schema: 'any' type accepts anything [90m(0.184278ms)[39m[39m
+[32m✔ Mobility: needs the Right AND a Government gap; moves pro-rata stocks; population conserved; reactions target the Government [90m(4.402352ms)[39m[39m
+[32m✔ Mobility: a too-small prestige gap blocks; revoking the Right stops flow but never reverts movers [90m(0.899748ms)[39m[39m
+[32m✔ Demotion: only on negative net position and with compliance; closest prestige below; debt follows; Control gain; heavy opinion hit [90m(2.384641ms)[39m[39m
+[32m✔ Rights/Duties reform action: sets scoped entries, most specific wins, null removes; unknown ids rejected, not thrown [90m(21.47385ms)[39m[39m
+[32m✔ pipeline: reform + gap orders drive Mobility end to end; population conserved; deterministic [90m(29.760719ms)[39m[39m
+[32m✔ Convergence: trigger is checklist distance 0 (a Council seat blocks it); declared route merges at step 8 and conserves everything [90m(10.05918ms)[39m[39m
+[32m✔ Convergence: estate-forced route (top rung, defiance) runs the same merge; a later reform reverses it by pro-rata split [90m(6.079999ms)[39m[39m
+[32m✔ propaganda (fast): bounded, never overshoots the ideal, reversible past the baseline sign, competing pushes add [90m(3.755035ms)[39m[39m
+[32m✔ propaganda commitment: zero-sum with ordinary Teaching/Culture use; Government draws on its amalgam; Teaching moves the baseline; lift ends it [90m(12.429167ms)[39m[39m
+[32m✔ counterPropaganda: a pushed cell with free Culture labour pulls itself back toward its baseline [90m(1.150982ms)[39m[39m
+[32m✔ Teaching: moves labour toward the Profile, conserves headcount, never past target, committed labour untouched, extinct pools unreachable [90m(27.717695ms)[39m[39m
+[32m✔ Teaching: Nation affinity biases the split; directed Teaching removes retraining capacity [90m(0.488761ms)[39m[39m
+[32m✔ demo scenario, 25 turns with Mobility + Demotion + propaganda ordered: invariants hold and runs are deterministic [90m(47630.479671ms)[39m[39m
+[32m✔ readPolityQueue: requisition hit = req.opinionHit x burden (share of the cell's output taken); drained [90m(2.492228ms)[39m[39m
+[32m✔ readPolityQueue: a requisition that took nothing is no hit [90m(0.366786ms)[39m[39m
+[32m✔ readPolityQueue: a credit default hits the creditor (Opinion and Fairness grievance) by its loss share; drained [90m(0.413663ms)[39m[39m
+[32m✔ readPolityQueue: empty or missing queues are fine [90m(0.321917ms)[39m[39m
+[32m✔ turn: a delivered requisition lands an Opinion hit on every requisitioned cell; a bigger take hits harder [90m(19.999024ms)[39m[39m
+[32m✔ turn: without Control nothing is delivered, so there is no requisition hit [90m(7.152954ms)[39m[39m
+[32m✔ turn: an obligation past the arrears limit defaults and hits the creditor [90m(6.239604ms)[39m[39m
+[32m✔ the constant is 0.01 (authored) and f is the shortage of subsistence, else the abundance of comfort [90m(35.479ms)[39m[39m
+[32m✔ abundance: +1% x comfort satisfaction; the province stock and Nation presence grow by exactly the cell's change [90m(24.333011ms)[39m[39m
+[32m✔ shortage: population falls by 1% x the subsistence shortfall, drawn from the Nation's presence [90m(30.549384ms)[39m[39m
+[32m✔ growth is bounded by max_population_density; Wasteland takes nothing; decrease is never bounded [90m(55.292512ms)[39m[39m
+[32m✔ committed labour (armies, retinues) neither breeds nor starves; free labour scales with the population [90m(43.734404ms)[39m[39m
+[32m✔ 40 turns of the demo: density ceilings, presence <= population, and the Nation x Region population sums all keep holding [90m(31856.961702ms)[39m[39m
+[32m✔ pop.growth = 0 switches it off exactly [90m(2458.803234ms)[39m[39m
+[32m✔ migration keeps the total: growth off, migration on, 20 turns of the demo [90m(13855.648695ms)[39m[39m
+[32m✔ actionRecord: public Government acts of this Country, signed by their loads; covert, cell, other-Country and unknown acts are ignored [90m(2.146ms)[39m[39m
+[32m✔ actionRecord: the realized direction on the entry (loads) wins over the type's static load; empty loads are silent [90m(0.377506ms)[39m[39m
+[32m✔ actionRecord fades with age [90m(0.35497ms)[39m[39m
+[32m✔ observedPortrait: scaled by awareness, squashed into (-1,+1) [90m(0.673177ms)[39m[39m
+[32m✔ alignment: an aligned cell gains (scaled by opinion.alignGain), an opposed one loses, a silent record changes nothing [90m(0.939116ms)[39m[39m
+[32m✔ opinionGov and compliance carry opinion.align x alignment: serving the cell's ideal raises them, opposing it lowers them [90m(0.94473ms)[39m[39m
+[32m✔ the structural requisition hit is this channel, and direction matters: raising the take hurts an Investment-leaning cell, lifting it pleases it [90m(1.430273ms)[39m[39m
+[32m✔ axisShift: a tax rise is Extraction, a cut is Investment, no change is silent [90m(1.664804ms)[39m[39m
+[32m✔ axisShift: a bigger requisition is Extraction, a smaller or lifted one is Investment [90m(0.569186ms)[39m[39m
+[32m✔ engine: the Decision Log entry carries the action id and the realized direction, taken before the law changed [90m(15.72353ms)[39m[39m
+[32m✔ portrait: missing baseline reads as the amalgam, a stored baseline wins [90m(0.767964ms)[39m[39m
+[32m✔ reinforcePortrait pushes onto the stack, the readout clamps to +-1, ticking decays the stack [90m(0.578878ms)[39m[39m
+[32m✔ a Government act reinforces its own Portrait toward the pole it acts on: a tax rise toward Extraction, a cut toward Investment (covert acts count too) [90m(7.722107ms)[39m[39m
+[32m✔ cap 1: one listed Question is debated (a slot of the Government), the other WAITS and is not addressed, so its momentum keeps rising [90m(12.759774ms)[39m[39m
+[32m✔ cap 2 (from Coordination): both are debated; the cap follows the Region's Coordination and is at least 1 [90m(0.943773ms)[39m[39m
+[32m✔ agenda: a Petition holder claims a share of the slots and opens its own Questions; the Government keeps the rest; with a cap of 1 the ordering (Petition multiplier) decides [90m(1.325306ms)[39m[39m
+[32m✔ an extension keeps the slot; lifting it ends the debate (expired) and frees the slot for the waiting Question [90m(1.774481ms)[39m[39m
+[32m✔ economics.produceCCOByRegion: the Regions of a Country add up to the Country's envelope, per axis [90m(4429.40963ms)[39m[39m
+[32m✔ the slate query: plain JSON, with statuses, assemblies, extensions and colonization; a real run keeps the books [90m(3839.292849ms)[39m[39m
+[32m✔ forms: resettlement, expulsion, free colonization, capital, reorganization and the debate extensions build orders; every one is a registered Action type [90m(31.595744ms)[39m[39m
+[32m✔ free colonization: without the commitment only the frontier pull acts; with it the pull rises and each arriving settler is paid from the Government ledger to the arriving cells [90m(4.83057ms)[39m[39m
+[32m✔ free colonization lapses while the ledger is empty; arrivals in settled provinces are never paid [90m(0.670544ms)[39m[39m
+[32m✔ free colonization: validate needs a Government order with a positive incentive; lifting removes only your own commitment [90m(1.37935ms)[39m[39m
+[32m✔ momentum: an unaddressed Question rises as before [90m(1.795345ms)[39m[39m
+[32m✔ momentum: listed on the slate (attention) the rise is frozen and a debate starts; when the debate ends the rise resumes although it is still listed [90m(4.121189ms)[39m[39m
+[32m✔ momentum: a routine Question in standing administration counts as addressed; the momentum it already has still decays [90m(0.738614ms)[39m[39m
+[32m✔ slate readout: an open debate that the slate no longer lists reads as debate; a Question nobody took up is unaddressed [90m(1.597422ms)[39m[39m
+[32m✔ scope syntax: the six kinds + empire, and the impossible (Nation, Estate) pair is an error, not a guess [90m(1.755616ms)[39m[39m
+[32m✔ forms: scope-aware drafts carry the chosen Scope; every form builds with its own defaults; JSON/number parsing; gating info [90m(98.183551ms)[39m[39m
+[32m✔ queries are read-only, JSON-serialisable and consistent with State [90m(1177.729331ms)[39m[39m
+[32m✔ Laws matrix: a scoped reform shows up as an override in exactly that column [90m(1069.267314ms)[39m[39m
+[32m✔ preview: validation, gating verdicts (who would refuse), foreign DomainVeto; orders can be queued and removed [90m(154.115878ms)[39m[39m
+[32m✔ world readouts: pair sheet, mirror and treaties reflect Diplomacy State [90m(200.764413ms)[39m[39m
+[32m✔ movement graph: Mountain interior blocked unless pass; paths exist elsewhere [90m(37.686609ms)[39m[39m
+[32m✔ declareWar: executes (no Veto.war holder), schedules effects: active only after hostilitiesBegin; unknown target rejected [90m(1854.341916ms)[39m[39m
+[32m✔ fieldUnits: commits labour, consumes weapons, creates an army; invalid orders are rejected with reasons [90m(1744.599536ms)[39m[39m
+[32m✔ battle: the larger, better-supplied army wins; casualties come out of origin cells; war harm and score are logged; loser retreats or dies [90m(3799.845434ms)[39m[39m
+[32m✔ siege -> occupation -> peace: capture raises security grievance; ratified peace cedes the province and Regions re-derive with totals conserved [90m(5475.113262ms)[39m[39m
+[32m✔ peace is refused when the other side is strong and not exhausted [90m(2236.971251ms)[39m[39m
+[32m✔ war run (25 turns) is deterministic and keeps invariants [90m(30101.850106ms)[39m[39m
+[32m✔ AI Government (same Action API) raises and marches an army once war is on; run stays deterministic [90m(12385.479305ms)[39m[39m
+[32m✔ every hex is a province: 25 x 20 = 500, terrain from the ten-terrain set [90m(1.196175ms)[39m[39m
+[32m✔ deterministic per seed, different between seeds [90m(79.037536ms)[39m[39m
+[32m✔ Sea provinces: no forestation, no anchor, a waterBody kind; land provinces have none [90m(0.646464ms)[39m[39m
+[32m✔ forestation stays inside the kb ceiling of its terrain [90m(0.559042ms)[39m[39m
+[32m✔ lakes are small and enclosed; seas are the rest [90m(0.341913ms)[39m[39m
+[32m✔ water source: land next to a lake is river-adjacent (river first), else next to a sea is coastal [90m(1.287699ms)[39m[39m
+[32m✔ starting-population anchors: Grassland 10,000, Taiga and Mountain 1,000, the rest scaled, never below the floor [90m(0.541838ms)[39m[39m
+[32m✔ balance sanity (placeholder bounds): land share, several landmasses, most terrains present, no isolated land specks [90m(1.405121ms)[39m[39m
+[32m✔ odd-r neighbours are symmetric and distance matches [90m(10.454488ms)[39m[39m
+[32m✔ mountain interior edges blocked unless pass; mountain<->other open [90m(0.319378ms)[39m[39m
+[32m✔ regions: contiguous, same owner, 6-8 hexes, deterministic, stable under unrelated change [90m(16.608307ms)[39m[39m
+[32m✔ fracture split by Nations presence preserves extensive totals; merge sums [90m(0.924155ms)[39m[39m
+[32m✔ migration: people move toward the Region with better satisfaction; stocks follow pro rata, nothing is created or lost [90m(3.957894ms)[39m[39m
+[32m✔ migration: equal satisfaction means no flow; a Region never pulls from a better one [90m(1.897597ms)[39m[39m
+[32m✔ migration: a Movement autonomy Right that is false blocks it; so does a LaborMigrationBan between the two owners [90m(2.067419ms)[39m[39m
+[32m✔ migration into a Region without the Nation's cell creates it, keeping Nation and Estate [90m(0.536951ms)[39m[39m
+[32m✔ moveCohort: capped by presence and room; a Wasteland province becomes Frontier and then Settled by the people living there; water needs the capability flag [90m(0.849937ms)[39m[39m
+[32m✔ settle (cell action): proposes the frontier province of its own Country, utility needs crowding, validate respects the Settlement Right, apply queues and step 8 pays and moves [90m(1.466481ms)[39m[39m
+[32m✔ direct resettlement: planned (preview), queued, applied; stocks follow, the source cell takes an opinion hit, bad orders are rejected with reasons [90m(1.213267ms)[39m[39m
+[32m✔ Expulsion: needs a bordering province of another Country and no LaborMigrationBan; confiscates a share to the Government; the expelled cell takes the hit; kin states get a Rights CB [90m(1.019631ms)[39m[39m
+[32m✔ a resettlement through a real turn: queued by the order, applied at step 8; a Reorganization-free turn keeps the books; a stale order is dropped whole [90m(21.858522ms)[39m[39m
+[32m✔ step 8 runs migration after growth (and before queued moves); the whole pass is deterministic [90m(1.766962ms)[39m[39m
+[32m✔ split: new ids for every part, capitals recorded, the old id replaced, the input untouched [90m(2.503119ms)[39m[39m
+[32m✔ split: rejected unless the parts partition the Region, are contiguous, have a capital inside, and the Region is the actor's [90m(0.931404ms)[39m[39m
+[32m✔ merge: adjacent Regions of the actor become one new Region with the named capital; non-adjacent, foreign or capital-less merges are rejected [90m(0.535444ms)[39m[39m
+[32m✔ move: a province changes Region while both stay contiguous; the donor's stored capital cannot leave unannounced [90m(0.743237ms)[39m[39m
+[32m✔ ops chain: a Region made by one op can be used by the next; targets() follows the chain [90m(2.451348ms)[39m[39m
+[32m✔ retargetLaws: a removed Region's entries are copied to its successors (all scope kinds with a region); merges keep the later Duty and the larger Requisition [90m(0.748221ms)[39m[39m
+[32m✔ regionCapitalOf: the stored capital while valid, else the most populous province (ties by id) [90m(0.348581ms)[39m[39m
+[32m✔ a Reorganization through a real turn: queued by the order, applied at step 8; cells, laws and capitals follow; the next turn runs [90m(17.730961ms)[39m[39m
+[32m✔ a bad Reorganization is rejected with its reasons, not thrown; an order that stops being valid before step 8 is dropped whole [90m(6.20804ms)[39m[39m
+[32m✔ setRegionCapital: stored at once for a province of the actor's Region; anything else is rejected [90m(14.693752ms)[39m[39m
+[32m✔ the ruleset has ten terrains with Sea (a water terrain), water capability and traversal; Grassland carries 10x the people of Taiga [90m(2.963304ms)[39m[39m
+[32m✔ the generated terrain becomes a world document with every hex a province; water provinces are unowned Wasteland with a waterBody and a derived hex surface [90m(79.136994ms)[39m[39m
+[32m✔ the schema accepts the world document (waterBody, Sea terrain) and the validators find no water problem in it [90m(19.581189ms)[39m[39m
+[32m✔ validators: a hex without a province, a wrong surface, a Sea province without waterBody, an owned or inhabited water province, a land province with a waterBody, a ruleset without Sea [90m(30.011785ms)[39m[39m
+[32m✔ war graph: armies on foot cannot enter or cross a Sea or lake province; land steps cost 1; without the traversal data nothing changes [90m(1.113152ms)[39m[39m
+[34mℹ tests 251[39m
+[34mℹ suites 0[39m
+[34mℹ pass 250[39m
+[34mℹ fail 1[39m
+[34mℹ cancelled 0[39m
+[34mℹ skipped 0[39m
+[34mℹ todo 0[39m
+[34mℹ duration_ms 481083.408941[39m
+
+[31m✖ failing tests:[39m
+
+test at tests/alpha_world.test.js:79:1
+[31m✖ the alpha package plays: the engine starts on the 500-province world and resolves 2 turns (population-scale smoke; a failure here is the first headless finding, not a worldgen bug by itself) [90m(17.22844ms)[39m[39m
+  TypeError [Error]: Cannot convert undefined or null to object
+      at Object.assign (<anonymous>)
+      at buildState (file:///workspaces/Elental/src/data/loaders/buildState.js:22:69)
+      at EngineClient.init (file:///workspaces/Elental/src/client/engineClient.js:13:126)
+      at TestContext.<anonymous> (file:///workspaces/Elental/tests/alpha_world.test.js:80:41)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
