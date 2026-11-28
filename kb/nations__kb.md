@@ -73,10 +73,10 @@ Five Countries seed the alpha scenario package (`nations.json` / `countries.json
 | Country | Nation | Position | Terrain | Ruth. | Cons. | Extr. | Homog. | Fervor | Colour |
 |---|---|---|---|---|---|---|---|---|---|
 | Family | Family | north | Arctic, Hill, Jungle | 0.2 | 0.8 | 0.5 | 0 | 0.3 | dark green |
-| Alatyr | Gospels | south | — | −0.2 | 0.5 | 0 | 0.2 | 0.9 | white |
+| Alatyr | Gospels | south | Grassland, Hill, Steppe, Taiga, Jungle | −0.2 | 0.5 | 0 | 0.2 | 0.9 | white |
 | Yuku | Yukan | east | Desert, Jungle, Steppe | 1 | 0.2 | 1 | −0.5 | 0.5 | orange-brown |
 | Venz | Venzs | centre, mega-country | temperate, varied | 0.2 | 0.4 | 0.5 | −0.2 | 0.5 | red |
-| Retlaytiland | — | west, by the Sea | Wetland, Grassland, Jungle | −0.5 | 0 | −0.2 | −0.2 | 0.15 | turquoise |
+| Retlaytiland | Retlaytilanian | west, by the Sea | Wetland, Grassland, Jungle | −0.5 | 0 | −0.2 | −0.2 | 0.15 | turquoise |
 
 The axis values are the Nation/Country Preference baselines (Internal Politics: Preference vector, Government Portrait). **Estates** (two of the four per Country are relabelled by configuration; the other two keep their defaults):
 - **Family** — Nobility (highly privileged) + Peasantry (depraved, enforced serfdom).
