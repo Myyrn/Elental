@@ -30,3 +30,28 @@
 [32m✔ a solid mountain range: Kruskal passes keep the landmass connected; fortresses only on passes at a border and river crossings between owners [90m(222.681484ms)[39m[39m
 [32m✔ deterministic per seed; a different seed gives a different world; the checked loop returns a passing seed (or says it failed) [90m(411.144223ms)[39m[39m
 [31m✖ the alpha package plays: the engine starts on the 500-province world and resolves 2 turns (population-scale smoke; a failure here is the first headless finding, not a worldgen bug by itself) [90m(17.22844ms)[39m[39m
+[32m✔ gating: a Veto holder refuses a costly law; forcing it through registers entitlement loss that decays [90m(2711.533112ms)[39m[39m
+[32m✔ gating: no covering Right means the action simply executes; a relief (tax cut) is approved [90m(714.437619ms)[39m[39m
+[32m✔ cell actions: below the rung nothing is available; at rung 2 an angry, uncoerced cell refuses tax; Control suppresses it [90m(92.129588ms)[39m[39m
+[32m✔ taxRefusal reduces delivered tax; hoarding withholds goods and releases them when it stops [90m(2914.913842ms)[39m[39m
+[32m✔ buildTradeInfra: rich cells invest unprompted; infrastructure decays without upkeep [90m(595.141114ms)[39m[39m
+[32m✔ factions are derived per issue from live Questions and carry Weight-aggregated momentum [90m(168.637055ms)[39m[39m
+[32m✔ long run (40 turns) with acting cells keeps invariants and stays deterministic [90m(62534.935904ms)[39m[39m
+[32m✔ demo package loads: 140 provinces (every hex, water included), sea/lake hexes are unowned Sea provinces, regions 6-12 hexes, cells reference real regions [90m(39.92105ms)[39m[39m
+[32m✔ real Action pipeline: setTaxLaw changes the law, placeRequisition fills Government inventory, bad order is rejected not thrown [90m(3116.374996ms)[39m[39m
+[32m✔ 20 turns: invariants hold (Wealth >= 0, Ledger >= 0, grievance/satisfaction in [0,1], population within the 1%-per-turn growth bound) [90m(14548.595673ms)[39m[39m
+[32m✔ determinism: two runs of the same scenario give identical state [90m(6653.204918ms)[39m[39m
+[32m✔ an expired debate leaves a minor decaying Fairness modifier ONCE on every cell of the faction that raised the Question, then the usual mechanics continue [90m(3.299237ms)[39m[39m
+[32m✔ a Question that was never taken up has no debate to expire: no modifier [90m(0.518411ms)[39m[39m
+[32m✔ extendDebates: validate needs a Government order for a live Question of your Country that is being debated; one extension per Question; liftExtendDebates needs your own [90m(1.338411ms)[39m[39m
+[32m✔ extendDebates: the freeze goes on, and the same share of Control and Coordination is taken: s0 x k^2, growing each turn beyond the natural timespan; lifting it ends the debate (expired) [90m(1.070078ms)[39m[39m
+[32m✔ extendDebates lapses when the share can no longer be paid; several extensions add up, capped at 1 [90m(1.223543ms)[39m[39m
+[32m✔ step 5 drops the debate record and the extension of a Question that is no longer live (resolved or faded: no modifier) [90m(1.941698ms)[39m[39m
+[32m✔ proposeAnswer: a Government order on a Question that is debated in an assembly; one answer per debate, replaceable; not Persuasion; the act must be valid [90m(9.857334ms)[39m[39m
+[32m✔ two thirds of the voting Weight decide a debate; half does not; the act is queued as an answer and the debate ends RESOLVED (freeze over, no modifier, slot freed, extension dropped) [90m(19.135872ms)[39m[39m
+[32m✔ nothing may gate it: a covering Veto holder who refuses blocks the decision even above the bar; one who approves does not [90m(3.593667ms)[39m[39m
+[32m✔ with no voters the Government answers alone: the act is adopted at once if nothing gates it [90m(1.13159ms)[39m[39m
+[32m✔ an adopted answer runs as an ordinary Government action at the NEXT step 2 and the queue of answers is emptied [90m(14.332193ms)[39m[39m
+[32m✔ the entitlement size measure is the act's impact: loss = cost, gain = relief; a Right as a concession = concession.rightK × the mean gain over the faction, loss not subtracted [90m(0.694134ms)[39m[39m
+[32m✔ a Right granted during a debate counts as a concession (module hook before the act applies); Persuasion and acts outside a debate do not; a comparable concession leaves no expiry modifier [90m(1.115073ms)[39m[39m
+[32m✔ the proposeAnswer form builds an order; the Action type is registered; both new tuning keys exist [90m(0.408291ms)[39m[39m
