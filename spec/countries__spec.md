@@ -1,12 +1,12 @@
 # Countries — Specification
 
-KB: `kb/countries__kb.md`. Mirror of its `##/###` headings; cross-references live in kb only. Bootstrapped 2026-11-14 from kb rev 1 and `src/`; **since 2026-11-29 there is a thin Countries module** (`src/modules/countries/`, derives only, no step, no stored state): a Country is still a record in `state.countries`, ownership lives on provinces, relations live in `state.diplomacy` and `state.war`, so this spec mostly points at the owning files and at the new derive service `ctx.derive.countries`. Sources: `src/data/loaders/buildState.js`, `src/modules/countries/{module,standing}.js`, `src/modules/diplomacy/{common,readouts,treaties,actions,module}.js`, `src/modules/war/internal.js`, `src/modules/worldmap/module.js`, `src/modules/polity/{derive,portrait}.js`, `src/modules/ai/diplomacy/reads.js`, `tests/countries.test.js` (**written, not run**), `tests/diplomacy.test.js`, `tests/internal_conflict.test.js`; Diplomacy details in `diplomacy__spec.md`, scenario schema in `scenario_schemas__spec.md`. Where code and the old `modules__spec.md` text disagree, **code wins** (**code-led**; the Countries text there is superseded). Anything the kb does not state is **(spec decision)** (pending OK); not-yet-written code is **(target)**.
+KB: `kb/countries__kb.md`. Mirror of its `##/###` headings; cross-references live in kb only. Bootstrapped 2026-11-14 from kb rev 1 and `src/`; **since 2026-11-29 there is a thin Countries module** (`src/modules/countries/`, derives only, no step, no stored state): a Country is still a record in `state.countries`, ownership lives on provinces, relations live in `state.diplomacy` and `state.war`, so this spec mostly points at the owning files and at the new derive service `ctx.derive.countries`. **Synced to kb 2026-11-29 (later): Merger settled (Country Lifecycle rev 3, Rules rev 2); its code is `src/modules/diplomacy/merger.js`, a Treaty kind in Diplomacy.** Sources: `src/data/loaders/buildState.js`, `src/modules/countries/{module,standing}.js`, `src/modules/diplomacy/{common,readouts,treaties,actions,module,merger}.js`, `src/modules/war/internal.js`, `src/modules/worldmap/module.js`, `src/modules/polity/{derive,portrait}.js`, `src/modules/ai/diplomacy/reads.js`, `tests/countries.test.js` (**written, not run**), `tests/merger.test.js` (**written, not run**), `tests/diplomacy.test.js`, `tests/internal_conflict.test.js`; Diplomacy details in `diplomacy__spec.md`, scenario schema in `scenario_schemas__spec.md`. Where code and the old `modules__spec.md` text disagree, **code wins** (**code-led**; the Countries text there is superseded). Anything the kb does not state is **(spec decision)** (pending OK); not-yet-written code is **(target)**.
 
 ## Data Structures
 
 State and conventions:
 ```js
-state.countries = Record<CountryId, {name, color, titularNations: NationId[], isPlayer: boolean, aiProfile: string|null, formedFrom?: CountryId, formedTurn?: number}>
+state.countries = Record<CountryId, {name, color, titularNations: NationId[], isPlayer: boolean, aiProfile: string|null, formedFrom?: CountryId, formedTurn?: number, mergedInto?: CountryId, mergedTurn?: number, titularNationsBefore?: NationId[]}>      // the last three written by a Merger (2026-11-29)
 state.world.provinces[p].owner = CountryId | null            // single source of truth for territory; Regions are derived from it (worldmap, step 8)
 state.admin.governments[country], state.polity.law[country]  // one record each, created with the Country (internal.js on secession; scenario for the rest)
 state.diplomacy = {treaties, cbs, leverage, covert, grants, proposals, recognition, claims}       // diplomacy/common.js makeDiplomacyState
@@ -27,7 +27,7 @@ government(c) = derived readout only (see Government); standing(c) = derived rea
 relations(c)  = RelationState entries keyed by pair (below)
 ```
 - Empire = Country: no code distinguishes sizes; Rights/Duties, Government and Ledger records are per Country id.
-- `isPlayer` (exactly one in alpha, a warning otherwise: `scenario_schemas__spec.md`) and `aiProfile` are scenario data read by the AI (`ai/diplomacy/reads.js`); `formedFrom`/`formedTurn` are written by secession only.
+- `isPlayer` (exactly one in alpha, a warning otherwise: `scenario_schemas__spec.md`) and `aiProfile` are scenario data read by the AI (`ai/diplomacy/reads.js`); `formedFrom`/`formedTurn` are written by secession only; `mergedInto`/`mergedTurn` by a Merger only.
 - Countries own statehood, never peoplehood: Nations data stays in `state.nations` (`nations__spec.md`).
 
 ### RelationState (per country-pair, bilateral, no global tension metric)
@@ -67,7 +67,7 @@ satisfaction(subject, overlord) = null without an active Dependency treaty of th
 ```
 - Renegotiable any time (proposals), never a fixed tier; the dependent is a full entity, constrained only on ceded axes.
 - **Not in code**: the consumers of `satisfaction` (the dependent's factions and Questions, notably Identity/Autonomy; it is **never an automatic exit trigger**), rival offers, and the religion axis (deferred; `legal_system` dropped, `government_form` replaced by DomainVeto — in code the axis menu is Diplomacy's).
-- **Titular-survives-dependency**: no code path changes `titularNations` at all, so the default holds trivially; the forced change when `culture/language` is a ceded axis needs the titular setter (`nations__spec.md`, target).
+- **Titular-survives-dependency**: no code path changes `titularNations` at all (a Merger unites the senior's set, below), so the default holds trivially; the forced change when `culture/language` is a ceded axis needs the titular setter (`nations__spec.md`, target).
 
 ### Confederation (settled 2026-11-02)
 Code: `state.diplomacy.treaties` with `kind: 'Confederation'` `{parties, axes}`; `readouts.js` (`treatyTier` = 'Confederation', `warForbidden`, symmetric `axisGrants`); `treaties.js`
@@ -75,20 +75,47 @@ Code: `state.diplomacy.treaties` with `kind: 'Confederation'` `{parties, axes}`;
 - Scenario seeding: `relations.confederations[]` in the scenario (`makeDiplomacyState`). Tested in `tests/diplomacy.test.js` (test names not re-verified).
 
 ### Country Lifecycle
-Code: partial — secession in `war/internal.js`; recognition in `diplomacy/actions.js` (`recognizeBloc`, `state.diplomacy.recognition`); treaty-based Dependency/Confederation moves in `diplomacy/treaties.js`
+Code: partial — secession in `war/internal.js`; recognition in `diplomacy/actions.js` (`recognizeBloc`, `state.diplomacy.recognition`); treaty-based Dependency/Confederation moves in `diplomacy/treaties.js`; **Merger in `diplomacy/merger.js` (written 2026-11-29, tests not run)**
 ```js
 Formation:   secession (code)  — a winning rebel bloc → state.countries['free-<bloc.id>'] = {name: `Free ${nation}`, titularNations: [largest Nation of the bloc], formedFrom: parent, formedTurn};  governments[id] fresh;  law[id] = copy of the parent's;  held provinces change owner;  Regions re-derive at step 8
              settlement-reaches-statehood, Nation-independence (target): the same event seen from the Statehood Pathway (nations__spec.md); criteria for Formation to complete are open in kb
-Dissolution: collapse = outcome of internal armed conflict or a Peace Conference result (no timer); absorption = annexation goals in a Peace Conference (War)        // no code path deletes a Country: none found in src (the only write to `state.countries` is the secession above)
-Merger:      NOT in code. Proposed shape (kb 2026-11-29, awaiting OK): bilateral, `proposeMerger {to}` + `answerMerger {from, accept}`, each a Government event gated by `treaty` (domain 'treaty', own Country's Veto holders);
-             effect: survivor takes the absorbed Country's provinces (owner), armies, `admin.governments[x].ledger` and inventory, treaties and claims re-keyed (as `onFormation` re-keys on secession, reversed); titularNations = union;
-             the absorbed record stays with `mergedInto`/`mergedTurn` (an emptied Country, not deleted); its cells fall under the survivor's law (worsening = entitlement loss, existing path); Regions re-derive at step 8.
-             Open (kb): consent model (this pair vs a Treaty kind), open wars/obligations/Dependency treaties of the absorbed Country, a minimum `opinion`.
+Dissolution: collapse = outcome of internal armed conflict or a Peace Conference result (no timer); absorption = annexation goals in a Peace Conference (War), or a Merger (below)       // no code path deletes a Country
+Merger:      a Treaty kind in Diplomacy (kb 2026-11-29, designer): `proposeTreaty {to, kind: 'Merger', senior}` (senior ∈ {proposer, to}; no axes), answered with `answerProposal` like any treaty; code in `diplomacy/merger.js`, wired into `treaties.js` (ratification value, execution at step 7) and `actions.js` (validation, Veto-holder impact)
 Dependency:  enter/renegotiate/exit = proposeTreaty / answerProposal / denounceTreaty (code)        Confederation: join/leave = the same proposal flow (code)
 Recognition: recognizeBloc(rebels) by a foreign Country → state.diplomacy.recognition, CB against the parent (cb.mag.recognize), enables Facilitation Grants/Coalition (code); what recognition changes mechanically beyond that is open in kb
 ```
-- **(code-led)** an emptied Country (all provinces lost) is not removed, merged or flagged; `countryIds` still lists it; `derive.countries.isEmpty` reads it.
+- **(code-led)** an emptied Country (all provinces lost) is not removed, merged or flagged except by a Merger; `countryIds` still lists it; `derive.countries.isEmpty` reads it.
 - Triggers of the recognition route (an independence goal from a too-large cultural-identity grievance, or Government refusal read from live state) are **not** checked in code: any Country may recognize a bloc.
+- **Merger (settled shape; code 2026-11-29, tests written, not run)** — the preconditions are checked **twice**: when the proposal is made (`proposeTreaty` validate) and again at ratification (step 7), so a proposal whose conditions lapsed is rejected with its reason:
+```js
+// Alpha forms (spec decision, proposed). Keys read through mergerKey(ctx, k) = ruleset.tuning[k].value ?? MERGER_DEFAULTS[k]; none is in tuning.defaults.json yet (placeholders, numbers pass)
+MERGER_DEFAULTS = { 'merger.lev.economic': 100, 'merger.lev.diplomatic': 0.5, 'merger.lev.military': 20, 'merger.lev.cultural': 0.6, 'merger.lev.categories': 3,
+                    'merger.strat.contiguity': 0.3, 'merger.strat.population': 0.2, 'merger.strat.military': 0.2, 'merger.strat.terms': 2,
+                    'merger.gain': 1, 'merger.loss': 1, 'merger.pressure': 1.5, 'merger.cellLoss': 0.5 }
+leverage(senior, lesser) = diplomacy/readouts.js `leverage` = {economic, diplomatic, military, cultural}                  // the four Leverage Categories, never summed (kb Diplomacy); here each is compared with its OWN threshold
+levMet    = #{category : leverage[category] ≥ merger.lev.<category>}                                                       // required: levMet ≥ merger.lev.categories (of 4)
+strategic(senior, lesser) = { contiguity: share of the lesser's provinces with a neighbour owned by the senior,             // ctx.derive.worldmap.neighbors
+                              population: population(lesser) / population(senior),
+                              military:   armyMen(lesser) / max(1, armyMen(senior)) }
+stratMet  = #{term : strategic[term] ≥ merger.strat.<term>}                                                                // required: stratMet ≥ merger.strat.terms (of 3)
+forbiddenBy = active Dependency treaties with subject = lesser, overlord ≠ senior and a ForeignPolicy axis                  // the lesser has no sovereign foreign policy; any other Dependency is ignored
+mergerCheck(senior, lesser) = {ok, reasons[]}: both are Countries, distinct, neither merged (`mergedInto`), the lesser owns a province, levMet and stratMet as above, forbiddenBy empty
+mergerReadout(senior, lesser) = {senior, lesser, leverage, levMet, strategic, stratMet, forbiddenBy: treaty ids, ...mergerCheck}       // derive.diplomacy.mergerReadout; derived, nothing stored
+mergerTreatyValue(party, p)  = party === p.senior ? merger.gain × stratMet / 3 : −merger.loss + merger.pressure × levMet / 4       // the Government's self-interest in `treatyValue` (treaties.js); the modifier is the ordinary reputation one
+ratifyTreaty impact          = the recipient's cells: cost merger.cellLoss when the recipient is the lesser (0 for the senior's cells), relief 0                  // consulted through the recipient's `treaty` Veto holders, as for any treaty
+executeMerger(ctx, {id, senior: S, lesser: L}):                                                                              // once, at step 7 on ratification; Regions re-derive at step 8
+  provinces:   every province owned by L → owner S;  occupations: occupier L → S, entries now held by their own owner deleted
+  forces:      armies owned by L → S;  blocs whose parent is L → S
+  wars:        open wars naming L (internal ones too) → L replaced by S;  a war between S and L ends (`result: 'merged'`); a war that would duplicate one S already fights against the same enemy ends (`'merged-duplicate'`)
+  treaties:    active Dependency treaties naming L (as subject or overlord) end (`endedBy: 'merger'`, no breach, no CB);  any active treaty between S and L ends;  Sanction roles (imposer, target) and Alliance/Confederation/Cooperation parties L → S (guarantor, against likewise);
+               a re-keyed treaty that duplicates one of S's (same kind, tier and parties) ends;  the ids go to the record's `inherited`
+  claims, CBs: holder/target L → S, self-pairs dropped
+  Government:  S's Ledger += L's, L's → 0;  inventory likewise;  L's Government commitments (state.commitments with actor.country L) dropped;  pending proposals naming L rejected (reason 'merged')
+  Countries:   titularNations(S) = union with L's;  countries[L] = {..., mergedInto: S, mergedTurn, titularNationsBefore: its set, titularNations: []}   // the emptied record stays
+  record:      D(ctx).treaties.push({id, kind: 'Merger', senior, lesser, parties: [S, L], status: 'executed', since, axes: [], inherited: {wars, treaties, ended}})      // status 'executed' is not 'active': the treaty graph ignores it
+```
+- Cells follow their Regions (`regionOwner`), so cell-level debts (`state.economy.obligations`, debtor and creditor are cell keys) and every per-cell state pass to the senior with the provinces; no Country-level debt record exists until Borrow does. The absorbed cells fall under the survivor's law (`state.polity.law[S]`).
+- **Not coded (open in kb)**: the entitlement loss when the law worsens for the absorbed cells; the lesser's Reputational Leverage stacks (`state.diplomacy.leverage` keys naming L stay as they are); a player-controlled lesser Country (its `isPlayer` flag stays on the shell); the `proposeTreaty` UI form has no Merger option.
 
 ### Government (Triangle retired; Institutional↔Personalistic derived — 2026-11-01)
 Code: `countries/module.js` (`governmentReadout`); the Government *record* — Ledger, dials — is Administration's, `state.admin.governments`
@@ -104,7 +131,7 @@ governmentReadout(c) = { councilShare, vetoShare, institutional, personalistic, 
 
 ## Rules
 Code: per-rule notes
-1. Statehood in `state.countries`/ownership, peoplehood in `state.nations`; no cross-writing (the module only reads `state.nations`).
+1. Statehood in `state.countries`/ownership, peoplehood in `state.nations`; no cross-writing (the module only reads `state.nations`; a Merger writes the senior's `titularNations`, which is Country policy).
 2. No global tension meter exists (none in code); pair data stays bilateral.
 3. Dependency is a treaty record with an axis list, renegotiable; `satisfaction` is a derived readout (code), never an exit trigger.
 4. Confederation is a symmetric treaty without authority (`kind: 'Confederation'`, tested).
@@ -114,19 +141,20 @@ Code: per-rule notes
 8. Recognizing or supporting a rebel polity is CB-generating (`recognizeBloc` → CB; chaining through the treaty graph in Diplomacy).
 9. One Axis Bundle (Diplomacy); DomainVeto via `foreignVetoes`.
 10. Collapse as outcome of armed conflict/Peace Conference: secession is the only implemented outcome; recognition route exists without its triggers.
+11. **(2026-11-29)** Merger is a Treaty kind (`kind: 'Merger'`, `diplomacy/merger.js`): needs the senior's Leverage (category count) and the lesser's strategic benefits (term count) and no forbidding Dependency; executes once at step 7; wars, treaties, claims and CBs are re-keyed to the senior; Dependency treaties end quietly; the absorbed record stays as an emptied shell (code, not run).
 
 ## Status
-- **Implemented**: `state.countries` records; ownership as the territory source; Dependency/Confederation as treaty records with axis grants and the proposal flow; claims and CBs in `state.diplomacy`; war goals in `state.war.wars`; secession-formed Countries; recognition of rebel blocs. **Written 2026-11-29, not run** (`tests/countries.test.js`): the `derive.countries` service — `territory`, `population`, `capital`, `isEmpty`, `relationState`, `sympathy`, `foreignStanding`, `governmentStanding`, `opinion`, `satisfaction`, `governmentReadout`.
-- **Not in code**: Merger, Dissolution/absorption cleanup of emptied Countries, titular setter and forced-change rule, recognition triggers, rival offers in `satisfaction`, the consumers of `satisfaction` and of the Government readout, the religion axis, any write to `state.nations.standing` (Sympathy's modifiers), `opinionMods` (Improve Relations), a UI readout.
+- **Implemented**: `state.countries` records; ownership as the territory source; Dependency/Confederation as treaty records with axis grants and the proposal flow; claims and CBs in `state.diplomacy`; war goals in `state.war.wars`; secession-formed Countries; recognition of rebel blocs. **Written 2026-11-29, not run** (`tests/countries.test.js`): the `derive.countries` service — `territory`, `population`, `capital`, `isEmpty`, `relationState`, `sympathy`, `foreignStanding`, `governmentStanding`, `opinion`, `satisfaction`, `governmentReadout`. **Written 2026-11-29 (later), not run** (`tests/merger.test.js`): the Merger treaty kind (`diplomacy/merger.js` and its hooks in `treaties.js`, `actions.js`, `common.js`, `module.js`).
+- **Not in code**: Dissolution/absorption cleanup of emptied Countries other than by a Merger, titular setter and forced-change rule, recognition triggers, rival offers in `satisfaction`, the consumers of `satisfaction` and of the Government readout, the religion axis, any write to `state.nations.standing` (Sympathy's modifiers), `opinionMods` (Improve Relations), a UI readout, the Merger UI form, entitlement loss on the change of law after a Merger.
 - **(code-led)**: no per-pair RelationState record; emptied Countries persist; any Country may recognize a bloc; the Axis menu is Diplomacy's; the AI reads `derive.countries.opinion` first when the module is registered.
-- **(spec decision, proposed)**: `relationState` as a derived accessor; every alpha form above (`sympathy`, `foreignStanding`, `opinion`, `satisfaction`, `governmentReadout`, derived `capital`); the `derive.countries` home of them (Sympathy belongs to Nations, hosted here for now); `mergeCountries`-family event names and the Merger shape.
-- **Open (kb)**: what recognition changes mechanically; Formation completion criteria; CB generation details (`diplomacy__kb.md`); religion axis (after Faith/Cosmology); Merger's consent model and handling of wars/obligations/treaties; rival offers; the Control term of the Government readout; `baseNeedSatisfaction`.
-- **Tuning keys**: existing `cb.mag.recognize`, `closeness.*`, `overreach.*`, `opinion.alignGain`, `treaty.depBenefit`, `treaty.axisBurden`; **new, not in `tuning.defaults.json` (code defaults in `countries/standing.js`, numbers-pass worklist does not list them)**: `standing.titular` (1), `standing.kin` (0.5), `standing.align` (0.5), `standing.portrait` (0.5).
+- **(spec decision, proposed)**: `relationState` as a derived accessor; every alpha form above (`sympathy`, `foreignStanding`, `opinion`, `satisfaction`, `governmentReadout`, derived `capital`); the `derive.countries` home of them (Sympathy belongs to Nations, hosted here for now). **Merger (2026-11-29)**: the category-count rule for Leverage and the three strategic readouts with their thresholds, ForeignPolicy as the sovereignty-forbidding axis, the two Governments' stance values (`mergerTreatyValue`), the cell cost of the recipient, the second check at ratification, the senior being a named party (`senior` param), dropping the lesser's Government commitments, rejecting its pending proposals, clearing the shell's `titularNations`.
+- **Open (kb)**: what recognition changes mechanically; Formation completion criteria; CB generation details (`diplomacy__kb.md`); religion axis (after Faith/Cosmology); rival offers; the Control term of the Government readout; `baseNeedSatisfaction`; Merger: entitlement loss on the change of law, the lesser's Reputational Leverage, a player-controlled lesser.
+- **Tuning keys**: existing `cb.mag.recognize`, `closeness.*`, `overreach.*`, `opinion.alignGain`, `treaty.depBenefit`, `treaty.axisBurden`; **new, not in `tuning.defaults.json` (code defaults in `countries/standing.js`, numbers-pass worklist does not list them)**: `standing.titular` (1), `standing.kin` (0.5), `standing.align` (0.5), `standing.portrait` (0.5); **and (code defaults in `diplomacy/merger.js`, `MERGER_DEFAULTS`)**: the thirteen `merger.*` keys above.
 - **Sync:** (`<section> = <kb rev> / <code rev>`; `-` = no or insufficient code+tests; `1` = code and a test file present, names not re-verified; a test file written but never run counts as `-`)
   - Data Structures > Country = 2 / -
   - Data Structures > RelationState (per country-pair, bilateral, no global tension metric) = 2 / -
   - Data Structures > Sovereignty & Dependency (freeform social-contract model) = 2 / -
   - Data Structures > Confederation (settled 2026-11-02) = 1 / 1
-  - Data Structures > Country Lifecycle = 2 / -
+  - Data Structures > Country Lifecycle = 3 / -
   - Data Structures > Government (Triangle retired; Institutional↔Personalistic derived — 2026-11-01) = 2 / -
-  - Rules = 1 / -
+  - Rules = 2 / -
