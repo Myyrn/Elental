@@ -3,7 +3,7 @@ export const TIERS = ['Grievance', 'Rights', 'Sovereignty', 'Existential']
 export const rank = t => TIERS.indexOf(t) + 1                                   // 0 = no CB at all
 export const ALLIANCE_TIERS = ['Guarantee', 'BenevolentNeutrality', 'Defensive', 'Coalition', 'StandingOffensive']
 export const NON_AGGRESSION = ['BenevolentNeutrality', 'Defensive', 'StandingOffensive']      // mutual non-aggression (Confederation members too)
-export const KINDS = ['Sanction', 'Dependency', 'Alliance', 'Confederation', 'Cooperation']
+export const KINDS = ['Sanction', 'Dependency', 'Alliance', 'Confederation', 'Cooperation', 'Merger']      // Merger (2026-11-29): executes once, leaves a record with status 'executed' (merger.js)
 export const D = ctx => ctx.state.diplomacy
 export const countryIds = ctx => Object.keys(ctx.state.countries)
 export const treatiesOf = ctx => D(ctx).treaties.filter(t => t.status === 'active')
