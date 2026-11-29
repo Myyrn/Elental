@@ -5,7 +5,7 @@ Confederation, recognition route): core entity/relations/dependency/lifecycle/go
 settled, incl. Empire=Country equivalence and titular-survives-dependency
 default. Dependency satisfaction is a settled derived readout; CB details live in Diplomacy. (Government
 Triangle retired; Institutional↔Personalistic is a derived readout — 2026-11-01.)
-**2026-11-29**: alpha forms of the derived readouts (`opinion`, `satisfaction`, the Government readout, `relationState`) and a proposed shape of Merger written below; all tagged **(proposed)** until the designer's OK.
+**2026-11-29**: alpha forms of the derived readouts (`opinion`, `satisfaction`, the Government readout, `relationState`) written below, tagged **(proposed)** until the designer's OK. **2026-11-29 (later)**: **Merger settled by the designer** (a Treaty kind in Diplomacy; the senior inherits wars and obligations; Dependency treaties ignored unless one forbids the lesser its sovereignty; high Leverage and strategic benefits required); the alpha forms of its two preconditions are **(proposed)**.
 
 ## Data Structures
 
@@ -79,12 +79,22 @@ Leverage like any other).
 ```
 Formation      ∈ { settlement-reaches-statehood, secession, Nation-independence }
 Dissolution    ∈ { collapse, absorption }
-Merger         — unification of two or more Countries
+Merger         — a senior Country absorbs a lesser one (a Treaty kind in Diplomacy)
 Dependency     — enter / renegotiate / exit
 Confederation  — join / leave
 ```
-- **Collapse** has no timer or trigger of its own: it is an outcome of internal armed conflict (War) or a Peace Conference result. **Merger** is an Event gated by the members' Rights (the `treaty` Veto) and by the Nations present (settled shape 2026-11-02).
-- **Merger, proposed shape (2026-11-29)**: bilateral by consent — one Government proposes, the other answers; each act is gated by the `treaty` Veto holders of its own Country (the "Nations present" are those cells and their stance, no new rule). On acceptance the survivor takes the absorbed Country's provinces, forces, Ledger and treaties, the titular sets unite (several Nations may be titular, no cap), and the absorbed Country remains as an emptied record flagged as merged (an emptied Country is not deleted). The absorbed cells fall under the survivor's law; any worsening is an entitlement loss (existing rule). **Open, awaiting the designer**: the consent model (proposal/answer pair versus a Treaty kind), what happens to the absorbed Country's open wars, obligations and Dependency treaties, and whether a Merger needs a minimum `opinion`. Not coded.
+- **Collapse** has no timer or trigger of its own: it is an outcome of internal armed conflict (War) or a Peace Conference result.
+- **Merger (settled 2026-11-29, designer)**: a **Treaty kind in Diplomacy** (`kind: 'Merger'`; one party is the **senior**, the other the **lesser**; no axes), proposed and answered like any treaty: each Government's act is gated by the `treaty` Veto holders of its own Country (the "Nations present" are those cells and their stance, no new rule). It is not an enduring treaty: it **executes once** on ratification and leaves a record.
+  - **Required**: (1) the senior holds a **high amount of Leverage over the lesser**; (2) the lesser provides the senior **strategic benefits**; (3) no Dependency forbids the lesser its sovereignty.
+  - **Effects**: the senior takes the lesser's provinces, forces, Ledger and inventory; the titular sets unite (several Nations may be titular, no cap); **the lesser's open wars and obligations pass to the senior**; **Dependency treaties of the lesser are ignored** (they end, with no breach and no CB); the lesser remains as an emptied record flagged as merged (an emptied Country is not deleted). The absorbed cells fall under the survivor's law; any worsening is an entitlement loss (existing rule).
+- **Merger, alpha forms (2026-11-29, proposed; thresholds numbers pass)**:
+```
+leverage requirement   = the senior's Leverage Categories over the lesser (economic, diplomatic, military, cultural; never summed, Diplomacy) — at least `merger.lev.categories` of the four at or above their own threshold
+strategic benefit      = three readouts of what the lesser gives the senior: contiguity (share of the lesser's provinces that border the senior's), population (lesser's people / senior's), military (lesser's men / senior's) — at least `merger.strat.terms` of the three at or above their own threshold
+forbidding Dependency  = an active Dependency whose subject is the lesser and whose axes include ForeignPolicy, with an overlord other than the senior (the lesser cannot act sovereignly in foreign policy); any other Dependency of the lesser is ignored
+obligations            = treaties of the lesser (Alliance incl. Guarantee, Confederation, Cooperation, Sanction roles), claims and CBs it holds or faces, and its wars (internal ones too): re-keyed to the senior; those between the two, or that duplicate a treaty or war the senior already has, end. Cell-level debts follow their cells (no Country-level debt record exists until Borrow does)
+acceptance             = the ordinary treaty stance of each Government: value for the senior = merger.gain × (strategic terms met / 3); for the lesser = −merger.loss + merger.pressure × (Leverage categories met / 4); then the `treaty` Veto holders of the recipient
+```
 - **International recognition route (settled shape 2026-11-02)**: rebels (a faction or bloc) may appeal to foreign Countries for recognition as a polity. They take this route when (a) their goal is independence (Formation-via-secession) — arising as an initial goal when a cultural-identity grievance (Identity/Autonomy bucket) is too large for cultural autonomy alone to settle, or (b) they conclude the Government will not meet their requirements — read from live state (the Question stays unaddressed or refused), never from intent. Foreign Countries decide whether to recognize (Event). Recognition gives rebels external legitimacy and Foreign Standing among recognizers, enables support (Facilitation Grants, Coalition) and is CB-generating against the parent Country (Rule 8). Unrecognized rebels fight alone. Open: what recognition changes mechanically and the criteria for Formation to complete.
 
 ### Government (Triangle retired; Institutional↔Personalistic derived — 2026-11-01)
@@ -109,27 +119,29 @@ for display only.
 8. Supporting a foreign Nation's secession bid is CB-generating against the Country losing territory; alliance/confederation obligations can chain it wider via the treaty graph. Recognizing a rebel polity is such support.
 9. Countries use Diplomacy's single Axis Bundle; `government_form` is replaced by the DomainVeto axis.
 10. Collapse is an outcome of internal armed conflict or a Peace Conference, never a timer; rebels may take the international-recognition route.
+11. **(2026-11-29)** A Merger is a Treaty kind, not an Event pair: it needs the senior's high Leverage over the lesser and strategic benefits from the lesser; the senior inherits the lesser's wars and obligations, Dependency treaties are ignored unless one forbids the lesser its sovereignty, and the absorbed record stays as an emptied shell.
 
 ## Cross-references
 - **World Map** — territory is a province set; expansion gated by settlement/habitability.
 - **Nations** — titular Nation is a Country-level policy; sympathy feeds `satisfaction` via Foreign Standing; Statehood Pathway feeds Formation-via-secession.
 - **Internal Politics** — legitimacy-like effects emerge from Estate world-view baselines (Preference vectors) and Fairness, not from a Country-level Triangle (retired 2026-11-01); IP supplies stability/legitimacy back.
-- **Diplomacy** — owns deeper Opinion/Claims/CB resolution; Countries holds only RelationState.
+- **Diplomacy** — owns deeper Opinion/Claims/CB resolution; Countries holds only RelationState. **Hosts Merger as a Treaty kind** (proposal, ratification, execution; Leverage Categories are its input).
 - **Administration** — governs how effectively stated policy implements across territory, especially for dependents.
-- **War** — consumes CB/RelationState as prerequisites; Annexation/occupation-removal are Countries-level state changes.
+- **War** — consumes CB/RelationState as prerequisites; Annexation/occupation-removal are Countries-level state changes; a Merger moves the lesser's armies, occupations and open wars to the senior.
 - **Economics** — reads territory/population; feeds back leverage/wealth.
 
 ## Status
 - Country entity, RelationState, Sovereignty & Dependency, Confederation-vs-Dependency distinction, Lifecycle, Triangle retirement and derived Institutional↔Personalistic readout (2026-11-01), Empire=Country, titular-survives-dependency: **settled**.
-- **2026-11-02 — settled**: Dependency `satisfaction` as a derived readout (no exit trigger); unified axis menu with DomainVeto replacing `government_form`; Confederation as a symmetric bundle with no teeth; collapse as an outcome of armed conflict/Peace Conference; Merger as a gated Event; international-recognition route for rebels (shape).
+- **2026-11-02 — settled**: Dependency `satisfaction` as a derived readout (no exit trigger); unified axis menu with DomainVeto replacing `government_form`; Confederation as a symmetric bundle with no teeth; collapse as an outcome of armed conflict/Peace Conference; international-recognition route for rebels (shape).
 - **2026-11-02 — open**: what recognition changes mechanically and Formation completion criteria; CB generation details (see `diplomacy__kb.md`); `religion` axis (after Faith/Cosmology).
 - **2026-11-03 — settled**: `standing` is a derived readout; `satisfaction` uses Foreign Standing only; recognition triggers (initial independence goal from a too-large cultural-identity grievance, or Government refusal read from live state); `opinion` = Government-to-Government Foreign Standing; `goals` = declared war goals.
-- **2026-11-29 — proposed (awaiting the designer's OK)**: alpha forms of `sympathy` (titular + kin share + decaying modifiers), cell Foreign Standing, `opinion`, `satisfaction` (three reported terms, rival offers 0), the Government readout (`institutional` = Weight share holding Council/Veto), derived capital = most populous province; the Merger shape (bilateral consent, absorbed record kept as an emptied shell). **Open**: Merger's consent model and treatment of wars, obligations and Dependency treaties; rival offers; the Control term of the Government readout; `baseNeedSatisfaction` of Sympathy; coefficients (numbers pass).
+- **2026-11-29 — proposed (awaiting the designer's OK)**: alpha forms of `sympathy` (titular + kin share + decaying modifiers), cell Foreign Standing, `opinion`, `satisfaction` (three reported terms, rival offers 0), the Government readout (`institutional` = Weight share holding Council/Veto), derived capital = most populous province. **Open**: rival offers; the Control term of the Government readout; `baseNeedSatisfaction` of Sympathy; coefficients (numbers pass).
+- **2026-11-29 (later) — settled (designer)**: Merger is a Treaty kind in Diplomacy; the senior inherits the lesser's open wars and obligations; Dependency treaties are ignored unless a Dependency forbids the lesser its sovereignty; Merger requires a high amount of the senior's Leverage over the lesser and the strategic benefits the lesser provides the senior (replaces the proposal of the same morning: a proposal/answer pair, three open questions). **Proposed, awaiting OK**: the alpha forms listed under Country Lifecycle (category-count rule for Leverage, three strategic readouts, ForeignPolicy as the sovereignty-forbidding axis, the stance values of the two Governments). **Open**: entitlement loss on the change of law; what happens to the lesser's Reputational Leverage stacks; whether a player-controlled lesser Country ends the player's game.
 - **Rev:** (tracked = every `###` under Data Structures; `Rules` as one section while it has no `###`; bootstrap 2026-11-14)
   - Data Structures > Country = 2
   - Data Structures > RelationState (per country-pair, bilateral, no global tension metric) = 2
   - Data Structures > Sovereignty & Dependency (freeform social-contract model) = 2
   - Data Structures > Confederation (settled 2026-11-02) = 1
-  - Data Structures > Country Lifecycle = 2
+  - Data Structures > Country Lifecycle = 3
   - Data Structures > Government (Triangle retired; Institutional↔Personalistic derived — 2026-11-01) = 2
-  - Rules = 1
+  - Rules = 2
