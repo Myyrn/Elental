@@ -2,6 +2,7 @@
 import { D, KINDS, ALLIANCE_TIERS, isCountry, treatiesOf, sum } from './common.js'
 import { greatPowerBacked, grantCB, addReputation, treatyTier } from './readouts.js'
 import { denounce, recognize, militaryCap } from './treaties.js'
+import { mergerCheck, mergerCellCost } from './merger.js'
 import { registerCovertActions } from './covert.js'
 const clampN = x => Math.min(1, Math.max(0, x))
 const axisOk = (ctx, axes) => (axes ?? []).every(g => ctx.ruleset.axes?.[g.axis] && !ctx.ruleset.axes[g.axis].postAlpha)
@@ -11,15 +12,18 @@ export function registerDiplomacyActions(reg) {
   registerCovertActions(reg)
   reg.register({ id: 'proposeTreaty', module: 'diplomacy', class: 'event', gateDomain: () => 'treaty', defaultVisibility: 'public', costs: () => [], axisLoads: { ruthlessness_restraint: 1 },
     validate: (ctx, a) => { const p = a.params ?? {}, from = a.actor.country
-      if (!KINDS.includes(p.kind) || p.kind === 'Sanction') return { ok: false, reasons: ['kind must be Dependency, Alliance, Confederation or Cooperation (a Sanction is imposed)'] }
+      if (!KINDS.includes(p.kind) || p.kind === 'Sanction') return { ok: false, reasons: ['kind must be Dependency, Alliance, Confederation, Cooperation or Merger (a Sanction is imposed)'] }
       if (!party(ctx, p.to) || p.to === from) return { ok: false, reasons: ['unknown or self counterpart'] }
       if (!isCountry(ctx, p.to) && !(p.kind === 'Alliance' && p.tier === 'Guarantee' && p.guarantor === from)) return { ok: false, reasons: ['a rebel bloc can only be offered a Guarantee'] }
       if (p.kind === 'Alliance' && !ALLIANCE_TIERS.includes(p.tier)) return { ok: false, reasons: ['unknown alliance tier'] }
       if (!axisOk(ctx, p.axes)) return { ok: false, reasons: ['unknown or post-alpha axis'] }
       if (p.kind === 'Dependency' && ![from, p.to].includes(p.overlord)) return { ok: false, reasons: ['overlord must be a party'] }
+      if (p.kind === 'Merger') { if (![from, p.to].includes(p.senior)) return { ok: false, reasons: ['the senior must be a party'] }
+        if ((p.axes ?? []).length) return { ok: false, reasons: ['a Merger carries no axes'] }
+        const m = mergerCheck(ctx, p.senior, p.senior === from ? p.to : from); if (!m.ok) return { ok: false, reasons: m.reasons } }                 // the Leverage and strategic preconditions (merger.js); checked again at ratification
       if (D(ctx).proposals.some(x => x.status === 'pending' && x.from === from && x.to === p.to && x.kind === p.kind && x.tier === p.tier)) return { ok: false, reasons: ['an identical proposal is pending'] }
       return { ok: true } },
-    apply: (ctx, a) => { const p = a.params; D(ctx).proposals.push({ id: ctx.nextId('pr'), from: a.actor.country, to: p.to, kind: p.kind, tier: p.tier, axes: p.axes ?? [], cooperation: p.cooperation, guarantor: p.guarantor, overlord: p.overlord, subject: p.overlord ? (p.overlord === a.actor.country ? p.to : a.actor.country) : undefined, amend: p.amend, turn: ctx.state.meta.turn, status: 'pending' }) } })
+    apply: (ctx, a) => { const p = a.params; D(ctx).proposals.push({ id: ctx.nextId('pr'), from: a.actor.country, to: p.to, kind: p.kind, tier: p.tier, axes: p.axes ?? [], cooperation: p.cooperation, guarantor: p.guarantor, overlord: p.overlord, senior: p.senior, subject: p.overlord ? (p.overlord === a.actor.country ? p.to : a.actor.country) : undefined, amend: p.amend, turn: ctx.state.meta.turn, status: 'pending' }) } })
   reg.register({ id: 'answerProposal', module: 'diplomacy', class: 'event', gateDomain: () => null, defaultVisibility: 'public', costs: () => [],
     validate: (ctx, a) => (D(ctx).proposals.some(p => p.id === a.params?.id && p.to === a.actor.country && p.status === 'pending') ? { ok: true } : { ok: false, reasons: ['no such pending proposal to you'] }),
     apply: (ctx, a) => { const p = D(ctx).proposals.find(x => x.id === a.params.id); if (a.params.accept) p.accepted = true; else { p.status = 'rejected'; p.reason = 'declined by recipient' } } })
@@ -55,6 +59,6 @@ export function registerDiplomacyActions(reg) {
   // pseudo-type: only used to consult the treaty Veto holders (consent machinery); never submitted
   reg.register({ id: 'ratifyTreaty', module: 'diplomacy', class: 'event', gateDomain: () => 'treaty', defaultVisibility: 'public', costs: () => [], axisLoads: {}, validate: () => ({ ok: false, reasons: ['internal'] }),
     impact: (ctx, a) => { const p = a.params, n = (p.axes ?? []).length, subject = p.kind === 'Dependency' && p.subject === a.actor.country
-      return { cost: clampN((subject ? ctx.T('treaty.cellAxisCost') * n : 0) + (p.kind === 'Alliance' && p.tier !== 'Guarantee' && p.tier !== 'BenevolentNeutrality' ? ctx.T('treaty.cellPactCost') : 0) + ctx.T('treaty.cellAxisCost') * n * ctx.T('treaty.cellConfShare')), relief: p.kind === 'Cooperation' ? ctx.T('treaty.cellCoopRelief') : 0 } },
+      return { cost: clampN((subject ? ctx.T('treaty.cellAxisCost') * n : 0) + (p.kind === 'Alliance' && p.tier !== 'Guarantee' && p.tier !== 'BenevolentNeutrality' ? ctx.T('treaty.cellPactCost') : 0) + ctx.T('treaty.cellAxisCost') * n * ctx.T('treaty.cellConfShare') + (p.kind === 'Merger' ? mergerCellCost(ctx, p, a.actor.country) : 0)), relief: p.kind === 'Cooperation' ? ctx.T('treaty.cellCoopRelief') : 0 } },
     apply: () => {} })
 }
