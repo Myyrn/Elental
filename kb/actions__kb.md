@@ -158,11 +158,11 @@ are meant to surface). Commits are irreversible except dials and releasable comm
 ### Existing actions by module (class shown)
 | Module | Dials | Commitments | Events |
 |---|---|---|---|
-| Administration | Control/Observation Allocation, planning posture, border policy (gated) | Emergency Powers | audits, escalate external Question |
-| Internal Politics | — | propaganda/education | Rights/Duties config, tax law, Requisition place/lift, Profile shift, benefits, Persuasion, Debt forgiveness, Borrow, Default (Ledger), Estate Convergence declaration, Mobility-gap setting |
+| Administration | Control/Observation Allocation, planning posture, border policy (gated) | Emergency Powers (declare; lifted by an Event), debate extension (a share of Control and Coordination held to keep a Question discussed) | audits, escalate external Question, lift Emergency Powers, lift a debate extension, Question-time Persuasion, propose an answer to a debated Question (the Government's act that the assembly's holders vote on) |
+| Internal Politics | — | propaganda/education | Rights/Duties config, tax law, Requisition place/lift, Profile shift, benefits, Persuasion (its effect on Opinion; the Question-time action is Administration's), Debt forgiveness, Borrow, Default (Ledger), Estate Convergence declaration, Mobility-gap setting |
 | War | garrison priority, Army Tactics (per detachment), standing share | fielded units, Mobilization, army Merge/Split | declare war, peace |
-| Diplomacy | — | Espionage, foreign propaganda | Sanction/Dependency/Alliance, Facilitation Grant, Recognize a rebel polity |
-| Economics | — | construction (Builders + Wealth: trade infrastructure, roads, warehouses); free-colonization incentive spend | Mint/recoin (fineness parameter); direct resettlement of specific cells |
+| Diplomacy | — | Espionage, foreign propaganda | Sanction/Dependency/Alliance/Confederation/Cooperation, **Merger** (a treaty kind that executes once), Facilitation Grant, Recognize a rebel polity |
+| Economics | — | construction (Builders + Wealth: trade infrastructure, roads, warehouses); free-colonization incentive spend | Mint/recoin (fineness parameter); the Government sells goods from its inventory into a market; the Government grants goods in kind to a scope of cells; direct resettlement of specific cells |
 | World Map | Region capital setting (a stored administrative setting of one of the Country's Regions) | — | Reorganize Regions (split, merge, move provinces: gated by every Veto holder of the Country, applied once at step 8); Expulsion |
 | Cells (actors) | — | hoarding, tax refusal, Duty-withholding, counter-propaganda, trade-infrastructure construction (own Wealth), lending (cleared by the derived credit market) | petition, settle, revolt/armed rung, kin-state appeal, international-recognition appeal |
 | Meteomancy (Government or any cell holding the pool) | — | Ritual: Meteomancy/Theurgy labour above a fixed threshold + Processed Reagents (consumed), sustained for the ritual's authored duration | on completion, an authored one-shot effect on a named crisis state (epidemic burden, harvest variance, ...) |
@@ -189,10 +189,10 @@ are meant to surface). Commits are irreversible except dials and releasable comm
 
 ## Cross-references
 - **Internal Politics** — owns the Decision Log schema, Rights/Duties, faction action set, attribution, entitlement-loss, Outcome Asymmetry; Actions only writes and gates. Reads the direction stored with each log entry for the Government's action record and for Portrait reinforcement (Cell Preferences & Propaganda; Government Portrait, 2026-11-16).
-- **Administration** — Control/Observation Allocation are the model dials; slate allocation is pipeline step 6; Emergency Powers, audits.
-- **Economics** — pipeline step 3 (Requisition pre-cascade, Taxation post-cascade); dual-claim pool resolution; exogenous shocks (harvest).
+- **Administration** — Control/Observation Allocation are the model dials; slate allocation is pipeline step 6; Emergency Powers, audits; the debate actions (extension, Question-time Persuasion, the Government's answer) (`administration__kb.md`).
+- **Economics** — pipeline step 3 (Requisition pre-cascade, Taxation post-cascade); dual-claim pool resolution; exogenous shocks (harvest); the Government's market acts (sell, grant, Mint, Borrow) (`economics__kb.md`).
 - **War** — step 4; declare war, peace, per-detachment Army Tactics, standing share, garrison priority, Mobilization, Merge/Split; internal armed conflict; Show of Force is derived from deployment and is not an action (replaced Troop Training).
-- **Diplomacy** — step 7; Espionage/propaganda thresholds, treaties, Sanctions, Facilitation Grants; deniability = low causal visibility.
+- **Diplomacy** — step 7; Espionage/propaganda thresholds, treaties (Merger included), Sanctions, Facilitation Grants; deniability = low causal visibility.
 - **World Map** — exogenous shocks (epidemic) in step 1; the Region pass in step 8 (growth, queued Reorganization Events, re-derivation after ownership change); the Region capital setting and the Reorganization Event are World Map's actions (2026-11-17); cataclysm is post-alpha.
 - **Characters / Events** — beyond alpha; alpha uses the Decision Log and leaderless factions.
 - **AI modules** — consume this API; Leverage instrument selection and enumeration of action sets are deferred to them.
@@ -208,6 +208,7 @@ are meant to surface). Commits are irreversible except dials and releasable comm
 - **2026-11-03 — settled**: cells are actors (actor classes Government / Country / cell) with permitted/granted/defiance action classes and default log visibility by act type; deniability as a per-observer read-time scaler; propaganda is directed output, not a labour claim; Government purchases funded from the start-of-turn Ledger; Rituals are commitments gated by the Meteomancy pool (population-scale only in alpha).
 - **2026-11-12 — settled (designer confirmation)**: Troop Training removed from the lifecycle classes and the War row (Show of Force replaces it); War actions follow `war__kb.md` 2026-11-10/11: per-detachment Army Tactics and the standing share are dials, Mobilization and army Merge/Split are commitments, stance is automatic per Contingent and no longer a dial.
 - **2026-11-16/17 — settled (designer decisions and confirmed implementation choices)**: an action's **direction** on the Portrait axes (a tax rise or bigger requisition is Extraction, a cut or smaller/lifted one is Investment) is declared by the action type, read before the act applies and stored with its Decision Log entry together with the action id (Action envelope rev 2; Decision Log write path rev 2; Rule 18); a Government act, public or covert, reinforces its own Portrait (Internal Politics); the Region capital setting is a dial and the Reorganization Event an Event, both World Map actions (the new World Map row, Existing actions by module rev 3); the Region pass at step 8 applies queued Reorganizations before the ownership re-derivation (Turn pipeline rev 2); pipeline step 5 includes the Portrait reinforcement. **Open**: which other action types declare a direction (only tax law and Requisition so far); whether Veto holders judge an act by its realized direction rather than the static load.
+- **2026-11-29 — catalogue correction (no new decision)**: the Existing actions table now lists what the other kb files and the code already settle: the Administration debate actions (debate extension as a commitment; lifting Emergency Powers and an extension, Question-time Persuasion and the Government's answer as Events), Merger as a Diplomacy treaty kind (designer, 2026-11-29), and the Economics Government's market Events (selling inventory goods, granting goods in kind, with Mint and Borrow, Economics Rule 23 and Money/Credit). Existing actions by module rev 4. **Open**: whether the free-colonization incentive spend belongs in the Economics or the World Map row (it is a commitment hosted by Administration code); the Government's voluntary Default is still not coded.
 - **Rev:** (tracked = every `###` under Data Structures; `Rules` as one section while it has no `###`; bootstrap 2026-11-12)
   - Data Structures > Action envelope = 2
   - Data Structures > Lifecycle classes = 3
@@ -220,5 +221,5 @@ are meant to surface). Commits are irreversible except dials and releasable comm
   - Data Structures > Decision Log write path = 2
   - Data Structures > Government spending: spending dial, Borrow, Default (settled 2026-11-02; dial revised 2026-11-03) = 1
   - Data Structures > Determinism and preview = 1
-  - Data Structures > Existing actions by module (class shown) = 3
+  - Data Structures > Existing actions by module (class shown) = 4
   - Rules = 2
