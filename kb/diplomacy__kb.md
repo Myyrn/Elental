@@ -26,6 +26,8 @@ as a symmetric bundle, Leverage Categories as readouts.
 
 **2026-11-15**: the trade axes now define a border's **openness** (Axis Bundle), which Economics reads to decide whether a border splits trade zones; the Economic Leverage readout notes the consequence for trade dependency (Leverage Categories).
 
+**2026-11-29**: **Merger is a treaty kind** (designer decision; Sanction / Dependency / Alliance and Action Catalogue below). The mechanics (preconditions, what passes to the senior) are owned by `countries__kb.md`, Country Lifecycle; this file holds only its place among the treaty kinds.
+
 ## Data Structures
 
 ### Casus Belli (CB)
@@ -162,6 +164,7 @@ Sanction   = { imposers: Set<Country> (≥1, ad hoc or great-power-backed), targ
 Dependency = { overlord, dependent, axes }   // imposed, persistent, asymmetric
 AllianceTier(A,B) ∈ { Guarantee, BenevolentNeutrality, Defensive,
                        Coalition, StandingOffensive, Confederation }
+Merger     = { senior, lesser }              // a treaty kind that executes once (2026-11-29, below)
 ```
 | Tier | Shape |
 |---|---|
@@ -175,6 +178,8 @@ AllianceTier(A,B) ∈ { Guarantee, BenevolentNeutrality, Defensive,
 Dependency's dependent titular status survives by default unless
 CultureLanguageSovereignty is bundled. Active Alliance (≥Benevolent
 Neutrality) adds a standing Reputational Leverage bonus between parties.
+
+**Merger (settled 2026-11-29, designer)** is a **treaty kind**, proposed, answered and ratified like any other (counterpart Government plus the `treaty` Veto holders of each side), with one party named the **senior** and the other the **lesser**. It carries no axes and is **not an enduring treaty**: it executes once on ratification and leaves a record. It requires the senior's **high Leverage over the lesser** (the Leverage Categories readouts, compared category by category, never summed) and the **strategic benefits the lesser provides the senior**; a Dependency that forbids the lesser its sovereignty blocks it. On execution the senior inherits the lesser's open wars and obligations (treaties, claims, CBs); the lesser's Dependency treaties are ignored. The full rule, the effects on the lesser and the open items are owned by `countries__kb.md` (Country Lifecycle).
 
 ### Cooperation / Facilitation Grant
 ```
@@ -242,6 +247,7 @@ The player-facing list of Diplomacy actions, grouped by axis and phrased in comm
 | Demand a Say in Domestic Law | demand | Veto domain checklist (Internal Politics' domain list); duration |
 | Establish Dependency | demand | bundle of axes chosen from the shared menu |
 | Confederation | agreement | symmetric bundle of the same axes; mutual consent |
+| **Merger** (2026-11-29) | agreement | the senior (one of the two parties); no axes; needs the senior's Leverage over the lesser and the strategic benefits the lesser provides (`countries__kb.md`) |
 
 **Cooperation**
 | Action | Kind | Parameters |
@@ -311,6 +317,7 @@ deniability cost.
 26. Alliance actions are separate: Benevolent Neutrality → Defensive Pact → Standing Offensive form a chain in which a higher link covers and disables the lower ones during negotiation; Coalition (and Guarantee) are independent (2026-11-10).
 27. Improve Relations adds a decaying modifier to the Government-to-Government `opinion`; repeating it refreshes the modifier to full and never stacks; it is not propaganda (2026-11-10).
 28. Show of Force is not a diplomatic action; it is derived from troop deployment (`war__kb.md`, 2026-11-10).
+29. **Merger is a treaty kind that executes once, not an enduring treaty; it needs the senior's high Leverage over the lesser (category by category, never summed) and the strategic benefits the lesser provides; a Dependency forbidding the lesser its sovereignty blocks it; its effects are owned by `countries__kb.md` (2026-11-29).**
 
 ## Cross-references
 - **Internal Politics** — Ratification/Veto reads IP's `treaty` Veto domain directly; Foreign Standing is a per-(cell, foreign Country) derived value (Nation Sympathy + cell-specific terms); propaganda and covert influence write into the cell-specific terms; nothing aggregates back into Sympathy. The Domain checklist of Demand a Say in Domestic Law reads IP's Veto domain list.
@@ -319,6 +326,7 @@ deniability cost.
 - **Administration** — Covert Faction Influence targets the settled Actor-cell model (`administration__kb.md` + `internal_politics__kb.md`) — re-verified 2026-11-01; Observation there contributes additively with counter-intelligence Espionage to detection (2026-11-02).
 - **War** — Show of Force (formerly Troop Training) feeds this file's Military Leverage category; the Peace Conference reuses the Negotiation Session and builds proposal stacks inside it; Declare War / Propose Peace are War's; see `war__kb.md`.
 - **UI** — the negotiation meter and the Withdraw warning render this file's Negotiation Session; the action catalogue renders in the Treaties tab (`ui__kb.md`, 2026-11-10).
+- **Countries (2026-11-29)** — owns the Merger rule (Country Lifecycle): preconditions, what passes from the lesser to the senior, the emptied record; this file holds the treaty kind and reads the Leverage Categories as its precondition (`countries__kb.md`).
 - **Characters** — Succession axis, Common Ruler axis, ruler-deposition event: post-alpha (Characters beyond alpha).
 - **AI — Diplomacy** — owns Leverage instrument selection/combination, weighting from the Portrait, coalition-backing relevance.
 - **Fog of war** — deliberately deferred as a separate turn-flow layer; the negotiation meter is its first consumer here (exact in alpha).
@@ -338,6 +346,7 @@ deniability cost.
 - **2026-11-10 — designer input (settled as answered)**: negotiations have no fixed term and either side may withdraw at any time, after which negotiation restarts from scratch; the other side's satisfaction is shown as a meter (exact now, fog-of-war estimate post-alpha); withdrawal leaves a decaying mark that feeds Reputational Leverage of the stronger Country when it is the one that withdraws. **Proposed (awaiting OK)**: the mark's sign (negative) and holder (the stronger Country's own stack toward the other party); the session covering the Peace Conference too. **Open**: satisfaction function details and walk-out threshold values (numbers pass).
 - **2026-11-10 (later) — Action Catalogue, designer input (settled as answered)**: one direction per action (positive 0–100, hostile −100–0, tiers, duration), positive and negative split into separate actions; **Embargo** (strength, entire Country or chosen Regions, all goods or chosen goods) replaces Trade Sanctions; **Tariffs** replace the Sanction tiers and uneven mutual tariffs can turn into grievances; Alliance actions as a Military subsection, five separate actions with the Benevolent Neutrality → Defensive Pact → Standing Offensive chain (higher covers and disables lower in negotiation) and **Coalition independent**; **Improve Relations** confirmed (decaying opinion modifier; repeating refreshes, never stacks); **Show of Force** confirmed as non-diplomatic (derived from deployment). **Proposed (awaiting OK)**: the agreement / unilateral / demand kinds; Guarantee as independent; the tariff-asymmetry readout and its state-based Grievance CB; alignment of Impose Tariff / Tariff Exemption with Economics' tariff mechanics; Embargo and tariffs as the same Sanction record. **Open**: a hostile counterpart to Improve Relations; Improve Relations' target-scale; every parameter value and threshold (numbers pass); `narrative` text for each action.
 - **2026-11-15 — settled (designer-confirmed implementation choice)**: a border's openness is the share of goods that can cross it (embargo or all goods banned = 0), symmetric and derived; tariffs will lower it once designed (Axis Bundle rev 2). The Economic Leverage readout falls where open borders merge trade zones, by derivation (Leverage Categories rev 2). The closed-border floor and the pull rule are Economics' (`economics__kb.md`).
+- **2026-11-29 — settled (designer)**: Merger is a treaty kind (Sanction / Dependency / Alliance rev 2, Action Catalogue rev 2, Rule 29); its mechanics are owned by `countries__kb.md`. **Open**: its place in the Treaties tab of the UI (`ui__kb.md`).
 - **Rev:** (tracked = every `###` under Data Structures; `Rules` as one section while it has no `###`; bootstrap 2026-11-12)
   - Data Structures > Casus Belli (CB) = 1
   - Data Structures > Reputational Leverage = 1
@@ -347,9 +356,9 @@ deniability cost.
   - Data Structures > Leverage Categories (readouts settled 2026-11-02; weights by AI-Diplomacy from the Portrait, settled 2026-11-03) = 2
   - Data Structures > Negotiation Session (2026-11-10) = 1
   - Data Structures > Axis Bundle (shared substrate — Sanctions/Dependency/Alliance) = 2
-  - Data Structures > Sanction / Dependency / Alliance = 1
+  - Data Structures > Sanction / Dependency / Alliance = 2
   - Data Structures > Cooperation / Facilitation Grant = 1
   - Data Structures > Diplomacy/Espionage Action Threshold (settled 2026-11-02) = 1
-  - Data Structures > Action Catalogue (2026-11-10) = 1
+  - Data Structures > Action Catalogue (2026-11-10) = 2
   - Data Structures > Covert Faction Influence & Foreign Propaganda (settled shape 2026-11-01) = 1
-  - Rules = 1
+  - Rules = 2
