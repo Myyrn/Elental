@@ -11,6 +11,7 @@ unchanged. Exact wireframes, icon set, palette and numeric thresholds remain
 open. The **Allocation Dial** semantics are confirmed (2026-11-03) and written into `administration__kb.md`, `actions__kb.md`, `internal_politics__kb.md` and `economics__kb.md`.
 **2026-11-09 designer input** (see Status): Apparatus before Polity, Nations tab, Regions rendering, scope highlight, scope tree below the map, Message Feed and attention badges, Laws tab with predefined values / narrative text / pending lighting, Back/Forward scope history, bar breakdowns, 1–100 run-turns slider, Trade Zones lens.
 **2026-11-10 designer input** (see Status): click-army-then-click-province movement, occupation hatch and occupation/siege display, map symbols (fortress triangle, city square, Region-capital circle) and army circle-with-arrow markers, Battle Report message, scoped mobilization controls and standing-share dial, Peace Conference stack editor and negotiation meter, Veto factors panel.
+**2026-12-01**: where the Negotiation Session renders is written down (Analysis Widgets: the negotiation meter; Workspace Specs: World > Treaties), after the Diplomacy kb confirmed the session's alpha shape. The placement is **(proposed)**; the meter and the Withdraw warning themselves are the 2026-11-10 design.
 
 ## Data Structures
 
@@ -262,6 +263,7 @@ Decision Log visibility (public / covert).
 - **Escalation chip**: per (cell, need), the banded rung with momentum and
   enter/exit thresholds; marked "acts next turn" where the one-turn lag applies.
 - **Negotiation meter** (2026-11-10): during a diplomatic negotiation or a Peace Conference, a meter shows the **other side's satisfaction** with the current terms and a marker for its **walk-out threshold** (Diplomacy's Negotiation Session). Exact in alpha; stamped `estimated` once fog-of-war exists. A **Withdraw** button carries a tooltip warning that withdrawing ends the negotiation, that a new one must start from scratch, and, when the withdrawing Country is the stronger party, that it leaves a decaying Reputational Leverage mark.
+  - **Where it renders (2026-12-01, proposed)**: a **Negotiations card** in the World workspace's Treaties tab, one row per Negotiation Session of the Country — the table of terms (each side's, the player's own removable), both sides' sign-offs, the meter, and for a closed session its outcome (installed or struck terms with the reason, who withdrew, the mark). Its actions are: open a negotiation, put a term (a treaty body of the Diplomacy kinds), remove one of your terms, accept the terms on the table, withdraw. The Withdraw warning above is shown by the withdraw draft before it can be queued. The Peace Conference uses the same card and meter once it runs on the session (not yet).
 
 ### Workspace Specs
 **Polity**
@@ -305,7 +307,7 @@ Money: `price_level`, fineness per issuer, Mint draft.
   Leverage readouts (never summed), claims, CBs (tier + persistence class),
   Dependency satisfaction readout, great-power-backing predicate.
 - *Treaties*: Sanction/Dependency/Alliance/Confederation as axis bundles, one
-  shared axis menu, draft + ratification gating.
+  shared axis menu, draft + ratification gating; **the Negotiations card** (2026-12-01, proposed: Analysis Widgets, Negotiation meter).
 - *Mirror*: your Country as others see it — observed Portrait, Reputational
   stacks held toward you, CBs against you (incl. structural: militaristic
   disposition, nationalism claims).
@@ -371,7 +373,7 @@ ledger · Edit Peace Conference stack / Withdraw from negotiation · End Turn ·
 - **Administration** — Allocation Dial semantics (Control/Observation), slate as attention, Emergency Powers, upkeep degradation; the assembly queue (cap, agenda shares, Question durations) is shown on the Questions tab (2026-11-10).
 - **Economics** — Economy workspace reads pools, goods, prices, zones, Ledger inputs, credit, money; flow view follows the resolution order; Trade Zones lens follows Economics Rule 7 (derived membership).
 - **War** — Military lens, Army card, Military tab, garrison priority dial, Troop Training commitment; levy/standing units, Mobilize, standing-share dial, Peace Conference stacks, occupation/siege readouts and the Battle Report (2026-11-10).
-- **Diplomacy** — Relations/Treaties/Mirror read Relations, CB, Leverage readouts, axis bundles; Threshold Meters follow its action model; detection/visibility stamps follow Observation + counter-intelligence Espionage; the negotiation meter and withdrawal warning follow the Negotiation Session (2026-11-10).
+- **Diplomacy** — Relations/Treaties/Mirror read Relations, CB, Leverage readouts, axis bundles; Threshold Meters follow its action model; detection/visibility stamps follow Observation + counter-intelligence Espionage; the negotiation meter and withdrawal warning follow the Negotiation Session (2026-11-10); the Negotiations card reads the session's readout (terms, sign-offs, satisfaction, walk-out, result; 2026-12-01).
 - **Nations** — Cultural lens, Nations tab, Nation presence, core strength, titular status.
 - **Countries** — Scope tree for dependents/Confederation; Institutional↔Personalistic is a display-only readout.
 - **Actions** — class (dial/commitment/event) drives control type; Allocation Dial subclass, spending dial/reserve floor and End Turn Preflight are defined there; Orders tray and Message Feed follow the pipeline; gating panel follows Actions' gating rules.
@@ -386,6 +388,8 @@ ledger · Edit Peace Conference stack / Withdraw from negotiation · End Turn ·
 - **Open (kb)**: a "total-split" mode for aggregate filters (a fixed total divided across covered cells) is not adopted — per-cell only; shortfall within one entry is pro rata across its cells; group is allocation-local (not part of the shared Rights/Duties scope syntax).
 - **Open (UI)**: wireframes/layout, icon set, colour palette, forestation stipple technique, significance threshold values, treemap default measures, table column sets per lens, End Turn confirmation behaviour with empty Orders tray; green/orange semantics; early-stop on multi-turn runs; whether the tech gate hides Estate/Empire columns or greys them; `narrative` content for each Right/Duty still to be written.
 - **2026-11-14 — structure only**: the `Actions (UI-level)` section, which sat between Rules and Cross-references as a fifth top-level section, is now the last `###` of Data Structures so it is a tracked section; no meaning changed.
+- **2026-12-01 — Negotiation Session placement, proposed (awaiting OK; Analysis Widgets rev 2, Workspace Specs rev 2)**: the Negotiation meter and Withdraw warning of 2026-11-10 render in a **Negotiations card** in the World workspace's Treaties tab (table of terms with the player's own removable, both sign-offs, the meter, the outcome of closed sessions; actions open / put term / remove term / accept / withdraw); the Peace Conference reuses it once on the session. **Open**: its layout (a card or a dedicated tab), and the Peace Conference stack editor (obligatory / optional proposals) on top of the same table.
+- **kb gap still open**: the Question slate and debates card, the Emergency Powers card and the Persuade / `proposeAnswer` / Emergency Powers drafts have no UI-kb section of their own (the Administration kb describes the mechanics; the Apparatus workspace line above names Emergency Powers only).
 - **Rev:** (tracked = every `###` under Data Structures; `Rules` as one section while it has no `###`; bootstrap 2026-11-14)
   - Data Structures > Shell (persistent across workspaces) = 1
   - Data Structures > Workspace (top-level enum, replaces Screen) = 1
@@ -404,8 +408,8 @@ ledger · Edit Peace Conference stack / Withdraw from negotiation · End Turn ·
   - Data Structures > Allocation Dial (the generic dial widget — settled 2026-11-03) = 1
   - Data Structures > Threshold Meter (fixed-threshold actions) = 1
   - Data Structures > Event Draft (staged pipeline for events) = 1
-  - Data Structures > Analysis Widgets = 1
-  - Data Structures > Workspace Specs = 1
+  - Data Structures > Analysis Widgets = 2
+  - Data Structures > Workspace Specs = 2
   - Data Structures > Docked Detail Panel (live from owning module) = 1
   - Data Structures > Debug Mode = 1
   - Data Structures > Actions (UI-level) = 1
