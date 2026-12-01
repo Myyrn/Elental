@@ -261,5 +261,7 @@
  "merger.loss": {"value": 1, "status": "placeholder"},
  "merger.pressure": {"value": 1.5, "status": "placeholder"},
  "merger.cellLoss": {"value": 0.5, "status": "placeholder"},
- "grant.opinion": {"value": 1, "status": "placeholder"}
+ "grant.opinion": {"value": 1, "status": "placeholder"},
+ "neg.walkoutGap": {"value": 2, "status": "placeholder"},
+ "neg.withdrawMark": {"value": 1, "status": "placeholder"}
 }
