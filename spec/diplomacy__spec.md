@@ -1,19 +1,19 @@
 # Diplomacy — Specification
 
-KB: `kb/diplomacy__kb.md`. Mirror of its `##/###` headings; cross-references live in kb only. Split out of `admin_war_diplomacy__spec.md` (§5–§7) on 2026-11-12; synced to kb 2026-11-29 (Sanction / Dependency / Alliance rev 2 and Action Catalogue rev 2: Merger as a treaty kind; Rules rev 2; earlier: Axis Bundle rev 2: border openness; Leverage Categories rev 2: Economic readout note). Besides kb, sources: `src/modules/diplomacy/{actions,common,covert,module,readouts,treaties,border,merger}.js`, `src/modules/countries/standing.js` (Government-to-Government `opinion`), `tests/diplomacy.test.js`, `tests/espionage.test.js`, `tests/economics_zones.test.js` (border openness), `tests/merger.test.js` (**written 2026-11-29, not run**). Where code and the old spec disagree, **code wins** (**code-led**). Anything the kb does not state is **(spec decision)**; both are listed under Status. Parts the code has not reached are **(target)**: the Negotiation Session, most of the Action Catalogue, tariffs, Improve Relations.
+KB: `kb/diplomacy__kb.md`. Mirror of its `##/###` headings; cross-references live in kb only. Split out of `admin_war_diplomacy__spec.md` (§5–§7) on 2026-11-12; synced to kb 2026-12-01 (Negotiation Session rev 2 and Rules rev 3: the alpha shape of the session, proposed; earlier: 2026-11-29 Sanction / Dependency / Alliance rev 2 and Action Catalogue rev 2: Merger as a treaty kind; Axis Bundle rev 2: border openness; Leverage Categories rev 2: Economic readout note). Besides kb, sources: `src/modules/diplomacy/{actions,common,covert,module,readouts,treaties,border,merger,negotiation}.js`, `src/modules/countries/standing.js` (Government-to-Government `opinion`), `tests/diplomacy.test.js`, `tests/espionage.test.js`, `tests/economics_zones.test.js` (border openness), `tests/merger.test.js` and `tests/merger_debts.test.js` (**written 2026-11-29 / 2026-12-01, not run**), `tests/negotiation.test.js` (**written 2026-12-01, not run**). Where code and the old spec disagree, **code wins** (**code-led**). Anything the kb does not state is **(spec decision)**; both are listed under Status. Parts the code has not reached are **(target)**: the Peace Conference on the session, most of the Action Catalogue, tariffs, Improve Relations.
 
 ## Data Structures
 
 State (`makeDiplomacyState`, `common.js`):
 ```js
 state.diplomacy = { treaties: Treaty[], cbs: CB[] /*event-based only*/, leverage: Record<pairKey, ModifierStack>, covert: CovertRecord[] /*last 80*/, grants: FacilitationGrant[],
-                    proposals: Proposal[], recognition: Record<blocId|countryId, {recognizers: Id[]}>, claims: {holder, target, province}[], rejected?: {id, turn, reason}[] /*last 20*/, rekeyed?: Record<blocId, countryId> }
+                    proposals: Proposal[], negotiations: Record<id, Negotiation> /*since 2026-12-01*/, recognition: Record<blocId|countryId, {recognizers: Id[]}>, claims: {holder, target, province}[], rejected?: {id, turn, reason}[] /*last 20*/, rekeyed?: Record<blocId, countryId> }
 // Treaty = { id, kind: 'Sanction'|'Dependency'|'Alliance'|'Confederation'|'Cooperation'|'Merger', status: 'active'|'broken'|'ended'|'replaced'|'executed', since, axes: AxisGrant[],
 //            parties?, imposers? /*Sanction*/, target?, overlord?, subject?, tier? /*Alliance*/, against? /*Coalition*/, stripsCB?, backed?, breach?,
-//            senior?, lesser?, inherited? /*Merger record: {wars, treaties, ended}, status 'executed', never 'active'*/, endedBy? /*'merger'*/ }
+//            senior?, lesser?, inherited? /*Merger record: {wars, treaties, ended, debts}, status 'executed', never 'active'*/, endedBy? /*'merger'*/ }
 // Proposal = { id, from, to, kind, tier?, axes, cooperation?, guarantor?, overlord?, senior? /*Merger*/, subject?, amend?, turn, status: 'pending'|'rejected', accepted? }
 ```
-Pipeline (code-led): `step7 = resolveProposals → resolveCovert → decayStacks`; war-declaration effects run through the scheduler handler `diplomacy.warDeclared` (scheduled by `declareWar`, `war__spec.md`); peace ratification is War's handler `war.peaceResolve` (installs treaties through `services.diplomacy.installTreaty`, removes Occupation). A ratified Merger is executed inside `resolveProposals` (below).
+Pipeline (code-led): `step7 = resolveNegotiations → resolveProposals → resolveCovert → decayStacks`; war-declaration effects run through the scheduler handler `diplomacy.warDeclared` (scheduled by `declareWar`, `war__spec.md`); peace ratification is War's handler `war.peaceResolve` (installs treaties through `services.diplomacy.installTreaty`, removes Occupation). A ratified Merger is executed inside `resolveProposals` (below) or, when it is a term of a concluded session, inside `resolveNegotiations`.
 
 ### Casus Belli (CB)
 Code: `readouts.js` (`activeCBs`, `grantCB`, `bestCBRank`, `externallyRecognised`, `applyOverreach`, `goalsRank`, `closeness`), `common.js` (`TIERS`, `rank`)
@@ -41,7 +41,7 @@ addReputation(ctx, observer, subject, delta, reason)       // no-op for observer
 reputation(ctx, o, s) = stackValue(stack) + allianceBonus(o, s)       // allianceBonus = T('rep.allianceBonus') while treatyTier(o,s) is any alliance-like tier; derived from the treaty graph, never stored
 decayStacks: tick every stack (kernel modifiers), delete empty ones, tick and prune cbs below T('eps.cb')
 ```
-- Feeds in code: overreach (−), sanction (`rep.sanction`), covert detection (`rep.covert`), false-flag exposure (`rep.falseFlag`), treaty break (`rep.break`, scaled by closeness `rep.breakClose`), recognising rebels (`rep.recognize`), secession recognition (`recog.standing`). **Not in code**: promise fulfilled, Veto/treaty compliance, rejecting a coalition-backed demand, negotiation withdrawal mark. A Merger does not move the lesser's stacks (`leverage` keys naming it stay).
+- Feeds in code: overreach (−), sanction (`rep.sanction`), covert detection (`rep.covert`), false-flag exposure (`rep.falseFlag`), treaty break (`rep.break`, scaled by closeness `rep.breakClose`), recognising rebels (`rep.recognize`), secession recognition (`recog.standing`), **and, written 2026-12-01 and not run, the negotiation withdrawal mark (`neg.withdrawMark`, reason `withdrawal`, Negotiation Session below)**. **Not in code**: promise fulfilled, Veto/treaty compliance, rejecting a coalition-backed demand. A Merger does not move the lesser's stacks (`leverage` keys naming it stay).
 - Never spendable; separate from the Portrait's Ruthlessness axis (`axisLoads` on actions feed the Portrait in polity).
 
 ### Great-power backing (derived — replaces "Concert", 2026-11-03)
@@ -75,20 +75,46 @@ leverage(ctx, a, bOrBloc /* Country id or array of Country ids */) = {          
 - Show of Force feed (`war__spec.md`): add `+ Σ stack value of state.war.showOfForce['a|b']` to `military` (target).
 - Existential-threat override trigger = core province occupied or an Existential CB held against the Country (settled kb); weighting itself is `ai_diplomacy__spec.md` (`edge`, `posture.js`).
 - **Consumer (2026-11-29)**: a Merger compares each category with its own threshold (`merger.lev.*`) and requires a count of them (`merger.lev.categories`); it never sums them (`merger.js`, `mergerReadout`).
+- **Consumer (2026-12-01)**: the withdrawal mark of a negotiation compares the four categories one by one in both directions and counts the ones each side wins (`negotiation.js`, `strongerParty`); it never sums them.
 - **Consequence of cross-border zones (kb Leverage Categories rev 2, 2026-11-15; Economics kb Trade-Zone Network rev 4)**: `tradeDependency` counts trade edges between zones owned by different Countries. Zones are no longer bounded by Country borders, so with open borders the cross-Country edges shrink and `economic` leverage (and the trade term of `closeness`) can fall; it rises again where an embargo or bans split the zones. By derivation, no separate rule. The designer reports the existing suite green after the change (2026-11-16), so no current assertion depends on per-Country zones; a scenario-level check of the readout is still worth doing in the alpha scenario.
 
 ### Negotiation Session (2026-11-10)
-Code: none (target)
+Code: `negotiation.js` (`openNegotiation`, `putTerm`, `removeTerm`, `acceptTerms`, `withdrawNegotiation` via `registerNegotiationActions`; `resolveNegotiations`, `satisfaction`, `checkTerm`, `strongerParty`, `withdraw`, `conclude`, `negotiationReadout`, `negotiationsOf`), `common.js` (`makeDiplomacyState`), `module.js` (step 7, derives `negotiation` and `negotiations`). **Written 2026-12-01 (alpha shape proposed in the kb), tests written, not run.**
 ```js
-state.diplomacy.negotiations: Record<id, {a, b, terms: {a: Proposal[], b: Proposal[]}, state: 'open'|'concluded'|'withdrawn', walkout: {a, b}}>      // no `turns`, no deadline
-satisfaction(side, n) = stance(side, n.terms, ctx, fns)    // same stance-times-modifier shape; in a war = War's peaceEvaluation(side) (war__spec.md Peace Conference)
-step7: for each open session and side: if satisfaction < walkout(side) → that side withdraws
-withdraw(n, by): n.state = 'withdrawn' (a later session starts from scratch); if by is the STRONGER party (leverage comparison at negotiation time, bilateral or bloc-pair) →
-                 addReputation(otherParty, by, −T('neg.withdrawMark'), 'withdrawal')    // (proposed) negative, on the stronger Country's own stack, decays; weaker withdrawing leaves none
-meter(viewer, n) = {otherSatisfaction, otherWalkout, stamp: 'live' (alpha) | 'estimated' (post-alpha fog)}
+state.diplomacy.negotiations: Record<id, Negotiation>        // no turn limit, no deadline; older saves get `{}` on first use
+Negotiation = { id, a /*opener*/, b, state: 'open'|'concluded'|'withdrawn', opened, closed?, closedBy? /*Country that withdrew; null when a party was merged away*/, reason?, mark? /*size of the withdrawal mark, 0 if none*/,
+                result?: {term, installed, reason?}[],
+                terms: {a: Term[], b: Term[]}, accepted: {a, b}, walkout: {a, b} }      // `terms.a` are the terms put by `a`
+Term = { id, by, spec: {kind, tier?, axes, cooperation?, guarantor?, overlord?, senior?}, turn }
+asProposal(n, t) = { id: t.id, ...t.spec, axes, from: t.by, to: the other side, subject (Dependency: the party that is not the overlord), turn }       // what `treatyValue`, `ratify`, `executeMerger` read
+
+Actions (all `class: 'event'`, ungated, public, no cost; the actor must be a party):
+  openNegotiation {with}              validate: known other Country, not self, no open session between the pair. apply: new record (ids 'ng…'), walkout = {a: w, b: w} with w = T('stance.approve') − negKey('neg.walkoutGap')
+  putTerm {id, term}                  validate: checkTerm. apply: push to terms[side]; an Alliance chain tier removes every lower chain term on the table (both sides); accepted = {a: false, b: false}, then accepted[side] = true   // the editor signs off
+  removeTerm {id, termId}             validate: the term exists and the actor put it. apply: remove; accepted cleared as above; the editor signs off if the table is not empty
+  acceptTerms {id}                    validate: the table is not empty. apply: accepted[side] = true
+  withdrawNegotiation {id}            apply: withdraw(ctx, n, actor, 'withdrawn')
+
+checkTerm(ctx, n, by, spec): kind ∈ KINDS and not Sanction; Alliance tier ∈ ALLIANCE_TIERS; every axis in ruleset.axes and not postAlpha; Guarantee: guarantor (defaults to `by`) a party; Dependency: overlord a party; Merger: senior a party, no axes, mergerCheck(senior, lesser).ok;
+  chain (CHAIN = BenevolentNeutrality < Defensive < StandingOffensive): refused when a term of chain index ≥ this one is on the table ('covered by …' / 'the same Alliance link is already on the table'); Coalition and Guarantee are outside the chain; an identical term (kind, tier, axes, cooperation, guarantor, overlord, senior) is refused
+satisfaction(ctx, n, c) = mean over every term on the table (both sides') of stance(c, asProposal, {selfInterest: treatyValue(party, p), modifier: 1 + T('treaty.rep') × reputation(party, other)});  0 for an empty table     // the same fns as `ratify`
+step7 → resolveNegotiations: for each open session, in id order:
+  a party no longer a Country, or merged away → closed 'withdrawn', closedBy null, reason 'a party no longer exists (merged)'
+  sat = {a, b}; a side with sat < walkout withdraws (`a` first when both are low) → withdraw(ctx, n, thatSide, 'walkout')
+  an AI side (not `isPlayer`) with a non-empty table and sat ≥ T('stance.approve') sets accepted[side] = true
+  accepted.a && accepted.b && table non-empty → conclude
+conclude: terms in table order, Mergers last; each p = asProposal + accepted: true; ratify(p) and ratify(mirror p, from/to swapped) must both be ok (Veto holders of both Countries, ForeignPolicy consent, Merger conditions again);
+  ok → enact (Merger: executeMerger; else installTreaty with the same spec the proposal path builds, Guarantee: parties [guarantor, other]); not ok → result {term, installed: false, reason}; the session closes 'concluded' with `result`
+withdraw(ctx, n, by, reason): state 'withdrawn', closedBy = by, closed = turn, reason;  stronger = hooks.stronger(ctx, n.a, n.b);  if stronger === by: mark = negKey('neg.withdrawMark'); addReputation(other, by, −mark, 'withdrawal');  else mark = 0
+strongerParty(ctx, x, y): wins(p, q) = number of categories c in {economic, diplomatic, military, cultural} with leverage(p, q)[c] > leverage(q, p)[c]; the one with more wins, null on a tie (bilateral only; categories never summed)
+negotiationReadout(ctx, id, viewer?) = {id, a, b, state, opened, closed, closedBy, mark, result, terms: [{id, by, spec}], accepted, satisfaction: {a, b} /*open sessions only*/, walkout,
+                                       meter: viewer is a party → {other, satisfaction, walkout, accepted, stamp: 'live'} (alpha: exact; 'estimated' once fog of war exists)}
+negotiationsOf(ctx, country) = every session naming the country, as readouts;  closed sessions: the last 20 are kept, older ones are pruned in id order
 ```
-- Today: `proposeTreaty` / `answerProposal` with a pending list and `treaty.proposalTTL` stand in for a session; no withdrawal, no satisfaction meter. **(spec decision)** the session wraps `proposeTreaty` proposals of one pair; alliance negotiation: a higher chain link covers and disables the lower ones (`covers(tier)` in `ALLIANCE_TIERS` order BenevolentNeutrality → Defensive → StandingOffensive; Coalition and Guarantee independent).
-- The Peace Conference (`war__spec.md`) reuses this session (proposed reading in kb).
+- `hooks.stronger` is an exported object so a test can stand in for the Leverage readout; production code uses `strongerParty`.
+- **(spec decisions, proposed with the kb)**: the editor signs off; an AI Government signs off at `stance.approve`; the walk-out threshold is `stance.approve − neg.walkoutGap` and is stored at opening; satisfaction is the mean over both sides' terms; terms that fail ratification are struck and the rest installed; at most one open session per pair; `neg.walkoutGap` = 2 and `neg.withdrawMark` = 1 are **placeholders that fall back to `NEG_DEFAULTS` in `negotiation.js`** (not yet in `tuning.defaults.json`).
+- A Merger in a concluded session is ratified like a proposed one (the lesser's cells carry `merger.cellLoss` through `ratifyTreaty.impact` only on the proposal path; the session path checks Veto holders through `ratify` and does not add the impact separately **(code-led)**: the impact is read by the gate machinery for `ratifyTreaty`, which `ratify` calls with the proposal as params).
+- The old path stays: `proposeTreaty` / `answerProposal` with `treaty.proposalTTL` is the one-shot proposal; the session is the multi-term alternative. **Not in code**: the Peace Conference on the session (`proposePeace` stays one-shot, `war__spec.md`), bloc-pair scoping, AI Countries opening or proposing in a session, fog-of-war estimate, UI forms for the five actions (`ui__spec.md`).
 
 ### Axis Bundle (shared substrate — Sanctions/Dependency/Alliance)
 Code: `readouts.js` (`axisGrants`, `grantsOver`), `treaties.js` (axis hooks), `border.js` (`ownerTradeFactor`, `borderOpenness`), `ruleset.axes`
@@ -108,7 +134,7 @@ grantsOver(ctx, grantor, axis) = axisGrants(ctx).filter(g => g.grantor === grant
 | LaborMigrationBan | `laborMigrationBanned(a, b)` derive; no Economics/World Map consumer yet |
 | DomainVeto | `foreignVetoes(ctx, a, domain)` returns grantee Countries whose `reputation(grantee, country) < veto.repMin`; `engine.gate()` refuses unconditionally and Control cannot force it (tested) |
 | Succession / Common Ruler | post-alpha; `axisOk` rejects axes marked `postAlpha` |
-- `ruleset.axes[axis] = {postAlpha?, …}` is the menu; `axisOk` validates `proposeTreaty`/`imposeSanction`.
+- `ruleset.axes[axis] = {postAlpha?, …}` is the menu; `axisOk` validates `proposeTreaty`/`imposeSanction`; `checkTerm` applies the same test to a term.
 - **(code-led)** foreign vetoes are exercised by reputation (a grantee with no grudge lets the act through), not by a full stance computation; `actions__spec.md` Gating records the same.
 - **Border openness (settled 2026-11-15; kb: Axis Bundle rev 2 here and Trade-Zone Network rev 4 in `economics__kb.md`; aggregate confirmed by the designer)**:
 ```js
@@ -121,7 +147,7 @@ borderOpenness(ctx, a, b) = 1 if a === b or either is unowned;  else mean over O
 ### Sanction / Dependency / Alliance
 Code: `actions.js` (`proposeTreaty`, `answerProposal`, `imposeSanction`, `denounceTreaty`, `ratifyTreaty` pseudo-type), `treaties.js` (`ratify`, `treatyValue`, `resolveProposals`, `installTreaty`, `denounce`, `warChain`, `joinWars`, `warDeclared`), `common.js` (`KINDS`, `ALLIANCE_TIERS`, `NON_AGGRESSION`), `merger.js` (Merger)
 - `proposeTreaty {to, kind: Dependency|Alliance|Confederation|Cooperation|Merger, tier?, axes?, cooperation?, guarantor?, overlord?, senior?, amend?}` (event, gate `treaty`, public): rejects Sanction kind, unknown party, a rebel bloc for anything but a Guarantee, unknown tier/axis, an identical pending proposal. `imposeSanction {target, axes, stripsCB?}` (event, gate `treaty`): merges imposers into an existing Sanction with the same axes; `backed = greatPowerBacked(imposers)`; ad hoc → Grievance CB for the target; `addReputation(target, imposer, −rep.sanction)`.
-- **Ratification** (`ratify`, step 7): (1) ForeignPolicy grants over each Country party; (2) a rebel-bloc recipient accepts; (3) an AI recipient decides at once by `approves(stance(to, p, ctx, treatyStanceFns))` with `selfInterest = treatyValue(party, p)` and `modifier = 1 + T('treaty.rep') × reputation(party, other)`; a player recipient waits for `answerProposal` until `treaty.proposalTTL`; (4) `polity.gateHolders(…,'treaty')` cells must each approve via `ratifyTreaty.impact` (cost/relief from `treaty.cell*` keys); the Government's own acceptance is not required to exceed the Veto holders'. Rejected proposals append to `diplomacy.rejected`.
+- **Ratification** (`ratify`, step 7): (1) ForeignPolicy grants over each Country party; (2) a rebel-bloc recipient accepts; (3) an AI recipient decides at once by `approves(stance(to, p, ctx, treatyStanceFns))` with `selfInterest = treatyValue(party, p)` and `modifier = 1 + T('treaty.rep') × reputation(party, other)`; a player recipient waits for `answerProposal` until `treaty.proposalTTL`; (4) `polity.gateHolders(…,'treaty')` cells must each approve via `ratifyTreaty.impact` (cost/relief from `treaty.cell*` keys); the Government's own acceptance is not required to exceed the Veto holders'. Rejected proposals append to `diplomacy.rejected`. A concluded negotiation session calls `ratify` for each term with `accepted: true` (steps 3 skipped) in both directions.
 - `treatyValue`: Alliance Guarantee (guarantor `−treaty.guaranteeBurden`, guaranteed `+treaty.guaranteeBenefit`), BenevolentNeutrality `treaty.bn`, Defensive/StandingOffensive/Coalition `treaty.pact − treaty.pactBurden − treaty.axisBurden × n`, Dependency (overlord `treaty.axisGain × n`, subject `treaty.depBenefit − treaty.axisBurden × n`), Confederation `treaty.conf − treaty.axisBurden × n × treaty.confAxisShare`, Cooperation `treaty.coop × max(1, #axes)`, **Merger `mergerTreatyValue` (below)**; plus `treaty.enemy` when parties share an enemy.
 - `warChain(war)`: attackers/defenders closure over `Alliance` treaties: Guarantee → guarantor defends the guaranteed (no reciprocal); Defensive → defenders always, the attacker's allies only if an externally recognised CB exists (none = no cause); StandingOffensive → ally joins; Coalition → joins only `against` the named enemy. `joinWars` creates chained wars `{chained, chainedFrom}`, hostilities from next turn's step 4, skipped for non-aggression pairs (`NON_AGGRESSION`, Confederation). `warForbidden(a, b)` rejects `declareWar` between partners (tested).
 - `denounce`: status `broken` (a Sanction lifts: `ended`, no breach); `breach = {by, tier: Dependency ? Sovereignty : Rights}`; wronged parties get an event-based CB `broken-treaty` (`cb.mag.break`) and every observer `−rep.break` (closeness-scaled by `rep.breakClose`).
@@ -134,7 +160,7 @@ the Proposal stores `senior`;  ratify re-checks mergerCheck at step 7 (reason: '
 ratifyTreaty.impact adds merger.cellLoss to the recipient's cells when the recipient is the lesser
 resolveProposals: a ratified Merger calls executeMerger(ctx, {senior, lesser}) instead of installTreaty; the record {kind: 'Merger', status: 'executed', senior, lesser, parties, inherited} joins state.diplomacy.treaties (never 'active', so the treaty graph ignores it)
 ```
-  Forbidding Dependency = an active Dependency whose subject is the lesser, whose overlord is not the senior and whose axes include `ForeignPolicy`; every other Dependency of the lesser ends quietly at execution (`endedBy: 'merger'`, no breach, no CB). **Not coded**: re-keying `gov:<lesser>` debts (Economics), the lesser's Reputational Leverage stacks and recognition entries, entitlement loss for the absorbed cells, a UI form (`ui__spec.md`).
+  Forbidding Dependency = an active Dependency whose subject is the lesser, whose overlord is not the senior and whose axes include `ForeignPolicy`; every other Dependency of the lesser ends quietly at execution (`endedBy: 'merger'`, no breach, no CB). **Coded 2026-12-01 (not run)**: the absorbed Government's debts (`state.economy.obligations`, debtor `gov:<lesser>`) are re-keyed to `gov:<senior>` by `rekeyGovernmentDebts`, a record the senior already owes the same creditor absorbs the incoming one, the lesser's pending `borrowRequest` is cleared, and the record lists `inherited.debts` (`tests/merger_debts.test.js`). **Not coded**: the lesser's Reputational Leverage stacks and recognition entries, entitlement loss for the absorbed cells. The UI form for a Merger (a kind and a Senior field in the `proposeTreaty` form) is in code since 2026-12-01 (`ui__spec.md`).
 
 ### Cooperation / Facilitation Grant
 Code: `actions.js` (`grantFacilitation`, Cooperation via `proposeTreaty`)
@@ -154,11 +180,11 @@ opThreshold(ctx, p) = threshold(TYPE[p.kind], tier, {region}, ctx) + (p.falseFla
 applyThreshold(committed, need) → {met} binary; below threshold: nothing happens and the labour STAYS committed for the turn (no refund)
 ```
 - Espionage pool: `espionageTotal` = Σ over the Country's cells of `labour.Espionage − labourCommitted.Espionage`; `espionageFree = total − Σ (covert + counterIntel commitments)`; operations resolve in id order against the sender's free labour (`left[sender]`); an op without free labour is logged `met: false, reason: 'no free Espionage labour'`.
-- Rule: each new Diplomacy/Espionage action type must declare `targetScale` (Rule 20); `registry.register` throws for `thresholdBound` types without it (`actions__spec.md`).
+- Rule: each new Diplomacy/Espionage action type must declare `targetScale` (Rule 20); `registry.register` throws for `thresholdBound` types without it (`actions__spec.md`). The five negotiation actions are not threshold-bound.
 - Placeholder keys: `thresholds.foreignPropaganda.overt` 4, `.covert` 8, `thresholds.espionage.influence` 6, `thresholds.falseFlag` (placeholder), `espionage.popUnit`.
 
 ### Action Catalogue (2026-11-10)
-Code: `actions.js`, `covert.js`; most catalogue actions have no ActionType yet
+Code: `actions.js`, `covert.js`, `negotiation.js`; most catalogue actions have no ActionType yet
 | Catalogue action | Status | Type id / mapping |
 |---|---|---|
 | Trade Agreement, Tariff Exemption, Impose Tariff | target | new types writing `TradeAccess` terms / Economics tariff rates; `tariff_asymmetry` readout (below) |
@@ -167,7 +193,7 @@ Code: `actions.js`, `covert.js`; most catalogue actions have no ActionType yet
 | Military Access | target | needs Supply source extension (`war__spec.md`) |
 | Demand Disarmament | target | `MilitaryCap` axis via Dependency/Confederation (no standalone demand) |
 | Ban Fortification | target | `Fortification` axis, no consumer |
-| Alliance actions (BN, Defensive, StandingOffensive, Coalition, Guarantee) | in code | `proposeTreaty {kind:'Alliance', tier}`; the chain-cover rule is spec decision (Negotiation Session) |
+| Alliance actions (BN, Defensive, StandingOffensive, Coalition, Guarantee) | in code | `proposeTreaty {kind:'Alliance', tier}`, or as terms of a session (`putTerm`); the chain-cover rule is enforced on the session table (`checkTerm`, written 2026-12-01) |
 | Impose Cultural Autonomy, Take Over Foreign Policy, Demand a Say in Domestic Law, Establish Dependency | partial | `proposeTreaty {kind:'Dependency', axes}` (consent by the proposal, not a demand with accept/reject/pushed-into consequences) |
 | Confederation | in code | `proposeTreaty {kind:'Confederation'}` |
 | **Merger** (2026-11-29) | in code (not run) | `proposeTreaty {kind:'Merger', senior}`; executes once (`merger.js`) |
@@ -219,23 +245,27 @@ Code: per-rule notes
 18. DomainVeto in the axis menu; Confederation symmetric, no teeth (tested hooks).
 19. No stored aggregate of Leverage (tested: state keys).
 20. `targetScale` required for threshold-bound types.
-21–23. Negotiation Session: not in code.
+21. No fixed term, withdrawal at any time, a later session from scratch: in code since 2026-12-01 (no turn limit; a new `openNegotiation` makes a new empty record; tests written, not run).
+22. The meter (`negotiationReadout(...).meter`, stamp `live`): in code since 2026-12-01 (tests written, not run).
+23. The withdrawal mark only for the stronger party (more Leverage categories won, a tie leaves none): in code since 2026-12-01, sign and holder as proposed (tests written, not run).
 24. Direction rule: not enforced (no catalogue types yet).
 25. Embargo/Tariffs: partial (see Action Catalogue).
-26. Alliance chain cover/disable: not in code; Coalition (with `against`) and Guarantee already independent in `warChain`.
+26. Alliance chain cover on the session table: in code since 2026-12-01 (`checkTerm`, `putTerm`; tests written, not run); on the one-shot `proposeTreaty` path it is not enforced; Coalition (with `against`) and Guarantee already independent in `warChain`.
 27. Improve Relations: not in code.
 28. Show of Force: War derives it; this module only reads it.
-29. **Merger is a treaty kind that executes once (status `'executed'`, never `'active'`); preconditions checked at proposal and at ratification; the Leverage categories are compared one by one, never summed (code 2026-11-29, tests written, not run).**
+29. Merger is a treaty kind that executes once (status `'executed'`, never `'active'`); preconditions checked at proposal and at ratification; the Leverage categories are compared one by one, never summed (code 2026-11-29, tests written, not run).
+30. **Alpha negotiation table (2026-12-01, proposed): the editor signs off and clears the other side's sign-off; both signed → every term ratified as a proposal, failed terms struck, session closed; satisfaction = mean treaty stance; automatic walk-out below `stance.approve − neg.walkoutGap`; (`negotiation.js`; tests written, not run).**
 
 ## Status
 - **Implemented and tested** (`tests/diplomacy.test.js`, `tests/espionage.test.js`): Reputational Leverage and alliance bonus readout, CB classes and decay, ad hoc vs backed Sanctions and `stripsCB`, per-observer overreach, ratification with Veto holders and ForeignPolicy, treaty proposals (AI at once, player answers, identical pending rejected), war chain, denounce, axis hooks (MilitaryCap, TradeAccess/ResourceExportBan, DomainVeto, ForeignPolicy), recognition route with Guarantee and Formation, Facilitation Grant, Espionage thresholds, overt/covert propaganda, covert influence, detection tiers, false flag, counter-intelligence, Observation dial, determinism.
 - **Implemented 2026-11-15, suite reported green by the designer 2026-11-16**: `borderOpenness` and `ownerTradeFactor` (`tests/economics_zones.test.js`: values for none/embargo/partial bans, symmetry, registered as a derive, agreement with `tradeFactor` for every good in both directions).
 - **Written 2026-11-29, tests written the same day and not run** (`tests/merger.test.js`, 5 tests on a fake ctx; in `npm test`): the Merger treaty kind (`merger.js`; hooks in `actions.js`, `treaties.js`, `common.js` `KINDS`, `module.js` derive `mergerReadout`); the Government-to-Government `opinion` derive (Countries module, `countries__spec.md`). **Risks to look at first**: `KINDS` now contains `'Merger'` (any loop or length assertion over it, in the AI or the UI, is unchecked); the real `leverage` readout inside `mergerReadout` is not exercised by any test.
-- **Not in code**: Negotiation Session, Improve Relations, tariffs and `tariff_asymmetry` (so tariffs do not lower border openness), Embargo strength/scope/goods, Migration/Military Access/Disarmament/Fortification demands and the demand kind, Oppression-of-a-Nation CB and kin-state appeal, coalition-backing Existential CB, withdrawal mark, Show of Force term in Military Leverage, Portrait-derived militaristic disposition, per-observer detection, Fortification and LaborMigrationBan consumers, the Rights-tier CB from a cross-Country credit default; for Merger: re-keying Government debts (`gov:` debtors), the lesser's Reputational Leverage and recognition entries, entitlement loss, the AI proposing Mergers, a UI form.
-- **(code-led)**: `step7` order and the scheduler/War handlers; `power` stand-in for great-power ranking; foreign vetoes by reputation threshold; `militaristic-disposition` from war count; `ratify` flow (ForeignPolicy → AI stance → Veto holders); `grantFacilitation` covert by default; `espionage` TYPE ids; detection per defender; Existential CBs only via `grantCB`; `ownerTradeFactor` duplicating `tradeFactor`'s matching.
+- **Written 2026-12-01, tests written the same day and not run** (`tests/merger_debts.test.js`, `tests/negotiation.test.js`, both in `npm test`): `rekeyGovernmentDebts` in `merger.js` (Government debts follow the Merger); the Negotiation Session (`negotiation.js`; hooks in `module.js` step 7 and derives, `actions.js` registration, `common.js` state). **Risks to look at first**: the negotiation tests run on a fake ctx (a stand-in `hooks.stronger`, a stub `ctx.module('polity').gateHolders`), so `strongerParty` on the real Leverage readout, `ratify` with real Veto holders and the interplay of step 7 with the player/AI sign-off are not exercised; a session whose AI side has a placeholder stance value near the approval level can flip between sign-off and walk-out when the values change.
+- **Not in code**: the Peace Conference on the Negotiation Session, bloc-pair scoping, AI Countries in a session, UI forms for the session, Improve Relations, tariffs and `tariff_asymmetry` (so tariffs do not lower border openness), Embargo strength/scope/goods, Migration/Military Access/Disarmament/Fortification demands and the demand kind, Oppression-of-a-Nation CB and kin-state appeal, coalition-backing Existential CB, Show of Force term in Military Leverage, Portrait-derived militaristic disposition, per-observer detection, Fortification and LaborMigrationBan consumers, the Rights-tier CB from a cross-Country credit default; for Merger: the lesser's Reputational Leverage and recognition entries, entitlement loss, the AI proposing Mergers.
+- **(code-led)**: `step7` order and the scheduler/War handlers; `power` stand-in for great-power ranking; foreign vetoes by reputation threshold; `militaristic-disposition` from war count; `ratify` flow (ForeignPolicy → AI stance → Veto holders); `grantFacilitation` covert by default; `espionage` TYPE ids; detection per defender; Existential CBs only via `grantCB`; `ownerTradeFactor` duplicating `tradeFactor`'s matching; `resolveNegotiations` duplicating the term-to-treaty enactment of `resolveProposals` (fold both onto one `enact` the next time `treaties.js` is edited).
 - **Confirmed 2026-11-15 (was a spec decision)**: `borderOpenness` as the mean of per-good trade factors over the ruleset goods. **Confirmed 2026-11-29**: the Merger alpha forms (category-count rule for Leverage, three strategic readouts, `ForeignPolicy` as the sovereignty-forbidding axis, the two Governments' stance values, the cell cost, the second check at ratification; `countries__spec.md`).
-- **(spec decision)**: opinion mod storage `opinionMods`; Negotiation Session wrapper; `diplomacyKind`; `tariffAsymmetry` formula and `tariff.asym.min`; `neg.withdrawMark`; catalogue mapping table; tuning keys (placeholders): `leverage.decay`, `leverage.exhaustion`, `eps.cb`, `cb.decay.*`, `cb.mag.*`, `rep.*`, `gp.share`, `gp.milWeight`, `cb.nationalism.share`, `cb.militaristic.wars`, `closeness.*`, `overreach.k`, `overreach.tradeNorm`, `treaty.*`, `veto.repMin`, `recog.standing`, `espionage.popUnit`, `thresholds.*`, `conceal.*`, `fprop.magnitude`, `infl.*`, `opinion.modDecay`, and since 2026-11-29 the thirteen `merger.*` keys (in `tuning.defaults.json` and, as code defaults, in `merger.js`); `zone.openFloor` is Economics' (`economics__spec.md`).
-- **Open (kb)**: overreach curve; Improve Relations target-scale; hostile counterpart (Denounce/Insult); satisfaction function and walk-out values; mark sign/holder (proposed); every threshold and parameter (numbers pass); `narrative` texts; the place of Merger in the UI Treaties tab.
+- **(spec decision)**: opinion mod storage `opinionMods`; the Negotiation Session shape above (the kb's alpha shape is proposed, awaiting OK); `diplomacyKind`; `tariffAsymmetry` formula and `tariff.asym.min`; `neg.withdrawMark` (1) and `neg.walkoutGap` (2) (code defaults in `negotiation.js`, **not yet in the tuning file**); catalogue mapping table; tuning keys (placeholders): `leverage.decay`, `leverage.exhaustion`, `eps.cb`, `cb.decay.*`, `cb.mag.*`, `rep.*`, `gp.share`, `gp.milWeight`, `cb.nationalism.share`, `cb.militaristic.wars`, `closeness.*`, `overreach.k`, `overreach.tradeNorm`, `treaty.*`, `veto.repMin`, `recog.standing`, `espionage.popUnit`, `thresholds.*`, `conceal.*`, `fprop.magnitude`, `infl.*`, `opinion.modDecay`, and since 2026-11-29 the thirteen `merger.*` keys (in `tuning.defaults.json` and, as code defaults, in `merger.js`); `zone.openFloor` is Economics' (`economics__spec.md`).
+- **Open (kb)**: overreach curve; Improve Relations target-scale; hostile counterpart (Denounce/Insult); satisfaction function and walk-out values (alpha shape proposed); mark sign/holder (proposed); every threshold and parameter (numbers pass); `narrative` texts; the place of Merger in the UI Treaties tab.
 - **Sync:** (`<section> = <kb rev> / <code rev>`; `-` = no or insufficient code+tests)
   - Data Structures > Casus Belli (CB) = 1 / 1
   - Data Structures > Reputational Leverage = 1 / 1
@@ -243,11 +273,11 @@ Code: per-rule notes
   - Data Structures > Government-to-Government standing (settled 2026-11-03) = 1 / -
   - Data Structures > Leverage (general) = 1 / -
   - Data Structures > Leverage Categories (readouts settled 2026-11-02; weights by AI-Diplomacy from the Portrait, settled 2026-11-03) = 2 / 1
-  - Data Structures > Negotiation Session (2026-11-10) = 1 / -
+  - Data Structures > Negotiation Session (2026-11-10) = 2 / -
   - Data Structures > Axis Bundle (shared substrate — Sanctions/Dependency/Alliance) = 2 / 2
   - Data Structures > Sanction / Dependency / Alliance = 2 / 1
   - Data Structures > Cooperation / Facilitation Grant = 1 / 1
   - Data Structures > Diplomacy/Espionage Action Threshold (settled 2026-11-02) = 1 / 1
   - Data Structures > Action Catalogue (2026-11-10) = 2 / -
   - Data Structures > Covert Faction Influence & Foreign Propaganda (settled shape 2026-11-01) = 1 / 1
-  - Rules = 2 / -
+  - Rules = 3 / -
