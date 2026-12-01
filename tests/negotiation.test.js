@@ -63,7 +63,7 @@ test('satisfaction is the mean treaty stance over the terms; an empty table read
   act(ctx, 'putTerm', 'A', { id: n.id, term: coop }); assert.equal(satisfaction(ctx, n, 'B'), 1, 'treaty.coop × (1 + 0.1 × 0)')
   act(ctx, 'putTerm', 'A', { id: n.id, term: { kind: 'Alliance', tier: 'BenevolentNeutrality' } }); assert.equal(satisfaction(ctx, n, 'B'), 1, 'mean of coop 1 and BN 1')
   const r = negotiationReadout(ctx, n.id, 'A'); assert.deepEqual([r.meter.other, r.meter.stamp, r.meter.walkout, r.terms.length], ['B', 'live', n.walkout.b, 2]); assert.equal(r.meter.satisfaction, satisfaction(ctx, n, 'B'))
-  assert.equal(negotiationReadout(ctx, n.id), null === 1 ? 0 : negotiationReadout(ctx, n.id), 'no viewer: still readable'); assert.equal(negotiationReadout(ctx, n.id).meter, null)
+  assert.equal(negotiationReadout(ctx, n.id).meter, null, 'no viewer: no meter')
   assert.equal(negotiationsOf(ctx, 'B').length, 1); assert.equal(negotiationsOf(ctx, 'C').length, 0); assert.equal(negotiationReadout(ctx, 'nope'), null)
 })
 
