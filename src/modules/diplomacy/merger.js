@@ -45,10 +45,20 @@ export function mergerTreatyValue(ctx, party, p) {
 /** The cost the recipient's cells carry when the recipient is the lesser (read by `ratifyTreaty`'s impact); the senior's cells carry none. */
 export const mergerCellCost = (ctx, p, recipient) => (recipient === lesserOf(p) ? mergerKey(ctx, 'merger.cellLoss') : 0)
 
+/** The absorbed Government's debts (`state.economy.obligations`, debtor id `gov:<lesser>`) pass to the senior (`gov:<senior>`), the creditor cells unchanged. A record the senior already owes the same creditor absorbs the incoming one
+ *  (principal and arrears add up; no duplicate pair). Returns the ids of the records that moved or were absorbed. */
+export function rekeyGovernmentDebts(ctx, senior, lesser) {
+  const obl = ctx.state.economy?.obligations ?? [], from = `gov:${lesser}`, to = `gov:${senior}`, moved = []
+  for (const o of obl.filter(x => x.debtor === from)) {
+    const same = obl.find(x => x !== o && x.debtor === to && x.creditor === o.creditor)
+    if (same) { same.principal += o.principal; same.arrears = (same.arrears ?? 0) + (o.arrears ?? 0); obl.splice(obl.indexOf(o), 1) } else o.debtor = to
+    moved.push(o.id) }
+  return moved }
+
 /** Execute a ratified Merger, once. The senior S takes everything of the lesser L; see the spec for the list. Returns the record pushed to `state.diplomacy.treaties` (status 'executed'). */
 export function executeMerger(ctx, { senior: S, lesser: L }) {
   const st = ctx.state, W = st.war, P = st.world.provinces, turn = st.meta.turn, remap = x => (x === L ? S : x)
-  const rec = { id: ctx.nextId('tr'), kind: 'Merger', senior: S, lesser: L, parties: [S, L], status: 'executed', since: turn, axes: [], inherited: { wars: [], treaties: [], ended: [] } }
+  const rec = { id: ctx.nextId('tr'), kind: 'Merger', senior: S, lesser: L, parties: [S, L], status: 'executed', since: turn, axes: [], inherited: { wars: [], treaties: [], ended: [], debts: [] } }
   for (const p of provincesOf(ctx, L)) P[p].owner = S                                                                              // Regions re-derive at step 8
   for (const [p, o] of Object.entries(W.occupations)) { if (o.occupier === L) o.occupier = S; if (o.occupier === S && P[p]?.owner === S) delete W.occupations[p] }
   for (const a of Object.values(W.armies)) if (a.owner === L) a.owner = S
@@ -72,7 +82,8 @@ export function executeMerger(ctx, { senior: S, lesser: L }) {
   D(ctx).cbs = (D(ctx).cbs ?? []).map(c => ({ ...c, holder: remap(c.holder), target: remap(c.target) })).filter(c => c.holder !== c.target)
   for (const x of D(ctx).proposals) if (x.status === 'pending' && [x.from, x.to].includes(L)) { x.status = 'rejected'; x.reason = 'merged' }
   const gS = st.admin.governments[S], gL = st.admin.governments[L]
-  if (gS && gL) { gS.ledger = (gS.ledger ?? 0) + (gL.ledger ?? 0); gL.ledger = 0; for (const [g, q] of Object.entries(gL.inventory ?? {})) (gS.inventory ??= {})[g] = (gS.inventory[g] ?? 0) + q; gL.inventory = {} }
+  if (gS && gL) { gS.ledger = (gS.ledger ?? 0) + (gL.ledger ?? 0); gL.ledger = 0; for (const [g, q] of Object.entries(gL.inventory ?? {})) (gS.inventory ??= {})[g] = (gS.inventory[g] ?? 0) + q; gL.inventory = {}; gL.borrowRequest = 0 }
+  rec.inherited.debts = rekeyGovernmentDebts(ctx, S, L)                                                                            // the absorbed Government's debts become the senior's (debt service no longer drops them)
   st.commitments = (st.commitments ?? []).filter(c => !(c.actor?.kind === 'government' && c.actor.country === L))                // the absorbed Government's standing commitments lapse with it
   const cS = st.countries[S], cL = st.countries[L]
   cS.titularNations = [...new Set([...(cS.titularNations ?? []), ...(cL.titularNations ?? [])])]                                   // the titular sets unite
