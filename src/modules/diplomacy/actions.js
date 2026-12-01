@@ -1,15 +1,17 @@
-// diplomacy/actions.js — proposeTreaty, answerProposal, imposeSanction, denounceTreaty, grantFacilitation, recognizeBloc (+ the pseudo-type ratifyTreaty used by consent).
+// diplomacy/actions.js — proposeTreaty, answerProposal, imposeSanction, denounceTreaty, grantFacilitation, recognizeBloc (+ the pseudo-type ratifyTreaty used by consent); the negotiation actions live in negotiation.js.
 import { D, KINDS, ALLIANCE_TIERS, isCountry, treatiesOf, sum } from './common.js'
 import { greatPowerBacked, grantCB, addReputation, treatyTier } from './readouts.js'
 import { denounce, recognize, militaryCap } from './treaties.js'
 import { mergerCheck, mergerCellCost } from './merger.js'
 import { registerCovertActions } from './covert.js'
+import { registerNegotiationActions } from './negotiation.js'
 const clampN = x => Math.min(1, Math.max(0, x))
 const axisOk = (ctx, axes) => (axes ?? []).every(g => ctx.ruleset.axes?.[g.axis] && !ctx.ruleset.axes[g.axis].postAlpha)
 const party = (ctx, id) => isCountry(ctx, id) || !!ctx.state.war.blocs?.[id]
 
 export function registerDiplomacyActions(reg) {
   registerCovertActions(reg)
+  registerNegotiationActions(reg)
   reg.register({ id: 'proposeTreaty', module: 'diplomacy', class: 'event', gateDomain: () => 'treaty', defaultVisibility: 'public', costs: () => [], axisLoads: { ruthlessness_restraint: 1 },
     validate: (ctx, a) => { const p = a.params ?? {}, from = a.actor.country
       if (!KINDS.includes(p.kind) || p.kind === 'Sanction') return { ok: false, reasons: ['kind must be Dependency, Alliance, Confederation, Cooperation or Merger (a Sanction is imposed)'] }
