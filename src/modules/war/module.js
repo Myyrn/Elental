@@ -16,6 +16,13 @@ export function peaceEvaluation(ctx, side, enemy, terms) {                      
   const myProvs = Object.values(ctx.state.world.provinces).filter(p => p.owner === side).length || 1, cede = (terms.cede ?? []).filter(c => c.from === side).length / myProvs, gain = (terms.cede ?? []).filter(c => c.to === side).length / myProvs
   return stance(side, terms, ctx, { selfInterest: () => (0.5 - own / (own + foe + 1e-9)) + ctx.T('war.peace.exh') * countryExhaustion(ctx, side) - ctx.T('war.peace.cede') * cede + ctx.T('war.peace.cede') * gain - ctx.T('war.peace.treaty') * (terms.treaties ?? []).filter(t => (t.kind === 'Dependency' ? t.subject : t.target) === side).length,
     modifier: () => 1 + ctx.T('war.peace.scoreWeight') * Math.tanh(warScore(ctx, side) / 50) }) }
+/** A ratified peace: its treaty terms are installed, its cessions change the province owner (Regions re-derive at step 8), the Occupation of both sides is removed and the war ends.
+ *  Shared by the one-shot `proposePeace` handler and by a concluded Peace Conference session (diplomacy/negotiation.js, via `services.war.enactPeace`). */
+export function enactPeace(ctx, w, terms) {
+  for (const t of terms.treaties ?? []) ctx.services.diplomacy?.installTreaty(t)                                 // treaty terms of the Peace Conference (e.g. Dependency, Sanction)
+  for (const c of terms.cede ?? []) ctx.state.world.provinces[c.province].owner = c.to                        // Countries-level change; Regions re-derive at step 8
+  for (const p of Object.keys(W(ctx).occupations)) { const o = W(ctx).occupations[p]; if ([w.a, w.b].includes(o.occupier)) delete W(ctx).occupations[p] }   // occupation removal on ratified peace
+  w.active = false; w.ended = ctx.state.meta.turn }
 const handlers = {
   'war.declared': () => {},
   'war.hostilitiesBegin': (ctx, { war }) => { const w = W(ctx).wars.find(x => x.id === war); if (w && !w.ended) w.active = true },
@@ -23,12 +30,9 @@ const handlers = {
     if (w.internal) return resolveInternalPeace(ctx, w, terms)                                                       // rebel Peace Conference: Rights/Duties terms, secession = Formation
     const other = w.a === proposer ? w.b : w.a, ok = approves(peaceEvaluation(ctx, other, proposer, terms), ctx)      // the proposer accepts its own terms; the receiver judges them
     w.lastProposal = { turn: ctx.state.meta.turn, accepted: ok }; if (!ok) return
-    for (const t of terms.treaties ?? []) ctx.services.diplomacy?.installTreaty(t)                                 // treaty terms of the Peace Conference (e.g. Dependency, Sanction)
-    for (const c of terms.cede ?? []) ctx.state.world.provinces[c.province].owner = c.to                        // Countries-level change; Regions re-derive at step 8
-    for (const p of Object.keys(W(ctx).occupations)) { const o = W(ctx).occupations[p]; if ([w.a, w.b].includes(o.occupier)) delete W(ctx).occupations[p] }   // occupation removal on ratified peace
-    w.active = false; w.ended = ctx.state.meta.turn } }
+    enactPeace(ctx, w, terms) } }
 /** military upkeep demand per supply-source province: [{province, good, qty}] — Economics adds it to zone demand and reserves it in the cascade */
 export function upkeepBySource(ctx) { const out = []
   for (const a of Object.values(W(ctx).armies)) for (const id of a.units) { const u = W(ctx).units[id]; for (const [g, q] of Object.entries(ctx.ruleset.pools[u.pool].combat.upkeep)) out.push({ province: a.src ?? a.position, good: g, qty: q * u.n }) }
   return out }
-export const warModule = { id: 'war', steps: { 4: step4 }, handlers, derive: { martialCost, blocs: ctx => activeBlocs(ctx), upkeepBySource, occupiedShare, exhaustion, countryExhaustion, warScore, atWar: (ctx, a, b) => atWar(ctx, a, b) } }
+export const warModule = { id: 'war', steps: { 4: step4 }, handlers, derive: { martialCost, blocs: ctx => activeBlocs(ctx), upkeepBySource, occupiedShare, exhaustion, countryExhaustion, warScore, peaceEvaluation, atWar: (ctx, a, b) => atWar(ctx, a, b) }, services: { enactPeace } }
