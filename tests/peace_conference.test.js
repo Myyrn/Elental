@@ -5,10 +5,10 @@ import assert from 'node:assert/strict'
 import { registerNegotiationActions, resolveNegotiations, satisfaction, checkTerm, negotiationReadout, hooks } from '../src/modules/diplomacy/negotiation.js'
 import { FORMS, buildOrder } from '../src/ui/forms.js'
 
-let ids = 0, PE = () => 1
+let counter = 0, PE = () => 1
 const seen = []
 const mk = () => {
-  const ctx = { T: k => ({ 'stance.approve': 0.5 })[k] ?? 0, nextId: p => `${p}${++ids}`, bump() {}, ruleset: { axes: { MilitaryCap: {} }, tuning: {} }, enacted: [],
+  const ctx = { T: k => ({ 'stance.approve': 0.5 })[k] ?? 0, nextId: p => `${p}${++counter}`, bump() {}, ruleset: { axes: { MilitaryCap: {} }, tuning: {} }, enacted: [],
     state: { meta: { turn: 7 }, countries: { A: { isPlayer: true }, B: {}, C: {} }, world: { provinces: { p1: { owner: 'B' }, p2: { owner: 'A' }, p3: { owner: 'C' } } },
       war: { wars: [{ id: 'w1', a: 'A', b: 'B', active: true }, { id: 'w2', a: 'A', b: 'C', active: true, internal: true }], armies: {}, units: {}, blocs: {}, occupations: {} },
       diplomacy: { treaties: [], proposals: [], leverage: {}, cbs: [], claims: [], negotiations: {} } } }
@@ -19,7 +19,7 @@ const types = {}; registerNegotiationActions({ register: t => { types[t.id] = t 
 const act = (ctx, type, actor, params) => { const a = { actor: { kind: 'government', country: actor }, type, params }, v = types[type].validate(ctx, a); if (v.ok) types[type].apply(ctx, a); return v }
 const N = ctx => Object.values(ctx.state.diplomacy.negotiations)
 const peace = (ctx, who = 'A', war = 'w1') => { act(ctx, 'openPeaceConference', who, { war }); return N(ctx).find(n => n.state === 'open' && n.kind === 'peace') }
-const cede = (province, recipient, extra = {}) => ({ kind: 'Cede', province, recipient, ...extra })
+const cede = (province, recipient, extra = {}) => ({ kind: 'Cede', province, recipient, axes: [], ...extra })
 
 test('opening: an active war between two Countries, one conference per war, gated by the war Veto domain; a treaty session of the pair stays possible', () => {
   const ctx = mk(), n = peace(ctx)
@@ -29,24 +29,24 @@ test('opening: an active war between two Countries, one conference per war, gate
   assert.equal(act(ctx, 'openPeaceConference', 'A', { war: 'w2' }).ok, false, 'an internal war has no conference'); assert.equal(act(ctx, 'openPeaceConference', 'A', { war: 'nope' }).ok, false)
   assert.equal(act(ctx, 'openPeaceConference', 'C', { war: 'w1' }).ok, false, 'not a party')
   assert.equal(act(ctx, 'openNegotiation', 'A', { with: 'B' }).ok, true, 'a treaty session of the same pair is a different session')
-  ctx.state.war.wars[0].active = false; assert.equal(act(ctx, 'openPeaceConference', 'B', { war: 'w1' }).ok, false, 'the war is not active')
+  const m = mk(); m.state.war.wars[0].active = false; assert.equal(act(m, 'openPeaceConference', 'A', { war: 'w1' }).ok, false, 'the war is not active')
 })
 
 test('peace terms: Cede (the province of the other party, a party as recipient) and the treaty kinds without Sanction and Merger; the class defaults to obligatory', () => {
   const ctx = mk(), n = peace(ctx), by = 'A'
-  assert.equal(checkTerm(ctx, n, by, cede('p1', 'A')).ok, true); assert.match(checkTerm(ctx, n, by, cede('p2', 'A')).reasons[0], /other party/); assert.match(checkTerm(ctx, n, by, cede('p1', 'B')).reasons[0], /other party/, 'B already owns it')
+  assert.equal(checkTerm(ctx, n, by, cede('p1', 'A')).ok, true); assert.match(checkTerm(ctx, n, by, cede('p2', 'A')).reasons[0], /other party/); assert.match(checkTerm(ctx, n, by, cede('p1', 'B')).reasons[0], /other party/, 'A cannot give away what B owns')
   assert.equal(checkTerm(ctx, n, by, cede('p2', 'B')).ok, true, 'A cedes its own province to B'); assert.match(checkTerm(ctx, n, by, cede('p1', 'C')).reasons[0], /party/)
   for (const kind of ['Sanction', 'Merger']) assert.equal(checkTerm(ctx, n, by, { kind, senior: 'A', axes: [] }).ok, false, kind)
-  assert.equal(checkTerm(ctx, n, by, { kind: 'Dependency', overlord: 'A', axes: [{ axis: 'MilitaryCap' }] }).ok, true); assert.equal(checkTerm(ctx, n, by, { kind: 'Cooperation', cooperation: ['Trade'] }).ok, true)
+  assert.equal(checkTerm(ctx, n, by, { kind: 'Dependency', overlord: 'A', axes: [{ axis: 'MilitaryCap' }] }).ok, true); assert.equal(checkTerm(ctx, n, by, { kind: 'Cooperation', cooperation: ['Trade'], axes: [] }).ok, true)
   assert.match(checkTerm(ctx, n, by, cede('p1', 'A', { class: 'sometimes' })).reasons[0], /obligatory or optional/)
-  act(ctx, 'putTerm', 'A', { id: n.id, term: cede('p1', 'A') }); assert.equal(n.terms.a[0].spec.class, 'obligatory'); assert.match(checkTerm(ctx, n, 'B', cede('p1', 'A')).reasons[0] ?? 'ok', /identical|other party/)
-  const t = mk(), s = (act(t, 'openNegotiation', 'A', { with: 'B' }), N(t)[0]); assert.equal(checkTerm(t, s, 'A', cede('p1', 'A')).ok, false, 'a Cede term belongs to a Peace Conference')
+  act(ctx, 'putTerm', 'A', { id: n.id, term: cede('p1', 'A') }); assert.equal(n.terms.a[0].spec.class, 'obligatory'); assert.match(checkTerm(ctx, n, 'B', cede('p1', 'A')).reasons[0], /identical/)
+  const t = mk(); act(t, 'openNegotiation', 'A', { with: 'B' }); assert.equal(checkTerm(t, N(t)[0], 'A', cede('p1', 'A')).ok, false, 'a Cede term belongs to a Peace Conference')
 })
 
 test('satisfaction = the peace evaluation of the OBLIGATORY terms of both stacks; optional terms do not move it', () => {
   const ctx = mk(), n = peace(ctx); seen.length = 0
   act(ctx, 'putTerm', 'A', { id: n.id, term: cede('p1', 'A') }); act(ctx, 'putTerm', 'A', { id: n.id, term: { kind: 'Cooperation', cooperation: ['Trade'], class: 'optional' } }); act(ctx, 'putTerm', 'B', { id: n.id, term: cede('p2', 'B') })
-  PE = (c, t) => (c === 'B' ? 0.25 : 0.75); const sB = satisfaction(ctx, n, 'B'), last = seen.at(-1)
+  PE = c => (c === 'B' ? 0.25 : 0.75); const sB = satisfaction(ctx, n, 'B'), last = seen.at(-1)
   assert.equal(sB, 0.25); assert.deepEqual([last.c, last.o], ['B', 'A']); assert.deepEqual(last.t.cede, [{ province: 'p1', from: 'B', to: 'A' }, { province: 'p2', from: 'A', to: 'B' }]); assert.equal(last.t.treaties.length, 0, 'the optional Cooperation is not in it')
   const r = negotiationReadout(ctx, n.id, 'A'); assert.deepEqual([r.kind, r.war, r.meter.satisfaction], ['peace', 'w1', 0.25]); PE = () => 1
 })
@@ -63,23 +63,24 @@ test('conclusion: the AI accepts each optional term on its own; obligatory and a
 })
 
 test('a player recipient names the optional terms it accepts; none named accepts all; editing clears the acceptances', () => {
-  const ctx = mk(), n = peace(ctx, 'B'), ids = []                                          // B opens (AI side acts here as the editor); A is the player recipient
-  for (const kind of ['Cooperation', 'Confederation']) { act(ctx, 'putTerm', 'B', { id: n.id, term: { kind, cooperation: ['Trade'], axes: [], class: 'optional' } }); ids.push(n.terms.b.at(-1).id) }
-  assert.deepEqual(n.accepted, { a: false, b: true })
-  assert.equal(act(ctx, 'acceptTerms', 'A', { id: n.id, terms: [ids[1]] }).ok, true); assert.deepEqual([n.optIn[ids[0]], n.optIn[ids[1]], n.accepted.a], [false, true, true])
-  act(ctx, 'acceptTerms', 'A', { id: n.id }); assert.deepEqual([n.optIn[ids[0]], n.optIn[ids[1]]], [true, true], 'none named = all')
-  act(ctx, 'putTerm', 'B', { id: n.id, term: cede('p2', 'B') }); assert.deepEqual([n.optIn, n.accepted], [{}, { a: false, b: true }])
+  const ctx = mk(), n = peace(ctx, 'B'), tids = []                                         // B opens and edits (side a); A is the player recipient (side b)
+  assert.deepEqual([n.a, n.b], ['B', 'A'])
+  for (const kind of ['Cooperation', 'Confederation']) { act(ctx, 'putTerm', 'B', { id: n.id, term: { kind, cooperation: ['Trade'], axes: [], class: 'optional' } }); tids.push(n.terms.a.at(-1).id) }
+  assert.deepEqual(n.accepted, { a: true, b: false })
+  assert.equal(act(ctx, 'acceptTerms', 'A', { id: n.id, terms: [tids[1]] }).ok, true); assert.deepEqual([n.optIn[tids[0]], n.optIn[tids[1]], n.accepted.b], [false, true, true])
+  act(ctx, 'acceptTerms', 'A', { id: n.id }); assert.deepEqual([n.optIn[tids[0]], n.optIn[tids[1]]], [true, true], 'none named = all')
+  act(ctx, 'putTerm', 'B', { id: n.id, term: cede('p2', 'B') }); assert.deepEqual([n.optIn, n.accepted], [{}, { a: true, b: false }])
 })
 
 test('a white peace: an empty table can be signed and concludes when the AI side is satisfied', () => {
   const ctx = mk(), n = peace(ctx); PE = () => 1
   assert.equal(act(ctx, 'acceptTerms', 'A', { id: n.id }).ok, true); resolveNegotiations(ctx)
   assert.equal(n.state, 'concluded'); assert.deepEqual(ctx.enacted[0].terms, { cede: [], treaties: [] }); assert.equal(ctx.state.diplomacy.treaties.length, 0)
-  const m = mk(); const k = peace(m); PE = () => 0; act(m, 'acceptTerms', 'A', { id: k.id }); resolveNegotiations(m); assert.equal(k.state, 'open', 'B is below the approval level: no sign-off'); PE = () => 1
+  const m = mk(), k = peace(m); PE = () => 0; act(m, 'acceptTerms', 'A', { id: k.id }); resolveNegotiations(m); assert.equal(k.state, 'open', 'B is below the approval level: no sign-off'); PE = () => 1
 })
 
 test('walk-out and the end of the war: a side below its threshold withdraws (the stronger one leaves a mark); a conference whose war ended closes without a mark', () => {
-  const ctx = mk(), n = peace(ctx); hooks.stronger = () => 'B'; PE = (c, t) => (c === 'B' ? -3 : 1)
+  const ctx = mk(), n = peace(ctx); hooks.stronger = () => 'B'; PE = c => (c === 'B' ? -3 : 1)
   act(ctx, 'putTerm', 'A', { id: n.id, term: cede('p1', 'A') }); resolveNegotiations(ctx)
   assert.deepEqual([n.state, n.closedBy, n.reason, n.mark], ['withdrawn', 'B', 'walkout', 1]); assert.ok(ctx.state.diplomacy.leverage['A>B'], 'A\'s belief about B falls'); assert.equal(ctx.enacted.length, 0)
   const m = mk(), k = peace(m); PE = () => 1; m.state.war.wars[0].ended = 6; m.state.war.wars[0].active = false; resolveNegotiations(m)
