@@ -1,13 +1,13 @@
 # AI — War — Specification
 
-KB: `kb/ai_war__kb.md`. Mirror of its `##/###` headings; cross-references live in kb only. Sources besides kb: `src/modules/ai/simpleWar.js`, `src/modules/war/actions.js`. Items tagged **(spec decision)** are listed under Status.
+KB: `kb/ai_war__kb.md`. Mirror of its `##/###` headings; cross-references live in kb only. Sources besides kb: `src/modules/ai/simpleWar.js`, `src/modules/war/actions.js`, `src/modules/diplomacy/negotiation.js` (the Peace Conference session: `peaceTerms`, `tableOf`, `classOf`, `otherOf`). **Synced to kb 2026-12-04 (Principles rev 2, Peace Conference rev 1, Rules rev 2): the AI opens and proposes in a Peace Conference.** Items tagged **(spec decision)** are listed under Status.
 
 ## Data Structures
 
 ### Principles
-Code: `src/modules/ai/aiWar.js`
-- Orders only through registered War actions (`fieldUnits`, `orderMove`, `setTactic`, `declareWar`), same envelope and validation as the player (`actions__kb.md`). No private state, no hidden numbers.
-- Deterministic; no stored state. Enabled together with AI-Diplomacy: `ruleset.aiDiplomacy.enabled === true`, wired in `ai/index.js`.
+Code: `src/modules/ai/aiWar.js`, `src/modules/ai/aiPeace.js`
+- Orders only through registered actions (`fieldUnits`, `orderMove`, `setTactic`, `declareWar`, **`openPeaceConference`, `putTerm`**), same envelope and validation as the player (`actions__kb.md`). No private state, no hidden numbers.
+- Deterministic; no stored state. Enabled together with AI-Diplomacy: `ruleset.aiDiplomacy.enabled === true`, wired in `ai/index.js` (`aiWarOrders` and, since 2026-12-04, `aiPeaceOrders`).
 - Every Contingent is Balanced in alpha; no stance order is ever emitted.
 
 ### Inputs (read-only)
@@ -25,8 +25,29 @@ Code: none (reserved; no file yet)
 stancePolicy(contingent, army, campaign, war) -> stance   // owned by AI-War; alpha: constant 'Balanced', not called
 ```
 
+### Peace Conference (proposed — 2026-12-04)
+Code: `src/modules/ai/aiPeace.js` (**written 2026-12-04, tests written, not run**); `tests/ai_peace.test.js`
+```js
+aiPeaceOrders(ctx) -> orders[]                       // called from ai/index.js next to aiWarOrders; ids `ai.<country>.peace.open.<turn>` and `ai.<country>.peace.term.<session>.<province>.<turn>`
+AI_PEACE_DEFAULTS = { 'ai.peace.cooldown': 3 }       // key(ctx, k) = ruleset.tuning[k].value ?? AI_PEACE_DEFAULTS[k]; code default only, not in tuning.defaults.json
+weary(ctx, cid, enemy)        = approves(ctx.derive.war.peaceEvaluation(cid, enemy, {cede: [], treaties: []}), ctx)
+occupiedEnemy(ctx, cid, enemy) = provinces p with state.war.occupations[p].occupier === cid and state.world.provinces[p].owner === enemy, sorted by population descending, then id
+demands(ctx, cid, enemy, n)   = // n = the open session or null; pair = n ?? {a: cid, b: enemy}; base = n ? the obligatory terms on its table : []
+   set = []; for p of occupiedEnemy: skip p when a Cede of p is on the base;
+     trial = base + set + p, each added as the term {by: cid, spec: {kind: 'Cede', province, recipient: cid, class: 'obligatory'}};
+     keep p when approves(ctx.derive.war.peaceEvaluation(enemy, cid, peaceTerms(pair, trial)), ctx)           // peaceTerms is negotiation.js's: {cede: [{province, from: other(recipient), to: recipient}], treaties}
+aiPeaceOrders, per war w (state.war.wars, in order) with w.active, not w.ended, not w.internal, both sides in state.countries:
+  sides = non-player, non-merged parties of w, sorted by id
+  open = the open session of kind 'peace' for w.id (state.diplomacy.negotiations)
+  open exists:  for each AI party cid that has put no term on it: one `putTerm {id: open.id, term: {kind: 'Cede', province, recipient: cid, axes: [], class: 'obligatory'}}` per province of demands(cid, enemy, open), each only if the registered validate passes
+  no open:      skip when a session of kind 'peace' for w.id was withdrawn with turn − closed < key('ai.peace.cooldown'); else the first side (by id) with weary || demands(cid, enemy, null).length emits `openPeaceConference {war: w.id}` (if valid) and the loop moves to the next war
+```
+- The AI emits no `acceptTerms` and no `withdrawNegotiation`: its sign-off, its optional-term choices and its walk-out are `resolveNegotiations` at step 7 (`diplomacy__spec.md`), where the sign-off is checked against the `war` Veto.
+- **Timing**: a session is created at step 2 of the turn the order is applied; the proposal is therefore planned on the next turn, and the AI side signs off at that turn's step 7 (every edit clears both sign-offs, so a proposal made at planning time is re-signed in the same resolution).
+- **Step-2 guard (2026-12-04, `negotiation.js`)**: `openPeaceConference.apply` and `openNegotiation.apply` do nothing when the live state already holds an open session of that kind for the war or the pair, because validity is judged against the start-of-turn state and two opens planned in one turn (an AI's and a player's) would otherwise create two sessions.
+
 ## Rules
-Code: `src/modules/ai/aiWar.js` (Rules 1, 3), `src/modules/ai/simpleWar.js` (Rule 2, unchanged)
+Code: `src/modules/ai/aiWar.js` (Rules 1, 3), `src/modules/ai/simpleWar.js` (Rule 2, unchanged), `src/modules/ai/aiPeace.js` (Rule 8)
 1. **Pre-war deployment.** For each non-player Country with no army and a hostile Campaign toward a Country it is not at war with: take the first own province adjacent to a province owned by the target (sorted by id); take the most populous peasant cell of that province's Region; emit `fieldUnits {originCell, composition: {'Shock Infantry': floor(0.3 × free labour)}, at}`. Emitted only if the registered `fieldUnits` validation passes (goods, labour, cap). Show of Force is derived from the positioned army (`war__kb.md`); no separate order. The "no army" guard is a **(spec decision)**.
 2. **Army handling at war** is `simpleWar.js` unchanged: raise one army near the enemy border if none exists; idle armies march on the nearest enemy army, else the nearest enemy province. Because Rule 1 leaves the Country with an army, `simpleWar` raises no second one.
 3. **Tactic.** For each own army: want `aggressive` when a Strike Campaign targets a Country currently at war with the owner, else `balanced`; emit `setTactic {armyId, tactic}` only if it differs from the army's current tactic. Per army now; per detachment once `war__kb.md` Rule 26 exists in code, same rule.
@@ -34,13 +55,15 @@ Code: `src/modules/ai/aiWar.js` (Rules 1, 3), `src/modules/ai/simpleWar.js` (Rul
 5. **Merge / Split.** No AI orders; `mergeArmies` / `splitArmy` stay player-only. Nothing to implement.
 6. **Reinforcement.** Automatic in War once implemented; the AI emits no order for it. Nothing to implement.
 7. **War declaration.** Owned by AI-Diplomacy (Strike Campaign → Declare War, goals proportionate to the CB; see `ai_diplomacy__spec.md`). AI-War emits no `declareWar`.
-8. **Peace.** No peace proposals in alpha; no hook.
+8. **Peace (2026-12-04, proposed).** `aiPeaceOrders`: open a Peace Conference when weary or when `demands` is not empty (no open conference, no withdrawn one within the cooldown); in an open conference put the `demands` the Country has not yet put, as obligatory Cede terms; nothing else (the Peace Conference section above).
 
 ## Status
-- **Implemented**: Rules 1–3. Tests: `tests/ai_war.test.js` not written. Rules 4–8 are "nothing to implement" until War composition lands.
-- **(spec decision)**: 0.3 labour fraction and 'peasants' cell choice copied from `simpleWar.js`; tactic is per army because Contingents and per-detachment tactics are not in code (`war__kb.md` Status: army composition spec/code outstanding); "no army" guard in Rule 1.
+- **Implemented**: Rules 1–3. Tests: `tests/ai_war.test.js` not written. Rules 4–7 are "nothing to implement" until War composition lands. **Written 2026-12-04, tests written the same day and not run** (`tests/ai_peace.test.js`, in `npm test`): Rule 8 (`aiPeaceOrders`, wired in `ai/index.js`) and the step-2 guard in `negotiation.js`. **Risks to look at first**: `ctx.derive.war.peaceEvaluation` is called with hypothetical terms for the enemy (the real function has run only for the one-shot path); `ctx.state.war.occupations` and `ctx.state.world.provinces[p].population` are assumed from `war__spec.md` and `world_map__spec.md`; with `stance.approve` = 0 a Country whose white-peace evaluation is not negative counts as weary, so check in the alpha scenario that AI Countries do not open conferences in their first war turn; the enemy's evaluation is read exactly, as the meter is (kb: estimate with fog of war).
+- **(spec decision)**: 0.3 labour fraction and 'peasants' cell choice copied from `simpleWar.js`; tactic is per army because Contingents and per-detachment tactics are not in code (`war__kb.md` Status: army composition spec/code outstanding); "no army" guard in Rule 1. **(spec decision, 2026-12-04, awaiting OK with the kb's proposals)**: the proposal is planned the turn after the session exists; one `putTerm` per province; a Country with any term of its own on the table is not asked again; `ai.peace.cooldown` is a code default; the first AI side by id opens; hypothetical terms are built with `peaceTerms` over a pair `{a: cid, b: enemy}` when no session exists yet.
+- **Not in code**: softening or retracting a demand, treaty and optional terms in the AI's proposal, internal wars, fog-of-war estimate of the enemy's evaluation.
 - **Sync:** (`<section> = <kb rev> / <code rev>`)
-  - Data Structures > Principles = 1 / -
+  - Data Structures > Principles = 2 / -
   - Data Structures > Inputs (read-only) = 1 / -
   - Data Structures > Reserved interface (post-alpha) = 1 / -
-  - Rules = 1 / -
+  - Data Structures > Peace Conference (proposed — 2026-12-04) = 1 / -
+  - Rules = 2 / -
