@@ -35,7 +35,7 @@ AI parity — and every executed action writes the same Decision Log.
   renewed every turn (fielded units, Mobilization, army Merge/Split, garrisons, Emergency Powers, propaganda,
   Espionage). Releasable at will; renewal lapses it. Show of Force is not a commitment and not an action: it is derived from border deployment (`war__kb.md`, 2026-11-10; it replaced Troop Training).
 - **Event** — one-shot, irreversible (declare war, grant/revoke a Right, set
-  tax law, place/lift a Requisition Duty, ratify a treaty, Persuasion, audits, a Region Reorganization).
+  tax law, place/lift a Requisition Duty, ratify a treaty, Persuasion, audits, a Region Reorganization, the acts of a Negotiation Session).
 
 **Rights/Duties configuration and tax law are Events, not dials**: changing
 them is gated (Veto/Council), costs something real (IP Rule 9) and triggers
@@ -97,7 +97,9 @@ All actors plan against the same start-of-turn state, then resolve:
                           Question trigger, faction recompute, escalation rungs;
                           compliance reads the upkeep-degraded C/C/O computed in step 3
 6 Administration          active-slate allocation for NEXT turn
-7 Diplomacy               proposal resolution, propaganda, Leverage
+7 Diplomacy               Negotiation Sessions (walk-outs, an AI side's sign-off, conclusion; a
+                          concluded Peace Conference ends its war), proposal resolution,
+                          propaganda, Leverage
 8 Region pass             single end-of-turn pass: population growth, queued Region
                           Reorganizations, Region re-derivation after ownership
                           change; splits/sums of per-cell state
@@ -125,6 +127,7 @@ gate(action) = cells whose Veto or Council seat covers the action's domain
   the holder cell(s) (decaying Fairness modifier, IP) — asymmetric costs arise
   only from existing timing/Weight/Control/Pressure state (IP Outcome
   Asymmetry), never a bespoke penalty.
+- **The gate domain may depend on the act's own parameters and state** (2026-12-04, from the designer's decision of 2026-12-03): in a Negotiation Session only the **sign-off** of a Peace Conference is gated, by the `war` Veto domain — the decision that ends the war — while opening a session or a conference and putting, removing or withdrawing terms are not; signing off a treaty session is not gated by the sign-off itself (its terms are put to the `treaty` Veto holders when they are ratified). An AI side's sign-off is the same decision and is checked by the same gate (`war__kb.md`, Peace Conference; `diplomacy__kb.md`, Negotiation Session).
 
 ### Shared pools
 Dual-claim pools (production vs. administrative C/C/O vs. Army) resolve by an **Allocation Dial** (floors for administrative and Army claims by priority, production as the natural sink), as Control Allocation does; a shortfall truncates the lowest priority. Market competition stays Economics' job. Propaganda is not a labour claim: non-Government propaganda directs a pool's finished Culture/Print/Teaching output (zero-sum with its ordinary use, Economics); the Government's draws on Coordination output.
@@ -160,8 +163,8 @@ are meant to surface). Commits are irreversible except dials and releasable comm
 |---|---|---|---|
 | Administration | Control/Observation Allocation, planning posture, border policy (gated) | Emergency Powers (declare; lifted by an Event), debate extension (a share of Control and Coordination held to keep a Question discussed) | audits, escalate external Question, lift Emergency Powers, lift a debate extension, Question-time Persuasion, propose an answer to a debated Question (the Government's act that the assembly's holders vote on) |
 | Internal Politics | — | propaganda/education | Rights/Duties config, tax law, Requisition place/lift, Profile shift, benefits, Persuasion (its effect on Opinion; the Question-time action is Administration's), Debt forgiveness, Borrow, Default (Ledger), Estate Convergence declaration, Mobility-gap setting |
-| War | garrison priority, Army Tactics (per detachment), standing share | fielded units, Mobilization, army Merge/Split | declare war, peace |
-| Diplomacy | — | Espionage, foreign propaganda | Sanction/Dependency/Alliance/Confederation/Cooperation, **Merger** (a treaty kind that executes once), Facilitation Grant, Recognize a rebel polity |
+| War | garrison priority, Army Tactics (per detachment), standing share | fielded units, Mobilization, army Merge/Split | declare war, propose peace (the one-shot proposal; the multi-term Peace Conference is a Diplomacy Negotiation Session, below) |
+| Diplomacy | — | Espionage, foreign propaganda | Sanction/Dependency/Alliance/Confederation/Cooperation, **Merger** (a treaty kind that executes once), Facilitation Grant, Recognize a rebel polity; **the Negotiation Session (2026-12-01, confirmed; Peace Conference 2026-12-03): open a negotiation, open a Peace Conference for an active war, put a term, remove a term, sign off on the table (accept terms), withdraw** |
 | Economics | — | construction (Builders + Wealth: trade infrastructure, roads, warehouses); free-colonization incentive spend | Mint/recoin (fineness parameter); the Government sells goods from its inventory into a market; the Government grants goods in kind to a scope of cells; direct resettlement of specific cells |
 | World Map | Region capital setting (a stored administrative setting of one of the Country's Regions) | — | Reorganize Regions (split, merge, move provinces: gated by every Veto holder of the Country, applied once at step 8); Expulsion |
 | Cells (actors) | — | hoarding, tax refusal, Duty-withholding, counter-propaganda, trade-infrastructure construction (own Wealth), lending (cleared by the derived credit market) | petition, settle, revolt/armed rung, kin-state appeal, international-recognition appeal |
@@ -186,16 +189,17 @@ are meant to surface). Commits are irreversible except dials and releasable comm
 16. An Allocation Dial's default unit is the cell; aggregate filters and groups expand per covered cell; surplus auto-fill is free.
 17. Preflight warnings are advisory and derived from `preview`; End Turn is never blocked.
 18. An action's direction on the Portrait axes is read before it applies and stored with its Decision Log entry; consumers read it from the log (2026-11-16).
+19. **(2026-12-04)** The gate domain of an action may depend on its parameters and the state: of the Negotiation Session's acts only the sign-off of a Peace Conference is gated (`war` Veto); an AI side's sign-off is checked by the same gate.
 
 ## Cross-references
 - **Internal Politics** — owns the Decision Log schema, Rights/Duties, faction action set, attribution, entitlement-loss, Outcome Asymmetry; Actions only writes and gates. Reads the direction stored with each log entry for the Government's action record and for Portrait reinforcement (Cell Preferences & Propaganda; Government Portrait, 2026-11-16).
 - **Administration** — Control/Observation Allocation are the model dials; slate allocation is pipeline step 6; Emergency Powers, audits; the debate actions (extension, Question-time Persuasion, the Government's answer) (`administration__kb.md`).
 - **Economics** — pipeline step 3 (Requisition pre-cascade, Taxation post-cascade); dual-claim pool resolution; exogenous shocks (harvest); the Government's market acts (sell, grant, Mint, Borrow) (`economics__kb.md`).
-- **War** — step 4; declare war, peace, per-detachment Army Tactics, standing share, garrison priority, Mobilization, Merge/Split; internal armed conflict; Show of Force is derived from deployment and is not an action (replaced Troop Training).
-- **Diplomacy** — step 7; Espionage/propaganda thresholds, treaties (Merger included), Sanctions, Facilitation Grants; deniability = low causal visibility.
+- **War** — step 4; declare war, propose peace (one-shot), per-detachment Army Tactics, standing share, garrison priority, Mobilization, Merge/Split; internal armed conflict; Show of Force is derived from deployment and is not an action (replaced Troop Training); the Peace Conference's terms, the `war` Veto at sign-off and `enactPeace` (`war__kb.md`, Peace Conference).
+- **Diplomacy** — step 7; Espionage/propaganda thresholds, treaties (Merger included), Sanctions, Facilitation Grants; deniability = low causal visibility; the Negotiation Session and its acts (`diplomacy__kb.md`).
 - **World Map** — exogenous shocks (epidemic) in step 1; the Region pass in step 8 (growth, queued Reorganization Events, re-derivation after ownership change); the Region capital setting and the Reorganization Event are World Map's actions (2026-11-17); cataclysm is post-alpha.
 - **Characters / Events** — beyond alpha; alpha uses the Decision Log and leaderless factions.
-- **AI modules** — consume this API; Leverage instrument selection and enumeration of action sets are deferred to them.
+- **AI modules** — consume this API; Leverage instrument selection and enumeration of action sets are deferred to them; AI — War opens and fills a Peace Conference with the player's own acts (proposed, 2026-12-04, `ai_war__kb.md`).
 
 ## Status
 - Envelope, three classes, simultaneous planning, pipeline order (incl. upkeep move to step 3), gating and force-through-Control semantics, no global action cap, default visibility by type, pure/preview-bounded API, faction commitments as cell-carried escalation state: **settled 2026-11-01**.
@@ -209,17 +213,18 @@ are meant to surface). Commits are irreversible except dials and releasable comm
 - **2026-11-12 — settled (designer confirmation)**: Troop Training removed from the lifecycle classes and the War row (Show of Force replaces it); War actions follow `war__kb.md` 2026-11-10/11: per-detachment Army Tactics and the standing share are dials, Mobilization and army Merge/Split are commitments, stance is automatic per Contingent and no longer a dial.
 - **2026-11-16/17 — settled (designer decisions and confirmed implementation choices)**: an action's **direction** on the Portrait axes (a tax rise or bigger requisition is Extraction, a cut or smaller/lifted one is Investment) is declared by the action type, read before the act applies and stored with its Decision Log entry together with the action id (Action envelope rev 2; Decision Log write path rev 2; Rule 18); a Government act, public or covert, reinforces its own Portrait (Internal Politics); the Region capital setting is a dial and the Reorganization Event an Event, both World Map actions (the new World Map row, Existing actions by module rev 3); the Region pass at step 8 applies queued Reorganizations before the ownership re-derivation (Turn pipeline rev 2); pipeline step 5 includes the Portrait reinforcement. **Open**: which other action types declare a direction (only tax law and Requisition so far); whether Veto holders judge an act by its realized direction rather than the static load.
 - **2026-11-29 — catalogue correction (no new decision)**: the Existing actions table now lists what the other kb files and the code already settle: the Administration debate actions (debate extension as a commitment; lifting Emergency Powers and an extension, Question-time Persuasion and the Government's answer as Events), Merger as a Diplomacy treaty kind (designer, 2026-11-29), and the Economics Government's market Events (selling inventory goods, granting goods in kind, with Mint and Borrow, Economics Rule 23 and Money/Credit). Existing actions by module rev 4. **Open**: whether the free-colonization incentive spend belongs in the Economics or the World Map row (it is a commitment hosted by Administration code); the Government's voluntary Default is still not coded.
+- **2026-12-04 — catalogue correction and one consequence (no new decision; Existing actions by module rev 5, Turn pipeline rev 3, Gating rev 2, Rule 19)**: the Diplomacy row lists the Negotiation Session's six acts (confirmed by the designer 2026-12-01 and, for the Peace Conference, 2026-12-03) and the War row's peace is named the one-shot proposal; step 7 names the session pass (walk-outs, an AI side's sign-off, conclusion; a Peace Conference ends its war); the gate domain of an act may depend on its parameters and state, as the designer's decision of 2026-12-03 requires for the Peace Conference (the `war` Veto gates the sign-off, not the opening). AI — War's use of the same acts is proposed (`ai_war__kb.md`).
 - **Rev:** (tracked = every `###` under Data Structures; `Rules` as one section while it has no `###`; bootstrap 2026-11-12)
   - Data Structures > Action envelope = 2
   - Data Structures > Lifecycle classes = 3
   - Data Structures > Allocation Dial (dial subclass — settled 2026-11-03) = 1
   - Data Structures > Cell actions (cells are actors — settled 2026-11-03) = 1
-  - Data Structures > Turn pipeline (simultaneous planning, fixed resolution order) = 2
+  - Data Structures > Turn pipeline (simultaneous planning, fixed resolution order) = 3
   - Data Structures > War declaration timing (settled 2026-11-02) = 1
-  - Data Structures > Gating (derived, never stored) = 1
+  - Data Structures > Gating (derived, never stored) = 2
   - Data Structures > Shared pools = 1
   - Data Structures > Decision Log write path = 2
   - Data Structures > Government spending: spending dial, Borrow, Default (settled 2026-11-02; dial revised 2026-11-03) = 1
   - Data Structures > Determinism and preview = 1
-  - Data Structures > Existing actions by module (class shown) = 4
-  - Rules = 2
+  - Data Structures > Existing actions by module (class shown) = 5
+  - Rules = 3
