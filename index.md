@@ -11,7 +11,7 @@ reading whole files**. Don't read file body, read only its headers first.
 ```
 index.md                    # this file (authoritative copy)
 changelog.md                # changelog partition 2026-11-01 (see Changelog partitions)
-changelog/ <YYYY-MM-DD>.md  # later changelog partitions, named by their first day, actual changelog partition is changelog/2026-11-30.md
+changelog/ <YYYY-MM-DD>.md  # later changelog partitions, named by their first day, actual changelog partition is changelog/2026-12-03.md
 kb/    <module>__kb.md      # ground truth, incl. cross_module_notes__kb.md
 spec/  <module>__spec.md    # implementation-ready interfaces/schemas
 src/   kernel/ engine/ modules/ ui/ editor/ worldgen/   # worldgen/ since 2026-11-25 (slice 3c: terrain.js)
