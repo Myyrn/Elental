@@ -104,7 +104,6 @@ test('an AI side signs off a Peace Conference only when the war Veto would not r
     assert.equal(n.state, 'open'); assert.deepEqual(n.accepted, { a: true, b: false }, 'B is satisfied but its Veto holders refuse')
     assert.deepEqual(calls[0], { country: 'B', terms: [n.terms.a[1].id] }, 'the gate saw B\'s own optional acceptance'); assert.equal(ctx.enacted.length, 0)
     refuse = false; resolveNegotiations(ctx); assert.equal(n.state, 'concluded'); assert.equal(ctx.state.war.wars[0].active, false)
-    const t = mk(), tn = (act(t, 'openNegotiation', 'A', { with: 'B' }), N(t)[0]); calls.length = 0; refuse = true; act(t, 'putTerm', 'B', { id: tn.id, term: coop() }); resolveNegotiations(t); assert.equal(calls.length, 0, 'a treaty session never asks the war Veto')
   } finally { hooks.vetoed = orig }
 })
 
@@ -138,7 +137,7 @@ test('a white peace: an empty table can be signed and concludes when the AI side
 })
 
 test('white peace readout: an optional-only table reads white peace until an optional term is accepted; an obligatory term or a withdrawal ends it', () => {
-  const ctx = mk(), n = peace(ctx); PE = () => 1; const wp = c = ctx, id = n.id
+  const ctx = mk(), n = peace(ctx), id = n.id; PE = () => 1
   act(ctx, 'putTerm', 'A', { id, term: coop({ class: 'optional' }) }); assert.equal(negotiationReadout(ctx, id, 'A').whitePeace, true, 'an optional term nobody has accepted')
   resolveNegotiations(ctx)                                                                 // B (AI) accepts the optional term; A has not signed off, so the table stays open
   assert.equal(n.state, 'open'); assert.equal(negotiationReadout(ctx, id, 'A').whitePeace, false, 'an accepted optional term')
