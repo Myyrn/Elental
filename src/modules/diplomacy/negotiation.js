@@ -6,6 +6,7 @@
 //   and is the decision gated by the `war` Veto domain (an AI side signs off only when the same gate would not block it); conclusion installs the accepted terms (no treaty Veto ratification), re-checks that every ceded province still
 //   belongs to the ceding side (a Cede that no longer holds is struck), removes Occupation and ends the war (`services.war.enactPeace`). A table with no obligatory and no accepted optional term is a WHITE PEACE (readout `whitePeace`).
 // A side below its walk-out threshold withdraws automatically. A withdrawal by the STRONGER party (more Leverage categories won, never summed) leaves a decaying negative mark on the other Country's Reputational Leverage stack toward the withdrawer.
+// AI Countries open and fill a Peace Conference through `ai/aiPeace.js` (PROPOSED 2026-12-04, ai_war__kb); `openNegotiation` and `openPeaceConference` do nothing in `apply` when the live state already holds the open session (validity is judged against the start-of-turn state, so two opens planned in one turn must not make two sessions).
 // Placeholders: `neg.walkoutGap`, `neg.withdrawMark` (tuning file; code defaults as a fallback); `neg.peace.relief`, `neg.peace.cede` (the Veto impact of signing off a peace deal: code defaults only, not yet in the tuning file).
 import { stance, approves } from '../../kernel/stance.js'
 import { gate } from '../../engine/engine.js'
@@ -158,19 +159,23 @@ export function registerNegotiationActions(reg) {
   // In a Peace Conference an edit signs nobody off (signing off is the Veto-gated decision); in a treaty session the editor signs off on the table as it now stands. Every acceptance of an optional term is cleared either way.
   const signOff = (n, me) => { n.accepted = { a: false, b: false }; n.optIn = {}; if (!isPeace(n) && canSign(n)) n.accepted[sideOf(n, me)] = true }
   const fresh = (ctx, a, w, extra = {}) => ({ id: ctx.nextId('ng'), a: a.actor.country, b: w, state: 'open', opened: ctx.state.meta.turn, terms: { a: [], b: [] }, accepted: { a: false, b: false }, walkout: { a: ctx.T('stance.approve') - negKey(ctx, 'neg.walkoutGap'), b: ctx.T('stance.approve') - negKey(ctx, 'neg.walkoutGap') }, ...extra })
+  const openTreatyOf = (ctx, x, y) => Object.values(NEG(ctx)).some(n => n.state === 'open' && !isPeace(n) && [n.a, n.b].includes(x) && [n.a, n.b].includes(y))
+  const openPeaceOf = (ctx, war) => Object.values(NEG(ctx)).some(n => n.state === 'open' && isPeace(n) && n.war === war)
   reg.register({ ...base, id: 'openNegotiation',
     validate: (ctx, a) => { const w = a.params?.with, me = a.actor.country
       if (!isCountry(ctx, w) || w === me) return fail('unknown or self counterpart')
-      if (Object.values(NEG(ctx)).some(n => n.state === 'open' && !isPeace(n) && [n.a, n.b].includes(me) && [n.a, n.b].includes(w))) return fail('a negotiation with this Country is already open')
+      if (openTreatyOf(ctx, me, w)) return fail('a negotiation with this Country is already open')
       return { ok: true } },
-    apply: (ctx, a) => { const n = fresh(ctx, a, a.params.with, { kind: 'treaty' }); NEG(ctx)[n.id] = n } })
+    apply: (ctx, a) => { if (openTreatyOf(ctx, a.actor.country, a.params.with)) return                      // step-2 guard: validity was judged against the start-of-turn state
+      const n = fresh(ctx, a, a.params.with, { kind: 'treaty' }); NEG(ctx)[n.id] = n } })
   // The Peace Conference: a session opened for an active war. Opening only sets a table and decides nothing, so it is NOT gated (2026-12-03); the `war` Veto gates signing off (`acceptTerms`).
   reg.register({ ...base, id: 'openPeaceConference',
     validate: (ctx, a) => { const w = ctx.state.war.wars.find(x => x.id === a.params?.war), me = a.actor.country
       if (!w || !w.active || w.ended || w.internal || ![w.a, w.b].includes(me) || !isCountry(ctx, w.a) || !isCountry(ctx, w.b)) return fail('no such active war between two Countries')
-      if (Object.values(NEG(ctx)).some(n => n.state === 'open' && isPeace(n) && n.war === w.id)) return fail('a Peace Conference for this war is already open')
+      if (openPeaceOf(ctx, w.id)) return fail('a Peace Conference for this war is already open')
       return { ok: true } },
-    apply: (ctx, a) => { const w = ctx.state.war.wars.find(x => x.id === a.params.war), n = fresh(ctx, a, w.a === a.actor.country ? w.b : w.a, { kind: 'peace', war: w.id, optIn: {} }); NEG(ctx)[n.id] = n } })
+    apply: (ctx, a) => { const w = ctx.state.war.wars.find(x => x.id === a.params.war); if (openPeaceOf(ctx, w.id)) return                            // step-2 guard (two opens planned in one turn make one session)
+      const n = fresh(ctx, a, w.a === a.actor.country ? w.b : w.a, { kind: 'peace', war: w.id, optIn: {} }); NEG(ctx)[n.id] = n } })
   reg.register({ ...base, id: 'putTerm',
     validate: (ctx, a) => { const n = mine(ctx, a); return n ? checkTerm(ctx, n, a.actor.country, pickSpec(a.params.term, a.actor.country, isPeace(n))) : fail('no such open negotiation of yours') },
     apply: (ctx, a) => { const n = mine(ctx, a), me = a.actor.country, spec = pickSpec(a.params.term, me, isPeace(n)), i = chainIndex(spec)
