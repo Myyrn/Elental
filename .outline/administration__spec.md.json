@@ -1,13 +1,13 @@
 {"file":"spec/administration__spec.md","headings":[
-  {"l":1,"t":"Administration — Specification","s":1,"e":246},
-  {"l":2,"t":"Data Structures","s":5,"e":205},
-  {"l":3,"t":"Control Allocation (settled; Allocation Dial semantics settled 2026-11-03)","s":23,"e":35},
-  {"l":3,"t":"Observation Allocation (settled 2026-11-01; detection settled 2026-11-02)","s":36,"e":56},
-  {"l":3,"t":"Question Active Slate (attention commitment — revised 2026-11-02)","s":57,"e":125},
-  {"l":3,"t":"Assembly Queue and Question Resolution Time (2026-11-10)","s":126,"e":166},
-  {"l":3,"t":"Government upkeep (execution side — settled 2026-11-02)","s":167,"e":176},
-  {"l":3,"t":"Emergency Powers (settled 2026-11-02)","s":177,"e":186},
-  {"l":3,"t":"Administration actions (execution layer; classes per `actions__kb.md`)","s":187,"e":205},
-  {"l":2,"t":"Rules","s":206,"e":227},
-  {"l":2,"t":"Status","s":228,"e":246}
+  {"l":1,"t":"Administration — Specification","s":1,"e":265},
+  {"l":2,"t":"Data Structures","s":5,"e":222},
+  {"l":3,"t":"Control Allocation (settled; Allocation Dial semantics settled 2026-11-03)","s":26,"e":38},
+  {"l":3,"t":"Observation Allocation (settled 2026-11-01; detection settled 2026-11-02)","s":39,"e":60},
+  {"l":3,"t":"Question Active Slate (attention commitment — revised 2026-11-02)","s":61,"e":130},
+  {"l":3,"t":"Assembly Queue and Question Resolution Time (2026-11-10)","s":131,"e":171},
+  {"l":3,"t":"Government upkeep (execution side — settled 2026-11-02)","s":172,"e":181},
+  {"l":3,"t":"Emergency Powers (settled 2026-11-02; in code 2026-11-28, tests written, not yet run)","s":182,"e":202},
+  {"l":3,"t":"Administration actions (execution layer; classes per `actions__kb.md`)","s":203,"e":222},
+  {"l":2,"t":"Rules","s":223,"e":245},
+  {"l":2,"t":"Status","s":246,"e":265}
 ]}

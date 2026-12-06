@@ -1,6 +1,6 @@
 {"file":"spec/war__spec.md","headings":[
-  {"l":1,"t":"War — Specification","s":1,"e":408},
-  {"l":2,"t":"Data Structures","s":5,"e":317},
+  {"l":1,"t":"War — Specification","s":1,"e":436},
+  {"l":2,"t":"Data Structures","s":5,"e":340},
   {"l":3,"t":"Technology Tier","s":17,"e":20},
   {"l":3,"t":"Army Roster","s":21,"e":25},
   {"l":3,"t":"Fielded Unit (Standing Commitment)","s":26,"e":42},
@@ -33,7 +33,7 @@
   {"l":3,"t":"Internal armed conflict — sizing and resolution (settled 2026-11-02)","s":289,"e":293},
   {"l":3,"t":"War Score (computed ledger, not spendable — revised 2026-11-01)","s":294,"e":301},
   {"l":3,"t":"War Exhaustion (derived, per-cell — revised 2026-11-01)","s":302,"e":306},
-  {"l":3,"t":"Peace Conference (capability assessment, not War Score arithmetic)","s":307,"e":317},
-  {"l":2,"t":"Rules","s":318,"e":365},
-  {"l":2,"t":"Status","s":366,"e":408}
+  {"l":3,"t":"Peace Conference (capability assessment, not War Score arithmetic)","s":307,"e":340},
+  {"l":2,"t":"Rules","s":341,"e":389},
+  {"l":2,"t":"Status","s":390,"e":436}
 ]}

@@ -2499,6 +2499,98 @@
   "concession.rightK": {
    "value": 1,
    "status": "placeholder"
+  },
+  "emergency.maxMagnitude": {
+   "value": 1,
+   "status": "placeholder"
+  },
+  "emergency.coordK": {
+   "value": 0.5,
+   "status": "placeholder"
+  },
+  "emergency.obsK": {
+   "value": 0.5,
+   "status": "placeholder"
+  },
+  "standing.titular": {
+   "value": 1,
+   "status": "placeholder"
+  },
+  "standing.kin": {
+   "value": 0.5,
+   "status": "placeholder"
+  },
+  "standing.align": {
+   "value": 0.5,
+   "status": "placeholder"
+  },
+  "standing.portrait": {
+   "value": 0.5,
+   "status": "placeholder"
+  },
+  "merger.lev.economic": {
+   "value": 100,
+   "status": "placeholder"
+  },
+  "merger.lev.diplomatic": {
+   "value": 0.5,
+   "status": "placeholder"
+  },
+  "merger.lev.military": {
+   "value": 20,
+   "status": "placeholder"
+  },
+  "merger.lev.cultural": {
+   "value": 0.6,
+   "status": "placeholder"
+  },
+  "merger.lev.categories": {
+   "value": 3,
+   "status": "placeholder"
+  },
+  "merger.strat.contiguity": {
+   "value": 0.3,
+   "status": "placeholder"
+  },
+  "merger.strat.population": {
+   "value": 0.2,
+   "status": "placeholder"
+  },
+  "merger.strat.military": {
+   "value": 0.2,
+   "status": "placeholder"
+  },
+  "merger.strat.terms": {
+   "value": 2,
+   "status": "placeholder"
+  },
+  "merger.gain": {
+   "value": 1,
+   "status": "placeholder"
+  },
+  "merger.loss": {
+   "value": 1,
+   "status": "placeholder"
+  },
+  "merger.pressure": {
+   "value": 1.5,
+   "status": "placeholder"
+  },
+  "merger.cellLoss": {
+   "value": 0.5,
+   "status": "placeholder"
+  },
+  "grant.opinion": {
+   "value": 1,
+   "status": "placeholder"
+  },
+  "neg.walkoutGap": {
+   "value": 2,
+   "status": "placeholder"
+  },
+  "neg.withdrawMark": {
+   "value": 1,
+   "status": "placeholder"
   }
  }
 }
