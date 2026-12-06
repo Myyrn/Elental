@@ -1,5 +1,5 @@
-// economics/actions.js — the Government's economic Events: governmentSell and governmentGrant (economics__kb Rule 23, 2026-11-09), mint (Money, 2026-11-02), borrow (Credit).
-// Spec: economics__spec.md (Government as seller / grantor, Money, Credit). WRITTEN, NOT YET RUN. All four are Government-only Events, ungated and public (spec decisions, awaiting OK).
+// economics/actions.js — the Government's economic Events: governmentSell and governmentGrant (economics__kb Rule 23, 2026-11-09), mint (Money, 2026-11-02), borrow (Credit), defaultDebt (Credit: Default/Repudiate, 2026-12-04).
+// Spec: economics__spec.md (Government as seller / grantor, Money, Credit). WRITTEN, NOT YET RUN. All five are Government-only Events, ungated and public (spec decisions, awaiting OK).
 import { covers } from '../../kernel/scope.js'
 import { scopeCtx } from '../administration/module.js'
 import { addOpinionMod } from '../polity/cellstate.js'
@@ -44,6 +44,16 @@ export function mintCoin(ctx, country, q, f) {
   co.issuers[country] = { fineness: (old.fineness * old.face + f * face) / (old.face + face), face: old.face + face, seigniorage: old.seigniorage + seigniorage }
   return { face, seigniorage } }
 
+/** Repudiate the Government's debts (economics kb Credit / actions kb: the voluntary Default Event): every obligation whose debtor is `gov:<country>` — or only the ones owed to `creditor`, a cell key — is cancelled,
+ *  and each creditor is queued for the SAME hits as an automatic default after the arrears limit (`ctx.polityQueue.defaults`, read by polity step 5 the same turn: an Opinion hit and a Fairness grievance sized by the loss
+ *  principal / (wealth + principal)). Returns the number of records repudiated. Spec decision (2026-12-04, to confirm): the whole principal goes, arrears with it; borrowing stays possible. */
+export function repudiateGovernmentDebts(ctx, country, creditor) {
+  const e = ctx.state.economy, debtor = `gov:${country}`, gone = (e.obligations ?? []).filter(o => o.debtor === debtor && (!creditor || o.creditor === creditor))
+  if (!gone.length) return 0
+  e.obligations = e.obligations.filter(o => !gone.includes(o))
+  const q = (ctx.polityQueue.defaults ??= []); for (const o of gone) q.push({ creditor: o.creditor, debtor: o.debtor, principal: o.principal })
+  return gone.length }
+
 export function registerEconomicsActions(reg) {
   reg.register({ id: 'governmentSell', module: 'economics', class: 'event', gateDomain: () => null, defaultVisibility: 'public', costs: () => [],
     validate: (ctx, a) => { const p = a.params ?? {}, g = govOf(ctx, a)
@@ -70,4 +80,12 @@ export function registerEconomicsActions(reg) {
   reg.register({ id: 'borrow', module: 'economics', class: 'event', gateDomain: () => null, defaultVisibility: 'public', costs: () => [],
     validate: (ctx, a) => (!govOf(ctx, a) ? no('a Government act') : a.params?.amount > 0 ? { ok: true } : no('the amount must be above 0')),
     apply: (ctx, a) => { ctx.state.admin.governments[a.actor.country].borrowRequest = a.params.amount } })           // this turn's demand: cleared by creditClearing (step 3), reset afterwards
+  // defaultDebt {creditor?}: the voluntary Default. Ungated (kb: "gated by any covering Right"; no Veto domain is defined for it, so none covers it: spec decision), public (a state-level act).
+  reg.register({ id: 'defaultDebt', module: 'economics', class: 'event', gateDomain: () => null, defaultVisibility: 'public', costs: () => [],
+    validate: (ctx, a) => { const g = govOf(ctx, a), c = a.params?.creditor
+      if (!g) return no('a Government act')
+      if (c !== undefined && !ctx.state.polity.cells[c]) return no('unknown creditor cell')
+      const debtor = `gov:${a.actor.country}`
+      return (ctx.state.economy.obligations ?? []).some(o => o.debtor === debtor && (c === undefined || o.creditor === c)) ? { ok: true } : no('the Government owes nothing to repudiate') },
+    apply: (ctx, a) => { repudiateGovernmentDebts(ctx, a.actor.country, a.params?.creditor) } })           // before step 3: debt service no longer sees the records; polity step 5 reads the hits the same turn
 }
