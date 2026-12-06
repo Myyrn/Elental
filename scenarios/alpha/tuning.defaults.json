@@ -263,5 +263,9 @@
  "merger.cellLoss": {"value": 0.5, "status": "placeholder"},
  "grant.opinion": {"value": 1, "status": "placeholder"},
  "neg.walkoutGap": {"value": 2, "status": "placeholder"},
- "neg.withdrawMark": {"value": 1, "status": "placeholder"}
+ "neg.withdrawMark": {"value": 1, "status": "placeholder"},
+ "neg.peace.relief": {"value": 0.2, "status": "placeholder"},
+ "neg.peace.cede": {"value": 0.3, "status": "placeholder"},
+ "ai.peace.cooldown": {"value": 3, "status": "placeholder"},
+ "cb.mag.default": {"value": 1, "status": "placeholder"}
 }
