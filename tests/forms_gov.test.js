@@ -36,6 +36,17 @@ test('defaultDebt (2026-12-07): blank creditor repudiates everything, a named on
   const d = defaults('defaultDebt', o); assert.deepEqual(d, { creditor: '' }); assert.ok(buildOrder('defaultDebt', d, o).order)
 })
 
+test('defaultDebt creditor select (2026-12-08): "every creditor" first, then the Government\'s creditors from draftOptions.govDebts', () => {
+  const govDebts = [{ v: 'yuku|merchants|r7', l: 'yuku|merchants|r7 · owed 50 · foreign: gives its Country a Restitution CB' }, { v: 'venz|nobles|r1', l: 'venz|nobles|r1 · owed 20' }], o2 = { ...o, govDebts }
+  const f = FORMS.defaultDebt.fields(o2)[0]
+  assert.equal(f.type, 'select'); assert.equal(f.name, 'creditor'); assert.equal(f.default, '', 'the default is every creditor')
+  assert.deepEqual(f.options.map(x => x.v), ['', 'yuku|merchants|r7', 'venz|nobles|r1'], 'every creditor first, then the readout order (largest principal first)')
+  assert.equal(f.options[0].l, 'every creditor')
+  assert.deepEqual(buildOrder('defaultDebt', { creditor: 'venz|nobles|r1' }, o2).order.params, { creditor: 'venz|nobles|r1' })
+  assert.deepEqual(FORMS.defaultDebt.fields(o)[0].options.map(x => x.v), [''], 'with nothing owed (no govDebts) the list is just "every creditor"; Preview then rejects the order')
+  assert.deepEqual(buildOrder('defaultDebt', { creditor: 'stale|key|r9' }, o2).order.params, { creditor: 'stale|key|r9' }, 'a key that is no longer in the list still builds: the select is a convenience, the engine validates')
+})
+
 test('help texts corrected 2026-12-07: opening a Peace Conference is ungated, signing off is the war-Veto decision', () => {
   assert.doesNotMatch(FORMS.openPeaceConference.help, /Opening it is the war-Veto decision/); assert.match(FORMS.openPeaceConference.help, /Opening it only sets the table/)
   assert.match(FORMS.acceptTerms.help, /gated by the war Veto holders/)
