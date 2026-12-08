@@ -24,3 +24,19 @@ test('proposeTreaty: a Merger names its senior, carries no axes and ignores pick
   assert.equal(buildOrder('proposeTreaty', { to: 'yuku', kind: 'Alliance', tier: 'Defensive', axes: [] }, o).order.params.senior, undefined, 'other kinds carry no senior')
   assert.ok(FORMS.proposeTreaty.fields(o).find(f => f.name === 'kind').options.some(x => x.v === 'Merger'))
 })
+
+test('defaultDebt (2026-12-07): blank creditor repudiates everything, a named one narrows it; the draft is not scoped and never errors', () => {
+  assert.deepEqual(buildOrder('defaultDebt', { creditor: '' }, o).order, { actor: { kind: 'government', country: 'venz' }, type: 'defaultDebt', params: {} }, 'blank = every creditor: the engine reads an absent `creditor`')
+  assert.deepEqual(buildOrder('defaultDebt', { creditor: '  yuku|merchants|r7 ' }, o).order.params, { creditor: 'yuku|merchants|r7' }, 'the key is trimmed')
+  assert.deepEqual(buildOrder('defaultDebt', {}, o).order.params, {}, 'a missing field is the same as blank')
+  assert.ok(buildOrder('defaultDebt', { creditor: 'x' }, { ...o, scopeError: 'pick a Region' }).order, 'a scope error does not block it: the form takes no Scope')
+  assert.equal(FORMS.defaultDebt.group, 'Government'); assert.ok(!FORMS.defaultDebt.scoped)
+  assert.ok(formsIn('Government').some(f => f.id === 'defaultDebt'))
+  assert.match(FORMS.defaultDebt.help, /Restitution/); assert.match(FORMS.defaultDebt.help, /No Veto holder can refuse/, 'the help states the consequences the designer settled (no Veto, a Restitution CB for a foreign creditor)')
+  const d = defaults('defaultDebt', o); assert.deepEqual(d, { creditor: '' }); assert.ok(buildOrder('defaultDebt', d, o).order)
+})
+
+test('help texts corrected 2026-12-07: opening a Peace Conference is ungated, signing off is the war-Veto decision', () => {
+  assert.doesNotMatch(FORMS.openPeaceConference.help, /Opening it is the war-Veto decision/); assert.match(FORMS.openPeaceConference.help, /Opening it only sets the table/)
+  assert.match(FORMS.acceptTerms.help, /gated by the war Veto holders/)
+})
