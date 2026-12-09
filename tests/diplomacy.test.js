@@ -23,7 +23,7 @@ const X = c => makeCtx(c.state, c.ruleset, { modules: c.modules, registry: c.reg
 const rep = (c, o, s) => reputation(X(c), o, s)
 
 test('state shape: no stored aggregate of Leverage; the four categories are readouts, scope = a Country or an alliance bloc', async () => {
-  const c = await boot(); assert.deepEqual(Object.keys(D(c)).sort(), ['cbs', 'claims', 'covert', 'grants', 'leverage', 'proposals', 'recognition', 'treaties'])
+  const c = await boot(); assert.deepEqual(Object.keys(D(c)).sort(), ['cbs', 'claims', 'covert', 'grants', 'leverage', 'negotiations', 'proposals', 'recognition', 'treaties'])
   const L = leverage(X(c), 'vantiria', 'kerinia'); assert.deepEqual(Object.keys(L).sort(), ['cultural', 'diplomatic', 'economic', 'military'])
   const B = leverage(X(c), 'vantiria', ['kerinia']); assert.deepEqual(Object.keys(B).sort(), ['cultural', 'diplomatic', 'economic', 'military'])
   assert.ok(L.cultural >= 0 && L.cultural <= 1)
