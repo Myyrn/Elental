@@ -63,7 +63,7 @@ test('a weary AI with nothing to demand proposes nothing (a white peace); a conf
   const ctx = mk(); act(ctx, 'openPeaceConference', 'B', { war: 'w1' }); const n = conf(ctx); assert.deepEqual([n.a, n.b], ['B', 'A'])
   assert.deepEqual(putOrders(aiPeaceOrders(ctx)).map(o => o.params.term.province), ['pA', 'pC'])
   act(ctx, 'putTerm', 'B', { id: n.id, term: { kind: 'Cede', province: 'pD', recipient: 'B', axes: [] } })               // the player demands pD (an obligatory term): the AI weighs it in the base
-  assert.equal(n.terms.b.length, 1, 'the player\'s term is on the table'); assert.deepEqual(demands(ctx, 'A', 'B', n), ['pA', 'pC'], 'B\'s own demand does not cost B in this stub')
+  assert.equal(n.terms.a.length, 1, 'the player\'s term is on the table'); assert.deepEqual(demands(ctx, 'A', 'B', n), ['pA', 'pC'], 'B\'s own demand does not cost B in this stub')
 })
 
 test('the cooldown: no new conference within ai.peace.cooldown turns of a withdrawn one for the same war', () => {
