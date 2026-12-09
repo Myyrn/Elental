@@ -14,6 +14,7 @@ export function updateGrievance(ctx, key) {
     if (n.kind === 'material') shortfall = 1 - (c.satisfaction?.[n.tier] ?? 1)
     else if (n.kind === 'fairness') shortfall = clamp01(ctx.derive.polity.fairnessGap(key) * ctx.T('fair.scale')) + sum((c.fairnessMods ?? []).map(m => m.value))
     else { const target = c.target?.[id] ?? 0; shortfall = target > ctx.T('eps.need') ? 1 - (c.delivered?.[id] ?? 0) / target : 0 }
+    if (id === 'identity_autonomy') shortfall += ctx.derive.nations?.nonTitularCost?.(key) ?? 0          // a non-titular Nation's cost (Nations: size x concentration x titular.cost; 0 while the key is 0)
     if (id === 'security') shortfall += clamp01(c.warHarm ?? 0) + (ctx.derive.war?.occupiedShare?.(key) ?? 0)          // war-attributable grievance (also read back as the Exhaustion readout)
     c.grievance[id] = clamp01((c.grievance[id] ?? 0) * (1 - n.decay) + n.accum * clamp01(shortfall))      // leaky accumulator
   } }
