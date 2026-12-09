@@ -1,6 +1,6 @@
 # Nations — Specification
 
-KB: `kb/nations__kb.md`. Mirror of its `##/###` headings; cross-references live in kb only. Bootstrapped 2026-11-14 from kb rev 1 and `src/` (there is **no Nations module** in `src/modules/`: Nations is data in `state.nations`, read through `worldmap` derives and mutated by `worldmap/population.js`). Sources: `src/data/loaders/buildState.js`, `src/modules/worldmap/{module,population,regions}.js`, `src/modules/economics/teaching.js`, `src/modules/diplomacy/readouts.js`, `src/modules/war/internal.js`, `src/editor/generators.js`, `tests/population.test.js`, `tests/worldmap.test.js`; scenario schemas in `scenario_schemas__spec.md`, generator in `worldgen__spec.md`. Where code and the old `modules__spec.md` text disagree, **code wins** (**code-led**; the Nations text there is superseded). Anything the kb does not state is **(spec decision)** (pending OK); not-yet-written code is **(target)**. Shared scale: Sympathy, Foreign Standing and need satisfaction are values in [0,1] or signed modifiers as in Internal Politics.
+KB: `kb/nations__kb.md`. Mirror of its `##/###` headings; cross-references live in kb only. Bootstrapped 2026-11-14 from kb rev 1 and `src/` (until 2026-12-09 there was **no Nations module**; `src/modules/nations/` now holds the derives and `setTitularNations`, and Nations is otherwise data in `state.nations`, read through `worldmap` derives and mutated by `worldmap/population.js`). Sources: `src/data/loaders/buildState.js`, `src/modules/worldmap/{module,population,regions}.js`, `src/modules/economics/teaching.js`, `src/modules/diplomacy/readouts.js`, `src/modules/war/internal.js`, `src/editor/generators.js`, `tests/population.test.js`, `tests/worldmap.test.js`; scenario schemas in `scenario_schemas__spec.md`, generator in `worldgen__spec.md`. Where code and the old `modules__spec.md` text disagree, **code wins** (**code-led**; the Nations text there is superseded). Anything the kb does not state is **(spec decision)** (pending OK); not-yet-written code is **(target)**. Shared scale: Sympathy, Foreign Standing and need satisfaction are values in [0,1] or signed modifiers as in Internal Politics.
 
 ## Data Structures
 
@@ -36,13 +36,14 @@ step8 Region split: for each cell, shares[newRegion] = Σ over its old provinces
 - Tests: `tests/population.test.js` (growth, invariants, Region split) — test names not re-verified.
 
 ### Core (emergent, computed)
-Code: none (target); worldgen uses a seeding version (`worldgen__spec.md` stage 10: `cores = farthestPointSampling`, presence share `exp(−d/λ) × arableScore`) that is generation-time only, not a runtime derive
+Code: `nations/core.js` (`share`, `coreStrength`, `influence`, `cores`, derives via `derive.nations`; written and green 2026-12-09, `tests/nations.test.js`); worldgen uses a seeding version (`worldgen__spec.md` stage 10: `cores = farthestPointSampling`, presence share `exp(−d/λ) × arableScore`) that is generation-time only, not a runtime derive
 ```js
-// target — Nations derive, never stored (Rule 1); formulas are (spec decision), coefficients numbers pass
+// Nations derives, never stored (Rule 1); formulas are (spec decision), coefficients numbers pass
 coreStrength(n, p) = presence[p][n] × share(p, n) ^ T('core.shareExp')
 influence(n, p)    = max over q of coreStrength(n, q) × exp(−dist(p, q) / T('core.lambda'))          // dist in hex steps (worldmap neighbours)
 cores(n)           = local maxima of coreStrength over the province graph (several allowed, none stored)
 ```
+- **(spec decision, 2026-12-09)** `cores(n)`: a province with positive strength that no neighbour beats; an exact tie goes to the lowest province id, so a plateau has one core. Keys `core.shareExp` (1) and `core.lambda` (3) are in `tuning.defaults.json` (placeholders).
 - Consumers (all target): Assimilation Drift, the UI Cultural lens (`ui__kb.md`), Statehood Pathway preconditions, Diplomacy's `nationalism` CB uses presence directly (below), not cores.
 
 ### Titular Nation (set, settled 2026-11-02)
@@ -52,9 +53,10 @@ nationalism CB (structural, derived): holder's titularNations have presence shar
 closeness kin: observer and victim share a titular Nation → T('closeness.kin')
 secession (internal.js): Free Country gets titularNations = [the bloc's most populous Nation]
 ```
-- **Not in code**: any way to change the set (**target**: `setTitularNations`, event, gate `autonomy-titular` Veto, public; **(spec decision)**), `titular_effects` (Prestige+ as a decaying modifier on that Nation's cells' `prestigeMods` on declaration; Identity+ only while the cultural need is delivered via the non-material channel) and `non_titular_cost ∝ size × concentration` (the old polity formula `nonTitularCost` is not in `polity/step.js`), forced change under dependency only when culture/language is a ceded axis (Countries).
+- **In code since 2026-12-09** (`nations/actions.js`, `nations/core.js`, `tests/nations.test.js`; **(spec decision), awaiting OK**): `setTitularNations {nations}` — event, public, gate `Veto.autonomyTitular` (the domain id is `autonomyTitular`), valid when it names known Nations (at least one, no repeat) and changes the set; a newly titular Nation gets a Prestige+ modifier (`titular.prestige`, decay `titular.decay`) on its cells in the Country; its `impact` is a loss of `titular.impact` for a cell of a Nation that stops being titular and a relief of the same size for one that becomes titular (the usual acceptance / Veto path). `nonTitularCost` is derived (`derive.nations.nonTitularCost(cellKey)`, concentration read as Σ_p (presence in p / the Nation's people in the Country)²) and added to the `identity_autonomy` shortfall in `polity/step.js` `updateGrievance`; **`titular.cost` is 0 in `tuning.defaults.json`, so it changes nothing until the numbers pass**.
+- **Not in code**: the Identity+ bonus (only while the cultural need is delivered via the non-material channel), forced change under dependency only when culture/language is a ceded axis (Countries), a form for `setTitularNations` (UI).
 ```js
-// target
+// in code (`nations/core.js`)
 nonTitularCost(cell) = !titular(country, cell.nation) ? T('titular.cost') × size(cell.nation, country) × concentration(cell.nation, country) : 0      // size = Nation population share in the Country, concentration = Σ_p presence share²
 // adds to the Identity/Autonomy shortfall in updateGrievance (internal_politics spec)
 ```
@@ -106,9 +108,9 @@ Code: none — data; `scenarios/alpha/` currently holds only `tuning.defaults.js
 
 ## Rules
 Code: per-rule notes
-1. Cores are derived on read, never stored (target; no code).
-2. Multiple cores per Nation: `cores(n)` = every local maximum (target).
-3. Titular status is a Country policy: `titularNations` (set); no setter yet.
+1. Cores are derived on read, never stored (code: `nations/core.js`).
+2. Multiple cores per Nation: `cores(n)` = every local maximum (code).
+3. Titular status is a Country policy: `titularNations` (set); setter `setTitularNations` (code, awaiting OK).
 4. Sympathy is per (Nation, Country) pair (target).
 5. Standing modifiers decay (ModifierStack; target).
 6. Reaction Temperament scales magnitude only (target).
@@ -122,16 +124,17 @@ Code: per-rule notes
 
 ## Status
 - **Implemented**: `state.nations` (presence, affinity); `presence`/`cellProvShare` derives; presence kept in step with province population by `stepPopulation`; Region split by presence share; Teaching weighted by affinity; titular set read by Diplomacy (nationalism CB, kin closeness); Free Country formation with a titular Nation.
-- **Not in code**: Core/influence, titular effects and the non-titular cost, any titular setter, Sympathy and standing stack, Reaction Temperament, Assimilation Drift and its policies, Statehood Pathway readout and the autonomy step, migration/settlement presence changes, the `derive.nations` service, the five-Country scenario package, default labour profile bias from affinity.
+- **Written and green 2026-12-09** (`tests/nations.test.js`, 6 tests): the `nations` module (derives only: `share`, `coreStrength`, `influence`, `cores`, `titularOf`, `isTitular`, `sizeAndConcentration`, `nonTitularCost`), `setTitularNations`, the non-titular cost hook in `updateGrievance` (off at `titular.cost` 0); keys `core.shareExp`, `core.lambda`, `titular.cost`, `titular.prestige`, `titular.decay`, `titular.impact`. **Awaiting OK**: the action's shape and its `impact`, the concentration reading, the plateau tie rule.
+- **Not in code**: the Identity+ bonus of a titular declaration, Sympathy (the alpha stand-in is `countries/standing.js`) and standing stack, Reaction Temperament, Assimilation Drift and its policies, Statehood Pathway readout and the autonomy step, migration/settlement presence changes, the `derive.nations` service, the five-Country scenario package, default labour profile bias from affinity.
 - **(code-led)**: presence is a count and its share is derived; name/colour/temperament/`prefTraits` stay in the scenario docs; no Nation entity in state.
 - **(spec decision)**: core and non-titular formulas and their keys, `standing` stack storage, `setTitularNations` and `setAssimilationPolicy` as new event types, `nations` derive service names.
 - **Open (kb)**: core-strength and assimilation coefficients; standing-modifier decay rate; Retlaytiland's Nation; Alatyr's terrain; placeholder values.
-- **Tuning keys** (placeholders, none in code yet): `core.shareExp`, `core.lambda`, `titular.cost`, `assim.k`, `state.conc`, `state.low`; existing keys used here: `pop.growth`, `cb.nationalism.share`, `closeness.kin`.
+- **Tuning keys** (placeholders): in code and `tuning.defaults.json` `core.shareExp`, `core.lambda`, `titular.cost` (0), `titular.prestige`, `titular.decay`, `titular.impact`; not yet in code `assim.k`, `state.conc`, `state.low`; existing keys used here: `pop.growth`, `cb.nationalism.share`, `closeness.kin`.
 - **Sync:** (`<section> = <kb rev> / <code rev>`; `-` = no or insufficient code+tests; `1` = code and a test file present, names not re-verified)
   - Data Structures > Nation = 1 / 1
   - Data Structures > Population Presence = 1 / 1
-  - Data Structures > Core (emergent, computed) = 1 / -
-  - Data Structures > Titular Nation (set, settled 2026-11-02) = 1 / -
+  - Data Structures > Core (emergent, computed) = 1 / 1
+  - Data Structures > Titular Nation (set, settled 2026-11-02) = 1 / 1
   - Data Structures > Sympathy (computed, not stored) = 1 / -
   - Data Structures > Reaction Temperament = 1 / -
   - Data Structures > Nation pool affinity (settled 2026-11-02) = 1 / -
