@@ -32,7 +32,8 @@ export const asProposal = (n, t) => ({ id: t.id, ...t.spec, axes: t.spec.axes ??
 const pickSpec = (s, by, peace) => { const o = { kind: s?.kind, axes: s?.axes ?? [] }; for (const k of ['tier', 'cooperation', 'guarantor', 'overlord', 'senior']) if (s?.[k] !== undefined) o[k] = s[k]
   if (o.kind === 'Alliance' && o.tier === 'Guarantee') o.guarantor ??= by
   if (peace) { o.class = s?.class ?? 'obligatory'; if (o.kind === 'Cede') { o.province = s.province; o.recipient = s.recipient } }; return o }
-const sameTerm = (x, y) => JSON.stringify([x.kind, x.tier, x.axes, x.cooperation, x.guarantor, x.overlord, x.senior, x.province, x.recipient]) === JSON.stringify([y.kind, y.tier, y.axes, y.cooperation, y.guarantor, y.overlord, y.senior, y.province, y.recipient])
+const termKey = x => JSON.stringify([x.kind, x.tier, x.axes ?? [], x.cooperation, x.guarantor, x.overlord, x.senior, x.province, x.recipient])   // a missing `axes` is an empty list (the stored spec is normalised)
+const sameTerm = (x, y) => termKey(x) === termKey(y)
 const fail = reason => ({ ok: false, reasons: [reason] })
 const warOf = (ctx, n) => ctx.state.war.wars.find(w => w.id === n.war)
 const canSign = n => isPeace(n) || tableOf(n).length > 0                       // a peace conference may conclude on an empty table (a white peace)
