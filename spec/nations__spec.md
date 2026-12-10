@@ -7,9 +7,9 @@ KB: `kb/nations__kb.md`. Mirror of its `##/###` headings; cross-references live 
 State and conventions:
 ```js
 state.nations = { presence: Record<provId, Record<NationId, number /*people, not a share*/>>,
-                  affinity: Record<NationId, Record<pool, number>> }               // copied from scenario `nations.json` by buildState
+                  affinity: Record<NationId, Record<pool, number>> }               // copied from scenario `nations.json` by buildState; also `temperament: Record<NationId, number>` (buildState) and `standing?: Record<'nation>country', ModifierStack>` (written in play), 2026-12-10
 // scenario doc nations.json = { nations: Record<NationId, {name, color, reactionTemperament, poolAffinity, prefTraits}>, presence }   (scenario_schemas__spec.md)
-// buildState copies only `presence` and `poolAffinity -> affinity`; name, color, reactionTemperament, prefTraits are NOT in `state` (editor/UI read the scenario docs)
+// buildState copies only `presence` and `poolAffinity -> affinity` and `reactionTemperament -> temperament`; name, color, prefTraits are NOT in `state` (editor/UI read the scenario docs)
 ctx.derive.worldmap.presence(p, nation) = state.nations.presence[p]?.[nation] ?? 0
 cell.nation = NationId on every polity cell (Actor = (Nation, Estate, Region))
 T = ctx.T            // every number is a tuning key
@@ -18,7 +18,7 @@ T = ctx.T            // every number is a tuning key
 ### Nation
 Code: `state.nations` keys; `cell.nation` (`polity/cellstate.js`); scenario `nations.json`
 - A Nation is an id with data in the scenario document and the keys of `presence` and `affinity`; it has no territory and no statehood. Cells carry it as the first component of their key. Countries own statehood (`countries__spec.md`).
-- **(code-led)** Name, colour, Reaction Temperament and Preference traits (`prefTraits`, keyed by the Portrait axes `extraction_investment`, `homogenizing_pluralist`, `fervor_secular`, `ruthlessness_restraint`, `conservatism_reformism`) are scenario data only; no `src/` consumer was found for `reactionTemperament`, and the seeding of cell preferences from `prefTraits` was **not verified** (`data/loaders`, `editor/generators.js`).
+- **(code-led)** Name, colour and Preference traits (`prefTraits`, keyed by the Portrait axes `extraction_investment`, `homogenizing_pluralist`, `fervor_secular`, `ruthlessness_restraint`, `conservatism_reformism`) are scenario data only, and the seeding of cell preferences from `prefTraits` was **not verified** (`data/loaders`, `editor/generators.js`).
 - Tests: Nation-keyed cells and presence are exercised throughout `tests/population.test.js` and `tests/worldmap.test.js` (test names not re-verified).
 
 ### Population Presence
@@ -62,7 +62,7 @@ nonTitularCost(cell) = !titular(country, cell.nation) ? T('titular.cost') × siz
 ```
 
 ### Sympathy (computed, not stored)
-Code: none (target)
+Code: the value is read through the stand-in `countries/standing.js` `sympathy`; the stored modifier stack is written and decayed by `nations/standing.js` (`pushStanding`, `tickStanding` at step 8), 2026-12-10, not run
 ```js
 sympathy(n, c) = baseNeedSatisfaction(n, c) + stack(state.nations.standing[`${n}>${c}`])      // stack: kernel/modifiers.js ModifierStack, decaying (Rule 5)
 ```
@@ -70,8 +70,9 @@ sympathy(n, c) = baseNeedSatisfaction(n, c) + stack(state.nations.standing[`${n}
 - Per (Nation, Country) pair; nothing aggregates back (Internal Politics' Foreign Standing reads it as base; **not in code**).
 
 ### Reaction Temperament
-Code: scenario data only (`reactionTemperament` in `nations.json`); no `src/` consumer
-- Target: a per-Nation scalar ≥ 0 that multiplies the **magnitude** of the standing modifiers a Nation takes from treatment events (never the influence decay by distance, Rule 6); other consumers (grievance accumulation of the Nation's cells) await the designer's OK.
+Code: `buildState` copies `reactionTemperament` to `state.nations.temperament` (1 when absent); `nations/standing.js` `temperament`, `pushStanding` (2026-12-10, not run)
+- A per-Nation scalar ≥ 0 that multiplies the **magnitude** of the standing modifiers a Nation takes from treatment events (never the influence decay by distance, Rule 6); other consumers (grievance accumulation of the Nation's cells) await the designer's OK.
+- The only treatment event so far (**(spec decision)**, awaiting OK): `setTitularNations` pushes `+titular.impact` for an added Nation and `−titular.impact` for a removed one, × temperament, decaying by `titular.decay` (both keys reused).
 
 ### Nation pool affinity (settled 2026-11-02)
 Code: `state.nations.affinity[nation][pool]` (from `poolAffinity`); `economics/teaching.js`
@@ -94,7 +95,7 @@ suppress: mandatory Identity/Autonomy cost on the suppressed cell (suppressionCo
 - No `setAssimilationPolicy` or equivalent exists in `src/`; the polity `suppressionCost` is not in `updateGrievance`.
 
 ### Statehood Pathway
-Code: the precondition readout `nations/statehood.js` (`derive.nations.statehood(nation, country)`, written 2026-12-10, **no test, not run**); the result side `war/internal.js` (Free Country from a rebel bloc), `diplomacy/actions.js` `recognizeBloc` (`state.diplomacy.recognition`)
+Code: the precondition readout `nations/statehood.js` (`derive.nations.statehood(nation, country)`, written 2026-12-10, **no test, not run**; the reading and thresholds confirmed 2026-12-10); the result side `war/internal.js` (Free Country from a rebel bloc), `diplomacy/actions.js` `recognizeBloc` (`state.diplomacy.recognition`)
 ```js
 statehood(n, c) = {nation, country, size, concentration, sympathy, questions, conditions, ready}      // derived, never stored; triggers nothing
   stateless    = n is titular in no Country
@@ -104,7 +105,7 @@ statehood(n, c) = {nation, country, size, concentration, sympathy, questions, co
   ready        = all four
 // result side (code): a rebel bloc that wins (internal armed conflict, war__spec.md) forms `free-<bloc>` with titularNations = [its largest Nation], the parent's law copied, a new Government record
 ```
-- **(spec decision, 2026-12-10, awaiting OK)**: any live `identity_autonomy` Question counts as internal pressure, at any escalation rung; keys `state.conc` (0.5) and `state.low` (0.2) are placeholders held as code defaults (`STATEHOOD_DEFAULTS`), not yet in `tuning.defaults.json`.
+- **Confirmed 2026-12-10**: any live `identity_autonomy` Question counts as internal pressure, at any escalation rung; keys `state.conc` (0.5) and `state.low` (0.2) are placeholders held as code defaults (`STATEHOOD_DEFAULTS`), not yet in `tuning.defaults.json`.
 - The same event as Internal Politics' Faction rebellion and the recognition route (Rule 8); no autonomy step (an `autonomy-titular` Veto concession) exists yet, and nothing reads the readout (no UI, no AI).
 
 ### Placeholder world (alpha scenario seed — 2026-11-09)
@@ -118,8 +119,8 @@ Code: per-rule notes
 2. Multiple cores per Nation: `cores(n)` = every local maximum (code).
 3. Titular status is a Country policy: `titularNations` (set); setter `setTitularNations` (code, awaiting OK).
 4. Sympathy is per (Nation, Country) pair (target).
-5. Standing modifiers decay (ModifierStack; target).
-6. Reaction Temperament scales magnitude only (target).
+5. Standing modifiers decay (`tickStanding`, step 8).
+6. Reaction Temperament scales magnitude only (`pushStanding`).
 7. Assimilation = drift + active policy; suppression carries an Identity cost (target).
 8. Statehood Pathway = Faction rebellion = recognition route: the result side exists (`war/internal.js`, `recognizeBloc`); the preconditions are a readout only (`nations/statehood.js`).
 9. Region-fracture divisor: `presence` (code; `step8`, `cellProvShare`).
@@ -131,9 +132,10 @@ Code: per-rule notes
 ## Status
 - **Implemented**: `state.nations` (presence, affinity); `presence`/`cellProvShare` derives; presence kept in step with province population by `stepPopulation`; Region split by presence share; Teaching weighted by affinity; titular set read by Diplomacy (nationalism CB, kin closeness); Free Country formation with a titular Nation.
 - **Written and green 2026-12-09** (`tests/nations.test.js`, 6 tests): the `nations` module (derives only: `share`, `coreStrength`, `influence`, `cores`, `titularOf`, `isTitular`, `sizeAndConcentration`, `nonTitularCost`), `setTitularNations`, the non-titular cost hook in `updateGrievance` (off at `titular.cost` 0); keys `core.shareExp`, `core.lambda`, `titular.cost`, `titular.prestige`, `titular.decay`, `titular.impact`. **Awaiting OK**: the action's shape and its `impact`, the concentration reading, the plateau tie rule.
-- **Written 2026-12-10, no test, not run**: the Statehood Pathway precondition readout (`nations/statehood.js`). **Awaiting OK**: the pressure reading and the two thresholds.
-- **Not in code**: the Identity+ bonus of a titular declaration, Sympathy (the alpha stand-in is `countries/standing.js`) and standing stack, Reaction Temperament, Assimilation Drift and its policies, the autonomy step, migration/settlement presence changes, the five-Country scenario package, default labour profile bias from affinity.
-- **(code-led)**: presence is a count and its share is derived; name/colour/temperament/`prefTraits` stay in the scenario docs; no Nation entity in state.
+- **Written 2026-12-10, no test, not run**: the Statehood Pathway precondition readout (`nations/statehood.js`). Confirmed the same day: the pressure reading and the two thresholds.
+- **Written 2026-12-10, no test, not run**: Reaction Temperament in state, the Sympathy modifier stack and its decay, the titular treatment event (awaiting OK).
+- **Not in code**: the Identity+ bonus of a titular declaration, Sympathy's real base term (the alpha stand-in is `countries/standing.js`), other treatment events, Assimilation Drift and its policies, the autonomy step, migration/settlement presence changes, the five-Country scenario package, default labour profile bias from affinity.
+- **(code-led)**: presence is a count and its share is derived; name/colour/`prefTraits` stay in the scenario docs; no Nation entity in state.
 - **(spec decision)**: core and non-titular formulas and their keys, `standing` stack storage, `setTitularNations` and `setAssimilationPolicy` as new event types, `nations` derive service names, the statehood readout's shape.
 - **Open (kb)**: core-strength and assimilation coefficients; standing-modifier decay rate; Retlaytiland's Nation; Alatyr's terrain; placeholder values.
 - **Tuning keys** (placeholders): in code and `tuning.defaults.json` `core.shareExp`, `core.lambda`, `titular.cost` (0), `titular.prestige`, `titular.decay`, `titular.impact`; code defaults only `state.conc`, `state.low`; not yet in code `assim.k`; existing keys used here: `pop.growth`, `cb.nationalism.share`, `closeness.kin`.
@@ -143,9 +145,9 @@ Code: per-rule notes
   - Data Structures > Core (emergent, computed) = 1 / 1
   - Data Structures > Titular Nation (set, settled 2026-11-02) = 1 / 1
   - Data Structures > Sympathy (computed, not stored) = 1 / -
-  - Data Structures > Reaction Temperament = 1 / -
+  - Data Structures > Reaction Temperament = 2 / -
   - Data Structures > Nation pool affinity (settled 2026-11-02) = 1 / -
   - Data Structures > Assimilation Drift = 1 / -
-  - Data Structures > Statehood Pathway = 1 / -
+  - Data Structures > Statehood Pathway = 2 / -
   - Data Structures > Placeholder world (alpha scenario seed — 2026-11-09) = 1 / -
   - Rules = 1 / -

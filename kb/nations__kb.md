@@ -44,6 +44,7 @@ Independent per (Nation, Country) pair. Internal Politics' per-cell Foreign Stan
 ### Reaction Temperament
 Per-Nation trait: reaction magnitude to treatment — independent of
 distance-from-core (distance affects distinctiveness, not magnitude).
+It multiplies each Sympathy standing modifier a treatment event creates.
 
 ### Nation pool affinity (settled 2026-11-02)
 Besides Reaction Temperament (magnitude) and the political Preference baseline
@@ -66,6 +67,8 @@ gradually through a decaying modifier. Funding a culture counteracts the drift.
 ### Statehood Pathway
 Stateless Nation + concentrated population + low sympathy + internal
 pressure → autonomy → independence. Feeds Countries' Formation-via-secession.
+
+**Readout (confirmed 2026-12-10)**: internal pressure = any live Identity/Autonomy Question of the Nation's cells in the Country, at any escalation rung. Placeholder thresholds: concentration at least 0.5, Sympathy at most 0.2 (numbers pass). The readout triggers nothing by itself.
 
 ### Placeholder world (alpha scenario seed — 2026-11-09)
 Five Countries seed the alpha scenario package (`nations.json` / `countries.json` / `polity.json`; see `spec/scenario_editor__spec.md`). All values are **placeholders** (colours included), data on existing quantities, replaceable at the numbers pass. Sign convention: **+ = Pole A** of each Portrait axis (Internal Politics). Axis order: Ruthlessness, Conservatism, Extraction, Homogenizing, Fervor.
@@ -116,15 +119,17 @@ The axis values are the Nation/Country Preference baselines (Internal Politics: 
 - **2026-11-03 — settled**: Sympathy is the base of Internal Politics' Foreign Standing (no reverse aggregation); titular declaration gives a Prestige modifier.
 - **2026-11-09 — designer input**: five-Country placeholder world (Family, Alatyr, Yuku, Venz, Retlaytiland) with Preference baselines, terrain, Estate configuration and placeholder colours; Rule 13. **Open**: Retlaytiland has no named Nation in the input (shown as "—"); Alatyr's terrain is unspecified; the placeholder values await the numbers pass.
 - **2026-12-09 — built, awaiting OK (proposed)**: Core / influence / cores as derives; `setTitularNations` (public, gated by the titular-autonomy Veto; newly titular Nation gets the Prestige modifier); the non-titular cost wired into the Identity/Autonomy shortfall but switched off (`titular.cost` = 0) until the numbers pass. Spec: `nations__spec.md`.
+- **2026-12-10 — confirmed**: the Statehood readout's pressure reading and its two placeholder thresholds.
+- **2026-12-10 — built, awaiting OK (proposed)**: declaring a Nation titular, or ending that status, is a treatment event: a decaying Sympathy modifier (up or down) scaled by Reaction Temperament.
 - **Rev:** (tracked = every `###` under Data Structures; `Rules` as one section while it has no `###`; bootstrap 2026-11-14)
   - Data Structures > Nation = 1
   - Data Structures > Population Presence = 1
   - Data Structures > Core (emergent, computed) = 1
   - Data Structures > Titular Nation (set, settled 2026-11-02) = 1
   - Data Structures > Sympathy (computed, not stored) = 1
-  - Data Structures > Reaction Temperament = 1
+  - Data Structures > Reaction Temperament = 2
   - Data Structures > Nation pool affinity (settled 2026-11-02) = 1
   - Data Structures > Assimilation Drift = 1
-  - Data Structures > Statehood Pathway = 1
+  - Data Structures > Statehood Pathway = 2
   - Data Structures > Placeholder world (alpha scenario seed — 2026-11-09) = 1
   - Rules = 1

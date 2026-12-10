@@ -27,7 +27,8 @@ export function buildState(pkg, ruleset) {
   const totalWealth = sum(Object.values(cells).map(c => c.wealth)), vol0 = Math.max(1, sum(Object.values(cells).map(c => c.population)) * 0.1)
   return { meta: { turn: pkg.scenario.startTurn ?? 0, rng: seedFrom(String(pkg.manifest.seed)), seq: 0, scenario: pkg.manifest.id }, pending: [], commitments: [],
     world: { grid: w.grid, hexes: w.hexes, provinces, regionSnapshot: { assignment: regs.assignment, next: regs.next, owners: Object.fromEntries(Object.entries(regs.regions).map(([r, v]) => [r, v.owner])) }, edges },
-    nations: { presence: structuredClone(pkg.nations.presence), affinity: Object.fromEntries(Object.entries(pkg.nations.nations ?? {}).map(([id, n]) => [id, { ...(n.poolAffinity ?? {}) }])) },
+    nations: { presence: structuredClone(pkg.nations.presence), affinity: Object.fromEntries(Object.entries(pkg.nations.nations ?? {}).map(([id, n]) => [id, { ...(n.poolAffinity ?? {}) }])),
+      temperament: Object.fromEntries(Object.entries(pkg.nations.nations ?? {}).map(([id, n]) => [id, n.reactionTemperament ?? 1])) },
     economy: { warehouses: structuredClone(w.warehouses ?? {}), tradeInfra: Object.fromEntries(Object.entries(provinces).map(([id, p]) => [id, p.tradeInfrastructureLevel ?? 0])), obligations: [], land: {}, lastOutput: {}, lastRate: {},
                coinage: { supply: Math.max(1, totalWealth), lastVolume: vol0, ratio0: Math.max(1, totalWealth) / vol0 } },
     war: { units: {}, armies: {}, wars: [], score: [], sieges: {}, occupations: {}, blocs: {}, seq: 0 },
