@@ -78,7 +78,7 @@ grievance[need] = clamp01(grievance × (1 − n.decay) + n.accum × clamp01(shor
 material shortfall = 1 − satisfaction[tier];   nonMaterial = target > eps.need ? 1 − delivered/target : 0;   security also adds clamp01(cell.warHarm) + war.occupiedShare(key)
 ```
 - Over-rewarded cells accumulate nothing from the gap (it enters through `max(0)` via `clamp01`). Needs, tiers and pairings are data in `ruleset.needs`; the Portrait-axis pairings (Security, Excellence, Superiority, Pleasure) are `axisLoads`, not code.
-- **(code-led)** the old spec's `identity_autonomy` extras (`nonTitularCost`, `suppressionCost`) and a general `warHarm` term on every need are not in code; war harm lands on `security` only.
+- **(code-led)** the old spec's `identity_autonomy` extras `nonTitularCost` and `suppressionCost` are in code (both from Nations; `nations__spec.md`); a general `warHarm` term on every need is not; war harm lands on `security` only.
 - Accumulation/decay rates: numbers pass.
 
 ### Entitlement loss (decaying modifier on Fairness — settled shape)

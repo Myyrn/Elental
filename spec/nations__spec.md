@@ -83,9 +83,9 @@ default labour profile bias: not in code (the scenario generator seeds laborProf
 - Data on existing quantities, no new mechanic; no other non-political traits.
 
 ### Assimilation Drift
-Code: `nations/assimilation.js` (`dominantNation`, `assimilationDrift`, `stepAssimilation` at step 8), passive drift only, 2026-12-11, no test
+Code: `nations/assimilation.js` (`dominantNation`, `assimilationDrift`, `stepAssimilation` at step 8); `nations/policy.js` (`policyOf`, `suppressionCost`, `setAssimilationPolicy`); 2026-12-11, no test
 ```js
-// (spec decision, awaiting OK); coefficients numbers pass
+// passive drift confirmed 2026-12-11; coefficients numbers pass
 dominantNation(region) = the Nation with the largest presence summed over the Region (tie: lowest id), with its share
 drift(cell) = T('assim.k') × (clamp(sympathy(cell.nation, country), −1, 1) + 1) / 2 × remoteness(cell.nation, region) × dominant share        // share of the cell moved per turn, in [0, 1]
 remoteness = presence-weighted mean over the Region's provinces of 1 − exp(−distance to the Nation's nearest core / core.lambda)
@@ -93,12 +93,16 @@ on drift: moved = transferCohort(cell, cellKey(dominant, sameEstate, sameRegion)
           presence moves from the cell's Nation to the dominant one in the Region's provinces, pro rata; province totals unchanged
           the joined cell gains a decaying prefMods entry = (pref of the source − its own) × moved / its population, within pref.modRange, decay pref.modDecay
 no drift: assim.k = 0 (default); unowned Region; the cell is of the dominant Nation; the dominant Nation has no cell of that Estate there
+// suppression (spec decision, awaiting OK)
+setAssimilationPolicy {nation, policy: suppress | none}        // public event, Veto domain autonomyTitular; stored in countries[c].assimilationPolicy
+  drift × (1 + assim.suppress.boost) while suppressed
+  identity_autonomy shortfall += assim.suppress.cost on the Nation's cells in the Country (polity updateGrievance)
+  Sympathy event: −assim.suppress.impact when it begins, + when lifted, × temperament, decay titular.decay
+  Veto impact: cost / relief assim.suppress.impact for those cells; Portrait: Homogenizing on suppress, Pluralist on lifting
 // target, not in code
-active_policy ∈ suppress | accommodate | fund_culture | language_policy                                  // Country-level event types: setAssimilationPolicy
-suppress: mandatory Identity/Autonomy cost on the suppressed cell;  fund_culture: directs Culture/Teaching output and counteracts the drift
+accommodate | fund_culture (directs Culture/Teaching output, counteracts the drift) | language_policy
 ```
-- All drifts of a turn are read from the state before any is applied. `assim.k` is a code default, not in `tuning.defaults.json`.
-- No `setAssimilationPolicy` or equivalent exists in `src/`; the polity `suppressionCost` is not in `updateGrievance`.
+- All drifts of a turn are read from the state before any is applied. `assim.k` and the `assim.suppress.*` keys (0.5, 1, 0.2) are code defaults, not in `tuning.defaults.json`.
 
 ### Statehood Pathway
 Code: the precondition readout `nations/statehood.js` (`derive.nations.statehood(nation, country)`, written 2026-12-10, **no test, not run**; the reading and thresholds confirmed 2026-12-10); the result side `war/internal.js` (Free Country from a rebel bloc), `diplomacy/actions.js` `recognizeBloc` (`state.diplomacy.recognition`)
@@ -140,8 +144,9 @@ Code: per-rule notes
 - **Written and green 2026-12-09** (`tests/nations.test.js`, 6 tests): the `nations` module (derives only: `share`, `coreStrength`, `influence`, `cores`, `titularOf`, `isTitular`, `sizeAndConcentration`, `nonTitularCost`), `setTitularNations`, the non-titular cost hook in `updateGrievance` (off at `titular.cost` 0); keys `core.shareExp`, `core.lambda`, `titular.cost`, `titular.prestige`, `titular.decay`, `titular.impact`. **Awaiting OK**: the action's shape and its `impact`, the concentration reading, the plateau tie rule.
 - **Written 2026-12-10, no test, not run**: the Statehood Pathway precondition readout (`nations/statehood.js`). Confirmed the same day: the pressure reading and the two thresholds.
 - **Written 2026-12-10, no test, not run**: Reaction Temperament in state, the Sympathy modifier stack and its decay, the titular treatment event (confirmed 2026-12-11).
-- **Written 2026-12-11, no test**: passive Assimilation Drift (`nations/assimilation.js`), off at `assim.k` 0. **Awaiting OK**: the drift formula, no drift without a dominant-Nation cell of the same Estate, arrivals' preferences as a decaying modifier.
-- **Not in code**: the Identity+ bonus of a titular declaration, Sympathy's real base term (the alpha stand-in is `countries/standing.js`), other treatment events, the Assimilation policies, the autonomy step, migration/settlement presence changes, the five-Country scenario package, default labour profile bias from affinity.
+- **Written 2026-12-11, no test**: passive Assimilation Drift (`nations/assimilation.js`), off at `assim.k` 0. Formula and the missing-cell rule confirmed the same day.
+- **Written 2026-12-11, no test**: the suppression policy (`nations/policy.js`). **Awaiting OK**: its effects and numbers.
+- **Not in code**: the Identity+ bonus of a titular declaration, Sympathy's real base term (the alpha stand-in is `countries/standing.js`), other treatment events, the Assimilation policies other than suppression, the autonomy step, migration/settlement presence changes, the five-Country scenario package, default labour profile bias from affinity.
 - **(code-led)**: presence is a count and its share is derived; name/colour/`prefTraits` stay in the scenario docs; no Nation entity in state.
 - **(spec decision)**: core and non-titular formulas and their keys, `standing` stack storage, `setTitularNations` and `setAssimilationPolicy` as new event types, `nations` derive service names, the statehood readout's shape.
 - **Open (kb)**: core-strength and assimilation coefficients; standing-modifier decay rate; Retlaytiland's Nation; Alatyr's terrain; placeholder values.
@@ -154,7 +159,7 @@ Code: per-rule notes
   - Data Structures > Sympathy (computed, not stored) = 1 / -
   - Data Structures > Reaction Temperament = 3 / -
   - Data Structures > Nation pool affinity (settled 2026-11-02) = 1 / -
-  - Data Structures > Assimilation Drift = 1 / -
+  - Data Structures > Assimilation Drift = 2 / -
   - Data Structures > Statehood Pathway = 2 / -
   - Data Structures > Placeholder world (alpha scenario seed — 2026-11-09) = 1 / -
   - Rules = 1 / -

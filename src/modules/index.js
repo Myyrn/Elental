@@ -7,6 +7,7 @@ import { diplomacyModule } from './diplomacy/module.js'
 import { countriesModule } from './countries/module.js'
 import { nationsModule } from './nations/module.js'
 import { registerNationsActions } from './nations/actions.js'
+import { registerAssimilationActions } from './nations/policy.js'
 import { registerDiplomacyActions } from './diplomacy/actions.js'
 import { registerWarActions } from './war/actions.js'
 import { ActionRegistry } from '../engine/engine.js'
@@ -17,4 +18,4 @@ import { registerAdministrationActions } from './administration/actions.js'
 import { registerEconomicsActions } from './economics/actions.js'
 import { registerAiActions } from './ai/actions.js'
 export const createModules = () => [worldmapModule, administrationModule, economicsModule, polityModule, warModule, diplomacyModule, countriesModule, nationsModule]
-export function createRegistry() { const r = new ActionRegistry(); registerPolityActions(r); registerRemainingActions(r); registerWorldmapActions(r); registerAdministrationActions(r); registerEconomicsActions(r); registerWarActions(r); registerDiplomacyActions(r); registerAiActions(r); registerNationsActions(r); return r }
+export function createRegistry() { const r = new ActionRegistry(); registerPolityActions(r); registerRemainingActions(r); registerWorldmapActions(r); registerAdministrationActions(r); registerEconomicsActions(r); registerWarActions(r); registerDiplomacyActions(r); registerAiActions(r); registerNationsActions(r); registerAssimilationActions(r); return r }

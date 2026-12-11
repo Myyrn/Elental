@@ -1,10 +1,11 @@
 // nations/assimilation.js — passive Assimilation Drift and the transfer rule (kb nations__kb.md, Assimilation Drift; spec nations__spec.md).
-// The transfer rule is the kb's; the drift formula is a (spec decision) awaiting OK. OFF while `assim.k` is 0 (the code default). Active policies are not built.
+// The transfer rule is the kb's; the drift formula is a (spec decision) awaiting OK. OFF while `assim.k` is 0 (the code default). Active policies: policy.js.
 import { cellKey } from '../../kernel/ids.js'
 import { distance } from '../worldmap/hex.js'
 import { transferCohort } from '../polity/transfer.js'
 import { effectivePref, prefMods } from '../polity/cellstate.js'
 import { cores } from './core.js'
+import { policyOf, TKp } from './policy.js'
 export const ASSIM_DEFAULTS = { 'assim.k': 0 }                                    // placeholder (numbers pass)
 const TK = (ctx, k) => ctx.ruleset?.tuning?.[k]?.value ?? ASSIM_DEFAULTS[k]
 const sum = a => a.reduce((s, x) => s + x, 0), clamp = (x, lo, hi) => Math.min(hi, Math.max(lo, x))
@@ -32,7 +33,8 @@ export function assimilationDrift(ctx, key) {
   if (!dom || dom.nation === c.nation) return none
   const to = cellKey(dom.nation, c.estate, c.region); if (!ctx.state.polity.cells[to]) return none
   const welcome = (clamp(ctx.derive.countries.sympathy(c.nation, country), -1, 1) + 1) / 2
-  return { share: clamp(k * welcome * remoteness(ctx, c.nation, c.region) * dom.share, 0, 1), to } }
+  const push = policyOf(ctx, country, c.nation) === 'suppress' ? 1 + TKp(ctx, 'assim.suppress.boost') : 1
+  return { share: clamp(k * welcome * remoteness(ctx, c.nation, c.region) * dom.share * push, 0, 1), to } }
 
 /** Move the people's presence from one Nation to another across the Region, in proportion to where they live. Province totals do not change. */
 function movePresence(ctx, region, from, to, amount) {
