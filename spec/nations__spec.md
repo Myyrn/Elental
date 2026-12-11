@@ -93,7 +93,7 @@ on drift: moved = transferCohort(cell, cellKey(dominant, sameEstate, sameRegion)
           presence moves from the cell's Nation to the dominant one in the Region's provinces, pro rata; province totals unchanged
           the joined cell gains a decaying prefMods entry = (pref of the source − its own) × moved / its population, within pref.modRange, decay pref.modDecay
 no drift: assim.k = 0 (default); unowned Region; the cell is of the dominant Nation; the dominant Nation has no cell of that Estate there
-// suppression (spec decision, awaiting OK)
+// suppression (confirmed 2026-12-11)
 setAssimilationPolicy {nation, policy: suppress | none}        // public event, Veto domain autonomyTitular; stored in countries[c].assimilationPolicy
   drift × (1 + assim.suppress.boost) while suppressed
   identity_autonomy shortfall += assim.suppress.cost on the Nation's cells in the Country (polity updateGrievance)
@@ -145,7 +145,7 @@ Code: per-rule notes
 - **Written 2026-12-10, no test, not run**: the Statehood Pathway precondition readout (`nations/statehood.js`). Confirmed the same day: the pressure reading and the two thresholds.
 - **Written 2026-12-10, no test, not run**: Reaction Temperament in state, the Sympathy modifier stack and its decay, the titular treatment event (confirmed 2026-12-11).
 - **Written 2026-12-11, no test**: passive Assimilation Drift (`nations/assimilation.js`), off at `assim.k` 0. Formula and the missing-cell rule confirmed the same day.
-- **Written 2026-12-11, no test**: the suppression policy (`nations/policy.js`). **Awaiting OK**: its effects and numbers.
+- **Written 2026-12-11, no test**: the suppression policy (`nations/policy.js`). Effects and numbers confirmed the same day.
 - **Not in code**: the Identity+ bonus of a titular declaration, Sympathy's real base term (the alpha stand-in is `countries/standing.js`), other treatment events, the Assimilation policies other than suppression, the autonomy step, migration/settlement presence changes, the five-Country scenario package, default labour profile bias from affinity.
 - **(code-led)**: presence is a count and its share is derived; name/colour/`prefTraits` stay in the scenario docs; no Nation entity in state.
 - **(spec decision)**: core and non-titular formulas and their keys, `standing` stack storage, `setTitularNations` and `setAssimilationPolicy` as new event types, `nations` derive service names, the statehood readout's shape.

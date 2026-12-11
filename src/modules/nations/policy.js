@@ -14,8 +14,8 @@ const fail = r => ({ ok: false, reasons: [r] })
 export function registerAssimilationActions(reg) {
   const sign = a => (a.params.policy === 'suppress' ? -1 : 1)                                  // −1: suppression begins; +1: it is lifted
   reg.register({ id: 'setAssimilationPolicy', module: 'nations', class: 'event', gateDomain: () => 'autonomyTitular', defaultVisibility: 'public', costs: () => [],
-    axisLoads: { homogenizing_pluralist: -1 },                                                 // −1 = Homogenizing, as `expel`
-    axisShift: (ctx, a) => ({ homogenizing_pluralist: sign(a) }),
+    axisLoads: { homogenizing_pluralist: 1 },                                                  // +1 = Homogenizing (Pole A), as `expel`
+    axisShift: (ctx, a) => ({ homogenizing_pluralist: -sign(a) }),
     validate: (ctx, a) => { const { nation, policy } = a.params ?? {}
       if (!ctx.state.countries?.[a.actor.country]) return fail('unknown Country')
       if (!nationIds(ctx).includes(nation)) return fail('unknown Nation')

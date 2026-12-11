@@ -128,7 +128,7 @@ The axis values are the Nation/Country Preference baselines (Internal Politics: 
 - **2026-12-10 — confirmed**: the Statehood readout's pressure reading and its two placeholder thresholds.
 - **2026-12-11 — confirmed**: declaring a Nation titular, or ending that status, is a treatment event: a decaying Sympathy modifier (up or down) scaled by Reaction Temperament.
 - **2026-12-11 — confirmed**: passive Assimilation Drift with the transfer rule, switched off (`assim.k` = 0) until the numbers pass.
-- **2026-12-11 — built, awaiting OK (proposed)**: the suppression policy: faster drift, the mandatory Identity/Autonomy cost, a Sympathy event. The other policies are not built.
+- **2026-12-11 — confirmed**: the suppression policy: faster drift, the mandatory Identity/Autonomy cost, a Sympathy event. The other policies are not built.
 - **Rev:** (tracked = every `###` under Data Structures; `Rules` as one section while it has no `###`; bootstrap 2026-11-14)
   - Data Structures > Nation = 1
   - Data Structures > Population Presence = 1

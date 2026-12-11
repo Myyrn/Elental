@@ -163,7 +163,7 @@ Code: none (target): conscript via Duty (free, uses Control, `labourCommitted`) 
 
 ### Requisition Duty (settled 2026-11-01)
 Code: Government action `placeRequisition`, resolution in Economics `requisition` (`economics__spec.md`), hit in `step.js` (`readPolityQueue`), structural hit through `portrait.js` (`alignment`)
-- `placeRequisition {good, amount, scope}` (gate domain `market`; impact = cost proportional to amount × `salesValue`/scale; static `axisLoads: {extraction_investment: -1}`, realized direction `axisShift`, below) writes `law.requisitions` (replaces any entry for that good; amount 0 removes). Scope is the shared scope filter; pre-cascade resolution with delivered scaled by involuntary compliance; goods go to `gov.inventory`.
+- `placeRequisition {good, amount, scope}` (gate domain `market`; impact = cost proportional to amount × `salesValue`/scale; static `axisLoads: {extraction_investment: 1}`, realized direction `axisShift`, below) writes `law.requisitions` (replaces any entry for that good; amount 0 removes). Scope is the shared scope filter; pre-cascade resolution with delivered scaled by involuntary compliance; goods go to `gov.inventory`.
 - **Direct Opinion hit (kb rev 2 alpha shape, implemented 2026-11-15)**: Economics pushes `{cell, country, target, claimed, delivered, value, shortfall}` per covered cell to `ctx.polityQueue.requisitionHits`; `readPolityQueue` consumes and drains it:
 ```js
 for h of requisitionHits:  skip if !cell or !(h.value > 0)                        // a requisition that took nothing (no Control) is no hit
@@ -174,7 +174,7 @@ for h of requisitionHits:  skip if !cell or !(h.value > 0)                      
 - **Structural hit (kb rev 4, 2026-11-16, confirmed)**: not a separate stock and no extra code in the queue reader. The executed `placeRequisition` is a public Decision Log entry whose `loads` carry its direction:
 ```js
 placeRequisition.axisShift = (ctx, a) => { prev = law.requisitions entry for a.params.good ?.amount ?? 0, next = a.params.amount ?? 0
-  next > prev ? {extraction_investment: −1} : next < prev ? {extraction_investment: +1} : {} }        // a bigger take is Extraction; a smaller or lifted one is Investment
+  next > prev ? {extraction_investment: +1} : next < prev ? {extraction_investment: −1} : {} }        // a bigger take is Extraction; a smaller or lifted one is Investment
 ```
   It feeds `actionRecord` and reaches each cell through `alignment` (Cell Preferences & Propaganda). The entry fades with age (a standing requisition does not renew it: settled for alpha).
 - **Not in code**: pool (labour) targets in the action (the kb scope allows goods or pools); weighting of the direct hit by how essential the good is and softening by crisis acceptance (kb open); offset by later benefits except through decay.
@@ -296,11 +296,11 @@ observedPortrait(key)[axis]       = awareness(key) × r / (1 + |r|),  r = action
 match(key, axis)                  = 1 − |effectivePref(cell, axis) − observedPortrait(key)[axis]|                         // +1 at the cell's ideal, −1 at opposite poles
 alignment(key)                    = Σ over the record's axes of |observedPortrait[axis]| × (match > 0 ? T('opinion.alignGain') × match : match)          // signed; silent record → 0
 ```
-- The record is the Government's own acts (cell acts are excluded); covert entries are invisible to every cell (as in `readDecisionLog`). The **direction** of an act comes from `loads` on its log entry: `setTaxLaw.axisShift` and `placeRequisition.axisShift` return Extraction (−1) for a rise and Investment (+1) for a cut or a lifted requisition; other types carry their static `axisLoads`.
+- The record is the Government's own acts (cell acts are excluded); covert entries are invisible to every cell (as in `readDecisionLog`). The **direction** of an act comes from `loads` on its log entry: `setTaxLaw.axisShift` and `placeRequisition.axisShift` return Extraction (+1) for a rise and Investment (−1) for a cut (+ = Pole A, kb 2026-12-11) or a lifted requisition; other types carry their static `axisLoads`.
 ```js
 setTaxLaw.axisShift = (ctx, a) => { d = Σ over cells covered by a.params.scope of (market − cur.market) × salesValue + (wealth − cur.wealth) × wealth   // value-weighted change of the take
   if d = 0: d = the plain sum of rate changes over covered cells
-  d > 0 ? {extraction_investment: −1} : d < 0 ? {extraction_investment: +1} : {} }
+  d > 0 ? {extraction_investment: +1} : d < 0 ? {extraction_investment: −1} : {} }
 ```
 - **(spec decision, confirmed)** the 1 − distance recentring puts the neutral at "half an axis away"; gains are scaled by `opinion.alignGain` (placeholder 0.5, so that being served is worth less than being opposed of equal mismatch); salience weighting means a silent Government changes nothing. Code-led limits: a standing law does not renew its entry (it fades; accepted for alpha); the record's memory reuses `opinion.modDecay`; the whole log is scanned per bump (prune by age if it grows); the stance of Veto holders (gating) still reads the static load, not the realized direction.
 - Printed Goods as a directed *good* channel is deferred (`PROPAGANDA_POOLS = ['Culture','Teaching']`); propaganda is covert by default; Persuasion is separate (Opinion; see Compliance). Competing propaganda sums on the same stack. Foreign propaganda reuses `pushPreference` (Diplomacy `foreignPropaganda`). Tested in `tests/politics_remaining.test.js`; the alignment channel in `tests/portrait.test.js`.
@@ -388,5 +388,5 @@ Code: per-rule notes
   - Data Structures > Pressure and Question queue = 1 / -
   - Data Structures > Question handling — consultation and petition (2026-11-09, proposed: modifiers land on the Fairness bucket) = 3 / 2
   - Data Structures > Government Portrait (Country-level root trait bundle) = 3 / 3
-  - Data Structures > Cell Preferences & Propaganda (settled shape 2026-11-01; mechanics partly proposed) = 3 / 3
+  - Data Structures > Cell Preferences & Propaganda (settled shape 2026-11-01; mechanics partly proposed) = 4 / -
   - Rules = 3 / -

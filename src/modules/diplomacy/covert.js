@@ -73,7 +73,7 @@ export function resolveCovert(ctx) {
 // ---- actions
 const regionOk = (ctx, region, country) => ctx.derive.worldmap.regionProvinces(region).length > 0 && ctx.derive.worldmap.regionOwner(region) === country
 export function registerCovertActions(reg) {
-  const base = { module: 'diplomacy', class: 'commitment', gateDomain: () => null, defaultVisibility: 'covert', costs: () => [], axisLoads: { ruthlessness_restraint: -1 } }
+  const base = { module: 'diplomacy', class: 'commitment', gateDomain: () => null, defaultVisibility: 'covert', costs: () => [], axisLoads: { ruthlessness_restraint: 1 } }
   const validate = kind => (ctx, a) => { const p = a.params ?? {}, me = a.actor.country
     if (!isCountry(ctx, p.target) || p.target === me) return { ok: false, reasons: ['unknown target Country'] }
     if (!regionOk(ctx, p.region, p.target)) return { ok: false, reasons: ['the Region must belong to the target Country'] }

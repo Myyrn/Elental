@@ -29,7 +29,7 @@ export function applyLawEntries(ctx, country, entries) {
 
 export function registerRemainingActions(reg) {
   // Generic Rights/Duties reform bundle: sets scoped entries (most specific scope wins at read). value === null removes the entry for that scope.
-  reg.register({ id: 'reformRightsDuties', module: 'polity', class: 'event', defaultVisibility: 'public', costs: () => [], axisLoads: { conservatism_reformism: 1 },
+  reg.register({ id: 'reformRightsDuties', module: 'polity', class: 'event', defaultVisibility: 'public', costs: () => [], axisLoads: { conservatism_reformism: -1 },
     gateDomain: (ctx, a) => (a.params.entries ?? []).map(e => DOMAIN[e.id]).find(Boolean) ?? null,
     validate: (ctx, a) => { const es = a.params?.entries; if (!Array.isArray(es) || !es.length) return { ok: false, reasons: ['entries required'] }
       for (const e of es) if (!['rights', 'duties'].includes(e.kind) || !ctx.ruleset[e.kind]?.[e.id]) return { ok: false, reasons: [`unknown ${e.kind}.${e.id}`] }
@@ -38,13 +38,13 @@ export function registerRemainingActions(reg) {
       for (const e of a.params.entries) if (covers(e.scope ?? { kind: 'empire' }, key, sc)) { const cur = e.kind === 'rights' ? ctx.derive.polity.right(key, e.id) : ctx.derive.polity.duty(key, e.id, 0); l += e.kind === 'rights' ? -loss(cur, e.value) : loss(cur, e.value) }
       return { cost: l > 0 ? clamp01(0.3 * l) : 0, relief: l < 0 ? clamp01(-0.3 * l) : 0 } },
     apply: (ctx, a) => applyLawEntries(ctx, a.actor.country, a.params.entries) })
-  reg.register({ id: 'setMobilityGap', module: 'polity', class: 'event', defaultVisibility: 'public', gateDomain: () => 'administration', costs: () => [], axisLoads: { homogenizing_pluralist: 1 },
+  reg.register({ id: 'setMobilityGap', module: 'polity', class: 'event', defaultVisibility: 'public', gateDomain: () => 'administration', costs: () => [], axisLoads: { homogenizing_pluralist: -1 },
     validate: (ctx, a) => typeof a.params?.gap === 'number' && a.params.from && a.params.to && a.params.from !== a.params.to ? { ok: true } : { ok: false, reasons: ['gap, from, to required'] },
     apply: (ctx, a) => { ((ctx.state.polity.mobilityGap ??= {})[a.actor.country] ??= {})[`${a.params.from}>${a.params.to}`] = a.params.gap } })       // blocks further conversion only; never reverts movers
-  reg.register({ id: 'declareConvergence', module: 'polity', class: 'event', defaultVisibility: 'public', gateDomain: () => 'administration', costs: () => [], axisLoads: { conservatism_reformism: 1 },
+  reg.register({ id: 'declareConvergence', module: 'polity', class: 'event', defaultVisibility: 'public', gateDomain: () => 'administration', costs: () => [], axisLoads: { conservatism_reformism: -1 },
     validate: ctx => (convergenceCandidates(ctx).length ? { ok: true } : { ok: false, reasons: ['no cell pair with checklist distance 0'] }),
     apply: (ctx, a) => ctx.schedule({ dueStep: 8, kind: 'polity.converge', payload: { scope: a.params?.scope ?? null }, source: a.id }) })
-  reg.register({ id: 'forceConvergence', module: 'polity', class: 'event', cellAvailability: 'defiance', minRung: 4, defaultVisibility: 'public', costs: () => [], axisLoads: { conservatism_reformism: 1 },
+  reg.register({ id: 'forceConvergence', module: 'polity', class: 'event', cellAvailability: 'defiance', minRung: 4, defaultVisibility: 'public', costs: () => [], axisLoads: { conservatism_reformism: -1 },
     propose: (ctx, key) => (convergenceCandidates(ctx).some(p => p.includes(key)) ? {} : null),
     utility: (ctx, key) => { const c = cellsOf(ctx)[key], inv = ctx.derive.polity.compliance(key).involuntary, anger = Math.max(0, ...Object.values(c.grievance ?? {}))
       return ctx.T('conv.force') * anger * (1 - inv) - ctx.T('defy.risk') * inv },

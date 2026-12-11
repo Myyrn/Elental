@@ -12,7 +12,7 @@ const party = (ctx, id) => isCountry(ctx, id) || !!ctx.state.war.blocs?.[id]
 export function registerDiplomacyActions(reg) {
   registerCovertActions(reg)
   registerNegotiationActions(reg)
-  reg.register({ id: 'proposeTreaty', module: 'diplomacy', class: 'event', gateDomain: () => 'treaty', defaultVisibility: 'public', costs: () => [], axisLoads: { ruthlessness_restraint: 1 },
+  reg.register({ id: 'proposeTreaty', module: 'diplomacy', class: 'event', gateDomain: () => 'treaty', defaultVisibility: 'public', costs: () => [], axisLoads: { ruthlessness_restraint: -1 },
     validate: (ctx, a) => { const p = a.params ?? {}, from = a.actor.country
       if (!KINDS.includes(p.kind) || p.kind === 'Sanction') return { ok: false, reasons: ['kind must be Dependency, Alliance, Confederation, Cooperation or Merger (a Sanction is imposed)'] }
       if (!party(ctx, p.to) || p.to === from) return { ok: false, reasons: ['unknown or self counterpart'] }
@@ -30,7 +30,7 @@ export function registerDiplomacyActions(reg) {
     validate: (ctx, a) => (D(ctx).proposals.some(p => p.id === a.params?.id && p.to === a.actor.country && p.status === 'pending') ? { ok: true } : { ok: false, reasons: ['no such pending proposal to you'] }),
     apply: (ctx, a) => { const p = D(ctx).proposals.find(x => x.id === a.params.id); if (a.params.accept) p.accepted = true; else { p.status = 'rejected'; p.reason = 'declined by recipient' } } })
   // Sanction: imposed (≥1 imposer, ad hoc or great-power-backed). Ad hoc sanctions give the target a Grievance-tier CB; a great-power-backed one does not.
-  reg.register({ id: 'imposeSanction', module: 'diplomacy', class: 'event', gateDomain: () => 'treaty', defaultVisibility: 'public', costs: () => [], axisLoads: { ruthlessness_restraint: -1 },
+  reg.register({ id: 'imposeSanction', module: 'diplomacy', class: 'event', gateDomain: () => 'treaty', defaultVisibility: 'public', costs: () => [], axisLoads: { ruthlessness_restraint: 1 },
     validate: (ctx, a) => { const p = a.params ?? {}; if (!isCountry(ctx, p.target) || p.target === a.actor.country) return { ok: false, reasons: ['unknown target'] }
       if (!axisOk(ctx, p.axes) || !(p.axes ?? []).length) return { ok: false, reasons: ['a Sanction needs at least one axis'] }
       return { ok: true } },
@@ -40,7 +40,7 @@ export function registerDiplomacyActions(reg) {
       t.backed = greatPowerBacked(ctx, t.imposers)
       if (!t.backed) grantCB(ctx, p.target, a.actor.country, 'Grievance', 'ad-hoc-sanction', ctx.T('cb.mag.sanction'))
       addReputation(ctx, p.target, a.actor.country, -ctx.T('rep.sanction'), 'sanction'); ctx.bump() } })
-  reg.register({ id: 'denounceTreaty', module: 'diplomacy', class: 'event', gateDomain: () => 'treaty', defaultVisibility: 'public', costs: () => [], axisLoads: { ruthlessness_restraint: -1 },
+  reg.register({ id: 'denounceTreaty', module: 'diplomacy', class: 'event', gateDomain: () => 'treaty', defaultVisibility: 'public', costs: () => [], axisLoads: { ruthlessness_restraint: 1 },
     validate: (ctx, a) => { const t = D(ctx).treaties.find(x => x.id === a.params?.id && x.status === 'active'); return t && (t.parties ?? [t.overlord, t.subject, t.target, ...(t.imposers ?? [])]).includes(a.actor.country) ? { ok: true } : { ok: false, reasons: ['not a party to an active treaty'] } },
     apply: (ctx, a) => denounce(ctx, D(ctx).treaties.find(x => x.id === a.params.id), a.actor.country) })
   // FacilitationGrant: lightest tier, a scoped micro-Right. Here a real zero-sum transfer of a good from the grantor's warehouse to the grantee's (a Country's capital area or a bloc's held province).
@@ -52,7 +52,7 @@ export function registerDiplomacyActions(reg) {
       if (!dest || !W[dest]) return; W[p.from].stock[p.good] -= p.qty; W[dest].stock[p.good] = (W[dest].stock[p.good] ?? 0) + p.qty
       D(ctx).grants.push({ id: ctx.nextId('fg'), grantor: a.actor.country, to: p.to, good: p.good, qty: p.qty, turn: ctx.state.meta.turn, dest }) } })
   // Recognition of a rebel bloc (Countries kb): a foreign Government's Event. Rebels take this route when their goal is independence or the Government refused them.
-  reg.register({ id: 'recognizeBloc', module: 'diplomacy', class: 'event', gateDomain: () => 'treaty', defaultVisibility: 'public', costs: () => [], axisLoads: { ruthlessness_restraint: -1 },
+  reg.register({ id: 'recognizeBloc', module: 'diplomacy', class: 'event', gateDomain: () => 'treaty', defaultVisibility: 'public', costs: () => [], axisLoads: { ruthlessness_restraint: 1 },
     validate: (ctx, a) => { const b = ctx.state.war.blocs?.[a.params?.bloc]; if (!b || b.status !== 'active') return { ok: false, reasons: ['no such active bloc'] }
       if (a.actor.country === b.country) return { ok: false, reasons: ['the parent cannot recognise its own rebels'] }
       const iw = ctx.state.war.wars.find(w => w.internal && w.b === b.id); if (!(b.goal === 'independence' || iw?.lastProposal?.accepted === false)) return { ok: false, reasons: ['the rebels have not taken the recognition route'] }

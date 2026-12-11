@@ -5,8 +5,8 @@
    "populationShare": 0.86,
    "wealthPerCap": 0.5,
    "prefBaseline": {
-    "extraction_investment": 0.3,
-    "conservatism_reformism": -0.2
+    "extraction_investment": -0.3,
+    "conservatism_reformism": 0.2
    },
    "labourShare": {
     "Agriculture": 0.4,
@@ -29,8 +29,8 @@
    "populationShare": 0.04,
    "wealthPerCap": 6,
    "prefBaseline": {
-    "extraction_investment": -0.5,
-    "conservatism_reformism": -0.6
+    "extraction_investment": 0.5,
+    "conservatism_reformism": 0.6
    },
    "labourShare": {
     "Bureaucrats": 0.25,
@@ -46,7 +46,7 @@
    "populationShare": 0.04,
    "wealthPerCap": 3,
    "prefBaseline": {
-    "conservatism_reformism": -0.4,
+    "conservatism_reformism": 0.4,
     "fervor_secular": 0.5
    },
    "labourShare": {
@@ -63,8 +63,8 @@
    "populationShare": 0.06,
    "wealthPerCap": 3,
    "prefBaseline": {
-    "extraction_investment": -0.3,
-    "homogenizing_pluralist": -0.2
+    "extraction_investment": 0.3,
+    "homogenizing_pluralist": 0.2
    },
    "labourShare": {
     "Crafting/Industry": 0.3,

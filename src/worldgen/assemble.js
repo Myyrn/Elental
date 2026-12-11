@@ -33,13 +33,13 @@ export const COUNTRIES = [
 ]
 
 const ESTATES = {      // four Estates everywhere (alpha scope); population shares sum to 1; every number a placeholder
-  peasants: { label: 'Peasantry', populationShare: 0.86, wealthPerCap: 0.5, prefBaseline: { extraction_investment: 0.3, conservatism_reformism: -0.2 },
+  peasants: { label: 'Peasantry', populationShare: 0.86, wealthPerCap: 0.5, prefBaseline: { extraction_investment: -0.3, conservatism_reformism: 0.2 },
     labourShare: { Agriculture: 0.4, Mining: 0.04, Woodcraft: 0.04, Fishing: 0.01, 'Crafting/Industry': 0.2, 'Trade/Commerce': 0.02, Medicine: 0.01, Builders: 0.01, Teaching: 0.005, Culture: 0.005, 'Shock Infantry': 0.02, 'Pike Infantry': 0.01, Skirmishers: 0.01 } },
-  nobility: { label: 'Nobility', populationShare: 0.04, wealthPerCap: 6, prefBaseline: { extraction_investment: -0.5, conservatism_reformism: -0.6 },
+  nobility: { label: 'Nobility', populationShare: 0.04, wealthPerCap: 6, prefBaseline: { extraction_investment: 0.5, conservatism_reformism: 0.6 },
     labourShare: { Bureaucrats: 0.25, Cavalry: 0.15, Diplomacy: 0.05, Espionage: 0.04, Culture: 0.05, Teaching: 0.05 } },
-  clergy: { label: 'Clergy', populationShare: 0.04, wealthPerCap: 3, prefBaseline: { conservatism_reformism: -0.4, fervor_secular: 0.5 },
+  clergy: { label: 'Clergy', populationShare: 0.04, wealthPerCap: 3, prefBaseline: { conservatism_reformism: 0.4, fervor_secular: 0.5 },
     labourShare: { Culture: 0.25, Teaching: 0.25, Medicine: 0.1, 'Meteomancy/Theurgy': 0.1, Bureaucrats: 0.1, Diplomacy: 0.03 } },
-  burghers: { label: 'Burghers', populationShare: 0.06, wealthPerCap: 3, prefBaseline: { extraction_investment: -0.3, homogenizing_pluralist: -0.2 },
+  burghers: { label: 'Burghers', populationShare: 0.06, wealthPerCap: 3, prefBaseline: { extraction_investment: 0.3, homogenizing_pluralist: 0.2 },
     labourShare: { 'Crafting/Industry': 0.3, 'Trade/Commerce': 0.3, Builders: 0.05, Bureaucrats: 0.08, Culture: 0.04, Teaching: 0.04, Medicine: 0.03, Diplomacy: 0.03 } },
 }
 
