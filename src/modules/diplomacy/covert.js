@@ -20,7 +20,7 @@ const TYPE = { propaganda: { id: 'foreignPropaganda', targetScale: (ctx, t) => t
 export const opThreshold = (ctx, p) => { const t = TYPE[p.kind]; return threshold(t, p.kind === 'propaganda' ? (p.tier === 'overt' ? 'overt' : 'covert') : 'influence', { region: p.region }, ctx) + (p.falseFlag ? ctx.T('thresholds.falseFlag') * targetScale(ctx, p.region) : 0) }
 
 // ---- Observation (Administration): the Government's Observation pool, spread by its Observation Dial (even by population when the dial is empty)
-export const observationSupply = (ctx, country) => ctx.derive.economics.produceCCO(country).observation
+export const observationSupply = (ctx, country) => ctx.derive.administration.observationSupply(country)      // produced (or scenario override), less what Emergency Powers cost
 export const observationResult = (ctx, country) => resolveAllocation(ctx.state.admin.governments[country].observationDial ?? { entries: [] }, observationSupply(ctx, country), scopeCtx(ctx, country))
 export function observationAt(ctx, country, region) {
   const g = ctx.state.admin.governments[country], mine = cellsIn(ctx, region, country); if (!mine.length) return 0
