@@ -2591,6 +2591,50 @@
   "neg.withdrawMark": {
    "value": 1,
    "status": "placeholder"
+  },
+  "neg.peace.relief": {
+   "value": 0.2,
+   "status": "placeholder"
+  },
+  "neg.peace.cede": {
+   "value": 0.3,
+   "status": "placeholder"
+  },
+  "ai.peace.cooldown": {
+   "value": 3,
+   "status": "placeholder"
+  },
+  "cb.mag.default": {
+   "value": 1,
+   "status": "placeholder"
+  },
+  "core.shareExp": {
+   "value": 1,
+   "status": "placeholder"
+  },
+  "core.lambda": {
+   "value": 3,
+   "status": "placeholder"
+  },
+  "titular.cost": {
+   "value": 0,
+   "status": "placeholder"
+  },
+  "titular.prestige": {
+   "value": 0.3,
+   "status": "placeholder"
+  },
+  "titular.decay": {
+   "value": 0.1,
+   "status": "placeholder"
+  },
+  "titular.impact": {
+   "value": 0.2,
+   "status": "placeholder"
+  },
+  "ai.answer.cut": {
+   "value": 0.25,
+   "status": "placeholder"
   }
  }
 }

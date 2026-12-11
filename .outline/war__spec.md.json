@@ -1,5 +1,5 @@
 {"file":"spec/war__spec.md","headings":[
-  {"l":1,"t":"War — Specification","s":1,"e":436},
+  {"l":1,"t":"War — Specification","s":1,"e":437},
   {"l":2,"t":"Data Structures","s":5,"e":340},
   {"l":3,"t":"Technology Tier","s":17,"e":20},
   {"l":3,"t":"Army Roster","s":21,"e":25},
@@ -35,5 +35,5 @@
   {"l":3,"t":"War Exhaustion (derived, per-cell — revised 2026-11-01)","s":302,"e":306},
   {"l":3,"t":"Peace Conference (capability assessment, not War Score arithmetic)","s":307,"e":340},
   {"l":2,"t":"Rules","s":341,"e":389},
-  {"l":2,"t":"Status","s":390,"e":436}
+  {"l":2,"t":"Status","s":390,"e":437}
 ]}

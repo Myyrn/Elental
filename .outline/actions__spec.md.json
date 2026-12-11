@@ -1,5 +1,5 @@
 {"file":"spec/actions__spec.md","headings":[
-  {"l":1,"t":"Actions — Specification","s":1,"e":382},
+  {"l":1,"t":"Actions — Specification","s":1,"e":383},
   {"l":2,"t":"Data Structures","s":5,"e":321},
   {"l":3,"t":"Action envelope","s":7,"e":43},
   {"l":3,"t":"Lifecycle classes","s":44,"e":55},
@@ -14,5 +14,5 @@
   {"l":3,"t":"Determinism and preview","s":239,"e":253},
   {"l":3,"t":"Existing actions by module (class shown)","s":254,"e":321},
   {"l":2,"t":"Rules","s":322,"e":343},
-  {"l":2,"t":"Status","s":344,"e":382}
+  {"l":2,"t":"Status","s":344,"e":383}
 ]}
