@@ -69,6 +69,7 @@ step6(ctx) — runs after polity step 5; writes the slate for NEXT turn (it lags
   routine tier: standing administration, NO slate commitment (kb): handled = min(#routine, floor(coord / T('admin.routineOverhead')));  coord -= T('admin.routineOverhead') × handled
                 gov.standing = keys of the `handled` highest-priority routine Questions; the rest are unaddressed (never removed; their factions may escalate)
   coord -= propagandaDraw(c)                                    // Government propaganda draws on the Coordination pool (the sum of its commitments' params.amount)
+  coord -= nations.accommodationDraw(c)                         // standing assimilation accommodation (nations__spec.md, Assimilation Drift)
   gov.attention = []
   for q of qs (existential, then structural): th = T(`slate.${q.tier}`); if (coord ≥ th) { gov.attention.push({questionKey: q.key, coordinationCommitted: th}); coord -= th }      // fixed threshold, no slot formula; skipped Questions do not stop lower ones that still fit
 applyEmergencyCosts(ctx) first (the legitimacy cost of the declared powers, below), then the slate above, then decideDebates(ctx), then openDebates(ctx) — the votes on answers (Assembly Queue), then the queue gives the listed Questions their debating slots (a decided debate has freed its slot)
