@@ -9,7 +9,7 @@ export const adminReadouts = {
    *  the free-colonization commitments (ids for the lift forms) and the Emergency Powers readout (`emergency`: active, multipliers, severity, mean acceptance, cost per turn; `{active: false, ...}` when none). */
   slate(client, ctx, { country }) {
     const s = ctx.derive.administration.slate(country)
-    return { ...s, turn: ctx.state.meta.turn, heldShare: r2(extensionShare(ctx, country)), controlSupply: r2(ctx.derive.administration.controlSupply(country)), coordinationSupply: r2(ctx.derive.administration.coordinationSupply(country)),
+    return { ...s, turn: ctx.state.meta.turn, heldShare: r2(extensionShare(ctx, country)), controlSupply: r2(ctx.derive.administration.controlSupply(country)), coordinationSupply: r2(ctx.derive.administration.coordinationSupply(country)), observationSupply: r2(ctx.derive.administration.observationSupply(country)),
       extensions: extensions(ctx, country).map(c => ({ id: c.id, questionKey: c.params.questionKey, turns: extensionTurns(ctx, c.params.questionKey) })),
       colonization: ctx.state.commitments.filter(c => c.type === 'freeColonization' && c.actor.kind === 'government' && c.actor.country === country).map(c => ({ id: c.id, incentive: c.params.incentive })),
       emergency: ctx.derive.administration.emergency?.(country) ?? { active: false } } },
