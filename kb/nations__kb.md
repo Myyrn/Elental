@@ -45,6 +45,7 @@ Independent per (Nation, Country) pair. Internal Politics' per-cell Foreign Stan
 Per-Nation trait: reaction magnitude to treatment — independent of
 distance-from-core (distance affects distinctiveness, not magnitude).
 It multiplies each Sympathy standing modifier a treatment event creates.
+Declaring a Nation titular, or ending that status, is such an event (confirmed 2026-12-11).
 
 ### Nation pool affinity (settled 2026-11-02)
 Besides Reaction Temperament (magnitude) and the political Preference baseline
@@ -120,14 +121,15 @@ The axis values are the Nation/Country Preference baselines (Internal Politics: 
 - **2026-11-09 — designer input**: five-Country placeholder world (Family, Alatyr, Yuku, Venz, Retlaytiland) with Preference baselines, terrain, Estate configuration and placeholder colours; Rule 13. **Open**: Retlaytiland has no named Nation in the input (shown as "—"); Alatyr's terrain is unspecified; the placeholder values await the numbers pass.
 - **2026-12-09 — built, awaiting OK (proposed)**: Core / influence / cores as derives; `setTitularNations` (public, gated by the titular-autonomy Veto; newly titular Nation gets the Prestige modifier); the non-titular cost wired into the Identity/Autonomy shortfall but switched off (`titular.cost` = 0) until the numbers pass. Spec: `nations__spec.md`.
 - **2026-12-10 — confirmed**: the Statehood readout's pressure reading and its two placeholder thresholds.
-- **2026-12-10 — built, awaiting OK (proposed)**: declaring a Nation titular, or ending that status, is a treatment event: a decaying Sympathy modifier (up or down) scaled by Reaction Temperament.
+- **2026-12-11 — confirmed**: declaring a Nation titular, or ending that status, is a treatment event: a decaying Sympathy modifier (up or down) scaled by Reaction Temperament.
+- **2026-12-11 — built, awaiting OK (proposed)**: passive Assimilation Drift with the transfer rule, switched off (`assim.k` = 0) until the numbers pass. Active policies not built.
 - **Rev:** (tracked = every `###` under Data Structures; `Rules` as one section while it has no `###`; bootstrap 2026-11-14)
   - Data Structures > Nation = 1
   - Data Structures > Population Presence = 1
   - Data Structures > Core (emergent, computed) = 1
   - Data Structures > Titular Nation (set, settled 2026-11-02) = 1
   - Data Structures > Sympathy (computed, not stored) = 1
-  - Data Structures > Reaction Temperament = 2
+  - Data Structures > Reaction Temperament = 3
   - Data Structures > Nation pool affinity (settled 2026-11-02) = 1
   - Data Structures > Assimilation Drift = 1
   - Data Structures > Statehood Pathway = 2

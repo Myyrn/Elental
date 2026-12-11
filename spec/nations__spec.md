@@ -72,7 +72,7 @@ sympathy(n, c) = baseNeedSatisfaction(n, c) + stack(state.nations.standing[`${n}
 ### Reaction Temperament
 Code: `buildState` copies `reactionTemperament` to `state.nations.temperament` (1 when absent); `nations/standing.js` `temperament`, `pushStanding` (2026-12-10, not run)
 - A per-Nation scalar ≥ 0 that multiplies the **magnitude** of the standing modifiers a Nation takes from treatment events (never the influence decay by distance, Rule 6); other consumers (grievance accumulation of the Nation's cells) await the designer's OK.
-- The only treatment event so far (**(spec decision)**, awaiting OK): `setTitularNations` pushes `+titular.impact` for an added Nation and `−titular.impact` for a removed one, × temperament, decaying by `titular.decay` (both keys reused).
+- The only treatment event so far (confirmed 2026-12-11): `setTitularNations` pushes `+titular.impact` for an added Nation and `−titular.impact` for a removed one, × temperament, decaying by `titular.decay` (both keys reused).
 
 ### Nation pool affinity (settled 2026-11-02)
 Code: `state.nations.affinity[nation][pool]` (from `poolAffinity`); `economics/teaching.js`
@@ -83,15 +83,21 @@ default labour profile bias: not in code (the scenario generator seeds laborProf
 - Data on existing quantities, no new mechanic; no other non-political traits.
 
 ### Assimilation Drift
-Code: none (target); reuses `polity/transfer.js` `transferCohort` once written
+Code: `nations/assimilation.js` (`dominantNation`, `assimilationDrift`, `stepAssimilation` at step 8), passive drift only, 2026-12-11, no test
 ```js
-// target; coefficients numbers pass
-passiveDrift(cell) = T('assim.k') × f(sympathy(cell.nation, country), distance to the nearest core, cultural weight of the dominant local Nation)         // share of the cell moved per turn
-active_policy ∈ suppress | accommodate | fund_culture | language_policy                                // new Country-level event types (spec decision): setAssimilationPolicy
-on drift: moved = transferCohort(cell, dominantCell(sameEstate, sameRegion), share)                       // pro-rata stocks, as in the Region split; presence[p][from] −= moved × (share by province), presence[p][to] += same
-          dominantCell.prefMods gain a decaying modifier toward the dominant Nation's preference (effectivePref shifts gradually)
-suppress: mandatory Identity/Autonomy cost on the suppressed cell (suppressionCost, polity spec — not in code);  fund_culture: directs Culture/Teaching output (Economics non-material channel) and counteracts the drift
+// (spec decision, awaiting OK); coefficients numbers pass
+dominantNation(region) = the Nation with the largest presence summed over the Region (tie: lowest id), with its share
+drift(cell) = T('assim.k') × (clamp(sympathy(cell.nation, country), −1, 1) + 1) / 2 × remoteness(cell.nation, region) × dominant share        // share of the cell moved per turn, in [0, 1]
+remoteness = presence-weighted mean over the Region's provinces of 1 − exp(−distance to the Nation's nearest core / core.lambda)
+on drift: moved = transferCohort(cell, cellKey(dominant, sameEstate, sameRegion), drift)                  // pro-rata stocks
+          presence moves from the cell's Nation to the dominant one in the Region's provinces, pro rata; province totals unchanged
+          the joined cell gains a decaying prefMods entry = (pref of the source − its own) × moved / its population, within pref.modRange, decay pref.modDecay
+no drift: assim.k = 0 (default); unowned Region; the cell is of the dominant Nation; the dominant Nation has no cell of that Estate there
+// target, not in code
+active_policy ∈ suppress | accommodate | fund_culture | language_policy                                  // Country-level event types: setAssimilationPolicy
+suppress: mandatory Identity/Autonomy cost on the suppressed cell;  fund_culture: directs Culture/Teaching output and counteracts the drift
 ```
+- All drifts of a turn are read from the state before any is applied. `assim.k` is a code default, not in `tuning.defaults.json`.
 - No `setAssimilationPolicy` or equivalent exists in `src/`; the polity `suppressionCost` is not in `updateGrievance`.
 
 ### Statehood Pathway
@@ -133,19 +139,20 @@ Code: per-rule notes
 - **Implemented**: `state.nations` (presence, affinity); `presence`/`cellProvShare` derives; presence kept in step with province population by `stepPopulation`; Region split by presence share; Teaching weighted by affinity; titular set read by Diplomacy (nationalism CB, kin closeness); Free Country formation with a titular Nation.
 - **Written and green 2026-12-09** (`tests/nations.test.js`, 6 tests): the `nations` module (derives only: `share`, `coreStrength`, `influence`, `cores`, `titularOf`, `isTitular`, `sizeAndConcentration`, `nonTitularCost`), `setTitularNations`, the non-titular cost hook in `updateGrievance` (off at `titular.cost` 0); keys `core.shareExp`, `core.lambda`, `titular.cost`, `titular.prestige`, `titular.decay`, `titular.impact`. **Awaiting OK**: the action's shape and its `impact`, the concentration reading, the plateau tie rule.
 - **Written 2026-12-10, no test, not run**: the Statehood Pathway precondition readout (`nations/statehood.js`). Confirmed the same day: the pressure reading and the two thresholds.
-- **Written 2026-12-10, no test, not run**: Reaction Temperament in state, the Sympathy modifier stack and its decay, the titular treatment event (awaiting OK).
-- **Not in code**: the Identity+ bonus of a titular declaration, Sympathy's real base term (the alpha stand-in is `countries/standing.js`), other treatment events, Assimilation Drift and its policies, the autonomy step, migration/settlement presence changes, the five-Country scenario package, default labour profile bias from affinity.
+- **Written 2026-12-10, no test, not run**: Reaction Temperament in state, the Sympathy modifier stack and its decay, the titular treatment event (confirmed 2026-12-11).
+- **Written 2026-12-11, no test**: passive Assimilation Drift (`nations/assimilation.js`), off at `assim.k` 0. **Awaiting OK**: the drift formula, no drift without a dominant-Nation cell of the same Estate, arrivals' preferences as a decaying modifier.
+- **Not in code**: the Identity+ bonus of a titular declaration, Sympathy's real base term (the alpha stand-in is `countries/standing.js`), other treatment events, the Assimilation policies, the autonomy step, migration/settlement presence changes, the five-Country scenario package, default labour profile bias from affinity.
 - **(code-led)**: presence is a count and its share is derived; name/colour/`prefTraits` stay in the scenario docs; no Nation entity in state.
 - **(spec decision)**: core and non-titular formulas and their keys, `standing` stack storage, `setTitularNations` and `setAssimilationPolicy` as new event types, `nations` derive service names, the statehood readout's shape.
 - **Open (kb)**: core-strength and assimilation coefficients; standing-modifier decay rate; Retlaytiland's Nation; Alatyr's terrain; placeholder values.
-- **Tuning keys** (placeholders): in code and `tuning.defaults.json` `core.shareExp`, `core.lambda`, `titular.cost` (0), `titular.prestige`, `titular.decay`, `titular.impact`; code defaults only `state.conc`, `state.low`; not yet in code `assim.k`; existing keys used here: `pop.growth`, `cb.nationalism.share`, `closeness.kin`.
+- **Tuning keys** (placeholders): in code and `tuning.defaults.json` `core.shareExp`, `core.lambda`, `titular.cost` (0), `titular.prestige`, `titular.decay`, `titular.impact`; code defaults only `state.conc`, `state.low`; code default only also `assim.k` (0); existing keys used here: `pop.growth`, `cb.nationalism.share`, `closeness.kin`.
 - **Sync:** (`<section> = <kb rev> / <code rev>`; `-` = no or insufficient code+tests; `1` = code and a test file present, names not re-verified)
   - Data Structures > Nation = 1 / 1
   - Data Structures > Population Presence = 1 / 1
   - Data Structures > Core (emergent, computed) = 1 / 1
   - Data Structures > Titular Nation (set, settled 2026-11-02) = 1 / 1
   - Data Structures > Sympathy (computed, not stored) = 1 / -
-  - Data Structures > Reaction Temperament = 2 / -
+  - Data Structures > Reaction Temperament = 3 / -
   - Data Structures > Nation pool affinity (settled 2026-11-02) = 1 / -
   - Data Structures > Assimilation Drift = 1 / -
   - Data Structures > Statehood Pathway = 2 / -
