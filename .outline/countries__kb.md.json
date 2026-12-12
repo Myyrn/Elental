@@ -1,5 +1,5 @@
 {"file":"kb/countries__kb.md","headings":[
-  {"l":1,"t":"Countries — Knowledge Base","s":1,"e":150},
+  {"l":1,"t":"Countries — Knowledge Base","s":1,"e":151},
   {"l":2,"t":"Data Structures","s":11,"e":111},
   {"l":3,"t":"Country","s":13,"e":28},
   {"l":3,"t":"RelationState (per country-pair, bilateral, no global tension metric)","s":29,"e":44},
@@ -9,5 +9,5 @@
   {"l":3,"t":"Government (Triangle retired; Institutional↔Personalistic derived — 2026-11-01)","s":101,"e":111},
   {"l":2,"t":"Rules","s":112,"e":124},
   {"l":2,"t":"Cross-references","s":125,"e":133},
-  {"l":2,"t":"Status","s":134,"e":150}
+  {"l":2,"t":"Status","s":134,"e":151}
 ]}

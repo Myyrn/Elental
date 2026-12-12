@@ -33,6 +33,8 @@ titular_effects(nation) = { Prestige+ on declaration (a decaying modifier on the
                             Identity+ only while the Nation's cultural need is actually met }
 non_titular_cost(other_nation) ∝ size × concentration
 ```
+**Identity bonus in the alpha (proposed 2026-12-12)**: on a titular Nation's cells the Identity/Autonomy shortfall is eased in proportion to the share of that need actually delivered, so a bare declaration eases nothing. Off until the numbers pass.
+
 No new cost rule: Culture, Teaching and Print output is zero-sum, so funding more languages spreads it thinner, and each remaining non-titular Nation still pays its size × concentration cost. A bare declaration gives Prestige only; the Identity bonus requires delivered cultural output (Economics' non-material consumption channel).
 
 ### Sympathy (computed, not stored)
@@ -40,6 +42,8 @@ No new cost rule: Culture, Teaching and Print output is zero-sum, so funding mor
 sympathy(nation, country) = base_need_satisfaction(nation, country) + Σ standing_modifiers(decaying)
 ```
 Independent per (Nation, Country) pair. Internal Politics' per-cell Foreign Standing reads this value as its base; nothing is aggregated back into Sympathy.
+
+**Base term in the alpha (proposed 2026-12-12)**: how well the Country serves the Nation's cultural need is the share of the Nation's Identity/Autonomy need that is delivered, weighted by population over its cells in the Country. Half delivered counts as neutral; more raises Sympathy, less lowers it. With no cultural delivery (the channel off) the term is zero.
 
 ### Reaction Temperament
 Per-Nation trait: reaction magnitude to treatment — independent of
@@ -137,12 +141,13 @@ The axis values are the Nation/Country Preference baselines (Internal Politics: 
 - **2026-12-11 — confirmed**: the suppression policy: faster drift, the mandatory Identity/Autonomy cost, a Sympathy event. `fund_culture` and `language_policy` are not built.
 - **2026-12-11 — built, awaiting OK (proposed)**: the accommodation policy (shape and numbers).
 - **2026-12-11 — confirmed**: the `fund_culture` policy (shape and numbers); with it Economics' cultural delivery exists in its alpha form.
+- **2026-12-12 — built, awaiting OK (proposed)**: Sympathy's base term (delivered Identity/Autonomy need) and the titular Identity bonus (conditional on that delivery).
 - **Rev:** (tracked = every `###` under Data Structures; `Rules` as one section while it has no `###`; bootstrap 2026-11-14)
   - Data Structures > Nation = 1
   - Data Structures > Population Presence = 1
   - Data Structures > Core (emergent, computed) = 1
-  - Data Structures > Titular Nation (set, settled 2026-11-02) = 1
-  - Data Structures > Sympathy (computed, not stored) = 1
+  - Data Structures > Titular Nation (set, settled 2026-11-02) = 2
+  - Data Structures > Sympathy (computed, not stored) = 2
   - Data Structures > Reaction Temperament = 3
   - Data Structures > Nation pool affinity (settled 2026-11-02) = 1
   - Data Structures > Assimilation Drift = 4

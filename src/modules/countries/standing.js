@@ -5,7 +5,7 @@
 import { parseCellKey } from '../../kernel/ids.js'
 import { value as stackValue } from '../../kernel/modifiers.js'
 import { amalgam as polityAmalgam } from '../polity/propaganda.js'
-export const COUNTRIES_DEFAULTS = { 'standing.titular': 1, 'standing.kin': 0.5, 'standing.align': 0.5, 'standing.portrait': 0.5 }
+export const COUNTRIES_DEFAULTS = { 'standing.titular': 1, 'standing.kin': 0.5, 'standing.align': 0.5, 'standing.portrait': 0.5, 'standing.need': 1 }
 const TK = (ctx, k) => ctx.ruleset?.tuning?.[k]?.value ?? COUNTRIES_DEFAULTS[k]
 const clamp = (x, lo, hi) => Math.min(hi, Math.max(lo, x))
 const sat = x => x / (1 + Math.abs(x))                       // as polity/portrait.js: one fresh act's worth of record = half saturation
@@ -27,9 +27,11 @@ export function nationShare(ctx, nation, country) {
   let inside = 0, total = 0
   for (const [p, byNation] of Object.entries(ctx.state.nations?.presence ?? {})) { const n = byNation?.[nation] ?? 0; if (!n) continue; total += n; if (ctx.state.world.provinces[p]?.owner === country) inside += n }
   return total > 0 ? inside / total : 0 }
+/** The delivered-culture term of Sympathy (nations/needs.js): `standing.need` × (the share of the Nation's Identity/Autonomy need that is delivered − 0.5); 0 when there is no target (the channel is off). */
+const needTerm = (ctx, nation, country) => { const m = ctx.derive.nations?.needSatisfaction?.(nation, country); return m == null ? 0 : TK(ctx, 'standing.need') * (m - 0.5) }
 /** Sympathy(nation, country), alpha stand-in: titular there + the share of the Nation's people living there + the decaying standing modifiers (`state.nations.standing['n>c']`, read when present). */
 export const sympathy = (ctx, nation, country) =>
-  TK(ctx, 'standing.titular') * ((ctx.state.countries?.[country]?.titularNations ?? []).includes(nation) ? 1 : 0) + TK(ctx, 'standing.kin') * nationShare(ctx, nation, country) + stackOf(ctx.state.nations?.standing?.[`${nation}>${country}`])
+  TK(ctx, 'standing.titular') * ((ctx.state.countries?.[country]?.titularNations ?? []).includes(nation) ? 1 : 0) + TK(ctx, 'standing.kin') * nationShare(ctx, nation, country) + stackOf(ctx.state.nations?.standing?.[`${nation}>${country}`]) + needTerm(ctx, nation, country)
 /** Foreign Standing of one cell toward a Country: its Nation's Sympathy + the alignment of the cell's preferences with the Country's public record as THIS cell sees it (scaled by the cell's awareness). */
 export function foreignStanding(ctx, key, country) {
   const c = ctx.state.polity.cells[key]; if (!c) return 0

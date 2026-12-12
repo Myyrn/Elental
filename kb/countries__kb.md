@@ -35,7 +35,7 @@ property, never a single global number.
 
 **Alpha form of `opinion` (2026-11-29, proposed; coefficients numbers pass)**:
 ```
-sympathy(nation, c)       = standing.titular × [nation is titular in c] + standing.kin × (share of the Nation's people living in c) + decaying standing modifiers
+sympathy(nation, c)       = standing.titular × [nation is titular in c] + standing.kin × (share of the Nation's people living in c) + decaying standing modifiers + standing.need × (delivered share of the Nation's Identity/Autonomy need − 0.5)   [last term proposed 2026-12-12; 0 without delivery]
 foreign_standing(cell, c) = sympathy(cell.nation, c) + standing.align × alignment(cell preferences, c's observed Portrait)
 opinion(A, B)             = Weight-weighted mean over A's cells of foreign_standing(cell, B)
                           + standing.portrait × alignment(amalgam(A), observed Portrait of B) + Improve-Relations modifiers
@@ -139,6 +139,7 @@ for display only.
 - **2026-11-29 — proposed (awaiting the designer's OK)**: alpha forms of `sympathy` (titular + kin share + decaying modifiers), cell Foreign Standing, `opinion`, `satisfaction` (three reported terms, rival offers 0), the Government readout (`institutional` = Weight share holding Council/Veto), derived capital = most populous province. **Open**: rival offers; the Control term of the Government readout; `baseNeedSatisfaction` of Sympathy; coefficients (numbers pass).
 - **2026-11-29 (later) — settled (designer)**: Merger is a Treaty kind in Diplomacy; the senior inherits the lesser's open wars and obligations; Dependency treaties are ignored unless a Dependency forbids the lesser its sovereignty; Merger requires a high amount of the senior's Leverage over the lesser and the strategic benefits the lesser provides the senior (replaces the proposal of the same morning: a proposal/answer pair, three open questions). **Confirmed by the designer the same evening**: the alpha forms listed under Country Lifecycle (category-count rule for Leverage, three strategic readouts, ForeignPolicy as the sovereignty-forbidding axis, the stance values of the two Governments; no minimum-opinion threshold). **Open**: entitlement loss on the change of law; what happens to the lesser's Reputational Leverage stacks; whether a player-controlled lesser Country ends the player's game.
 - **2026-12-03 — bookkeeping (Country Lifecycle rev 5)**: the Government's debts are no longer an open item of the Merger: they are Country-level records (Borrow) and pass to the senior as part of "the lesser's obligations pass to the senior" (the designer's 2026-11-29 rule); a record the senior already owes the same creditor absorbs the incoming one (principal and arrears add up). This is the code's reading of the confirmed rule, not a new decision; **to confirm** if the designer wants the arrears handled differently.
+- **2026-12-12 — proposed (awaiting the designer's OK)**: Sympathy gains the delivered-need term (Nations, base term); the other alpha forms of 2026-11-29 are unchanged.
 - **Rev:** (tracked = every `###` under Data Structures; `Rules` as one section while it has no `###`; bootstrap 2026-11-14)
   - Data Structures > Country = 2
   - Data Structures > RelationState (per country-pair, bilateral, no global tension metric) = 2

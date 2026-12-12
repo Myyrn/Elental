@@ -54,7 +54,8 @@ closeness kin: observer and victim share a titular Nation → T('closeness.kin')
 secession (internal.js): Free Country gets titularNations = [the bloc's most populous Nation]
 ```
 - **In code since 2026-12-09** (`nations/actions.js`, `nations/core.js`, `tests/nations.test.js`; **(spec decision), awaiting OK**): `setTitularNations {nations}` — event, public, gate `Veto.autonomyTitular` (the domain id is `autonomyTitular`), valid when it names known Nations (at least one, no repeat) and changes the set; a newly titular Nation gets a Prestige+ modifier (`titular.prestige`, decay `titular.decay`) on its cells in the Country; its `impact` is a loss of `titular.impact` for a cell of a Nation that stops being titular and a relief of the same size for one that becomes titular (the usual acceptance / Veto path). `nonTitularCost` is derived (`derive.nations.nonTitularCost(cellKey)`, concentration read as Σ_p (presence in p / the Nation's people in the Country)²) and added to the `identity_autonomy` shortfall in `polity/step.js` `updateGrievance`; **`titular.cost` is 0 in `tuning.defaults.json`, so it changes nothing until the numbers pass**.
-- **Not in code**: the Identity+ bonus (only while the cultural need is delivered via the non-material channel), forced change under dependency only when culture/language is a ceded axis (Countries), a form for `setTitularNations` (UI).
+- **In code since 2026-12-12, no test (proposed)**: the Identity+ bonus (`nations/needs.js` `titularIdentityEase` = `titular.identity` × `identityMet`, subtracted from the Identity/Autonomy shortfall in `updateGrievance`; `titular.identity` 0 code default, so off).
+- **Not in code**: forced change under dependency only when culture/language is a ceded axis (Countries), a form for `setTitularNations` (UI).
 ```js
 // in code (`nations/core.js`)
 nonTitularCost(cell) = !titular(country, cell.nation) ? T('titular.cost') × size(cell.nation, country) × concentration(cell.nation, country) : 0      // size = Nation population share in the Country, concentration = Σ_p presence share²
@@ -62,9 +63,14 @@ nonTitularCost(cell) = !titular(country, cell.nation) ? T('titular.cost') × siz
 ```
 
 ### Sympathy (computed, not stored)
-Code: the value is read through the stand-in `countries/standing.js` `sympathy`; the stored modifier stack is written and decayed by `nations/standing.js` (`pushStanding`, `tickStanding` at step 8), 2026-12-10, not run
+Code: the value is read through `countries/standing.js` `sympathy`, which since 2026-12-12 (proposed) adds the delivered-need term from `nations/needs.js`; the stored modifier stack is written and decayed by `nations/standing.js` (`pushStanding`, `tickStanding` at step 8), 2026-12-10, not run
 ```js
 sympathy(n, c) = baseNeedSatisfaction(n, c) + stack(state.nations.standing[`${n}>${c}`])      // stack: kernel/modifiers.js ModifierStack, decaying (Rule 5)
+```
+```js
+identityMet(cell) = clamp01(delivered.identity_autonomy / target.identity_autonomy), null without a target      // written by economics/nonmaterial.js
+needSatisfaction(n, c) = Σ population × identityMet / Σ population over n's cells in c that have a target, null when none      // (spec decision, 2026-12-12)
+needTerm(n, c) = T('standing.need') × (needSatisfaction − 0.5), 0 when null      // added to the stand-in sympathy; `standing.need` 1, code default
 ```
 - The value is derived on read; the decaying modifier stack is the only stored piece (**(spec decision)**, same pattern as `diplomacy.leverage`). `baseNeedSatisfaction` (how well Country c serves Nation n's cultural needs: titular status, treatment of its cells there, delivered culture) and its coefficients are open (numbers pass); standing modifiers are pushed by events (treatment, support of a kin Nation).
 - Per (Nation, Country) pair; nothing aggregates back (Internal Politics' Foreign Standing reads it as base; **not in code**).
@@ -158,11 +164,12 @@ Code: per-rule notes
 - **Written 2026-12-11, no test**: the suppression policy (`nations/policy.js`). Effects and numbers confirmed the same day.
 - **Written 2026-12-11, no test**: the accommodation policy (`nations/policy.js`, step 6 draw). Awaiting OK.
 - **Written 2026-12-11, no test**: the `fund_culture` policy (`nations/policy.js`; the share-out is Economics', `economics/nonmaterial.js`). Confirmed the same day.
-- **Not in code**: the Identity+ bonus of a titular declaration, Sympathy's real base term (the alpha stand-in is `countries/standing.js`), other treatment events, `language_policy`, the autonomy step, migration/settlement presence changes, the five-Country scenario package, default labour profile bias from affinity.
+- **Written 2026-12-12, no test**: Sympathy's delivered-need term and the titular Identity bonus (`nations/needs.js`: `identityMet`, `needSatisfaction`, `titularIdentityEase`). Awaiting OK.
+- **Not in code**: other treatment events, `language_policy`, the autonomy step, migration/settlement presence changes, the five-Country scenario package, default labour profile bias from affinity.
 - **(code-led)**: presence is a count and its share is derived; name/colour/`prefTraits` stay in the scenario docs; no Nation entity in state.
 - **(spec decision)**: core and non-titular formulas and their keys, `standing` stack storage, `setTitularNations` and `setAssimilationPolicy` as new event types, `nations` derive service names, the statehood readout's shape.
 - **Open (kb)**: core-strength and assimilation coefficients; standing-modifier decay rate; Retlaytiland's Nation; Alatyr's terrain; placeholder values.
-- **Tuning keys** (placeholders): in code and `tuning.defaults.json` `core.shareExp`, `core.lambda`, `titular.cost` (0), `titular.prestige`, `titular.decay`, `titular.impact`; code defaults only `state.conc`, `state.low`; code default only also `assim.k` (0); existing keys used here: `pop.growth`, `cb.nationalism.share`, `closeness.kin`.
+- **Tuning keys** (placeholders): in code and `tuning.defaults.json` `core.shareExp`, `core.lambda`, `titular.cost` (0), `titular.prestige`, `titular.decay`, `titular.impact`; code defaults only `state.conc`, `state.low`; code default only also `assim.k` (0), `titular.identity` (0), `standing.need` (1); existing keys used here: `pop.growth`, `cb.nationalism.share`, `closeness.kin`.
 - **Sync:** (`<section> = <kb rev> / <code rev>`; `-` = no or insufficient code+tests; `1` = code and a test file present, names not re-verified)
   - Data Structures > Nation = 1 / 1
   - Data Structures > Population Presence = 1 / 1

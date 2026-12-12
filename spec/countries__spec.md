@@ -46,7 +46,7 @@ relationState(a, b) = { opinion: opinion(a, b),
 Opinion, alpha form (code 2026-11-29; **(spec decision, proposed)**; the keys are numbers-pass placeholders with code defaults):
 ```js
 nationShare(n, c)         = Σ presence[p][n] over provinces owned by c  /  Σ presence[p][n] over all provinces       // 0 when the Nation has no presence
-sympathy(n, c)            = T('standing.titular') × [n ∈ titularNations(c)] + T('standing.kin') × nationShare(n, c) + stack(state.nations.standing[`${n}>${c}`])      // Nations' quantity, hosted here until a Nations module exists; stack = decaying modifiers, nothing writes it yet; baseNeedSatisfaction is open
+sympathy(n, c)            = T('standing.titular') × [n ∈ titularNations(c)] + T('standing.kin') × nationShare(n, c) + stack(state.nations.standing[`${n}>${c}`]) + T('standing.need') × (needSatisfaction(n, c) − 0.5)      // the last term since 2026-12-12 (proposed; 0 when `needSatisfaction` is null); Nations' quantity, hosted here until a Nations module exists; stack = decaying modifiers, nothing writes it yet; baseNeedSatisfaction is open
 foreignStanding(cell, c)  = sympathy(cell.nation, c) + T('standing.align') × alignment(cell prefs, obs)          // obs[axis] = awareness(cell) × sat(actionRecord(c)[axis]),  sat(x) = x/(1+|x|)
 governmentStanding(a, b)  = Σ_cells of a  weight × foreignStanding(cell, b) / Σ weight                              // Weight = polity `weight`; 0 for a Country without cells
 opinion(a, b)             = governmentStanding(a, b) + T('standing.portrait') × alignment(amalgam(a), sat(actionRecord(b))) + stack(state.diplomacy.opinionMods[`${a}>${b}`])      // 0 when a === b; opinionMods is Improve Relations' (target) store, read when present
