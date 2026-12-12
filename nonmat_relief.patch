@@ -1,0 +1,170 @@
+diff --git a/.outline/economics__kb.md.json b/.outline/economics__kb.md.json
+index 4c98f3b..377b668 100644
+--- a/.outline/economics__kb.md.json
++++ b/.outline/economics__kb.md.json
+@@ -1,5 +1,5 @@
+ {"file":"kb/economics__kb.md","headings":[
+-  {"l":1,"t":"Economics — Knowledge Base","s":1,"e":296},
++  {"l":1,"t":"Economics — Knowledge Base","s":1,"e":297},
+   {"l":2,"t":"Data Structures","s":26,"e":211},
+   {"l":3,"t":"Resource Tiers (45 goods, 5 tiers)","s":28,"e":39},
+   {"l":3,"t":"Skilled Labor Pools (19, independent, non-fungible)","s":40,"e":48},
+@@ -18,5 +18,5 @@
+   {"l":3,"t":"Warehousing (per province)","s":193,"e":211},
+   {"l":2,"t":"Rules","s":212,"e":239},
+   {"l":2,"t":"Cross-references","s":240,"e":255},
+-  {"l":2,"t":"Status","s":256,"e":296}
++  {"l":2,"t":"Status","s":256,"e":297}
+ ]}
+diff --git a/.outline/economics__spec.md.json b/.outline/economics__spec.md.json
+index e7973b8..18a5f11 100644
+--- a/.outline/economics__spec.md.json
++++ b/.outline/economics__spec.md.json
+@@ -1,5 +1,5 @@
+ {"file":"spec/economics__spec.md","headings":[
+-  {"l":1,"t":"Economics — Specification","s":1,"e":326},
++  {"l":1,"t":"Economics — Specification","s":1,"e":327},
+   {"l":2,"t":"Data Structures","s":5,"e":264},
+   {"l":3,"t":"Resource Tiers (45 goods, 5 tiers)","s":23,"e":27},
+   {"l":3,"t":"Skilled Labor Pools (19, independent, non-fungible)","s":28,"e":37},
+@@ -17,5 +17,5 @@
+   {"l":3,"t":"Estate-Tariffs","s":226,"e":233},
+   {"l":3,"t":"Warehousing (per province)","s":234,"e":264},
+   {"l":2,"t":"Rules","s":265,"e":292},
+-  {"l":2,"t":"Status","s":293,"e":326}
++  {"l":2,"t":"Status","s":293,"e":327}
+ ]}
+diff --git a/changelog/2026-12-10.md b/changelog/2026-12-10.md
+index 09692a8..bf2173f 100644
+--- a/changelog/2026-12-10.md
++++ b/changelog/2026-12-10.md
+@@ -30,3 +30,8 @@
+ - economics: the Non-Material Consumption Channel's delivery, `economics/nonmaterial.js`, step 3 after Teaching (kb Status, spec, code). Until now `cell.target` and `cell.delivered` for the non-material needs were never written, so they were never relieved. Cultural output is shared over the Country's cells by grievance × population for Identity/Autonomy, Solidarity and Purpose/Meaning. Off at `nonmat.target` 0. Awaiting OK. No test.
+ - nations: `fund_culture` policy (`setAssimilationPolicy`): heavier weight in the Identity/Autonomy share-out, slower drift, a Sympathy gain (kb Status, spec, code). Awaiting OK. No test.
+ - Not done: `reliefDelivered` / contribution credit for Culture workers; `language_policy` (kb has no definition).
++
++## 2026-12-12
++
++- Confirmed by the designer (2026-12-11): the cultural delivery shape and the `fund_culture` policy and numbers (kb, spec).
++- economics: Culture workers are credited for the relief delivered, `cell.reliefDelivered` (`nonmaterial.js`; spec, kb Status, code). Off at `nonmat.value` 0. Awaiting OK. No test.
+diff --git a/kb/economics__kb.md b/kb/economics__kb.md
+index aadbe4d..fb0ee4c 100644
+--- a/kb/economics__kb.md
++++ b/kb/economics__kb.md
+@@ -96,7 +96,7 @@ Administration's Coordination pool instead); later tech eras are intended to
+ amplify it (post-alpha, not designed). Printed Goods consumption is also an
+ awareness input; abundance alone does not set orientation.
+ 
+-**Alpha shape of the delivery (proposed 2026-12-11)**: each turn a Country's cultural output (its free Culture labour, minus what is committed or directed to propaganda, times a rate) is shared out over its cells for Identity/Autonomy, Solidarity and Purpose/Meaning, in proportion to each cell's grievance in that need times its population, never beyond what the cell needs; what is not delivered is lost. A cell's need is its population times one level per turn. Switched off until the numbers pass.
++**Alpha shape of the delivery (confirmed 2026-12-11)**: each turn a Country's cultural output (its free Culture labour, minus what is committed or directed to propaganda, times a rate) is shared out over its cells for Identity/Autonomy, Solidarity and Purpose/Meaning, in proportion to each cell's grievance in that need times its population, never beyond what the cell needs; what is not delivered is lost. A cell's need is its population times one level per turn. Switched off until the numbers pass.
+ 
+ ### Contribution valuation (supplies Internal Politics' Fairness bucket — settled 2026-11-02 except ritual catalogue)
+ ```
+@@ -275,7 +275,8 @@ Government inventory: requisitioned goods go to an abstract Government inventory
+ - **2026-11-14 — confirmed**: the multiplicative border-openness shape of Trade-Zone Network for alpha (rev 3; finer border agreements are post-alpha and not designed).
+ - **2026-11-15 — settled (designer-confirmed implementation choices)**: border openness as the share of goods that can cross, with a closed-border floor and no pull from unowned land or water across an owner boundary (Trade-Zone Network rev 4); the creditor's Opinion and Fairness hits from a credit default (Credit rev 2, detail in Internal Politics). Floor value and hit sizes: numbers pass.
+ - **2026-12-04 — settled (designer; Credit rev 3, Rule 25); all three proposals confirmed in full 2026-12-07**: the Government's voluntary Default has **no Veto domain** (ungated), and a **foreign creditor's Country gains a Rights-tier CB (Restitution)**, **event-based**, and **the automatic default creates it too**; no reputation consequence beyond it. Code and tests written 2026-12-07 (`polity/step.js` `readPolityQueue` calls Diplomacy's `grantCB`; not run). **Open**: the CB's magnitude (`cb.mag.default`, numbers pass); the form for `defaultDebt` in the UI.
+-- **2026-12-11 — built, awaiting OK (proposed)**: the alpha shape of the cultural delivery above (Non-Material Consumption Channel rev 2); until now non-material needs were never delivered and so never relieved. Spec: economics__spec.md.
++- **2026-12-11 — confirmed**: the alpha shape of the cultural delivery above (Non-Material Consumption Channel rev 2); until now non-material needs were never delivered and so never relieved. Spec: economics__spec.md.
++- **2026-12-11 — built, awaiting OK (proposed)**: Culture workers are credited for the relief their output delivers, as non-market contribution (the kb's rule that Culture contributes the grievance its output relieves); size placeholder, off until the numbers pass.
+ - **Rev:** (tracked = every `###` under Data Structures; `Rules` as one section while it has no `###`; bootstrap 2026-11-13)
+   - Data Structures > Resource Tiers (45 goods, 5 tiers) = 1
+   - Data Structures > Skilled Labor Pools (19, independent, non-fungible) = 1
+diff --git a/kb/nations__kb.md b/kb/nations__kb.md
+index 377416e..c94357b 100644
+--- a/kb/nations__kb.md
++++ b/kb/nations__kb.md
+@@ -74,7 +74,7 @@ Estate in the Region nobody moves.
+ the Nation's Identity/Autonomy shortfall, raises its Sympathy and slows the drift,
+ and holds Coordination for as long as it runs. A Nation is under one policy at a time.
+ 
+-**Funding a culture (proposed 2026-12-11)**: the Country directs its cultural output toward the Nation. Its cells weigh more in the share-out of cultural output for Identity/Autonomy (Economics, Non-Material Consumption Channel), which takes output from the others, and the drift slows. A Nation under this policy gets a Sympathy gain. `language_policy` is still not built.
++**Funding a culture (confirmed 2026-12-11)**: the Country directs its cultural output toward the Nation. Its cells weigh more in the share-out of cultural output for Identity/Autonomy (Economics, Non-Material Consumption Channel), which takes output from the others, and the drift slows. A Nation under this policy gets a Sympathy gain. `language_policy` is still not built.
+ 
+ ### Statehood Pathway
+ Stateless Nation + concentrated population + low sympathy + internal
+@@ -136,7 +136,7 @@ The axis values are the Nation/Country Preference baselines (Internal Politics:
+ - **2026-12-11 — confirmed**: passive Assimilation Drift with the transfer rule, switched off (`assim.k` = 0) until the numbers pass.
+ - **2026-12-11 — confirmed**: the suppression policy: faster drift, the mandatory Identity/Autonomy cost, a Sympathy event. `fund_culture` and `language_policy` are not built.
+ - **2026-12-11 — built, awaiting OK (proposed)**: the accommodation policy (shape and numbers).
+-- **2026-12-11 — built, awaiting OK (proposed)**: the `fund_culture` policy (shape and numbers); with it Economics' cultural delivery exists in its alpha form.
++- **2026-12-11 — confirmed**: the `fund_culture` policy (shape and numbers); with it Economics' cultural delivery exists in its alpha form.
+ - **Rev:** (tracked = every `###` under Data Structures; `Rules` as one section while it has no `###`; bootstrap 2026-11-14)
+   - Data Structures > Nation = 1
+   - Data Structures > Population Presence = 1
+diff --git a/spec/economics__spec.md b/spec/economics__spec.md
+index 47d2e5c..22cb88b 100644
+--- a/spec/economics__spec.md
++++ b/spec/economics__spec.md
+@@ -72,14 +72,14 @@ inKind(cell, item, need) = takes, from cell.provision over item.any in order, up
+ ### Non-Material Consumption Channel
+ Code: `economics/nonmaterial.js` (`cultureSupply`, `stepNonMaterial` at step 3 after Teaching; 2026-12-11, **no test, not run**, off at `nonmat.target` 0); `cell.reliefDelivered` is read by `contribution` and written by the polity step (not verified)
+ ```js
+-// (spec decision), proposed 2026-12-11, awaiting OK
++// (spec decision), confirmed 2026-12-11
+ cultureSupply(c) = T('culture.rate') × Σ over c's cells of polity.freePoolLabour(cell, 'Culture')     // free = not committed, not directed; derived, never stored
+ needs = identity_autonomy, solidarity, purpose_meaning;  cap(cell, n) = T('nonmat.target') × population
+ weight(cell, n) = grievance[n] × population (+ 1e-9)  × nations.fundWeight(cell) for identity_autonomy
+ stepNonMaterial: if nonmat.target = 0 → nothing;  per Country: water-fill cultureSupply over (cell, n) by weight, at most 4 passes, each capped at cap;  the remainder is lost
+   writes cell.target[n] = cap, cell.delivered[n] = the share   // polity updateGrievance reads them in step 5 the same turn: shortfall = 1 − delivered/target
+ ```
+-- `culture.rate` (1) and `nonmat.target` (0) are code defaults, not in `tuning.defaults.json`. `reliefDelivered` and the contribution credit of Culture workers for the relief they deliver are **not written**. Faith/Cosmology and the material-linked needs are not delivered here.
++- `culture.rate` (1) and `nonmat.target` (0) are code defaults, not in `tuning.defaults.json`. `cell.reliefDelivered` is written by `stepNonMaterial` (2026-12-12, proposed) and read by `contribution`; `nonmat.value` (0) is a code default. Faith/Cosmology and the material-linked needs are not delivered here.
+ - Target (kb): Culture-pool output (`labour × rate`, minus the directed share) relieves Identity/Solidarity/Purpose by grievance × population weighting; never stockpiled; Culture/Print/Teaching output may instead be directed to propaganda/education (polity `propaganda`/`counterPropaganda`, zero-sum with ordinary use, `ctx.derive.polity.directedShare(key, pool)`).
+ - Teaching reads `directedShare` (code, below); Government propaganda draws on Coordination (`administration__spec.md`). Printed Goods consumption is also an awareness input (polity; **not in code**).
+ 
+@@ -298,7 +298,8 @@ Code: per-rule notes
+ - **Written 2026-12-04, tests written the same day and not run** (`tests/default_debt.test.js`, 3 tests, added to `npm test`): `defaultDebt` and `repudiateGovernmentDebts` in `economics/actions.js` (the file was re-sent whole from the previous read; no `step.js` change). **Risks to look at first**: that `ctx.polityQueue` is the same object at step 2 and step 5 of one turn (read in `polity/step.js` and `economics/step.js`: both use `ctx.polityQueue`, and `makeCtx` builds it once per `resolveTurn`; **`makeCtx` itself was not re-read for this**); that no other consumer of `state.economy.obligations` (a UI list, a test) expects an obligation to survive a turn in which its Government defaulted; the one-turn lag is none: the hit lands the turn the Event executes.
+ - **Written 2026-12-07, tests written the same day and not run** (`tests/default_cb.test.js`, 4 tests, added to `npm test`): the cross-Country CB hand-off in `polity/step.js` (`countryOfParty`, the `grantCB` call in `readPolityQueue`) and the tuning keys `cb.mag.default` (new), `neg.peace.relief`, `neg.peace.cede`, `ai.peace.cooldown` (moved from code defaults) in `tuning.defaults.json`. **Risks to look at first**: `ctx.services.diplomacy` must exist and be bound without `ctx` in the real ctx (it is used so in `worldmap/migration.js`: `ctx.services.diplomacy?.grantCB?.(holder, target, tier, reason, mag)`; **`makeCtx` was not re-read**); a Country with several foreign creditors in one turn gets several `grantCB` calls whose magnitudes add on the one CB record (Diplomacy's `grantCB` finds the record by holder, target, tier and reason); the new CB shows up in `activeCBs` for any test that counts CBs after a default.
+ - **Implemented, no direct test**: zone gravity/hubs inside one Country, price pass and capped flows, derived demand and water-filling processing, Land split, debt service with auto-default, Teaching, trade infrastructure decay, Government inventory accumulation.
+-- **Written 2026-12-11, no test, not run**: the Non-Material Consumption Channel's delivery (`economics/nonmaterial.js`), off at `nonmat.target` 0; awaiting OK.
++- **Written 2026-12-11, no test, not run**: the Non-Material Consumption Channel's delivery (`economics/nonmaterial.js`), off at `nonmat.target` 0. Confirmed the same day.
++- **Written 2026-12-12, no test, not run**: the relief credit of Culture workers (`cell.reliefDelivered` = `nonmat.value` × own Culture output × the delivered share of the Country's output; `nonmat.value` 0 code default). Awaiting OK.
+ - **Not in code**: Ritual and Meteomancy contribution, Government buy, Estate-Tariffs and State tariffs (so tariffs do not lower border openness), Warehouse spoilage/theft/construction, planning posture, non-material channel delivery inside Economics, `currentFlow`, cross-zone lending, `setPoolSplit`, inventory consumption by upkeep, the essentialness weighting of the direct Requisition hit (polity), a Government Trade-infrastructure construction Event, the `Minting` Right for non-State issuers, cross-issuer coin valuation by fineness, a UI form for `defaultDebt`. (The structural Requisition hit is **in code since 2026-11-16**, on the polity side; the voluntary Default **since 2026-12-04** and the cross-Country default CB **since 2026-12-07**, neither run.)
+ - **(code-led)**: `poolScarcity` without a mean divisor; smoothed gravity with tie-break; constant flow friction; one-pass demand from cells and military; `cash = salesValue + wealth × cash.wealthFraction`; `cellZone` by Nation presence; `shortfall` as unmet subsistence value; obligations cells-only **(now cells and Governments)**; arrears limit → removal; tuning keys `yield.baseline`, `yield.timberPerForest`, `cash.wealthFraction`, `credit.reservePerCap`, `infra.decay`, `teach.value`.
+ - **Decided and implemented (kb right)**: (1) 2026-11-13, shape confirmed 2026-11-14, aggregate and floor confirmed 2026-11-15: the cross-border pull scaled by border openness (kb rev 4); (2) 2026-11-14: `produceCCO` per committed unit and linear (kb rev 2); (3) 2026-11-13, tag confirmed 2026-11-14: `poolUnmet` written per pool by `ledgerUpdate` from `pool`-tagged mandatory rows (kb rev 2); (4) 2026-11-15: the creditor's Opinion and Fairness hits from a credit default (kb Credit rev 2, polity side); **(5) 2026-12-07 (designer): the voluntary Default has no Veto domain and a foreign creditor's Country gains a Rights-tier Restitution CB (kb Credit rev 3, Rule 25; code written, not run)**.
+diff --git a/spec/nations__spec.md b/spec/nations__spec.md
+index 0f9bba8..19b3af0 100644
+--- a/spec/nations__spec.md
++++ b/spec/nations__spec.md
+@@ -103,7 +103,7 @@ setAssimilationPolicy {nation, policy: suppress | accommodate | fund_culture | n
+   drift × max(0, 1 − assim.accommodate.slow)
+   identity_autonomy shortfall −= assim.accommodate.ease on the Nation's cells in the Country (floored at 0 with the rest)
+   Coordination draw: assim.accommodate.coord per accommodated Nation, charged at step 6 after propaganda, before the slate
+-// fund_culture (proposed 2026-12-11, awaiting OK)
++// fund_culture (confirmed 2026-12-11)
+   drift × max(0, 1 − assim.fund.slow)
+   fundWeight(cell) = assim.fund.weight on the Nation's cells in the Country, else 1; read by economics/nonmaterial.js (the Identity/Autonomy share-out)
+ // any policy change, between any two policies
+@@ -157,7 +157,7 @@ Code: per-rule notes
+ - **Written 2026-12-11, no test**: passive Assimilation Drift (`nations/assimilation.js`), off at `assim.k` 0. Formula and the missing-cell rule confirmed the same day.
+ - **Written 2026-12-11, no test**: the suppression policy (`nations/policy.js`). Effects and numbers confirmed the same day.
+ - **Written 2026-12-11, no test**: the accommodation policy (`nations/policy.js`, step 6 draw). Awaiting OK.
+-- **Written 2026-12-11, no test**: the `fund_culture` policy (`nations/policy.js`; the share-out is Economics', `economics/nonmaterial.js`). Awaiting OK.
++- **Written 2026-12-11, no test**: the `fund_culture` policy (`nations/policy.js`; the share-out is Economics', `economics/nonmaterial.js`). Confirmed the same day.
+ - **Not in code**: the Identity+ bonus of a titular declaration, Sympathy's real base term (the alpha stand-in is `countries/standing.js`), other treatment events, `language_policy`, the autonomy step, migration/settlement presence changes, the five-Country scenario package, default labour profile bias from affinity.
+ - **(code-led)**: presence is a count and its share is derived; name/colour/`prefTraits` stay in the scenario docs; no Nation entity in state.
+ - **(spec decision)**: core and non-titular formulas and their keys, `standing` stack storage, `setTitularNations` and `setAssimilationPolicy` as new event types, `nations` derive service names, the statehood readout's shape.
+diff --git a/src/modules/economics/nonmaterial.js b/src/modules/economics/nonmaterial.js
+index 6d4082f..fad7509 100644
+--- a/src/modules/economics/nonmaterial.js
++++ b/src/modules/economics/nonmaterial.js
+@@ -1,8 +1,9 @@
+ // economics/nonmaterial.js — the Non-Material Consumption Channel (kb economics__kb.md; spec economics__spec.md). (spec decision), proposed 2026-12-11, awaiting OK.
+ // Culture labour that is not committed or directed to propaganda makes cultural output (never stockpiled). Each turn it is shared over the Country's cells as `delivered`
+ // for the non-material needs below, weighted by grievance × population, so the grievance it relieves is read by polity step 5 in the same turn. OFF while `nonmat.target` is 0.
++// The Culture workers are credited for the relief delivered (`cell.reliefDelivered`, read by `contribution`): `nonmat.value` × their output × the delivered share of the Country's output.
+ import { freePoolLabour } from '../polity/propaganda.js'
+-export const NONMAT_DEFAULTS = { 'nonmat.target': 0, 'culture.rate': 1 }                  // placeholders (numbers pass)
++export const NONMAT_DEFAULTS = { 'nonmat.target': 0, 'culture.rate': 1, 'nonmat.value': 0 }                  // placeholders (numbers pass)
+ export const NONMAT_NEEDS = ['identity_autonomy', 'solidarity', 'purpose_meaning']
+ const TK = (ctx, k) => ctx.ruleset?.tuning?.[k]?.value ?? NONMAT_DEFAULTS[k]
+ 
+@@ -26,4 +27,6 @@ export function stepNonMaterial(ctx) {
+       let used = 0; for (const s of open) { const give = Math.min(s.cap - s.got, left * s.w / tw); s.got += give; used += give }
+       left -= used }
+     for (const k of keys) { const c = cells[k]; c.target ??= {}; c.delivered ??= {}
+-      for (const n of needs) { c.target[n] = per * c.population; c.delivered[n] = slots.find(s => s.k === k && s.n === n).got } } } }
++      for (const n of needs) { c.target[n] = per * c.population; c.delivered[n] = slots.find(s => s.k === k && s.n === n).got } }
++    const supply = cultureSupply(ctx, country), done = slots.reduce((a, s) => a + s.got, 0), frac = supply > 0 ? Math.min(1, done / supply) : 0
++    for (const k of keys) cells[k].reliefDelivered = TK(ctx, 'nonmat.value') * frac * freePoolLabour(ctx, k, 'Culture') * TK(ctx, 'culture.rate') } }
