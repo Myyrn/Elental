@@ -54,7 +54,7 @@ export function leverage(ctx, a, bOrBloc) {                                     
   const bs = Array.isArray(bOrBloc) ? bOrBloc : [bOrBloc], keys = Object.keys(ctx.state.polity.cells).filter(k => bs.includes(ctx.derive.worldmap.regionOwner(ctx.state.polity.cells[k].region)))
   const ideal = ctx.derive.polity.amalgam?.(a) ?? {}, tw = sum(keys.map(k => ctx.derive.polity.weight(k))) || 1
   return { economic: sum(bs.map(b => tradeDependency(ctx, a, b))), diplomatic: sum(bs.map(b => reputation(ctx, b, a))),
-    military: armyMen(ctx, a) - sum(bs.map(b => armyMen(ctx, b))) - ctx.T('leverage.exhaustion') * (ctx.derive.war?.countryExhaustion?.(a) ?? 0),
+    military: armyMen(ctx, a) - sum(bs.map(b => armyMen(ctx, b))) - ctx.T('leverage.exhaustion') * (ctx.derive.war?.countryExhaustion?.(a) ?? 0) + (ctx.derive.war?.showOfForce?.(a, bs) ?? 0),
     cultural: sum(keys.map(k => ctx.derive.polity.weight(k) * (1 - sum(Object.entries(ideal).map(([ax, v]) => Math.abs(effectivePref(ctx.state.polity.cells[k], ax) - v) / 2)) / (Object.keys(ideal).length || 1)))) / tw } }
 
 // ---- Casus Belli: state-based + structural are DERIVED on read; only event-based are stored

@@ -274,5 +274,7 @@
  "titular.prestige": {"value": 0.3, "status": "placeholder"},
  "titular.decay": {"value": 0.1, "status": "placeholder"},
  "titular.impact": {"value": 0.2, "status": "placeholder"},
- "ai.answer.cut": {"value": 0.25, "status": "placeholder"}
+ "ai.answer.cut": {"value": 0.25, "status": "placeholder"},
+ "war.show.k": {"value": 0, "status": "placeholder"},
+ "war.show.decay": {"value": 0.2, "status": "placeholder"}
 }

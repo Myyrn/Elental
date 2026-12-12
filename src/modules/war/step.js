@@ -40,11 +40,15 @@ function clashes(ctx) {
     const loser = r.winner === 'A' ? defender : attacker
     if (armyStrength(ctx, loser) < 1) { for (const id of loser.units) delete W(ctx).units[id]; delete W(ctx).armies[loser.id] }
     else if (loser.prev) { loser.position = loser.prev; loser.path = []; loser.destination = null } } }
+/** The besieger's siege strength: men x the pool's siege rating x supply. Shared by `sieges` and the siege readout (war/readouts.js). */
+export const siegeStrength = (ctx, army) => sum(army.units.map(id => { const u = W(ctx).units[id], s = ctx.ruleset.pools[u.pool].combat; return u.n * (s.siege ?? 0.2) * u.supply }))
+/** 1 + the number of fortress edges touching the province (the siege defence multiplier). */
+export const fortressCount = (ctx, p) => 1 + Object.keys(ctx.state.world.edges).filter(k => k.includes(p) && ctx.state.world.edges[k].fortress).length
 function sieges(ctx) {
   for (const army of Object.values(W(ctx).armies)) {
     const p = army.position, prov = P(ctx)[p], ctl = prov && controller(ctx, p); if (!prov || ctl === army.owner || !atWar(ctx, army.owner, ctl) || enemyArmies(ctx, army, p).length || W(ctx).occupations[p]?.occupier === army.owner) continue
-    const garrison = ctx.T('war.garrison.perPop') * prov.population, fort = 1 + Object.keys(ctx.state.world.edges).filter(k => k.includes(p) && ctx.state.world.edges[k].fortress).length
-    const siegeStr = sum(army.units.map(id => { const u = W(ctx).units[id], s = ctx.ruleset.pools[u.pool].combat; return u.n * (s.siege ?? 0.2) * u.supply }))
+    const garrison = ctx.T('war.garrison.perPop') * prov.population, fort = fortressCount(ctx, p)
+    const siegeStr = siegeStrength(ctx, army)
     const s = (W(ctx).sieges[p] ??= { besieger: army.owner, progress: 0, since: ctx.state.meta.turn })
     const def = ctx.T('war.siege.defRate') * garrison * fort * 10, ratio = Math.max(-0.5, Math.min(1, (ctx.T('war.siege.rate') * siegeStr - def) / (ctx.T('war.siege.rate') * siegeStr + def + 1e-9)))
     s.progress += ctx.T('war.siege.capture') / ctx.T('war.siege.turns') * ratio                                      // ~`turns` turns when the besieger clearly dominates
