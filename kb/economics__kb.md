@@ -96,6 +96,8 @@ Administration's Coordination pool instead); later tech eras are intended to
 amplify it (post-alpha, not designed). Printed Goods consumption is also an
 awareness input; abundance alone does not set orientation.
 
+**Alpha shape of the delivery (proposed 2026-12-11)**: each turn a Country's cultural output (its free Culture labour, minus what is committed or directed to propaganda, times a rate) is shared out over its cells for Identity/Autonomy, Solidarity and Purpose/Meaning, in proportion to each cell's grievance in that need times its population, never beyond what the cell needs; what is not delivered is lost. A cell's need is its population times one level per turn. Switched off until the numbers pass.
+
 ### Contribution valuation (supplies Internal Politics' Fairness bucket — settled 2026-11-02 except ritual catalogue)
 ```
 contribution_share(cell) = cell's share of current value to the common pool
@@ -273,12 +275,13 @@ Government inventory: requisitioned goods go to an abstract Government inventory
 - **2026-11-14 — confirmed**: the multiplicative border-openness shape of Trade-Zone Network for alpha (rev 3; finer border agreements are post-alpha and not designed).
 - **2026-11-15 — settled (designer-confirmed implementation choices)**: border openness as the share of goods that can cross, with a closed-border floor and no pull from unowned land or water across an owner boundary (Trade-Zone Network rev 4); the creditor's Opinion and Fairness hits from a credit default (Credit rev 2, detail in Internal Politics). Floor value and hit sizes: numbers pass.
 - **2026-12-04 — settled (designer; Credit rev 3, Rule 25); all three proposals confirmed in full 2026-12-07**: the Government's voluntary Default has **no Veto domain** (ungated), and a **foreign creditor's Country gains a Rights-tier CB (Restitution)**, **event-based**, and **the automatic default creates it too**; no reputation consequence beyond it. Code and tests written 2026-12-07 (`polity/step.js` `readPolityQueue` calls Diplomacy's `grantCB`; not run). **Open**: the CB's magnitude (`cb.mag.default`, numbers pass); the form for `defaultDebt` in the UI.
+- **2026-12-11 — built, awaiting OK (proposed)**: the alpha shape of the cultural delivery above (Non-Material Consumption Channel rev 2); until now non-material needs were never delivered and so never relieved. Spec: economics__spec.md.
 - **Rev:** (tracked = every `###` under Data Structures; `Rules` as one section while it has no `###`; bootstrap 2026-11-13)
   - Data Structures > Resource Tiers (45 goods, 5 tiers) = 1
   - Data Structures > Skilled Labor Pools (19, independent, non-fungible) = 1
   - Data Structures > Administrative Capability Envelope (per pool — production side) = 2
   - Data Structures > Consumption Tiers = 1
-  - Data Structures > Non-Material Consumption Channel = 1
+  - Data Structures > Non-Material Consumption Channel = 2
   - Data Structures > Contribution valuation (supplies Internal Politics' Fairness bucket — settled 2026-11-02 except ritual catalogue) = 1
   - Data Structures > Land (ownership share — settled 2026-11-02) = 1
   - Data Structures > Money (settled 2026-11-02) = 1

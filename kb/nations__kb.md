@@ -74,6 +74,8 @@ Estate in the Region nobody moves.
 the Nation's Identity/Autonomy shortfall, raises its Sympathy and slows the drift,
 and holds Coordination for as long as it runs. A Nation is under one policy at a time.
 
+**Funding a culture (proposed 2026-12-11)**: the Country directs its cultural output toward the Nation. Its cells weigh more in the share-out of cultural output for Identity/Autonomy (Economics, Non-Material Consumption Channel), which takes output from the others, and the drift slows. A Nation under this policy gets a Sympathy gain. `language_policy` is still not built.
+
 ### Statehood Pathway
 Stateless Nation + concentrated population + low sympathy + internal
 pressure → autonomy → independence. Feeds Countries' Formation-via-secession.
@@ -134,6 +136,7 @@ The axis values are the Nation/Country Preference baselines (Internal Politics: 
 - **2026-12-11 — confirmed**: passive Assimilation Drift with the transfer rule, switched off (`assim.k` = 0) until the numbers pass.
 - **2026-12-11 — confirmed**: the suppression policy: faster drift, the mandatory Identity/Autonomy cost, a Sympathy event. `fund_culture` and `language_policy` are not built.
 - **2026-12-11 — built, awaiting OK (proposed)**: the accommodation policy (shape and numbers).
+- **2026-12-11 — built, awaiting OK (proposed)**: the `fund_culture` policy (shape and numbers); with it Economics' cultural delivery exists in its alpha form.
 - **Rev:** (tracked = every `###` under Data Structures; `Rules` as one section while it has no `###`; bootstrap 2026-11-14)
   - Data Structures > Nation = 1
   - Data Structures > Population Presence = 1
@@ -142,7 +145,7 @@ The axis values are the Nation/Country Preference baselines (Internal Politics: 
   - Data Structures > Sympathy (computed, not stored) = 1
   - Data Structures > Reaction Temperament = 3
   - Data Structures > Nation pool affinity (settled 2026-11-02) = 1
-  - Data Structures > Assimilation Drift = 3
+  - Data Structures > Assimilation Drift = 4
   - Data Structures > Statehood Pathway = 2
   - Data Structures > Placeholder world (alpha scenario seed — 2026-11-09) = 1
   - Rules = 1
