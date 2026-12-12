@@ -1,8 +1,9 @@
 // economics/nonmaterial.js — the Non-Material Consumption Channel (kb economics__kb.md; spec economics__spec.md). (spec decision), proposed 2026-12-11, awaiting OK.
 // Culture labour that is not committed or directed to propaganda makes cultural output (never stockpiled). Each turn it is shared over the Country's cells as `delivered`
 // for the non-material needs below, weighted by grievance × population, so the grievance it relieves is read by polity step 5 in the same turn. OFF while `nonmat.target` is 0.
+// The Culture workers are credited for the relief delivered (`cell.reliefDelivered`, read by `contribution`): `nonmat.value` × their output × the delivered share of the Country's output.
 import { freePoolLabour } from '../polity/propaganda.js'
-export const NONMAT_DEFAULTS = { 'nonmat.target': 0, 'culture.rate': 1 }                  // placeholders (numbers pass)
+export const NONMAT_DEFAULTS = { 'nonmat.target': 0, 'culture.rate': 1, 'nonmat.value': 0 }                  // placeholders (numbers pass)
 export const NONMAT_NEEDS = ['identity_autonomy', 'solidarity', 'purpose_meaning']
 const TK = (ctx, k) => ctx.ruleset?.tuning?.[k]?.value ?? NONMAT_DEFAULTS[k]
 
@@ -26,4 +27,6 @@ export function stepNonMaterial(ctx) {
       let used = 0; for (const s of open) { const give = Math.min(s.cap - s.got, left * s.w / tw); s.got += give; used += give }
       left -= used }
     for (const k of keys) { const c = cells[k]; c.target ??= {}; c.delivered ??= {}
-      for (const n of needs) { c.target[n] = per * c.population; c.delivered[n] = slots.find(s => s.k === k && s.n === n).got } } } }
+      for (const n of needs) { c.target[n] = per * c.population; c.delivered[n] = slots.find(s => s.k === k && s.n === n).got } }
+    const supply = cultureSupply(ctx, country), done = slots.reduce((a, s) => a + s.got, 0), frac = supply > 0 ? Math.min(1, done / supply) : 0
+    for (const k of keys) cells[k].reliefDelivered = TK(ctx, 'nonmat.value') * frac * freePoolLabour(ctx, k, 'Culture') * TK(ctx, 'culture.rate') } }

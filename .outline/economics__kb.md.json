@@ -1,5 +1,5 @@
 {"file":"kb/economics__kb.md","headings":[
-  {"l":1,"t":"Economics — Knowledge Base","s":1,"e":296},
+  {"l":1,"t":"Economics — Knowledge Base","s":1,"e":297},
   {"l":2,"t":"Data Structures","s":26,"e":211},
   {"l":3,"t":"Resource Tiers (45 goods, 5 tiers)","s":28,"e":39},
   {"l":3,"t":"Skilled Labor Pools (19, independent, non-fungible)","s":40,"e":48},
@@ -18,5 +18,5 @@
   {"l":3,"t":"Warehousing (per province)","s":193,"e":211},
   {"l":2,"t":"Rules","s":212,"e":239},
   {"l":2,"t":"Cross-references","s":240,"e":255},
-  {"l":2,"t":"Status","s":256,"e":296}
+  {"l":2,"t":"Status","s":256,"e":297}
 ]}

@@ -103,7 +103,7 @@ setAssimilationPolicy {nation, policy: suppress | accommodate | fund_culture | n
   drift × max(0, 1 − assim.accommodate.slow)
   identity_autonomy shortfall −= assim.accommodate.ease on the Nation's cells in the Country (floored at 0 with the rest)
   Coordination draw: assim.accommodate.coord per accommodated Nation, charged at step 6 after propaganda, before the slate
-// fund_culture (proposed 2026-12-11, awaiting OK)
+// fund_culture (confirmed 2026-12-11)
   drift × max(0, 1 − assim.fund.slow)
   fundWeight(cell) = assim.fund.weight on the Nation's cells in the Country, else 1; read by economics/nonmaterial.js (the Identity/Autonomy share-out)
 // any policy change, between any two policies
@@ -157,7 +157,7 @@ Code: per-rule notes
 - **Written 2026-12-11, no test**: passive Assimilation Drift (`nations/assimilation.js`), off at `assim.k` 0. Formula and the missing-cell rule confirmed the same day.
 - **Written 2026-12-11, no test**: the suppression policy (`nations/policy.js`). Effects and numbers confirmed the same day.
 - **Written 2026-12-11, no test**: the accommodation policy (`nations/policy.js`, step 6 draw). Awaiting OK.
-- **Written 2026-12-11, no test**: the `fund_culture` policy (`nations/policy.js`; the share-out is Economics', `economics/nonmaterial.js`). Awaiting OK.
+- **Written 2026-12-11, no test**: the `fund_culture` policy (`nations/policy.js`; the share-out is Economics', `economics/nonmaterial.js`). Confirmed the same day.
 - **Not in code**: the Identity+ bonus of a titular declaration, Sympathy's real base term (the alpha stand-in is `countries/standing.js`), other treatment events, `language_policy`, the autonomy step, migration/settlement presence changes, the five-Country scenario package, default labour profile bias from affinity.
 - **(code-led)**: presence is a count and its share is derived; name/colour/`prefTraits` stay in the scenario docs; no Nation entity in state.
 - **(spec decision)**: core and non-titular formulas and their keys, `standing` stack storage, `setTitularNations` and `setAssimilationPolicy` as new event types, `nations` derive service names, the statehood readout's shape.
