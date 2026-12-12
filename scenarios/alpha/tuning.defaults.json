@@ -276,5 +276,10 @@
  "titular.impact": {"value": 0.2, "status": "placeholder"},
  "ai.answer.cut": {"value": 0.25, "status": "placeholder"},
  "war.show.k": {"value": 0, "status": "placeholder"},
- "war.show.decay": {"value": 0.2, "status": "placeholder"}
+ "war.show.decay": {"value": 0.2, "status": "placeholder"},
+ "war.occ.control": {"value": 0, "status": "placeholder"},
+ "war.standing.upkeepMult": {"value": 2, "status": "placeholder"},
+ "war.levy.default": {"value": 0, "status": "placeholder"},
+ "war.reinforce.rate": {"value": 0, "status": "placeholder"},
+ "war.reinforce.goods": {"value": 0, "status": "placeholder"}
 }

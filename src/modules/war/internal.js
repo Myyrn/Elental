@@ -41,7 +41,7 @@ function muster(ctx, c, bloc, { comp, men }) {
   takeRegionStock(ctx, c.region, 'Cold Weapons', men * ctx.T('war.field.goodsPerMan'))
   const start = ctx.derive.worldmap.regionProvinces(c.region).sort((x, y) => ctx.derive.worldmap.presence(y, c.nation) - ctx.derive.worldmap.presence(x, c.nation))[0], id = ctx.nextId('a'), units = []
   for (const [pool, n] of Object.entries(comp)) { if (n <= 0) continue; const uid = ctx.nextId('u'); c.labourCommitted[pool] = (c.labourCommitted[pool] ?? 0) + n
-    W(ctx).units[uid] = { id: uid, army: id, originCell: c.key, pool, n, cohesion: 0.7, supply: 1, wounded: [] }; units.push(uid) }
+    W(ctx).units[uid] = { id: uid, army: id, originCell: c.key, pool, n, mustered: n, cohesion: 0.7, supply: 1, wounded: [] }; units.push(uid) }
   W(ctx).armies[id] = { id, owner: bloc.id, units, position: start, prev: start, destination: null, path: [], tactic: 'defensive', stance: 'hold', traits: [] }; return id }
 
 /** A cell takes the armed rung: raise a bloc for (country, need) or join the live one; muster its retinue; seize its home provinces. */

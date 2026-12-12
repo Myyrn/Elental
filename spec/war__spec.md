@@ -41,7 +41,7 @@ Army(target) = { …, entrySide, routeSide, depths: {vanguard, center, rearguard
 - `fieldUnits` stays as the single-cell, explicit-composition building block (AI — War uses it); `mobilize` (below) applies the kb's total-obligation and 10% rules.
 
 ### Levy, Standing Army and Mobilization (2026-11-10)
-Code: none (target)
+Code: `src/modules/war/mobilization.js` (`standingShare`, `levyOwed`, `mobilizationPlan`; actions `setStandingShare`, `mobilize`, `demobilize`) and `kinds.js` (`unitKind`, `upkeepMult`); written 2026-12-12, tested in `tests/war_mobilize.test.js`. **Alpha shape, (spec decisions) awaiting OK**: `standing_share` is a dial per Country (`state.war.standing[country]`, entries resolved with `resolveState`, silent = 0, gate `retinue`); Mobilize takes floor(free Army-pool labour × Levy Duty × involuntary compliance) per cell and pool (a silent Levy Duty = `war.levy.default`, 0 = no obligation), limited by Cold Weapons in the Region (`war.field.goodsPerMan`); one army per Region at the muster point (`at`, else the province with most people of the first covered cell's Nation); per cell and pool a `standing` Contingent (share = standing_share) and a `levy` Contingent (the rest); Demobilize sends the covered levy units home at once (wounded included), standing units stay committed in peace. `war.standing.upkeepMult` (2) multiplies a standing unit's upkeep goods in `upkeepBySource` and `supply()`. **Not built**: the upkeep paid by the origin cell and the Government's subsidy (`standingBurden`, needs the `payer` hook in Economics), the cell-petition route, `templateId`.
 ```js
 // standing_share: dial entries, resolved per cell (most specific scope wins, kernel resolveState)
 standingShare(ctx, key) = resolveState(state.war.standing, key, ctx) ?? 0
@@ -101,7 +101,7 @@ sort(army, t):
 - **Consequence to confirm (kb)**: a Contingent larger than a detachment's remaining capacity falls down whole, so Vanguard or Rearguard can end up empty.
 
 ### Reinforcement (proposed — 2026-11-11)
-Code: none (target); runs in `step4` after `recover()`
+Code: `src/modules/war/reinforce.js` (`reinforceGain`, `stepReinforcement`, run in `step4` after `recover()`; written 2026-12-12, tested in `tests/war_reinforce.test.js`); `supply()` now sets `army.pathSevered`; `mustered` is recorded by `fieldUnits`, `mobilize` and the rebel muster (units without it are not reinforced). Off while `war.reinforce.rate` is 0; the goods cost per head (`war.reinforce.goods`, Cold Weapons of the cell's Region) applies when above 0. Units are refilled in id order, so two Contingents of one cell share its pool deterministically
 ```js
 for u of units where army.pathSevered === false:        // `supply()` sets army.pathSevered = (src distance ≥ 99); today it only sets supply 0
   deficit = u.mustered − u.n − Σ u.wounded.n
@@ -260,7 +260,7 @@ Code: `step.js` (`sieges`, `W.occupations`), `module.js` (`occupiedShare`, `enac
 - Vanguard local requisition: a requisition (two Opinion hits toward the occupier) on top of the Occupation Grievance; not in code.
 
 ### Occupation garrison (soft, substitutable — settled 2026-11-02)
-Code: none for occupation; `martialCost` implements the civil-war variant
+Code: `garrisonDemand`, `troopsPresent`, `occupationReadout`, `occupationControlCost` in `src/modules/war/readouts.js` (2026-12-12, `tests/war_readouts.test.js`); `martialCost` still implements the civil-war variant and `derive.war.martialCost` now adds `occupationControlCost` for the occupier Country. **Alpha form, (spec decisions) awaiting OK**: computed per occupied province (not per cell); `warHarm` of the cells there (presence-weighted) stands in for `grievance.occupation`; troops present = the occupier's armies standing in it; the unmet share is paid in Control through the new key `war.occ.control` (0 = off, so existing games do not change) instead of `war.martialLaw.control`; `uprisingThreshold` is reported per cell, but no uprising rule consumes it for foreign occupation yet
 ```js
 garrisonDemand(cell)   = T('war.garrison.perPop') × cell.population × (1 + cell.grievance.occupation)
 martialLawControlCost  = T('war.martialLaw.control') × cell.population × shortfallFraction(garrisonDemand, troopsPresent + controlSubstitute)
@@ -269,7 +269,7 @@ uprisingThreshold      = T('war.uprising.base') × (1 + (occupied ? T('war.marti
 - No fixed number, no hard requirement; troops and Control are interchangeable; sizing derived from population and grievance.
 
 ### Occupation and siege readouts (2026-11-10, confirmed — no rule change)
-Code: `src/modules/war/readouts.js` (2026-12-12, tested in `tests/war_readouts.test.js`): `derive.war.controlState(p)` and `derive.war.siegeReadout(p)` are in code; **`occupationReadout` is not** (the occupation garrison claim and martial-law cost are not in code, so the readout would show costs the game does not charge). `controller` is the occupier once captured (a Country or a bloc), else the owner; `siegeReadout` is null without a siege, `garrison` is the derived defence level the siege code uses, `maxCapacity` null until the Garrison claim exists, `supplyCut` = besieger supply below 0.5 (**spec decision**), `assaultAvailable` false. `siegeStrength` and `fortressCount` were extracted from `step.js` `sieges` (no behaviour change). Earlier: `derive.war` has `occupiedShare`, `exhaustion`, `countryExhaustion`, `warScore`, `peaceEvaluation`, `atWar`, `martialCost`, `blocs`, `upkeepBySource`); UI readouts: `client/readouts.js` (not checked)
+Code: `src/modules/war/readouts.js` (2026-12-12, tested in `tests/war_readouts.test.js`): `derive.war.controlState(p)` and `derive.war.siegeReadout(p)` are in code; `occupationReadout` followed later on 2026-12-12 with the occupation garrison (see that section; its Control cost is real through `war.occ.control`). `controller` is the occupier once captured (a Country or a bloc), else the owner; `siegeReadout` is null without a siege, `garrison` is the derived defence level the siege code uses, `maxCapacity` null until the Garrison claim exists, `supplyCut` = besieger supply below 0.5 (**spec decision**), `assaultAvailable` false. `siegeStrength` and `fortressCount` were extracted from `step.js` `sieges` (no behaviour change). Earlier: `derive.war` has `occupiedShare`, `exhaustion`, `countryExhaustion`, `warScore`, `peaceEvaluation`, `atWar`, `martialCost`, `blocs`, `upkeepBySource`); UI readouts: `client/readouts.js` (not checked)
 ```js
 derive.war.controlState(p)      = {owner, controller, contested}             // controller via controller(); contested = siege in progress or enemy army present
 derive.war.siegeReadout(p)      = {progress, capture, besiegerStrength, garrison, maxCapacity, defenderSupply, besiegerSupply, supplyCut, assaultAvailable}
@@ -393,7 +393,7 @@ Code: per-rule notes
 - **Written 2026-12-04, tests rewritten the same day and not run** (`tests/peace_conference.test.js`, 13 tests): the `war` Veto at sign-off (not at opening), editing signing nobody off, the AI's Veto-checked sign-off at step 7, the cession re-check at conclusion, the `whitePeace` readout and its display. **Risks to look at first**: the real `gate()` for an AI sign-off has never run (tests stand in `hooks.vetoed`); the peace `impact` (relief 0.2, cost 0.3 × ceded share) is a placeholder that no test runs against real Veto holders; `negotiation.js` now imports `gate` from the engine.
 - **Written 2026-12-04 (later), tests written and not run, proposed** (`tests/enact_peace.test.js`, 3 tests, and `tests/ai_peace.test.js`, 10 tests; both added to `npm test` in `package.json`): `enactPeace` re-checks cessions and returns `{struck}` (`module.js` re-sent whole; the one-shot handler stores `lastProposal.struck`); `aiPeaceOrders` (`ai_war__spec.md`). **Risks to look at first**: `tests/war.test.js` runs the handler again (a one-shot cession without `from` is allowed through; one with a wrong `from` is now struck); `tests/ai_peace.test.js` and `tests/enact_peace.test.js` were missing from the `npm test` list until 2026-12-04 (the earlier changelog line that called `ai_peace` part of `npm test` was wrong at that time).
 - **2026-12-07**: the three Peace Conference keys moved into `scenarios/alpha/tuning.defaults.json` (**run `npm run build:data`**); the code defaults stay as a fallback.
-- **Not in code**: everything tagged (target): Mage pool, Technology Tier, Contingent fields (`kind`, `mustered`, `stance`, `detachment`), Mobilize/Demobilize/standing share, Retinue contribution boost, sorting templates and `autoSort`, Merge/Split/Reassign/`resortArmy`, depths and `entrySide`, spread gate, Compel/Rearguard raids, Estate/Nation modifiers, Armor, Reinforcement, Garrison claim and priority dial, Fortress typing, Sally/Relief/Assault, Battle Report, per-detachment tactics and stance table, Naval check, `occupationReadout` (Show of Force and `controlState`/`siegeReadout` are in code since 2026-12-12); for the Peace Conference: internal conflicts on the session, concessions in the Rights/Duties vocabulary, a Merger or Sanction as a peace term, the AI in a treaty session; a UI line for `lastProposal.struck`.
+- **Not in code**: everything tagged (target): Mage pool, Technology Tier, Contingent fields (`kind`, `mustered`, `stance`, `detachment`), Retinue contribution boost, sorting templates and `autoSort`, Merge/Split/Reassign/`resortArmy`, depths and `entrySide`, spread gate, Compel/Rearguard raids, Estate/Nation modifiers, Armor, Garrison claim (the Occupation garrison is in) and priority dial, Fortress typing, Sally/Relief/Assault, Battle Report, per-detachment tactics and stance table, Naval check (Show of Force, `controlState`/`siegeReadout`/`occupationReadout`, Mobilize/Demobilize/standing share and Reinforcement are in code since 2026-12-12); for the Peace Conference: internal conflicts on the session, concessions in the Rights/Duties vocabulary, a Merger or Sanction as a peace term, the AI in a treaty session; a UI line for `lastProposal.struck`.
 - **(code-led, confirmed)**: one unit per pool already in `fieldUnits`; `setTactic` is army-wide with three values (gap against the kb's per-detachment list); supply sources are owned/occupied provinces; `armedRevolt` is the registered name of the kb's armed rung; war-score entry shape `{side, cause, cells, harm, turn}`; `hit()` pair loop by unit size; the one-shot peace flow is receiver-only with a single `terms`; `proposePeace` terms include `cede/treaties/concessions/secede`.
 - **Decided 2026-11-12/13**: (1) `cell.warHarm` continues to exist as a cached derived value; War Exhaustion reads it (no kb change needed); (2) `armedRevolt` stays; (3) the kb's per-detachment tactic list is the target, the code's three army-wide tactics are a gap; (4) `actions__kb.md`/`actions__spec.md` no longer list `troopTraining`.
 - **(spec decision, confirmed 2026-11-12)**: `state.war.standing`/`templates`/`showOfForce` locations; `unit.detachment` as the source of the derived `army.contingents`; `poolShare` from `cell.labour`; sorting algorithm details (deterministic order, `fill_ratio` by most-below-target pool, `take_share_of_remaining` in id order); template storage and `resortArmy` as an event; `setStandingShare` gate `retinue`; one army per Region per Mobilize; derived position geometry and troop-weighted merge; `depthTolerance` normaliser `war.speed.ref`; Reinforcement draws from free labour and raises `labourCommitted`; `army.pathSevered`.
@@ -403,10 +403,10 @@ Code: per-rule notes
   - Data Structures > Technology Tier = 1 / -
   - Data Structures > Army Roster = 1 / -
   - Data Structures > Fielded Unit (Standing Commitment) = 1 / -
-  - Data Structures > Levy, Standing Army and Mobilization (2026-11-10) = 1 / -
+  - Data Structures > Levy, Standing Army and Mobilization (2026-11-10) = 1 / 1
   - Data Structures > Retinue Right and military contribution (2026-11-10) = 1 / -
   - Data Structures > Contingents and Army Composition (2026-11-10) = 1 / -
-  - Data Structures > Reinforcement (proposed — 2026-11-11) = 1 / -
+  - Data Structures > Reinforcement (proposed — 2026-11-11) = 1 / 1
   - Data Structures > Garrison (Recurring Claim — distinct from field units) = 1 / -
   - Data Structures > Combat Envelope = 1 / -
   - Data Structures > Traits & Interactions (sparse tags) = 1 / -
@@ -425,8 +425,8 @@ Code: per-rule notes
   - Data Structures > Internal Armed Conflict (handed off from Internal Politics — settled 2026-11-01) = 1 / 1
   - Data Structures > Show of Force (formerly Troop Training — 2026-11-10) = 1 / 1
   - Data Structures > Occupation (canonical — War-triggered, consequences owned elsewhere) = 1 / -
-  - Data Structures > Occupation garrison (soft, substitutable — settled 2026-11-02) = 1 / -
-  - Data Structures > Occupation and siege readouts (2026-11-10, confirmed — no rule change) = 1 / -
+  - Data Structures > Occupation garrison (soft, substitutable — settled 2026-11-02) = 1 / 1
+  - Data Structures > Occupation and siege readouts (2026-11-10, confirmed — no rule change) = 1 / 1
   - Data Structures > Civil-war martial law (settled 2026-11-02) = 1 / 1
   - Data Structures > Naval scope (alpha — settled 2026-11-02) = 1 / -
   - Data Structures > Internal armed conflict — sizing and resolution (settled 2026-11-02) = 1 / 1

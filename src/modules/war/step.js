@@ -1,6 +1,8 @@
 // war/step.js — step 4: movement, supply, clashes, sieges/occupation, recovery.
 import { stepAllowed, findPath, bfsDistance } from './graph.js'
 import { fight } from './combat.js'
+import { upkeepMult } from './kinds.js'
+import { stepReinforcement } from './reinforce.js'
 import { controller, isBloc, stepInternal } from './internal.js'
 const sum = a => a.reduce((s, x) => s + x, 0), clamp01 = x => Math.min(1, Math.max(0, x))
 const W = ctx => ctx.state.war, P = ctx => ctx.state.world.provinces
@@ -24,7 +26,8 @@ function supply(ctx) {
     const src = bfsDistance(ctx, army.position, friendly, p => friendly(p) || p === army.position), d = src?.distance ?? 99
     const infra = P(ctx)[army.position].infrastructureLevel ?? 30, base = d >= 99 ? 0 : clamp01(1 - ctx.T('war.supply.decay') * d * (1 - ctx.T('war.supply.infraRelief') * infra / 100))
     // real draw against the nearest warehouse (zero-sum with civilians): upkeep goods per man
-    let need = {}; for (const id of army.units) { const u = W(ctx).units[id]; for (const [g, q] of Object.entries(ctx.ruleset.pools[u.pool].combat.upkeep)) need[g] = (need[g] ?? 0) + q * u.n }
+    let need = {}; for (const id of army.units) { const u = W(ctx).units[id]; for (const [g, q] of Object.entries(ctx.ruleset.pools[u.pool].combat.upkeep)) need[g] = (need[g] ?? 0) + q * u.n * upkeepMult(ctx, u) }
+    army.pathSevered = d >= 99                                                                          // no friendly source reachable: Reinforcement is gated on it (war/reinforce.js)
     army.src = src?.province ?? army.position                                                          // read back by Economics as military demand next turn
     let got = 1                                                                                          // real zero-sum draw from the supply zone's market (competes with civilians)
     for (const [g, q] of Object.entries(need)) { const take = ctx.services.economics.draw(army.src, g, q); got = Math.min(got, q > 0 ? take / q : 1) }
@@ -61,4 +64,4 @@ function recover(ctx) {
   for (const u of Object.values(W(ctx).units)) { const back = (u.wounded ?? []).filter(w => w.returnTurn <= ctx.state.meta.turn); u.wounded = (u.wounded ?? []).filter(w => w.returnTurn > ctx.state.meta.turn); u.n += sum(back.map(w => w.n)) }
   for (const c of Object.values(ctx.state.polity.cells)) { c.warHarm = (c.warHarm ?? 0) * (1 - ctx.T('war.harm.decay'))
     const occ = ctx.derive.war.occupiedShare(c.key); if (occ > 0) c.warHarm += ctx.T('war.occ.harm') * occ; if (c.warHarm < 1e-6) c.warHarm = 0 } }
-export function step4(ctx) { moveArmies(ctx); supply(ctx); clashes(ctx); sieges(ctx); recover(ctx); stepInternal(ctx) }
+export function step4(ctx) { moveArmies(ctx); supply(ctx); clashes(ctx); sieges(ctx); recover(ctx); stepReinforcement(ctx); stepInternal(ctx) }

@@ -41,3 +41,34 @@ test('siegeReadout: null without a siege; otherwise progress against capture, st
   c.state.war.units.u1.supply = 0.4; const cut = siegeReadout(c, 'p:1,0'); assert.equal(cut.supplyCut, true, 'below 0.5 the besieger is cut off')
   c.state.war.armies = {}; const empty = siegeReadout(c, 'p:1,0'); assert.equal(empty.besiegerSupply, null); assert.equal(empty.supplyCut, false); assert.equal(empty.defenderSupply, null); assert.equal(empty.besiegerStrength, 0)
 })
+
+// ---- the occupation garrison and occupationReadout (WRITTEN 2026-12-12)
+import { occupationReadout, garrisonDemand, troopsPresent, occupationControlCost } from '../src/modules/war/readouts.js'
+const occ = (o = {}) => {
+  const c = mk({ T: { 'war.garrison.perPop': 0.1, 'war.uprising.base': 0.5, 'war.martialLaw.raise': 0.5, 'war.occ.control': 0.1, ...o.T } })
+  c.ruleset.tuning = Object.fromEntries(Object.entries({ 'war.occ.control': 0.1, ...o.T }).map(([k, v]) => [k, { value: v }]))
+  c.state.world.regionSnapshot = { assignment: { 'p:1,0': 'R' } }
+  c.state.polity = { cells: { 'A|peasants|R': { nation: 'A', warHarm: 0.5 }, 'B|peasants|R': { nation: 'B', warHarm: 0 } } }
+  c.derive = { worldmap: { presence: (p, n) => (n === 'A' ? 300 : 100) }, countries: { sympathy: (n, country) => (n === 'A' ? -0.2 : 0.4) } }
+  c.state.war.armies = { a1: { id: 'a1', owner: 'X', position: 'p:1,0', units: ['u3'] } }                // 50 men of X
+  c.state.war.occupations = { 'p:1,0': { occupier: 'X', since: 2 } }; c.state.war.wars = []
+  return c }
+
+test('garrison demand: perPop x population x (1 + the presence-weighted war grievance); troops present are the occupier\'s armies there', () => {
+  const c = occ(); close(garrisonDemand(c, 'p:1,0'), 0.1 * 1000 * (1 + 0.5 * 300 / 400), 'cell A weighs 300 of 400'); assert.equal(troopsPresent(c, 'p:1,0', 'X'), 50); assert.equal(troopsPresent(c, 'p:1,0', 'Y'), 0)
+  assert.equal(garrisonDemand(c, 'p:9,9'), 0)
+})
+
+test('occupationReadout: null when not occupied; the unmet share costs Control and lowers every cell\'s uprising threshold; liberator sympathy is reported per cell', () => {
+  const c = occ(); const need = garrisonDemand(c, 'p:1,0'), r = occupationReadout(c, 'p:1,0')
+  assert.equal(r.occupier, 'X'); close(r.garrisonRequired, need); assert.equal(r.present, 50); close(r.unmetShare, 1 - 50 / need); close(r.martialLawControlCost, 0.1 * 1000 * (1 - 50 / need))
+  assert.equal(r.perCell.length, 2); assert.deepEqual(r.perCell.map(x => x.key), ['A|peasants|R', 'B|peasants|R'])
+  close(r.perCell[0].uprisingThreshold, 0.5 * 1.5 * (50 / need)); assert.equal(r.perCell[0].occupationGrievance, 0.5); assert.equal(r.perCell[0].liberatorSympathy, -0.2); assert.equal(r.perCell[1].liberatorSympathy, 0.4)
+  assert.equal(occupationReadout(c, 'p:2,0'), null)
+  c.state.war.units.u3.n = 5000; const full = occupationReadout(c, 'p:1,0'); assert.equal(full.unmetShare, 0, 'enough troops: no shortfall'); assert.equal(full.martialLawControlCost, 0); close(full.perCell[0].uprisingThreshold, 0.75, 'the base raised by martial law, none lost')
+})
+
+test('occupationControlCost: only for the occupier Country, and only while war.occ.control > 0', () => {
+  const c = occ(); assert.ok(occupationControlCost(c, 'X') > 0); assert.equal(occupationControlCost(c, 'Y'), 0)
+  const off = occ({ T: { 'war.occ.control': 0 } }); assert.equal(occupationControlCost(off, 'X'), 0)
+})

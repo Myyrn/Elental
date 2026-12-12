@@ -1,5 +1,6 @@
 import { stepShowOfForce, showOfForce } from './showOfForce.js'
-import { controlState, siegeReadout } from './readouts.js'
+import { upkeepMult } from './kinds.js'
+import { controlState, siegeReadout, occupationReadout, occupationControlCost } from './readouts.js'
 import { step4, atWar, armyStrength, cellsIn, logScore } from './step.js'
 import { stance, approves } from '../../kernel/stance.js'
 import { isBloc, martialCost, resolveInternalPeace, activeBlocs } from './internal.js'
@@ -39,6 +40,6 @@ const handlers = {
     const r = enactPeace(ctx, w, terms); if (r.struck.length) w.lastProposal.struck = r.struck } }
 /** military upkeep demand per supply-source province: [{province, good, qty}] — Economics adds it to zone demand and reserves it in the cascade */
 export function upkeepBySource(ctx) { const out = []
-  for (const a of Object.values(W(ctx).armies)) for (const id of a.units) { const u = W(ctx).units[id]; for (const [g, q] of Object.entries(ctx.ruleset.pools[u.pool].combat.upkeep)) out.push({ province: a.src ?? a.position, good: g, qty: q * u.n }) }
+  for (const a of Object.values(W(ctx).armies)) for (const id of a.units) { const u = W(ctx).units[id]; for (const [g, q] of Object.entries(ctx.ruleset.pools[u.pool].combat.upkeep)) out.push({ province: a.src ?? a.position, good: g, qty: q * u.n * upkeepMult(ctx, u) }) }
   return out }
-export const warModule = { id: 'war', steps: { 4: ctx => { step4(ctx); stepShowOfForce(ctx) } }, handlers, derive: { martialCost, blocs: ctx => activeBlocs(ctx), upkeepBySource, occupiedShare, exhaustion, countryExhaustion, warScore, peaceEvaluation, atWar: (ctx, a, b) => atWar(ctx, a, b), showOfForce, controlState, siegeReadout }, services: { enactPeace } }
+export const warModule = { id: 'war', steps: { 4: ctx => { step4(ctx); stepShowOfForce(ctx) } }, handlers, derive: { martialCost: (ctx, c) => martialCost(ctx, c) + occupationControlCost(ctx, c), blocs: ctx => activeBlocs(ctx), upkeepBySource, occupiedShare, exhaustion, countryExhaustion, warScore, peaceEvaluation, atWar: (ctx, a, b) => atWar(ctx, a, b), showOfForce, controlState, siegeReadout, occupationReadout }, services: { enactPeace } }
