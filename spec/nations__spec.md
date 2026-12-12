@@ -54,7 +54,7 @@ closeness kin: observer and victim share a titular Nation → T('closeness.kin')
 secession (internal.js): Free Country gets titularNations = [the bloc's most populous Nation]
 ```
 - **In code since 2026-12-09** (`nations/actions.js`, `nations/core.js`, `tests/nations.test.js`; **(spec decision), awaiting OK**): `setTitularNations {nations}` — event, public, gate `Veto.autonomyTitular` (the domain id is `autonomyTitular`), valid when it names known Nations (at least one, no repeat) and changes the set; a newly titular Nation gets a Prestige+ modifier (`titular.prestige`, decay `titular.decay`) on its cells in the Country; its `impact` is a loss of `titular.impact` for a cell of a Nation that stops being titular and a relief of the same size for one that becomes titular (the usual acceptance / Veto path). `nonTitularCost` is derived (`derive.nations.nonTitularCost(cellKey)`, concentration read as Σ_p (presence in p / the Nation's people in the Country)²) and added to the `identity_autonomy` shortfall in `polity/step.js` `updateGrievance`; **`titular.cost` is 0 in `tuning.defaults.json`, so it changes nothing until the numbers pass**.
-- **In code since 2026-12-12, no test (proposed)**: the Identity+ bonus (`nations/needs.js` `titularIdentityEase` = `titular.identity` × `identityMet`, subtracted from the Identity/Autonomy shortfall in `updateGrievance`; `titular.identity` 0 code default, so off).
+- **In code since 2026-12-12, tested 2026-12-12 (`tests/nations_needs.test.js`; proposed)**: the Identity+ bonus (`nations/needs.js` `titularIdentityEase` = `titular.identity` × `identityMet`, subtracted from the Identity/Autonomy shortfall in `updateGrievance`; `titular.identity` 0 code default, so off).
 - **Not in code**: forced change under dependency only when culture/language is a ceded axis (Countries), a form for `setTitularNations` (UI).
 ```js
 // in code (`nations/core.js`)
@@ -164,7 +164,7 @@ Code: per-rule notes
 - **Written 2026-12-11, no test**: the suppression policy (`nations/policy.js`). Effects and numbers confirmed the same day.
 - **Written 2026-12-11, no test**: the accommodation policy (`nations/policy.js`, step 6 draw). Awaiting OK.
 - **Written 2026-12-11, no test**: the `fund_culture` policy (`nations/policy.js`; the share-out is Economics', `economics/nonmaterial.js`). Confirmed the same day.
-- **Written 2026-12-12, no test**: Sympathy's delivered-need term and the titular Identity bonus (`nations/needs.js`: `identityMet`, `needSatisfaction`, `titularIdentityEase`). Awaiting OK.
+- **Written 2026-12-12, tested the same day (`tests/nations_needs.test.js`, `tests/nations_standing.test.js`)**: Sympathy's delivered-need term and the titular Identity bonus (`nations/needs.js`: `identityMet`, `needSatisfaction`, `titularIdentityEase`). Awaiting OK.
 - **Not in code**: other treatment events, `language_policy`, the autonomy step, migration/settlement presence changes, the five-Country scenario package, default labour profile bias from affinity.
 - **(code-led)**: presence is a count and its share is derived; name/colour/`prefTraits` stay in the scenario docs; no Nation entity in state.
 - **(spec decision)**: core and non-titular formulas and their keys, `standing` stack storage, `setTitularNations` and `setAssimilationPolicy` as new event types, `nations` derive service names, the statehood readout's shape.
@@ -174,8 +174,8 @@ Code: per-rule notes
   - Data Structures > Nation = 1 / 1
   - Data Structures > Population Presence = 1 / 1
   - Data Structures > Core (emergent, computed) = 1 / 1
-  - Data Structures > Titular Nation (set, settled 2026-11-02) = 1 / 1
-  - Data Structures > Sympathy (computed, not stored) = 1 / -
+  - Data Structures > Titular Nation (set, settled 2026-11-02) = 2 / 2
+  - Data Structures > Sympathy (computed, not stored) = 2 / 2
   - Data Structures > Reaction Temperament = 3 / -
   - Data Structures > Nation pool affinity (settled 2026-11-02) = 1 / -
   - Data Structures > Assimilation Drift = 4 / -

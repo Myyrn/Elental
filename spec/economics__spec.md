@@ -70,7 +70,7 @@ inKind(cell, item, need) = takes, from cell.provision over item.any in order, up
 - **(2026-11-29, spec decision)** demand in `pricePass` still counts the whole `perCapita × population`, so a grant does not lower this turn's price signal; unconsumed `provision` carries over to the next turn (no decay yet).
 
 ### Non-Material Consumption Channel
-Code: `economics/nonmaterial.js` (`cultureSupply`, `stepNonMaterial` at step 3 after Teaching; 2026-12-11, **no test, not run**, off at `nonmat.target` 0); `cell.reliefDelivered` is read by `contribution` and written by the polity step (not verified)
+Code: `economics/nonmaterial.js` (`cultureSupply`, `stepNonMaterial` at step 3 after Teaching; 2026-12-11, tested 2026-12-12 in `tests/nations_needs.test.js`, off at `nonmat.target` 0); `cell.reliefDelivered` is read by `contribution` and written by the polity step (not verified)
 ```js
 // (spec decision), confirmed 2026-12-11
 cultureSupply(c) = T('culture.rate') × Σ over c's cells of polity.freePoolLabour(cell, 'Culture')     // free = not committed, not directed; derived, never stored
@@ -312,7 +312,7 @@ Code: per-rule notes
   - Data Structures > Skilled Labor Pools (19, independent, non-fungible) = 1 / -
   - Data Structures > Administrative Capability Envelope (per pool — production side) = 2 / 2
   - Data Structures > Consumption Tiers = 1 / 1
-  - Data Structures > Non-Material Consumption Channel = 1 / -
+  - Data Structures > Non-Material Consumption Channel = 2 / 2
   - Data Structures > Contribution valuation (supplies Internal Politics' Fairness bucket — settled 2026-11-02 except ritual catalogue) = 1 / -
   - Data Structures > Land (ownership share — settled 2026-11-02) = 1 / -
   - Data Structures > Money (settled 2026-11-02) = 1 / -
