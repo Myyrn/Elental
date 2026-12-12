@@ -1,0 +1,451 @@
+diff --git a/.outline/administration__kb.md.json b/.outline/administration__kb.md.json
+index 9f028a1..07ddf03 100644
+--- a/.outline/administration__kb.md.json
++++ b/.outline/administration__kb.md.json
+@@ -1,5 +1,5 @@
+ {"file":"kb/administration__kb.md","headings":[
+-  {"l":1,"t":"Administration — Knowledge Base","s":1,"e":296},
++  {"l":1,"t":"Administration — Knowledge Base","s":1,"e":297},
+   {"l":2,"t":"Data Structures","s":50,"e":231},
+   {"l":3,"t":"Control Allocation (settled; Allocation Dial semantics settled 2026-11-03)","s":52,"e":97},
+   {"l":3,"t":"Observation Allocation (settled 2026-11-01; detection settled 2026-11-02)","s":98,"e":106},
+@@ -10,5 +10,5 @@
+   {"l":3,"t":"Administration actions (execution layer; classes per `actions__kb.md`)","s":213,"e":231},
+   {"l":2,"t":"Rules","s":232,"e":251},
+   {"l":2,"t":"Cross-references","s":252,"e":261},
+-  {"l":2,"t":"Status","s":262,"e":296}
++  {"l":2,"t":"Status","s":262,"e":297}
+ ]}
+diff --git a/.outline/administration__spec.md.json b/.outline/administration__spec.md.json
+index 6d5460c..36f1fa6 100644
+--- a/.outline/administration__spec.md.json
++++ b/.outline/administration__spec.md.json
+@@ -1,5 +1,5 @@
+ {"file":"spec/administration__spec.md","headings":[
+-  {"l":1,"t":"Administration — Specification","s":1,"e":267},
++  {"l":1,"t":"Administration — Specification","s":1,"e":268},
+   {"l":2,"t":"Data Structures","s":5,"e":223},
+   {"l":3,"t":"Control Allocation (settled; Allocation Dial semantics settled 2026-11-03)","s":26,"e":38},
+   {"l":3,"t":"Observation Allocation (settled 2026-11-01; detection settled 2026-11-02)","s":39,"e":60},
+@@ -9,5 +9,5 @@
+   {"l":3,"t":"Emergency Powers (settled 2026-11-02; in code 2026-11-28, tests written, not yet run)","s":183,"e":203},
+   {"l":3,"t":"Administration actions (execution layer; classes per `actions__kb.md`)","s":204,"e":223},
+   {"l":2,"t":"Rules","s":224,"e":246},
+-  {"l":2,"t":"Status","s":247,"e":267}
++  {"l":2,"t":"Status","s":247,"e":268}
+ ]}
+diff --git a/.outline/countries__kb.md.json b/.outline/countries__kb.md.json
+index f779343..f5cd007 100644
+--- a/.outline/countries__kb.md.json
++++ b/.outline/countries__kb.md.json
+@@ -1,5 +1,5 @@
+ {"file":"kb/countries__kb.md","headings":[
+-  {"l":1,"t":"Countries — Knowledge Base","s":1,"e":150},
++  {"l":1,"t":"Countries — Knowledge Base","s":1,"e":151},
+   {"l":2,"t":"Data Structures","s":11,"e":111},
+   {"l":3,"t":"Country","s":13,"e":28},
+   {"l":3,"t":"RelationState (per country-pair, bilateral, no global tension metric)","s":29,"e":44},
+@@ -9,5 +9,5 @@
+   {"l":3,"t":"Government (Triangle retired; Institutional↔Personalistic derived — 2026-11-01)","s":101,"e":111},
+   {"l":2,"t":"Rules","s":112,"e":124},
+   {"l":2,"t":"Cross-references","s":125,"e":133},
+-  {"l":2,"t":"Status","s":134,"e":150}
++  {"l":2,"t":"Status","s":134,"e":151}
+ ]}
+diff --git a/.outline/nations__kb.md.json b/.outline/nations__kb.md.json
+index 625ff1f..ad26685 100644
+--- a/.outline/nations__kb.md.json
++++ b/.outline/nations__kb.md.json
+@@ -1,17 +1,17 @@
+ {"file":"kb/nations__kb.md","headings":[
+-  {"l":1,"t":"Nations — Knowledge Base","s":1,"e":152},
+-  {"l":2,"t":"Data Structures","s":8,"e":102},
++  {"l":1,"t":"Nations — Knowledge Base","s":1,"e":157},
++  {"l":2,"t":"Data Structures","s":8,"e":106},
+   {"l":3,"t":"Nation","s":10,"e":13},
+   {"l":3,"t":"Population Presence","s":14,"e":18},
+   {"l":3,"t":"Core (emergent, computed)","s":19,"e":27},
+-  {"l":3,"t":"Titular Nation (set, settled 2026-11-02)","s":28,"e":37},
+-  {"l":3,"t":"Sympathy (computed, not stored)","s":38,"e":43},
+-  {"l":3,"t":"Reaction Temperament","s":44,"e":49},
+-  {"l":3,"t":"Nation pool affinity (settled 2026-11-02)","s":50,"e":56},
+-  {"l":3,"t":"Assimilation Drift","s":57,"e":78},
+-  {"l":3,"t":"Statehood Pathway","s":79,"e":84},
+-  {"l":3,"t":"Placeholder world (alpha scenario seed — 2026-11-09)","s":85,"e":102},
+-  {"l":2,"t":"Rules","s":103,"e":117},
+-  {"l":2,"t":"Cross-references","s":118,"e":126},
+-  {"l":2,"t":"Status","s":127,"e":152}
++  {"l":3,"t":"Titular Nation (set, settled 2026-11-02)","s":28,"e":39},
++  {"l":3,"t":"Sympathy (computed, not stored)","s":40,"e":47},
++  {"l":3,"t":"Reaction Temperament","s":48,"e":53},
++  {"l":3,"t":"Nation pool affinity (settled 2026-11-02)","s":54,"e":60},
++  {"l":3,"t":"Assimilation Drift","s":61,"e":82},
++  {"l":3,"t":"Statehood Pathway","s":83,"e":88},
++  {"l":3,"t":"Placeholder world (alpha scenario seed — 2026-11-09)","s":89,"e":106},
++  {"l":2,"t":"Rules","s":107,"e":121},
++  {"l":2,"t":"Cross-references","s":122,"e":130},
++  {"l":2,"t":"Status","s":131,"e":157}
+ ]}
+diff --git a/.outline/nations__spec.md.json b/.outline/nations__spec.md.json
+index dcd144d..a2d827c 100644
+--- a/.outline/nations__spec.md.json
++++ b/.outline/nations__spec.md.json
+@@ -1,16 +1,16 @@
+ {"file":"spec/nations__spec.md","headings":[
+-  {"l":1,"t":"Nations — Specification","s":1,"e":178},
+-  {"l":2,"t":"Data Structures","s":5,"e":135},
++  {"l":1,"t":"Nations — Specification","s":1,"e":185},
++  {"l":2,"t":"Data Structures","s":5,"e":141},
+   {"l":3,"t":"Nation","s":18,"e":23},
+   {"l":3,"t":"Population Presence","s":24,"e":37},
+   {"l":3,"t":"Core (emergent, computed)","s":38,"e":48},
+-  {"l":3,"t":"Titular Nation (set, settled 2026-11-02)","s":49,"e":63},
+-  {"l":3,"t":"Sympathy (computed, not stored)","s":64,"e":71},
+-  {"l":3,"t":"Reaction Temperament","s":72,"e":76},
+-  {"l":3,"t":"Nation pool affinity (settled 2026-11-02)","s":77,"e":84},
+-  {"l":3,"t":"Assimilation Drift","s":85,"e":116},
+-  {"l":3,"t":"Statehood Pathway","s":117,"e":130},
+-  {"l":3,"t":"Placeholder world (alpha scenario seed — 2026-11-09)","s":131,"e":135},
+-  {"l":2,"t":"Rules","s":136,"e":151},
+-  {"l":2,"t":"Status","s":152,"e":178}
++  {"l":3,"t":"Titular Nation (set, settled 2026-11-02)","s":49,"e":64},
++  {"l":3,"t":"Sympathy (computed, not stored)","s":65,"e":77},
++  {"l":3,"t":"Reaction Temperament","s":78,"e":82},
++  {"l":3,"t":"Nation pool affinity (settled 2026-11-02)","s":83,"e":90},
++  {"l":3,"t":"Assimilation Drift","s":91,"e":122},
++  {"l":3,"t":"Statehood Pathway","s":123,"e":136},
++  {"l":3,"t":"Placeholder world (alpha scenario seed — 2026-11-09)","s":137,"e":141},
++  {"l":2,"t":"Rules","s":142,"e":157},
++  {"l":2,"t":"Status","s":158,"e":185}
+ ]}
+diff --git a/changelog/2026-12-10.md b/changelog/2026-12-10.md
+index bf2173f..5a62efa 100644
+--- a/changelog/2026-12-10.md
++++ b/changelog/2026-12-10.md
+@@ -35,3 +35,7 @@
+ 
+ - Confirmed by the designer (2026-12-11): the cultural delivery shape and the `fund_culture` policy and numbers (kb, spec).
+ - economics: Culture workers are credited for the relief delivered, `cell.reliefDelivered` (`nonmaterial.js`; spec, kb Status, code). Off at `nonmat.value` 0. Awaiting OK. No test.
++
++- Confirmed by the designer (2026-12-12): the relief credit formula for Culture workers (kb, spec).
++- nations/countries: Sympathy's base term, the delivered Identity/Autonomy need (`nations/needs.js`, `countries/standing.js`); the titular Identity bonus, conditional on that delivery, `titular.identity` 0 (kb, spec, code). Awaiting OK. No test.
++- economics: leaderless defection of a deeply unmet Government pool (`economics/defection.js`, step 3 after `ledgerUpdate`): proportional release of the pool's committed labour above `defect.threshold` (administration kb/spec, economics spec, code). Awaiting OK. No test.
+diff --git a/kb/administration__kb.md b/kb/administration__kb.md
+index f33728c..c4569da 100644
+--- a/kb/administration__kb.md
++++ b/kb/administration__kb.md
+@@ -284,6 +284,7 @@ The cost lands as the usual decaying Opinion/Fairness modifier. When crisis seve
+ - **2026-11-24 — designer input (settled as answered)**: **confirmed** — the Petition and Persuasion shape (Internal Politics, Question handling and Compliance), the Country's assembly for multi-Region and country-wide Questions, and that a Right granted during a debate counts as a concession (the measure `entitlement_loss_size` is defined with it, Internal Politics, Entitlement loss); **decided** — a Question can be decided on any turn of its debate when two thirds of the voting Weight is in favour (an absolute majority) and nothing gates it, i.e. no Veto from the factions that oppose the proposed new configuration of Rights and Duties (Assembly Queue, Resolution by decision; Rules 14 and 18). **Open**: standing Persuasion; whether existential Questions bypass the cap; the size of `concession.rightK` (numbers pass).
+ - **2026-11-25 — designer confirmed (settled as answered)**: the decision object — the answer (`proposeAnswer {questionKey, act}`, one per debate, replaceable), who votes (cells with a Council seat, Petition Right or a covering Veto), support = the stance skeleton on the act's impact, the check at step 6, execution of the adopted act at the next step 2, `decision.majority` 2/3 — and the size shape of a Right as a concession (`concession.rightK` × the mean gain over the faction's cells, no subtraction of loss). Built the same day (`administration/decision.js`; tests written, not run). **Proposed while building (awaiting OK)**: the check runs before the queue opens new debates; the adopted act is gated once more at execution; a proposal that is invalid or gated stays until the debate's end; routine Questions in standing administration are not decided (no assembly). **Open**: standing Persuasion; the Government answering a Question that has no debate yet (alone, outside a debate: the ordinary gate).
+ - **2026-12-09 — built, awaiting OK (proposed)**: the slate's consumer 6 in its alpha shape: an AI Government attaches one answer to each debated Question of its Country (a tax cut for a material need, none otherwise), voted like a player's. Opt-in. Spec: administration__spec.md.
++- **2026-12-12 — built, awaiting OK (proposed)**: leaderless defection in its alpha shape: above the unmet threshold a pool returns the matching share of its labour to its origin cells (proportional, none at the threshold). Joining the rebels is not built.
+ - **Rev:** (tracked = every `###` under Data Structures; `Rules` as one section while it has no `###`; bootstrap 2026-11-12)
+   - Data Structures > Control Allocation (settled; Allocation Dial semantics settled 2026-11-03) = 1
+   - Data Structures > Observation Allocation (settled 2026-11-01; detection settled 2026-11-02) = 1
+diff --git a/kb/countries__kb.md b/kb/countries__kb.md
+index aa14624..9d8a59f 100644
+--- a/kb/countries__kb.md
++++ b/kb/countries__kb.md
+@@ -35,7 +35,7 @@ property, never a single global number.
+ 
+ **Alpha form of `opinion` (2026-11-29, proposed; coefficients numbers pass)**:
+ ```
+-sympathy(nation, c)       = standing.titular × [nation is titular in c] + standing.kin × (share of the Nation's people living in c) + decaying standing modifiers
++sympathy(nation, c)       = standing.titular × [nation is titular in c] + standing.kin × (share of the Nation's people living in c) + decaying standing modifiers + standing.need × (delivered share of the Nation's Identity/Autonomy need − 0.5)   [last term proposed 2026-12-12; 0 without delivery]
+ foreign_standing(cell, c) = sympathy(cell.nation, c) + standing.align × alignment(cell preferences, c's observed Portrait)
+ opinion(A, B)             = Weight-weighted mean over A's cells of foreign_standing(cell, B)
+                           + standing.portrait × alignment(amalgam(A), observed Portrait of B) + Improve-Relations modifiers
+@@ -139,6 +139,7 @@ for display only.
+ - **2026-11-29 — proposed (awaiting the designer's OK)**: alpha forms of `sympathy` (titular + kin share + decaying modifiers), cell Foreign Standing, `opinion`, `satisfaction` (three reported terms, rival offers 0), the Government readout (`institutional` = Weight share holding Council/Veto), derived capital = most populous province. **Open**: rival offers; the Control term of the Government readout; `baseNeedSatisfaction` of Sympathy; coefficients (numbers pass).
+ - **2026-11-29 (later) — settled (designer)**: Merger is a Treaty kind in Diplomacy; the senior inherits the lesser's open wars and obligations; Dependency treaties are ignored unless a Dependency forbids the lesser its sovereignty; Merger requires a high amount of the senior's Leverage over the lesser and the strategic benefits the lesser provides the senior (replaces the proposal of the same morning: a proposal/answer pair, three open questions). **Confirmed by the designer the same evening**: the alpha forms listed under Country Lifecycle (category-count rule for Leverage, three strategic readouts, ForeignPolicy as the sovereignty-forbidding axis, the stance values of the two Governments; no minimum-opinion threshold). **Open**: entitlement loss on the change of law; what happens to the lesser's Reputational Leverage stacks; whether a player-controlled lesser Country ends the player's game.
+ - **2026-12-03 — bookkeeping (Country Lifecycle rev 5)**: the Government's debts are no longer an open item of the Merger: they are Country-level records (Borrow) and pass to the senior as part of "the lesser's obligations pass to the senior" (the designer's 2026-11-29 rule); a record the senior already owes the same creditor absorbs the incoming one (principal and arrears add up). This is the code's reading of the confirmed rule, not a new decision; **to confirm** if the designer wants the arrears handled differently.
++- **2026-12-12 — proposed (awaiting the designer's OK)**: Sympathy gains the delivered-need term (Nations, base term); the other alpha forms of 2026-11-29 are unchanged.
+ - **Rev:** (tracked = every `###` under Data Structures; `Rules` as one section while it has no `###`; bootstrap 2026-11-14)
+   - Data Structures > Country = 2
+   - Data Structures > RelationState (per country-pair, bilateral, no global tension metric) = 2
+diff --git a/kb/economics__kb.md b/kb/economics__kb.md
+index fb0ee4c..6a6a563 100644
+--- a/kb/economics__kb.md
++++ b/kb/economics__kb.md
+@@ -276,7 +276,7 @@ Government inventory: requisitioned goods go to an abstract Government inventory
+ - **2026-11-15 — settled (designer-confirmed implementation choices)**: border openness as the share of goods that can cross, with a closed-border floor and no pull from unowned land or water across an owner boundary (Trade-Zone Network rev 4); the creditor's Opinion and Fairness hits from a credit default (Credit rev 2, detail in Internal Politics). Floor value and hit sizes: numbers pass.
+ - **2026-12-04 — settled (designer; Credit rev 3, Rule 25); all three proposals confirmed in full 2026-12-07**: the Government's voluntary Default has **no Veto domain** (ungated), and a **foreign creditor's Country gains a Rights-tier CB (Restitution)**, **event-based**, and **the automatic default creates it too**; no reputation consequence beyond it. Code and tests written 2026-12-07 (`polity/step.js` `readPolityQueue` calls Diplomacy's `grantCB`; not run). **Open**: the CB's magnitude (`cb.mag.default`, numbers pass); the form for `defaultDebt` in the UI.
+ - **2026-12-11 — confirmed**: the alpha shape of the cultural delivery above (Non-Material Consumption Channel rev 2); until now non-material needs were never delivered and so never relieved. Spec: economics__spec.md.
+-- **2026-12-11 — built, awaiting OK (proposed)**: Culture workers are credited for the relief their output delivers, as non-market contribution (the kb's rule that Culture contributes the grievance its output relieves); size placeholder, off until the numbers pass.
++- **2026-12-12 — confirmed**: Culture workers are credited for the relief their output delivers, as non-market contribution (the kb's rule that Culture contributes the grievance its output relieves); size placeholder, off until the numbers pass.
+ - **Rev:** (tracked = every `###` under Data Structures; `Rules` as one section while it has no `###`; bootstrap 2026-11-13)
+   - Data Structures > Resource Tiers (45 goods, 5 tiers) = 1
+   - Data Structures > Skilled Labor Pools (19, independent, non-fungible) = 1
+diff --git a/kb/nations__kb.md b/kb/nations__kb.md
+index c94357b..6c28a0a 100644
+--- a/kb/nations__kb.md
++++ b/kb/nations__kb.md
+@@ -33,6 +33,8 @@ titular_effects(nation) = { Prestige+ on declaration (a decaying modifier on the
+                             Identity+ only while the Nation's cultural need is actually met }
+ non_titular_cost(other_nation) ∝ size × concentration
+ ```
++**Identity bonus in the alpha (proposed 2026-12-12)**: on a titular Nation's cells the Identity/Autonomy shortfall is eased in proportion to the share of that need actually delivered, so a bare declaration eases nothing. Off until the numbers pass.
++
+ No new cost rule: Culture, Teaching and Print output is zero-sum, so funding more languages spreads it thinner, and each remaining non-titular Nation still pays its size × concentration cost. A bare declaration gives Prestige only; the Identity bonus requires delivered cultural output (Economics' non-material consumption channel).
+ 
+ ### Sympathy (computed, not stored)
+@@ -41,6 +43,8 @@ sympathy(nation, country) = base_need_satisfaction(nation, country) + Σ standin
+ ```
+ Independent per (Nation, Country) pair. Internal Politics' per-cell Foreign Standing reads this value as its base; nothing is aggregated back into Sympathy.
+ 
++**Base term in the alpha (proposed 2026-12-12)**: how well the Country serves the Nation's cultural need is the share of the Nation's Identity/Autonomy need that is delivered, weighted by population over its cells in the Country. Half delivered counts as neutral; more raises Sympathy, less lowers it. With no cultural delivery (the channel off) the term is zero.
++
+ ### Reaction Temperament
+ Per-Nation trait: reaction magnitude to treatment — independent of
+ distance-from-core (distance affects distinctiveness, not magnitude).
+@@ -137,12 +141,13 @@ The axis values are the Nation/Country Preference baselines (Internal Politics:
+ - **2026-12-11 — confirmed**: the suppression policy: faster drift, the mandatory Identity/Autonomy cost, a Sympathy event. `fund_culture` and `language_policy` are not built.
+ - **2026-12-11 — built, awaiting OK (proposed)**: the accommodation policy (shape and numbers).
+ - **2026-12-11 — confirmed**: the `fund_culture` policy (shape and numbers); with it Economics' cultural delivery exists in its alpha form.
++- **2026-12-12 — built, awaiting OK (proposed)**: Sympathy's base term (delivered Identity/Autonomy need) and the titular Identity bonus (conditional on that delivery).
+ - **Rev:** (tracked = every `###` under Data Structures; `Rules` as one section while it has no `###`; bootstrap 2026-11-14)
+   - Data Structures > Nation = 1
+   - Data Structures > Population Presence = 1
+   - Data Structures > Core (emergent, computed) = 1
+-  - Data Structures > Titular Nation (set, settled 2026-11-02) = 1
+-  - Data Structures > Sympathy (computed, not stored) = 1
++  - Data Structures > Titular Nation (set, settled 2026-11-02) = 2
++  - Data Structures > Sympathy (computed, not stored) = 2
+   - Data Structures > Reaction Temperament = 3
+   - Data Structures > Nation pool affinity (settled 2026-11-02) = 1
+   - Data Structures > Assimilation Drift = 4
+diff --git a/spec/administration__spec.md b/spec/administration__spec.md
+index b49083a..63e14cd 100644
+--- a/spec/administration__spec.md
++++ b/spec/administration__spec.md
+@@ -175,7 +175,7 @@ Code: Economics (`economics/upkeep.js` `poolUnmetFrom`, `ledgerUpdate` writes `g
+ ```js
+ unmetFraction(pool) = 1 − granted/needed for the upkeep items of that pool, from the spending dial's waterline (resolveAllocation rows; cut order = the dial's priority order)
+ pool.cco *= (1 − unmetFraction(pool))           // applied by economics.ledgerUpdate (step 3); proportional; never spawns Questions
+-leaderlessDefection(pool): if unmetFraction(pool) > T('defect.threshold') → labour returns to ORIGIN cells (dual-claim reverses → production);
++leaderlessDefection(pool): if unmetFraction(pool) > T('defect.threshold') → labour returns to ORIGIN cells (dual-claim reverses → production); in code since 2026-12-12 (`economics/defection.js`, proposed, no test): share = (unmet − threshold) / (1 − threshold), applied to every cell's `labourCommitted[pool]` of the Country at step 3 after `ledgerUpdate`;
+                            optional: cell at the armed rung with the Retinue Right → labour joins the rebels (War resolves)
+ ```
+ - Degraded Control lowers `involuntary_compliance` (it reads the degraded `produceCCO`), and degraded Coordination now also shrinks the slate (step 6 reads `produceCCO`) and the assemblies' caps. Computed in step 3 so polity step 5 reads it the same turn. Curve beyond proportional: numbers pass. `defect.threshold` 0.3 (defection itself: **not in code**).
+@@ -226,7 +226,7 @@ Code: per-rule notes
+ 1. Control Allocation is an `AllocationDial`: per-cell floors by priority, surplus by weight, additive stacking, lowest priority truncated (`resolveAllocation`, tested in `tests/kernel.test.js`).
+ 2. `setControlAllocation` has no costs; only the compliance shift follows.
+ 3. Slate thresholds are fixed per tier (`slate.existential`, `slate.structural`); existential Questions come first and can displace lower ones from `attention`, never from existence (`step6`; routine Questions have no slate threshold).
+-4. Upkeep degradation proportional, cut order from the spending dial (Economics, in code); leaderless defection returns labour to origin cells (target).
++4. Upkeep degradation proportional, cut order from the spending dial (Economics, in code); leaderless defection returns labour to origin cells (in code 2026-12-12, proposed).
+ 5. Questions are polity state, independent of `attention` (step 6 writes only `attention` and `standing`); an addressed Question (debated, or routine in `standing`, or extended) has the rise of its momentum frozen only while it is discussed (`updateMomentum`, `slate.addressedRise`); a Question on the slate that the queue gave no slot waits and rises; the rise resumes when the debate ends while it is still pressing, and an unresolved ending leaves the expiry modifier once on the faction's cells (2026-11-19/22).
+ 6. Requisition scope is enforced through `controlGrant` additively per covered cell (target: `requisitionEnforcementShare`).
+ 7. Government propaganda draws on Coordination (step 6 subtracts the draw of its commitments before the slate).
+@@ -251,7 +251,8 @@ Code: per-rule notes
+ - **Written 2026-11-25, tests written the same day and not yet run** (`tests/decision.test.js`, 8 tests, added to `npm test`): `administration/decision.js` (`decideDebates`, `votersOf`, `entitlementSize`, `rightConcession`, `onAct`), the action `proposeAnswer`, the engine changes (`answers` into the planned orders, the `onAct` hook before `apply`), a decided debate being over in `addressed`/`extendedNow`/the queue/`updateMomentum`, the form `proposeAnswer`, the keys `decision.majority` and `concession.rightK`. **Risks to look at first when the suite is run**: `Veto.administration` and `Petition` as rights in the fixtures' ruleset (the test builds them); any existing test that compares the whole state after a turn (the engine now writes `state.admin.answers = []`); a test that counts the forms (now 32 with the two Emergency Powers forms); the stub act type registered inside `tests/decision.test.js`.
+ - **Written 2026-11-28/29, tests written and not yet run** (`tests/emergency.test.js` 5 tests, `tests/emergency_ui.test.js` 2 tests, both in `npm test`): Emergency Powers (`emergency.js`; supplies in `module.js`; `applyEmergencyCosts` in step 6 before the slate), the forms `declareEmergencyPowers` / `liftEmergencyPowers`, the Apparatus card and the `emergency` field of the `slate` query. **Risks to look at first**: `renew: true` on the commitment (the engine's commitment renewal/lapse path was not re-read: if renewal drops it after one turn, `tests/emergency_ui.test.js` fails on the `active` assertion after `endTurn`); `ctx.derive.polity.crisisSeverity` returning a number (the card prints `—` otherwise).
+ - **Written and green 2026-12-09** (`tests/ai_answer.test.js`, 3 tests; **(spec decision)**, awaiting OK): the slate's consumer 6, `ai/aiAnswer.js` (wired in `ai/index.js`), opt-in by `ruleset.aiPolity.enabled === true`. For each open debate of a non-player Country with no proposal, one ordinary `proposeAnswer` order: for a material need a `setTaxLaw` cutting both current rates by `ai.answer.cut` (0.25), scoped to the cell that raised the Question; other needs, and cases with nothing to cut, get no answer. Vote, gate and adoption are `decision.js`, unchanged.
+-- **Not in code**: standing Persuasion, defection (Economics side unverified), audits, planning posture, border policy, pool split action, stamps, Observation stamp wiring, AI Governments' use of Persuasion, Emergency Powers and `extendDebates`, and AI answers to non-material Questions; the slate card does not show the proposed answer or the vote.
++- **Written 2026-12-12, no test**: leaderless defection of a deeply unmet pool (`economics/defection.js`), proportional above `defect.threshold`; awaiting OK.
++- **Not in code**: standing Persuasion, defection to the rebels, audits, planning posture, border policy, pool split action, stamps, Observation stamp wiring, AI Governments' use of Persuasion, Emergency Powers and `extendDebates`, and AI answers to non-material Questions; the slate card does not show the proposed answer or the vote.
+ - **(code-led)**: `controlSupply` override and martial-law subtraction; `coordinationSupply` override (same role; a Region assembly gets it split by population); Observation default spread by population with `obs.defaultSpread`; `setObservationAllocation` registered as an event; routine Questions have no slate threshold (kb), `slate.routine` unused; the debate lives in `polity.debate` (no stored Question object); **Emergency Powers is a commitment, not a `gov.emergency` field, and goes through the generic `entitlementLoss` and acceptance function (no `acceptanceOfEmergency` export)**.
+ - **(spec decision)**: group targets allocation-local; audit as an `observationCache` refresh; the slate details above (overhead first, then propaganda draw, cut routine by lowest priority, `gov.standing`, `questionPriority` = gap × Weight × Petition multiplier); tuning keys (placeholders; values in `tuning.defaults.json`, the three `emergency.*` keys included since 2026-11-30). **2026-11-19/22**: the status vocabulary of the readout (`slate | standing | debate | waiting | unaddressed`) and the handling vocabulary; the expiry modifier as a Fairness-type modifier; the extension as a share multiplying both supplies rather than a claim; routine Questions not queued and with the Region length; the petition refusal clock, the expiry multiplier, the comparable concession and `persuade` (cost formula, Opinion modifier) — **the Country's assembly and the whole Petition/Persuasion shape were confirmed 2026-11-24; the decision object and the concession shape of a Right were confirmed 2026-11-25**. **2026-11-25, awaiting OK (the kb lists them)**: the check before the queue, the adopted act gated again at execution, a proposal that stays when invalid or gated, routine Questions never voted, the `onAct` hook as the home of the Right-as-concession, `NOT_ANSWERS`. **2026-11-28, awaiting OK**: the Emergency Powers forms listed in that section (relative magnitude, `coordK`, `obsK`, one declaration per Country, cost on every cell, ungated).
+ - **Open (kb)**: existential Questions bypassing the cap; `g(Coordination)` shape; Weight × right-strength split; degradation curve beyond proportional; numbers pass (sizes of `s0`, the expiry modifier, `assembly.k`, the petition, persuasion and concession keys, and the three Emergency Powers keys among them); standing Persuasion.
+diff --git a/spec/countries__spec.md b/spec/countries__spec.md
+index c17bdf3..8f25113 100644
+--- a/spec/countries__spec.md
++++ b/spec/countries__spec.md
+@@ -46,7 +46,7 @@ relationState(a, b) = { opinion: opinion(a, b),
+ Opinion, alpha form (code 2026-11-29; **(spec decision, proposed)**; the keys are numbers-pass placeholders with code defaults):
+ ```js
+ nationShare(n, c)         = Σ presence[p][n] over provinces owned by c  /  Σ presence[p][n] over all provinces       // 0 when the Nation has no presence
+-sympathy(n, c)            = T('standing.titular') × [n ∈ titularNations(c)] + T('standing.kin') × nationShare(n, c) + stack(state.nations.standing[`${n}>${c}`])      // Nations' quantity, hosted here until a Nations module exists; stack = decaying modifiers, nothing writes it yet; baseNeedSatisfaction is open
++sympathy(n, c)            = T('standing.titular') × [n ∈ titularNations(c)] + T('standing.kin') × nationShare(n, c) + stack(state.nations.standing[`${n}>${c}`]) + T('standing.need') × (needSatisfaction(n, c) − 0.5)      // the last term since 2026-12-12 (proposed; 0 when `needSatisfaction` is null); Nations' quantity, hosted here until a Nations module exists; stack = decaying modifiers, nothing writes it yet; baseNeedSatisfaction is open
+ foreignStanding(cell, c)  = sympathy(cell.nation, c) + T('standing.align') × alignment(cell prefs, obs)          // obs[axis] = awareness(cell) × sat(actionRecord(c)[axis]),  sat(x) = x/(1+|x|)
+ governmentStanding(a, b)  = Σ_cells of a  weight × foreignStanding(cell, b) / Σ weight                              // Weight = polity `weight`; 0 for a Country without cells
+ opinion(a, b)             = governmentStanding(a, b) + T('standing.portrait') × alignment(amalgam(a), sat(actionRecord(b))) + stack(state.diplomacy.opinionMods[`${a}>${b}`])      // 0 when a === b; opinionMods is Improve Relations' (target) store, read when present
+diff --git a/spec/economics__spec.md b/spec/economics__spec.md
+index 22cb88b..b40c4ad 100644
+--- a/spec/economics__spec.md
++++ b/spec/economics__spec.md
+@@ -176,7 +176,7 @@ ledgerUpdate: r = resolveAllocation(g.spendingDial ?? {entries: []}, L0[country]
+ poolUnmetFrom(rows): for each pool tagged on mandatory rows:  unmet = clamp01(1 − Σ grant / Σ floor)      // pools whose floors are met, and pools with no tagged row, are absent (read as 0)
+ g.poolUnmet = that object          // replaces last turn's value every turn, never accumulated; upkeepFraction stays as the aggregate readout
+ ```
+-  `produceCCO` reads it next turn (one-turn lag, like taxation landing). Defection of a deeply unmet pool (`administration__kb.md`, leaderless defection) is a target in `administration__spec.md`. A `Government needs` generator that emits the mandatory rows is **(spec decision)**: today a scenario must author rows with `mandatory: true` and a `pool`. **Since 2026-11-21 the same one-turn lag also reaches the assembly caps**: `produceCCOByRegion` reads `poolUnmet`, so a Region assembly's cap falls with unmet upkeep of the pools staffed from its cells.
++  `produceCCO` reads it next turn (one-turn lag, like taxation landing). Defection of a deeply unmet pool (`administration__kb.md`, leaderless defection) is in code since 2026-12-12 (`economics/defection.js`, step 3 after `ledgerUpdate`; proposed, no test; shape in `administration__spec.md`). A `Government needs` generator that emits the mandatory rows is **(spec decision)**: today a scenario must author rows with `mandatory: true` and a `pool`. **Since 2026-11-21 the same one-turn lag also reaches the assembly caps**: `produceCCOByRegion` reads `poolUnmet`, so a Region assembly's cap falls with unmet upkeep of the pools staffed from its cells.
+ - Requisition scope is enforced through Control (`administration__spec.md` `controlGrant`). **Hand-off consumed (2026-11-15)**: polity step 5 reads `polityQueue.requisitionHits` (`readPolityQueue`) and writes the direct Opinion-toward-Government hit (`req.opinionHit × burden`, `internal_politics__spec.md` Requisition Duty). **The structural hit (Extraction↔Investment alignment) is implemented since 2026-11-16 through the Government's action record, not in this module** (`placeRequisition.axisShift`, `internal_politics__spec.md`). Not implemented: essentialness weighting and crisis-acceptance softening of the direct hit.
+ - **(code-led)** the Ledger update only subtracts spending; it does **not** buy goods or labour at zone prices for Government items, nor add State tariffs or enterprises. (`persuade`, 2026-11-22, debits the Ledger from the Administration module's `apply`, not from `ledgerUpdate`; it is paid out of the start-of-turn-or-current balance in step 2 and `ledgerUpdate` then resolves the rest from `L0`: **not verified which balance `L0` reads**, to check when the Persuasion tests are run. Since 2026-11-29 `L0` is read at the start of step 3, so every step-2 change to the Ledger (`persuade`, a sale, a mint) is already in it; `governmentSell` and `mint` credit the Ledger in step 2 on that basis.)
+ - **Government as seller / grantor (code 2026-11-29, written, tests not run)**: `actions.js` — events `governmentSell`, `governmentGrant` (Government actor only, class event, ungated, public, `costs()` `[]`):
+@@ -299,7 +299,7 @@ Code: per-rule notes
+ - **Written 2026-12-07, tests written the same day and not run** (`tests/default_cb.test.js`, 4 tests, added to `npm test`): the cross-Country CB hand-off in `polity/step.js` (`countryOfParty`, the `grantCB` call in `readPolityQueue`) and the tuning keys `cb.mag.default` (new), `neg.peace.relief`, `neg.peace.cede`, `ai.peace.cooldown` (moved from code defaults) in `tuning.defaults.json`. **Risks to look at first**: `ctx.services.diplomacy` must exist and be bound without `ctx` in the real ctx (it is used so in `worldmap/migration.js`: `ctx.services.diplomacy?.grantCB?.(holder, target, tier, reason, mag)`; **`makeCtx` was not re-read**); a Country with several foreign creditors in one turn gets several `grantCB` calls whose magnitudes add on the one CB record (Diplomacy's `grantCB` finds the record by holder, target, tier and reason); the new CB shows up in `activeCBs` for any test that counts CBs after a default.
+ - **Implemented, no direct test**: zone gravity/hubs inside one Country, price pass and capped flows, derived demand and water-filling processing, Land split, debt service with auto-default, Teaching, trade infrastructure decay, Government inventory accumulation.
+ - **Written 2026-12-11, no test, not run**: the Non-Material Consumption Channel's delivery (`economics/nonmaterial.js`), off at `nonmat.target` 0. Confirmed the same day.
+-- **Written 2026-12-12, no test, not run**: the relief credit of Culture workers (`cell.reliefDelivered` = `nonmat.value` × own Culture output × the delivered share of the Country's output; `nonmat.value` 0 code default). Awaiting OK.
++- **Written 2026-12-12, no test, not run**: the relief credit of Culture workers (`cell.reliefDelivered` = `nonmat.value` × own Culture output × the delivered share of the Country's output; `nonmat.value` 0 code default). Confirmed 2026-12-12 (the formula and that the cells producing the output are the ones credited).
+ - **Not in code**: Ritual and Meteomancy contribution, Government buy, Estate-Tariffs and State tariffs (so tariffs do not lower border openness), Warehouse spoilage/theft/construction, planning posture, non-material channel delivery inside Economics, `currentFlow`, cross-zone lending, `setPoolSplit`, inventory consumption by upkeep, the essentialness weighting of the direct Requisition hit (polity), a Government Trade-infrastructure construction Event, the `Minting` Right for non-State issuers, cross-issuer coin valuation by fineness, a UI form for `defaultDebt`. (The structural Requisition hit is **in code since 2026-11-16**, on the polity side; the voluntary Default **since 2026-12-04** and the cross-Country default CB **since 2026-12-07**, neither run.)
+ - **(code-led)**: `poolScarcity` without a mean divisor; smoothed gravity with tie-break; constant flow friction; one-pass demand from cells and military; `cash = salesValue + wealth × cash.wealthFraction`; `cellZone` by Nation presence; `shortfall` as unmet subsistence value; obligations cells-only **(now cells and Governments)**; arrears limit → removal; tuning keys `yield.baseline`, `yield.timberPerForest`, `cash.wealthFraction`, `credit.reservePerCap`, `infra.decay`, `teach.value`.
+ - **Decided and implemented (kb right)**: (1) 2026-11-13, shape confirmed 2026-11-14, aggregate and floor confirmed 2026-11-15: the cross-border pull scaled by border openness (kb rev 4); (2) 2026-11-14: `produceCCO` per committed unit and linear (kb rev 2); (3) 2026-11-13, tag confirmed 2026-11-14: `poolUnmet` written per pool by `ledgerUpdate` from `pool`-tagged mandatory rows (kb rev 2); (4) 2026-11-15: the creditor's Opinion and Fairness hits from a credit default (kb Credit rev 2, polity side); **(5) 2026-12-07 (designer): the voluntary Default has no Veto domain and a foreign creditor's Country gains a Rights-tier Restitution CB (kb Credit rev 3, Rule 25; code written, not run)**.
+diff --git a/spec/nations__spec.md b/spec/nations__spec.md
+index 19b3af0..be11b82 100644
+--- a/spec/nations__spec.md
++++ b/spec/nations__spec.md
+@@ -54,7 +54,8 @@ closeness kin: observer and victim share a titular Nation → T('closeness.kin')
+ secession (internal.js): Free Country gets titularNations = [the bloc's most populous Nation]
+ ```
+ - **In code since 2026-12-09** (`nations/actions.js`, `nations/core.js`, `tests/nations.test.js`; **(spec decision), awaiting OK**): `setTitularNations {nations}` — event, public, gate `Veto.autonomyTitular` (the domain id is `autonomyTitular`), valid when it names known Nations (at least one, no repeat) and changes the set; a newly titular Nation gets a Prestige+ modifier (`titular.prestige`, decay `titular.decay`) on its cells in the Country; its `impact` is a loss of `titular.impact` for a cell of a Nation that stops being titular and a relief of the same size for one that becomes titular (the usual acceptance / Veto path). `nonTitularCost` is derived (`derive.nations.nonTitularCost(cellKey)`, concentration read as Σ_p (presence in p / the Nation's people in the Country)²) and added to the `identity_autonomy` shortfall in `polity/step.js` `updateGrievance`; **`titular.cost` is 0 in `tuning.defaults.json`, so it changes nothing until the numbers pass**.
+-- **Not in code**: the Identity+ bonus (only while the cultural need is delivered via the non-material channel), forced change under dependency only when culture/language is a ceded axis (Countries), a form for `setTitularNations` (UI).
++- **In code since 2026-12-12, no test (proposed)**: the Identity+ bonus (`nations/needs.js` `titularIdentityEase` = `titular.identity` × `identityMet`, subtracted from the Identity/Autonomy shortfall in `updateGrievance`; `titular.identity` 0 code default, so off).
++- **Not in code**: forced change under dependency only when culture/language is a ceded axis (Countries), a form for `setTitularNations` (UI).
+ ```js
+ // in code (`nations/core.js`)
+ nonTitularCost(cell) = !titular(country, cell.nation) ? T('titular.cost') × size(cell.nation, country) × concentration(cell.nation, country) : 0      // size = Nation population share in the Country, concentration = Σ_p presence share²
+@@ -62,10 +63,15 @@ nonTitularCost(cell) = !titular(country, cell.nation) ? T('titular.cost') × siz
+ ```
+ 
+ ### Sympathy (computed, not stored)
+-Code: the value is read through the stand-in `countries/standing.js` `sympathy`; the stored modifier stack is written and decayed by `nations/standing.js` (`pushStanding`, `tickStanding` at step 8), 2026-12-10, not run
++Code: the value is read through `countries/standing.js` `sympathy`, which since 2026-12-12 (proposed) adds the delivered-need term from `nations/needs.js`; the stored modifier stack is written and decayed by `nations/standing.js` (`pushStanding`, `tickStanding` at step 8), 2026-12-10, not run
+ ```js
+ sympathy(n, c) = baseNeedSatisfaction(n, c) + stack(state.nations.standing[`${n}>${c}`])      // stack: kernel/modifiers.js ModifierStack, decaying (Rule 5)
+ ```
++```js
++identityMet(cell) = clamp01(delivered.identity_autonomy / target.identity_autonomy), null without a target      // written by economics/nonmaterial.js
++needSatisfaction(n, c) = Σ population × identityMet / Σ population over n's cells in c that have a target, null when none      // (spec decision, 2026-12-12)
++needTerm(n, c) = T('standing.need') × (needSatisfaction − 0.5), 0 when null      // added to the stand-in sympathy; `standing.need` 1, code default
++```
+ - The value is derived on read; the decaying modifier stack is the only stored piece (**(spec decision)**, same pattern as `diplomacy.leverage`). `baseNeedSatisfaction` (how well Country c serves Nation n's cultural needs: titular status, treatment of its cells there, delivered culture) and its coefficients are open (numbers pass); standing modifiers are pushed by events (treatment, support of a kin Nation).
+ - Per (Nation, Country) pair; nothing aggregates back (Internal Politics' Foreign Standing reads it as base; **not in code**).
+ 
+@@ -158,11 +164,12 @@ Code: per-rule notes
+ - **Written 2026-12-11, no test**: the suppression policy (`nations/policy.js`). Effects and numbers confirmed the same day.
+ - **Written 2026-12-11, no test**: the accommodation policy (`nations/policy.js`, step 6 draw). Awaiting OK.
+ - **Written 2026-12-11, no test**: the `fund_culture` policy (`nations/policy.js`; the share-out is Economics', `economics/nonmaterial.js`). Confirmed the same day.
+-- **Not in code**: the Identity+ bonus of a titular declaration, Sympathy's real base term (the alpha stand-in is `countries/standing.js`), other treatment events, `language_policy`, the autonomy step, migration/settlement presence changes, the five-Country scenario package, default labour profile bias from affinity.
++- **Written 2026-12-12, no test**: Sympathy's delivered-need term and the titular Identity bonus (`nations/needs.js`: `identityMet`, `needSatisfaction`, `titularIdentityEase`). Awaiting OK.
++- **Not in code**: other treatment events, `language_policy`, the autonomy step, migration/settlement presence changes, the five-Country scenario package, default labour profile bias from affinity.
+ - **(code-led)**: presence is a count and its share is derived; name/colour/`prefTraits` stay in the scenario docs; no Nation entity in state.
+ - **(spec decision)**: core and non-titular formulas and their keys, `standing` stack storage, `setTitularNations` and `setAssimilationPolicy` as new event types, `nations` derive service names, the statehood readout's shape.
+ - **Open (kb)**: core-strength and assimilation coefficients; standing-modifier decay rate; Retlaytiland's Nation; Alatyr's terrain; placeholder values.
+-- **Tuning keys** (placeholders): in code and `tuning.defaults.json` `core.shareExp`, `core.lambda`, `titular.cost` (0), `titular.prestige`, `titular.decay`, `titular.impact`; code defaults only `state.conc`, `state.low`; code default only also `assim.k` (0); existing keys used here: `pop.growth`, `cb.nationalism.share`, `closeness.kin`.
++- **Tuning keys** (placeholders): in code and `tuning.defaults.json` `core.shareExp`, `core.lambda`, `titular.cost` (0), `titular.prestige`, `titular.decay`, `titular.impact`; code defaults only `state.conc`, `state.low`; code default only also `assim.k` (0), `titular.identity` (0), `standing.need` (1); existing keys used here: `pop.growth`, `cb.nationalism.share`, `closeness.kin`.
+ - **Sync:** (`<section> = <kb rev> / <code rev>`; `-` = no or insufficient code+tests; `1` = code and a test file present, names not re-verified)
+   - Data Structures > Nation = 1 / 1
+   - Data Structures > Population Presence = 1 / 1
+diff --git a/src/modules/countries/standing.js b/src/modules/countries/standing.js
+index 858e445..45d66a2 100644
+--- a/src/modules/countries/standing.js
++++ b/src/modules/countries/standing.js
+@@ -5,7 +5,7 @@
+ import { parseCellKey } from '../../kernel/ids.js'
+ import { value as stackValue } from '../../kernel/modifiers.js'
+ import { amalgam as polityAmalgam } from '../polity/propaganda.js'
+-export const COUNTRIES_DEFAULTS = { 'standing.titular': 1, 'standing.kin': 0.5, 'standing.align': 0.5, 'standing.portrait': 0.5 }
++export const COUNTRIES_DEFAULTS = { 'standing.titular': 1, 'standing.kin': 0.5, 'standing.align': 0.5, 'standing.portrait': 0.5, 'standing.need': 1 }
+ const TK = (ctx, k) => ctx.ruleset?.tuning?.[k]?.value ?? COUNTRIES_DEFAULTS[k]
+ const clamp = (x, lo, hi) => Math.min(hi, Math.max(lo, x))
+ const sat = x => x / (1 + Math.abs(x))                       // as polity/portrait.js: one fresh act's worth of record = half saturation
+@@ -27,9 +27,11 @@ export function nationShare(ctx, nation, country) {
+   let inside = 0, total = 0
+   for (const [p, byNation] of Object.entries(ctx.state.nations?.presence ?? {})) { const n = byNation?.[nation] ?? 0; if (!n) continue; total += n; if (ctx.state.world.provinces[p]?.owner === country) inside += n }
+   return total > 0 ? inside / total : 0 }
++/** The delivered-culture term of Sympathy (nations/needs.js): `standing.need` × (the share of the Nation's Identity/Autonomy need that is delivered − 0.5); 0 when there is no target (the channel is off). */
++const needTerm = (ctx, nation, country) => { const m = ctx.derive.nations?.needSatisfaction?.(nation, country); return m == null ? 0 : TK(ctx, 'standing.need') * (m - 0.5) }
+ /** Sympathy(nation, country), alpha stand-in: titular there + the share of the Nation's people living there + the decaying standing modifiers (`state.nations.standing['n>c']`, read when present). */
+ export const sympathy = (ctx, nation, country) =>
+-  TK(ctx, 'standing.titular') * ((ctx.state.countries?.[country]?.titularNations ?? []).includes(nation) ? 1 : 0) + TK(ctx, 'standing.kin') * nationShare(ctx, nation, country) + stackOf(ctx.state.nations?.standing?.[`${nation}>${country}`])
++  TK(ctx, 'standing.titular') * ((ctx.state.countries?.[country]?.titularNations ?? []).includes(nation) ? 1 : 0) + TK(ctx, 'standing.kin') * nationShare(ctx, nation, country) + stackOf(ctx.state.nations?.standing?.[`${nation}>${country}`]) + needTerm(ctx, nation, country)
+ /** Foreign Standing of one cell toward a Country: its Nation's Sympathy + the alignment of the cell's preferences with the Country's public record as THIS cell sees it (scaled by the cell's awareness). */
+ export function foreignStanding(ctx, key, country) {
+   const c = ctx.state.polity.cells[key]; if (!c) return 0
+diff --git a/src/modules/economics/defection.js b/src/modules/economics/defection.js
+new file mode 100644
+index 0000000..e31db90
+--- /dev/null
++++ b/src/modules/economics/defection.js
+@@ -0,0 +1,16 @@
++// economics/defection.js — leaderless defection of a deeply unmet Government pool (kb administration__kb.md, Government upkeep; spec economics__spec.md). (spec decision), proposed 2026-12-12.
++// A pool whose upkeep is unmet beyond `defect.threshold` hands its labour back to the cells it came from: the Government's claim on it (`labourCommitted`) is released and that labour is free for ordinary production again.
++// Characters-driven coups and joining the rebels are not here. Reads `gov.poolUnmet` (written by `ledgerUpdate`, same turn); the release is proportional, so a pool at the threshold loses nothing.
++export const DEFECT_DEFAULTS = { 'defect.threshold': 0.3 }                                 // the spec's placeholder
++const TK = (ctx, k) => ctx.ruleset?.tuning?.[k]?.value ?? DEFECT_DEFAULTS[k]
++
++/** Share of a pool's committed labour that returns this turn: (unmet − threshold) / (1 − threshold), 0 at or below the threshold. */
++export const defectionShare = (ctx, unmet) => { const th = TK(ctx, 'defect.threshold'); return unmet > th && th < 1 ? Math.min(1, (unmet - th) / (1 - th)) : 0 }
++
++export function stepDefection(ctx) {
++  const cells = ctx.state.polity.cells
++  for (const [country, g] of Object.entries(ctx.state.admin.governments)) for (const [pool, unmet] of Object.entries(g.poolUnmet ?? {})) {
++    const share = defectionShare(ctx, unmet); if (!(share > 0)) continue
++    for (const k of Object.keys(cells).sort()) { const c = cells[k], have = c.labourCommitted?.[pool] ?? 0
++      if (!(have > 0) || ctx.derive.worldmap.regionOwner(c.region) !== country) continue
++      c.labourCommitted[pool] = have * (1 - share) } } }
+diff --git a/src/modules/economics/step.js b/src/modules/economics/step.js
+index e991ca3..5e9c7fd 100644
+--- a/src/modules/economics/step.js
++++ b/src/modules/economics/step.js
+@@ -206,10 +206,11 @@ function ledgerUpdate(ctx, L0) {
+ 
+ import { stepTeaching } from './teaching.js'
+ import { stepNonMaterial } from './nonmaterial.js'
++import { stepDefection } from './defection.js'
+ export function step3(ctx) {
+   ctx.scratch = {}; ctx._grav = null
+   const L0 = Object.fromEntries(Object.entries(ctx.state.admin.governments).map(([c, g]) => [c, g.ledger]))
+-  production(ctx); landSplit(ctx); requisition(ctx); pricePass(ctx); cascade(ctx); taxation(ctx); debtService(ctx); creditClearing(ctx); stepTeaching(ctx); stepNonMaterial(ctx); ledgerUpdate(ctx, L0)
++  production(ctx); landSplit(ctx); requisition(ctx); pricePass(ctx); cascade(ctx); taxation(ctx); debtService(ctx); creditClearing(ctx); stepTeaching(ctx); stepNonMaterial(ctx); ledgerUpdate(ctx, L0); stepDefection(ctx)
+   ctx.state.economy.lastOutput = ctx.scratch.lastOutput; ctx._grav = null
+   for (const p of Object.keys(ctx.state.economy.tradeInfra)) ctx.state.economy.tradeInfra[p] = Math.max(0, ctx.state.economy.tradeInfra[p] - ctx.T('infra.decay'))   // trade infrastructure decays without upkeep
+   ctx.state.economy.coinage.lastVolume = Math.max(1e-9, sum(Object.values(cells(ctx)).map(c => c.salesValueBase ?? 0)))
+diff --git a/src/modules/nations/module.js b/src/modules/nations/module.js
+index 14f6140..6d792b4 100644
+--- a/src/modules/nations/module.js
++++ b/src/modules/nations/module.js
+@@ -3,5 +3,6 @@ import { nationIds, share, coreStrength, influence, cores, titularOf, isTitular,
+ import { statehood } from './statehood.js'
+ import { temperament, tickStanding } from './standing.js'
+ import { dominantNation, assimilationDrift, stepAssimilation } from './assimilation.js'
++import { identityMet, needSatisfaction, titularIdentityEase } from './needs.js'
+ import { policyOf, suppressionCost, accommodationEase, accommodationDraw, fundWeight } from './policy.js'
+-export const nationsModule = { id: 'nations', steps: { 8: ctx => { tickStanding(ctx); stepAssimilation(ctx) } }, derive: { nationIds, share, coreStrength, influence, cores, titularOf, isTitular, sizeAndConcentration, nonTitularCost, statehood, temperament, dominantNation, assimilationDrift, policyOf, suppressionCost, accommodationEase, accommodationDraw, fundWeight } }
++export const nationsModule = { id: 'nations', steps: { 8: ctx => { tickStanding(ctx); stepAssimilation(ctx) } }, derive: { nationIds, share, coreStrength, influence, cores, titularOf, isTitular, sizeAndConcentration, nonTitularCost, statehood, temperament, dominantNation, assimilationDrift, policyOf, suppressionCost, accommodationEase, accommodationDraw, fundWeight, identityMet, needSatisfaction, titularIdentityEase } }
+diff --git a/src/modules/nations/needs.js b/src/modules/nations/needs.js
+new file mode 100644
+index 0000000..c12b2e0
+--- /dev/null
++++ b/src/modules/nations/needs.js
+@@ -0,0 +1,27 @@
++// nations/needs.js — Nations' read of the delivered cultural need (kb nations__kb.md: Sympathy's base term and the titular Identity bonus; spec nations__spec.md). (spec decision), proposed 2026-12-12.
++// Both read `cell.target` / `cell.delivered` for Identity/Autonomy, written by Economics' non-material channel (economics/nonmaterial.js). With the channel off (`nonmat.target` 0) there is no target and both are 0.
++import { titularOf } from './core.js'
++export const NEEDS_DEFAULTS = { 'titular.identity': 0 }                                   // placeholder (numbers pass); 0 = no bonus
++const TK = (ctx, k) => ctx.ruleset?.tuning?.[k]?.value ?? NEEDS_DEFAULTS[k]
++const clamp01 = x => Math.min(1, Math.max(0, x))
++
++/** Share of a cell's Identity/Autonomy need that was delivered this turn (0..1); null when the cell has no such target. */
++export function identityMet(ctx, key) {
++  const c = ctx.state.polity.cells[key], t = c?.target?.identity_autonomy ?? 0
++  return t > ctx.T('eps.need') ? clamp01((c.delivered?.identity_autonomy ?? 0) / t) : null }
++
++/** Population-weighted mean of identityMet over the Nation's cells in the Country; null when none of them has a target. This is how well the Country serves the Nation's cultural need. */
++export function needSatisfaction(ctx, nation, country) {
++  let w = 0, s = 0
++  for (const [k, c] of Object.entries(ctx.state.polity.cells)) {
++    if (c.nation !== nation || ctx.derive.worldmap.regionOwner(c.region) !== country) continue
++    const m = identityMet(ctx, k); if (m === null) continue
++    w += c.population; s += c.population * m }
++  return w > 0 ? s / w : null }
++
++/** Identity+ of a titular declaration (kb: only while the cultural need is actually met): taken off the Identity/Autonomy shortfall of a titular Nation's cell, `titular.identity` × the share delivered. */
++export function titularIdentityEase(ctx, key) {
++  const k = TK(ctx, 'titular.identity'); if (!k) return 0
++  const c = ctx.state.polity.cells[key], country = c && ctx.derive.worldmap.regionOwner(c.region)
++  if (!country || !titularOf(ctx, country).includes(c.nation)) return 0
++  return k * (identityMet(ctx, key) ?? 0) }
+diff --git a/src/modules/polity/step.js b/src/modules/polity/step.js
+index a67f77e..9a32e57 100644
+--- a/src/modules/polity/step.js
++++ b/src/modules/polity/step.js
+@@ -16,6 +16,7 @@ export function updateGrievance(ctx, key) {
+     else { const target = c.target?.[id] ?? 0; shortfall = target > ctx.T('eps.need') ? 1 - (c.delivered?.[id] ?? 0) / target : 0 }
+     if (id === 'identity_autonomy') shortfall += ctx.derive.nations?.nonTitularCost?.(key) ?? 0          // a non-titular Nation's cost (Nations: size x concentration x titular.cost; 0 while the key is 0)
+     if (id === 'identity_autonomy') shortfall += ctx.derive.nations?.suppressionCost?.(key) ?? 0        // the mandatory cost of suppressing the cell's Nation (nations/policy.js)
++    if (id === 'identity_autonomy') shortfall -= ctx.derive.nations?.titularIdentityEase?.(key) ?? 0      // Identity+ of a titular Nation, only while its cultural need is delivered (nations/needs.js; 0 while titular.identity is 0)
+     if (id === 'identity_autonomy') shortfall -= ctx.derive.nations?.accommodationEase?.(key) ?? 0      // accommodation eases it (clamped at 0 below)
+     if (id === 'security') shortfall += clamp01(c.warHarm ?? 0) + (ctx.derive.war?.occupiedShare?.(key) ?? 0)          // war-attributable grievance (also read back as the Exhaustion readout)
+     c.grievance[id] = clamp01((c.grievance[id] ?? 0) * (1 - n.decay) + n.accum * clamp01(shortfall))      // leaky accumulator
