@@ -1,91 +1,99 @@
-diff --git a/.outline/war__kb.md.json b/.outline/war__kb.md.json
-index 37bd163..41a5142 100644
---- a/.outline/war__kb.md.json
-+++ b/.outline/war__kb.md.json
-@@ -1,5 +1,5 @@
- {"file":"kb/war__kb.md","headings":[
--  {"l":1,"t":"War — Knowledge Base","s":1,"e":629},
-+  {"l":1,"t":"War — Knowledge Base","s":1,"e":630},
-   {"l":2,"t":"Data Structures","s":55,"e":517},
-   {"l":3,"t":"Technology Tier","s":57,"e":65},
-   {"l":3,"t":"Army Roster","s":66,"e":71},
-@@ -36,5 +36,5 @@
-   {"l":3,"t":"Peace Conference (capability assessment, not War Score arithmetic)","s":485,"e":517},
-   {"l":2,"t":"Rules","s":518,"e":565},
-   {"l":2,"t":"Cross-references","s":566,"e":577},
--  {"l":2,"t":"Status","s":578,"e":629}
-+  {"l":2,"t":"Status","s":578,"e":630}
- ]}
 diff --git a/changelog/2026-12-10.md b/changelog/2026-12-10.md
-index bce0fae..477f290 100644
+index 477f290..60071e6 100644
 --- a/changelog/2026-12-10.md
 +++ b/changelog/2026-12-10.md
-@@ -45,3 +45,8 @@
- - tests: `tests/nations_needs.test.js` (identityMet, needSatisfaction, titularIdentityEase, Sympathy's need term, defectionShare, `stepDefection` on a fake ctx and through a real turn, the non-material channel: caps, loss, fundWeight, reliefDelivered) and `tests/nations_standing.test.js` (temperament, pushStanding/tickStanding, the Statehood readout, dominantNation, assimilationDrift). Both registered in `package.json`; 16 tests, run in the sandbox: all pass. No code change was needed.
- - spec: Sync of Titular Nation, Sympathy (nations) and Non-Material Consumption Channel (economics) set to the kb revs (text already reflected them).
- - Note: a pool unmet exactly at `defect.threshold` can release ~1e-14 through float noise; harmless.
+@@ -50,3 +50,12 @@
+ - war: Show of Force (`war/showOfForce.js`): a decaying Military Leverage modifier per (Country, target), fed at the end of step 4 by armies standing in a border Region next to the target while no war is on; `derive.war.showOfForce`; Diplomacy's `leverage().military` adds it. Off at `war.show.k` 0; keys added to `tuning.defaults.json` (**run `npm run build:data`**). Spec decisions awaiting OK: efficiency = troop-weighted supply; stationed = no path left; a bloc sums its members. Tests: `tests/war_showofforce.test.js` (6, pass in the sandbox).
+ - war: `derive.war.controlState` and `derive.war.siegeReadout` (`war/readouts.js`); `siegeStrength` and `fortressCount` extracted from `step.js` (no behaviour change; `tests/war.test.js`, `tests/internal_conflict.test.js`, diplomacy/espionage suites pass). `occupationReadout` not built: occupation garrison and martial-law cost are not in code. Tests: `tests/war_readouts.test.js` (3).
+ - kb: Status line only (no rev change); spec: Show of Force Sync 1 / 1, readouts section text.
 +
-+## 2026-12-12 (War)
-+- war: Show of Force (`war/showOfForce.js`): a decaying Military Leverage modifier per (Country, target), fed at the end of step 4 by armies standing in a border Region next to the target while no war is on; `derive.war.showOfForce`; Diplomacy's `leverage().military` adds it. Off at `war.show.k` 0; keys added to `tuning.defaults.json` (**run `npm run build:data`**). Spec decisions awaiting OK: efficiency = troop-weighted supply; stationed = no path left; a bloc sums its members. Tests: `tests/war_showofforce.test.js` (6, pass in the sandbox).
-+- war: `derive.war.controlState` and `derive.war.siegeReadout` (`war/readouts.js`); `siegeStrength` and `fortressCount` extracted from `step.js` (no behaviour change; `tests/war.test.js`, `tests/internal_conflict.test.js`, diplomacy/espionage suites pass). `occupationReadout` not built: occupation garrison and martial-law cost are not in code. Tests: `tests/war_readouts.test.js` (3).
-+- kb: Status line only (no rev change); spec: Show of Force Sync 1 / 1, readouts section text.
++## 2026-12-12 (War, slices 2-4: garrison, mobilization, reinforcement)
++- designer: Show of Force efficiency confirmed; asked for the Occupation garrison, Mobilize/Demobilize with `standing_share` and Reinforcement, in that order.
++- war: Occupation garrison + `derive.war.occupationReadout` (`war/readouts.js`): demand per province, troops present, unmet share paid in Control via `war.occ.control` (0 = off; `martialCost` adds it for the occupier), per-cell uprising threshold and liberator sympathy. Tests in `tests/war_readouts.test.js` (+3).
++- war: `standing_share` dial, `mobilize`, `demobilize` (`war/mobilization.js`), `kinds.js` (levy/standing, `war.standing.upkeepMult` in `upkeepBySource` and `supply()`). Silent Levy Duty = no obligation (`war.levy.default` 0). Tests: `tests/war_mobilize.test.js` (6, on the demo).
++- war: Reinforcement (`war/reinforce.js`), `army.pathSevered` set by `supply()`, `mustered` recorded on units; off at `war.reinforce.rate` 0. Tests: `tests/war_reinforce.test.js` (4).
++- tuning (**run `npm run build:data`**): `war.occ.control`, `war.standing.upkeepMult`, `war.levy.default`, `war.reinforce.rate`, `war.reinforce.goods`.
++- Run in the sandbox: all 52 registered test files + the new ones pass (about 380 tests).
++- Spec decisions awaiting OK are listed in each spec section; not built: cell-paid standing upkeep and subsidy (needs Economics `payer`), cell-petition route, templates.
 diff --git a/kb/war__kb.md b/kb/war__kb.md
-index f05ed4b..9623f49 100644
+index 9623f49..b532271 100644
 --- a/kb/war__kb.md
 +++ b/kb/war__kb.md
-@@ -591,6 +591,7 @@ Stack(side) = list of Proposals defined by that side; no size limit
+@@ -591,7 +591,7 @@ Stack(side) = list of Proposals defined by that side; no size limit
  - **2026-12-01 — Peace Conference on the Negotiation Session, alpha shape written down (Peace Conference rev 2, Rule 46)**: one conference per active war between two Countries; terms Cede and treaty terms (no Sanction or Merger), each obligatory (default) or optional; satisfaction = `peace_evaluation` of the obligatory terms on the table (both stacks); optional terms accepted one by one by their recipient (an AI by its evaluation with that term added, a player by naming them when signing off); conclusion installs the accepted terms, removes Occupation and ends the war; internal conflicts keep the one-shot path; the one-shot Propose Peace remains.
  - **2026-12-03 — Peace Conference alpha shape, designer-confirmed with changes (Peace Conference rev 3, Rule 46)**: **confirmed as proposed**: peace terms, satisfaction on obligatory terms, optional terms accepted one by one, the one-shot path, the forms and the Negotiations card, the docs and tests. **Changed by the designer**: the `war` Veto gates **signing off** the peace deal, not opening a conference (editing is not gated and no longer signs the editor off); a **White Peace** is displayed in the UI as "White Peace" with an explanation, never as a lack of terms. **Answered**: the peace terms are a different mechanic from negotiation during peace (same session engine; Peace Conference Data Structures above and `diplomacy__kb.md`). **Built on the designer's order, to be confirmed**: a re-check at conclusion that a ceded province still belongs to the ceding side (a Cede that fails is struck, the rest installed). **Open**: concessions in the Rights/Duties vocabulary on the session; a Merger or Sanction as a peace term; bloc-pair scoping; AI Countries in a **treaty** session (a Peace Conference's AI side is `ai_war__kb.md`); the exact Veto impact weights for a cession (placeholders: relief 0.2 for ending the war, cost 0.3 × the ceded share of the Region's provinces).
  - **2026-12-04 — proposed (Peace Conference rev 4, Rule 46)**: the cession re-check also guards the one-shot Propose Peace (a cession is carried out only if the province still belongs to the ceding side, on either path; struck cessions are reported, the rest goes through); the AI opens and fills a Peace Conference with the player's own acts (the designer's instruction of 2026-12-04; the rules are in `ai_war__kb.md`, proposed).
-+- **2026-12-12 — built, awaiting OK (proposed; no rule change)**: Show of Force as written above (efficiency = troop-weighted supply, off at `war.show.k` 0) and the control and siege readouts; `occupationReadout` waits for the occupation garrison claim.
+-- **2026-12-12 — built, awaiting OK (proposed; no rule change)**: Show of Force as written above (efficiency = troop-weighted supply, off at `war.show.k` 0) and the control and siege readouts; `occupationReadout` waits for the occupation garrison claim.
++- **2026-12-12 — Show of Force confirmed by the designer** (efficiency = troop-weighted supply; off at `war.show.k` 0). **Built, awaiting OK (proposed; no kb rule change)**: the control and siege readouts; the Occupation garrison and `occupationReadout` (per province, Control paid through `war.occ.control`, off at 0); `standing_share`, Mobilize and Demobilize without the cell-paid upkeep, subsidy, petition route and templates; Reinforcement (off at `war.reinforce.rate` 0). Alpha forms are in `spec/war__spec.md`.
  - **Rev:** (tracked = every `###` under Data Structures; `Rules` as one section while it has no `###`; bootstrap 2026-11-12)
    - Data Structures > Technology Tier = 1
    - Data Structures > Army Roster = 1
 diff --git a/package.json b/package.json
-index 64da9af..4c9f798 100644
+index 4c9f798..9cbfcf9 100644
 --- a/package.json
 +++ b/package.json
 @@ -3,7 +3,7 @@
    "private": true,
    "type": "module",
    "scripts": {
--    "test": "node --test tests/kernel.test.js tests/worldmap.test.js tests/engine.test.js tests/econ_polity.test.js tests/client.test.js tests/behaviour.test.js tests/war.test.js tests/editor.test.js tests/politics_remaining.test.js tests/internal_conflict.test.js tests/diplomacy.test.js tests/population.test.js tests/ui.test.js tests/espionage.test.js tests/ai_diplomacy.test.js tests/economics_upkeep.test.js tests/economics_zones.test.js tests/polity_queue.test.js tests/portrait.test.js tests/administration.test.js tests/worldmap_reorg.test.js tests/worldmap_migration.test.js tests/slate_colonize.test.js tests/debate.test.js tests/queue.test.js tests/handling.test.js tests/decision.test.js tests/worldgen_terrain.test.js tests/worldmap_sea.test.js tests/alpha_world.test.js tests/alpha_estates.test.js tests/emergency.test.js tests/countries.test.js tests/emergency_ui.test.js tests/merger.test.js tests/economics_gov.test.js tests/merger_debts.test.js tests/forms_gov.test.js tests/negotiation.test.js tests/negotiation_ui.test.js tests/peace_conference.test.js tests/ai_peace.test.js tests/enact_peace.test.js tests/default_debt.test.js tests/default_cb.test.js tests/govcard_debts.test.js tests/nations.test.js tests/nations_needs.test.js tests/nations_standing.test.js tests/ai_answer.test.js",
-+    "test": "node --test tests/kernel.test.js tests/worldmap.test.js tests/engine.test.js tests/econ_polity.test.js tests/client.test.js tests/behaviour.test.js tests/war.test.js tests/editor.test.js tests/politics_remaining.test.js tests/internal_conflict.test.js tests/diplomacy.test.js tests/population.test.js tests/ui.test.js tests/espionage.test.js tests/ai_diplomacy.test.js tests/economics_upkeep.test.js tests/economics_zones.test.js tests/polity_queue.test.js tests/portrait.test.js tests/administration.test.js tests/worldmap_reorg.test.js tests/worldmap_migration.test.js tests/slate_colonize.test.js tests/debate.test.js tests/queue.test.js tests/handling.test.js tests/decision.test.js tests/worldgen_terrain.test.js tests/worldmap_sea.test.js tests/alpha_world.test.js tests/alpha_estates.test.js tests/emergency.test.js tests/countries.test.js tests/emergency_ui.test.js tests/merger.test.js tests/economics_gov.test.js tests/merger_debts.test.js tests/forms_gov.test.js tests/negotiation.test.js tests/negotiation_ui.test.js tests/peace_conference.test.js tests/ai_peace.test.js tests/enact_peace.test.js tests/default_debt.test.js tests/default_cb.test.js tests/govcard_debts.test.js tests/nations.test.js tests/nations_needs.test.js tests/nations_standing.test.js tests/war_showofforce.test.js tests/war_readouts.test.js tests/ai_answer.test.js",
+-    "test": "node --test tests/kernel.test.js tests/worldmap.test.js tests/engine.test.js tests/econ_polity.test.js tests/client.test.js tests/behaviour.test.js tests/war.test.js tests/editor.test.js tests/politics_remaining.test.js tests/internal_conflict.test.js tests/diplomacy.test.js tests/population.test.js tests/ui.test.js tests/espionage.test.js tests/ai_diplomacy.test.js tests/economics_upkeep.test.js tests/economics_zones.test.js tests/polity_queue.test.js tests/portrait.test.js tests/administration.test.js tests/worldmap_reorg.test.js tests/worldmap_migration.test.js tests/slate_colonize.test.js tests/debate.test.js tests/queue.test.js tests/handling.test.js tests/decision.test.js tests/worldgen_terrain.test.js tests/worldmap_sea.test.js tests/alpha_world.test.js tests/alpha_estates.test.js tests/emergency.test.js tests/countries.test.js tests/emergency_ui.test.js tests/merger.test.js tests/economics_gov.test.js tests/merger_debts.test.js tests/forms_gov.test.js tests/negotiation.test.js tests/negotiation_ui.test.js tests/peace_conference.test.js tests/ai_peace.test.js tests/enact_peace.test.js tests/default_debt.test.js tests/default_cb.test.js tests/govcard_debts.test.js tests/nations.test.js tests/nations_needs.test.js tests/nations_standing.test.js tests/war_showofforce.test.js tests/war_readouts.test.js tests/ai_answer.test.js",
++    "test": "node --test tests/kernel.test.js tests/worldmap.test.js tests/engine.test.js tests/econ_polity.test.js tests/client.test.js tests/behaviour.test.js tests/war.test.js tests/editor.test.js tests/politics_remaining.test.js tests/internal_conflict.test.js tests/diplomacy.test.js tests/population.test.js tests/ui.test.js tests/espionage.test.js tests/ai_diplomacy.test.js tests/economics_upkeep.test.js tests/economics_zones.test.js tests/polity_queue.test.js tests/portrait.test.js tests/administration.test.js tests/worldmap_reorg.test.js tests/worldmap_migration.test.js tests/slate_colonize.test.js tests/debate.test.js tests/queue.test.js tests/handling.test.js tests/decision.test.js tests/worldgen_terrain.test.js tests/worldmap_sea.test.js tests/alpha_world.test.js tests/alpha_estates.test.js tests/emergency.test.js tests/countries.test.js tests/emergency_ui.test.js tests/merger.test.js tests/economics_gov.test.js tests/merger_debts.test.js tests/forms_gov.test.js tests/negotiation.test.js tests/negotiation_ui.test.js tests/peace_conference.test.js tests/ai_peace.test.js tests/enact_peace.test.js tests/default_debt.test.js tests/default_cb.test.js tests/govcard_debts.test.js tests/nations.test.js tests/nations_needs.test.js tests/nations_standing.test.js tests/war_showofforce.test.js tests/war_readouts.test.js tests/ai_answer.test.js tests/war_mobilize.test.js tests/war_reinforce.test.js",
      "serve": "python3 serve.py",
      "headless": "node tools/headless.mjs demo 20",
      "build:data": "node tools/buildRuleset.mjs && node tools/makeDemo.mjs && node tools/makeAlpha.mjs",
 diff --git a/scenarios/alpha/tuning.defaults.json b/scenarios/alpha/tuning.defaults.json
-index 330e600..bd2fbba 100644
+index bd2fbba..adbf0c1 100644
 --- a/scenarios/alpha/tuning.defaults.json
 +++ b/scenarios/alpha/tuning.defaults.json
-@@ -274,5 +274,7 @@
-  "titular.prestige": {"value": 0.3, "status": "placeholder"},
-  "titular.decay": {"value": 0.1, "status": "placeholder"},
+@@ -276,5 +276,10 @@
   "titular.impact": {"value": 0.2, "status": "placeholder"},
-- "ai.answer.cut": {"value": 0.25, "status": "placeholder"}
-+ "ai.answer.cut": {"value": 0.25, "status": "placeholder"},
-+ "war.show.k": {"value": 0, "status": "placeholder"},
-+ "war.show.decay": {"value": 0.2, "status": "placeholder"}
+  "ai.answer.cut": {"value": 0.25, "status": "placeholder"},
+  "war.show.k": {"value": 0, "status": "placeholder"},
+- "war.show.decay": {"value": 0.2, "status": "placeholder"}
++ "war.show.decay": {"value": 0.2, "status": "placeholder"},
++ "war.occ.control": {"value": 0, "status": "placeholder"},
++ "war.standing.upkeepMult": {"value": 2, "status": "placeholder"},
++ "war.levy.default": {"value": 0, "status": "placeholder"},
++ "war.reinforce.rate": {"value": 0, "status": "placeholder"},
++ "war.reinforce.goods": {"value": 0, "status": "placeholder"}
  }
 diff --git a/spec/war__spec.md b/spec/war__spec.md
-index 363836d..fbf08c7 100644
+index fbf08c7..a35be1c 100644
 --- a/spec/war__spec.md
 +++ b/spec/war__spec.md
-@@ -243,7 +243,7 @@ Code: `internal.js`, `armedRevolt` cell action, `tests/internal_conflict.test.js
- - `armedRevolt` (cell action; class commitment, `cellAvailability: 'permitted'` with a Retinue check in `propose`; public): utility `civil.revolt × grievance × (1 − involuntary) − defy.risk × involuntary`; needs rung ≥ 4 and `men ≥ civil.minMen`. **(code-led, confirmed)** `armedRevolt` is the registered name of the kb's armed rung.
+@@ -41,7 +41,7 @@ Army(target) = { …, entrySide, routeSide, depths: {vanguard, center, rearguard
+ - `fieldUnits` stays as the single-cell, explicit-composition building block (AI — War uses it); `mobilize` (below) applies the kb's total-obligation and 10% rules.
  
- ### Show of Force (formerly Troop Training — 2026-11-10)
--Code: none (target); old `troopTrainingTick` is retired
-+Code: `src/modules/war/showOfForce.js` (`stepShowOfForce` at the end of step 4, `showOfForce`, `efficiency`, `inBorderRegionAdjacent`; written 2026-12-12, tested in `tests/war_showofforce.test.js`; **(spec decisions), awaiting OK**: efficiency = the troop-weighted mean unit supply; "stationed" = the army has no path left; one stack per (Country, target Country), a bloc target sums its members' stacks in `derive.war.showOfForce(a, bOrBloc)`; Diplomacy's `leverage(...).military` adds it; off while `war.show.k` is 0, keys `war.show.k` and `war.show.decay` are in `tuning.defaults.json`); old `troopTrainingTick` is retired
+ ### Levy, Standing Army and Mobilization (2026-11-10)
+-Code: none (target)
++Code: `src/modules/war/mobilization.js` (`standingShare`, `levyOwed`, `mobilizationPlan`; actions `setStandingShare`, `mobilize`, `demobilize`) and `kinds.js` (`unitKind`, `upkeepMult`); written 2026-12-12, tested in `tests/war_mobilize.test.js`. **Alpha shape, (spec decisions) awaiting OK**: `standing_share` is a dial per Country (`state.war.standing[country]`, entries resolved with `resolveState`, silent = 0, gate `retinue`); Mobilize takes floor(free Army-pool labour × Levy Duty × involuntary compliance) per cell and pool (a silent Levy Duty = `war.levy.default`, 0 = no obligation), limited by Cold Weapons in the Region (`war.field.goodsPerMan`); one army per Region at the muster point (`at`, else the province with most people of the first covered cell's Nation); per cell and pool a `standing` Contingent (share = standing_share) and a `levy` Contingent (the rest); Demobilize sends the covered levy units home at once (wounded included), standing units stay committed in peace. `war.standing.upkeepMult` (2) multiplies a standing unit's upkeep goods in `upkeepBySource` and `supply()`. **Not built**: the upkeep paid by the origin cell and the Government's subsidy (`standingBurden`, needs the `payer` hook in Economics), the cell-petition route, `templateId`.
  ```js
- state.war.showOfForce[`${country}|${target}`] : ModifierStack          // target = Country or Bloc
- feed (step 4, after movement):  for each army of `country` stationed in a border Region adjacent to `target` and no active war between them:
+ // standing_share: dial entries, resolved per cell (most specific scope wins, kernel resolveState)
+ standingShare(ctx, key) = resolveState(state.war.standing, key, ctx) ?? 0
+@@ -101,7 +101,7 @@ sort(army, t):
+ - **Consequence to confirm (kb)**: a Contingent larger than a detachment's remaining capacity falls down whole, so Vanguard or Rearguard can end up empty.
+ 
+ ### Reinforcement (proposed — 2026-11-11)
+-Code: none (target); runs in `step4` after `recover()`
++Code: `src/modules/war/reinforce.js` (`reinforceGain`, `stepReinforcement`, run in `step4` after `recover()`; written 2026-12-12, tested in `tests/war_reinforce.test.js`); `supply()` now sets `army.pathSevered`; `mustered` is recorded by `fieldUnits`, `mobilize` and the rebel muster (units without it are not reinforced). Off while `war.reinforce.rate` is 0; the goods cost per head (`war.reinforce.goods`, Cold Weapons of the cell's Region) applies when above 0. Units are refilled in id order, so two Contingents of one cell share its pool deterministically
+ ```js
+ for u of units where army.pathSevered === false:        // `supply()` sets army.pathSevered = (src distance ≥ 99); today it only sets supply 0
+   deficit = u.mustered − u.n − Σ u.wounded.n
+@@ -260,7 +260,7 @@ Code: `step.js` (`sieges`, `W.occupations`), `module.js` (`occupiedShare`, `enac
+ - Vanguard local requisition: a requisition (two Opinion hits toward the occupier) on top of the Occupation Grievance; not in code.
+ 
+ ### Occupation garrison (soft, substitutable — settled 2026-11-02)
+-Code: none for occupation; `martialCost` implements the civil-war variant
++Code: `garrisonDemand`, `troopsPresent`, `occupationReadout`, `occupationControlCost` in `src/modules/war/readouts.js` (2026-12-12, `tests/war_readouts.test.js`); `martialCost` still implements the civil-war variant and `derive.war.martialCost` now adds `occupationControlCost` for the occupier Country. **Alpha form, (spec decisions) awaiting OK**: computed per occupied province (not per cell); `warHarm` of the cells there (presence-weighted) stands in for `grievance.occupation`; troops present = the occupier's armies standing in it; the unmet share is paid in Control through the new key `war.occ.control` (0 = off, so existing games do not change) instead of `war.martialLaw.control`; `uprisingThreshold` is reported per cell, but no uprising rule consumes it for foreign occupation yet
+ ```js
+ garrisonDemand(cell)   = T('war.garrison.perPop') × cell.population × (1 + cell.grievance.occupation)
+ martialLawControlCost  = T('war.martialLaw.control') × cell.population × shortfallFraction(garrisonDemand, troopsPresent + controlSubstitute)
 @@ -269,7 +269,7 @@ uprisingThreshold      = T('war.uprising.base') × (1 + (occupied ? T('war.marti
  - No fixed number, no hard requirement; troops and Control are interchangeable; sizing derived from population and grievance.
  
  ### Occupation and siege readouts (2026-11-10, confirmed — no rule change)
--Code: none in `module.js` (`derive.war` has `occupiedShare`, `exhaustion`, `countryExhaustion`, `warScore`, `peaceEvaluation`, `atWar`, `martialCost`, `blocs`, `upkeepBySource`); UI readouts: `client/readouts.js` (not checked)
-+Code: `src/modules/war/readouts.js` (2026-12-12, tested in `tests/war_readouts.test.js`): `derive.war.controlState(p)` and `derive.war.siegeReadout(p)` are in code; **`occupationReadout` is not** (the occupation garrison claim and martial-law cost are not in code, so the readout would show costs the game does not charge). `controller` is the occupier once captured (a Country or a bloc), else the owner; `siegeReadout` is null without a siege, `garrison` is the derived defence level the siege code uses, `maxCapacity` null until the Garrison claim exists, `supplyCut` = besieger supply below 0.5 (**spec decision**), `assaultAvailable` false. `siegeStrength` and `fortressCount` were extracted from `step.js` `sieges` (no behaviour change). Earlier: `derive.war` has `occupiedShare`, `exhaustion`, `countryExhaustion`, `warScore`, `peaceEvaluation`, `atWar`, `martialCost`, `blocs`, `upkeepBySource`); UI readouts: `client/readouts.js` (not checked)
+-Code: `src/modules/war/readouts.js` (2026-12-12, tested in `tests/war_readouts.test.js`): `derive.war.controlState(p)` and `derive.war.siegeReadout(p)` are in code; **`occupationReadout` is not** (the occupation garrison claim and martial-law cost are not in code, so the readout would show costs the game does not charge). `controller` is the occupier once captured (a Country or a bloc), else the owner; `siegeReadout` is null without a siege, `garrison` is the derived defence level the siege code uses, `maxCapacity` null until the Garrison claim exists, `supplyCut` = besieger supply below 0.5 (**spec decision**), `assaultAvailable` false. `siegeStrength` and `fortressCount` were extracted from `step.js` `sieges` (no behaviour change). Earlier: `derive.war` has `occupiedShare`, `exhaustion`, `countryExhaustion`, `warScore`, `peaceEvaluation`, `atWar`, `martialCost`, `blocs`, `upkeepBySource`); UI readouts: `client/readouts.js` (not checked)
++Code: `src/modules/war/readouts.js` (2026-12-12, tested in `tests/war_readouts.test.js`): `derive.war.controlState(p)` and `derive.war.siegeReadout(p)` are in code; `occupationReadout` followed later on 2026-12-12 with the occupation garrison (see that section; its Control cost is real through `war.occ.control`). `controller` is the occupier once captured (a Country or a bloc), else the owner; `siegeReadout` is null without a siege, `garrison` is the derived defence level the siege code uses, `maxCapacity` null until the Garrison claim exists, `supplyCut` = besieger supply below 0.5 (**spec decision**), `assaultAvailable` false. `siegeStrength` and `fortressCount` were extracted from `step.js` `sieges` (no behaviour change). Earlier: `derive.war` has `occupiedShare`, `exhaustion`, `countryExhaustion`, `warScore`, `peaceEvaluation`, `atWar`, `martialCost`, `blocs`, `upkeepBySource`); UI readouts: `client/readouts.js` (not checked)
  ```js
  derive.war.controlState(p)      = {owner, controller, contested}             // controller via controller(); contested = siege in progress or enemy army present
  derive.war.siegeReadout(p)      = {progress, capture, besiegerStrength, garrison, maxCapacity, defenderSupply, besiegerSupply, supplyCut, assaultAvailable}
@@ -93,257 +101,460 @@ index 363836d..fbf08c7 100644
  - **Written 2026-12-04, tests rewritten the same day and not run** (`tests/peace_conference.test.js`, 13 tests): the `war` Veto at sign-off (not at opening), editing signing nobody off, the AI's Veto-checked sign-off at step 7, the cession re-check at conclusion, the `whitePeace` readout and its display. **Risks to look at first**: the real `gate()` for an AI sign-off has never run (tests stand in `hooks.vetoed`); the peace `impact` (relief 0.2, cost 0.3 × ceded share) is a placeholder that no test runs against real Veto holders; `negotiation.js` now imports `gate` from the engine.
  - **Written 2026-12-04 (later), tests written and not run, proposed** (`tests/enact_peace.test.js`, 3 tests, and `tests/ai_peace.test.js`, 10 tests; both added to `npm test` in `package.json`): `enactPeace` re-checks cessions and returns `{struck}` (`module.js` re-sent whole; the one-shot handler stores `lastProposal.struck`); `aiPeaceOrders` (`ai_war__spec.md`). **Risks to look at first**: `tests/war.test.js` runs the handler again (a one-shot cession without `from` is allowed through; one with a wrong `from` is now struck); `tests/ai_peace.test.js` and `tests/enact_peace.test.js` were missing from the `npm test` list until 2026-12-04 (the earlier changelog line that called `ai_peace` part of `npm test` was wrong at that time).
  - **2026-12-07**: the three Peace Conference keys moved into `scenarios/alpha/tuning.defaults.json` (**run `npm run build:data`**); the code defaults stay as a fallback.
--- **Not in code**: everything tagged (target): Mage pool, Technology Tier, Contingent fields (`kind`, `mustered`, `stance`, `detachment`), Mobilize/Demobilize/standing share, Retinue contribution boost, sorting templates and `autoSort`, Merge/Split/Reassign/`resortArmy`, depths and `entrySide`, spread gate, Compel/Rearguard raids, Estate/Nation modifiers, Armor, Reinforcement, Garrison claim and priority dial, Fortress typing, Sally/Relief/Assault, Battle Report, per-detachment tactics and stance table, Show of Force, occupation/siege readouts, Naval check; for the Peace Conference: internal conflicts on the session, concessions in the Rights/Duties vocabulary, a Merger or Sanction as a peace term, the AI in a treaty session; a UI line for `lastProposal.struck`.
-+- **Not in code**: everything tagged (target): Mage pool, Technology Tier, Contingent fields (`kind`, `mustered`, `stance`, `detachment`), Mobilize/Demobilize/standing share, Retinue contribution boost, sorting templates and `autoSort`, Merge/Split/Reassign/`resortArmy`, depths and `entrySide`, spread gate, Compel/Rearguard raids, Estate/Nation modifiers, Armor, Reinforcement, Garrison claim and priority dial, Fortress typing, Sally/Relief/Assault, Battle Report, per-detachment tactics and stance table, Naval check, `occupationReadout` (Show of Force and `controlState`/`siegeReadout` are in code since 2026-12-12); for the Peace Conference: internal conflicts on the session, concessions in the Rights/Duties vocabulary, a Merger or Sanction as a peace term, the AI in a treaty session; a UI line for `lastProposal.struck`.
+-- **Not in code**: everything tagged (target): Mage pool, Technology Tier, Contingent fields (`kind`, `mustered`, `stance`, `detachment`), Mobilize/Demobilize/standing share, Retinue contribution boost, sorting templates and `autoSort`, Merge/Split/Reassign/`resortArmy`, depths and `entrySide`, spread gate, Compel/Rearguard raids, Estate/Nation modifiers, Armor, Reinforcement, Garrison claim and priority dial, Fortress typing, Sally/Relief/Assault, Battle Report, per-detachment tactics and stance table, Naval check, `occupationReadout` (Show of Force and `controlState`/`siegeReadout` are in code since 2026-12-12); for the Peace Conference: internal conflicts on the session, concessions in the Rights/Duties vocabulary, a Merger or Sanction as a peace term, the AI in a treaty session; a UI line for `lastProposal.struck`.
++- **Not in code**: everything tagged (target): Mage pool, Technology Tier, Contingent fields (`kind`, `mustered`, `stance`, `detachment`), Retinue contribution boost, sorting templates and `autoSort`, Merge/Split/Reassign/`resortArmy`, depths and `entrySide`, spread gate, Compel/Rearguard raids, Estate/Nation modifiers, Armor, Garrison claim (the Occupation garrison is in) and priority dial, Fortress typing, Sally/Relief/Assault, Battle Report, per-detachment tactics and stance table, Naval check (Show of Force, `controlState`/`siegeReadout`/`occupationReadout`, Mobilize/Demobilize/standing share and Reinforcement are in code since 2026-12-12); for the Peace Conference: internal conflicts on the session, concessions in the Rights/Duties vocabulary, a Merger or Sanction as a peace term, the AI in a treaty session; a UI line for `lastProposal.struck`.
  - **(code-led, confirmed)**: one unit per pool already in `fieldUnits`; `setTactic` is army-wide with three values (gap against the kb's per-detachment list); supply sources are owned/occupied provinces; `armedRevolt` is the registered name of the kb's armed rung; war-score entry shape `{side, cause, cells, harm, turn}`; `hit()` pair loop by unit size; the one-shot peace flow is receiver-only with a single `terms`; `proposePeace` terms include `cede/treaties/concessions/secede`.
  - **Decided 2026-11-12/13**: (1) `cell.warHarm` continues to exist as a cached derived value; War Exhaustion reads it (no kb change needed); (2) `armedRevolt` stays; (3) the kb's per-detachment tactic list is the target, the code's three army-wide tactics are a gap; (4) `actions__kb.md`/`actions__spec.md` no longer list `troopTraining`.
  - **(spec decision, confirmed 2026-11-12)**: `state.war.standing`/`templates`/`showOfForce` locations; `unit.detachment` as the source of the derived `army.contingents`; `poolShare` from `cell.labour`; sorting algorithm details (deterministic order, `fill_ratio` by most-below-target pool, `take_share_of_remaining` in id order); template storage and `resortArmy` as an event; `setStandingShare` gate `retinue`; one army per Region per Mobilize; derived position geometry and troop-weighted merge; `depthTolerance` normaliser `war.speed.ref`; Reinforcement draws from free labour and raises `labourCommitted`; `army.pathSevered`.
-@@ -423,7 +423,7 @@ Code: per-rule notes
-   - Data Structures > Battle Report (resolution trace — 2026-11-10) = 1 / -
-   - Data Structures > Army Tactics = 1 / -
+@@ -403,10 +403,10 @@ Code: per-rule notes
+   - Data Structures > Technology Tier = 1 / -
+   - Data Structures > Army Roster = 1 / -
+   - Data Structures > Fielded Unit (Standing Commitment) = 1 / -
+-  - Data Structures > Levy, Standing Army and Mobilization (2026-11-10) = 1 / -
++  - Data Structures > Levy, Standing Army and Mobilization (2026-11-10) = 1 / 1
+   - Data Structures > Retinue Right and military contribution (2026-11-10) = 1 / -
+   - Data Structures > Contingents and Army Composition (2026-11-10) = 1 / -
+-  - Data Structures > Reinforcement (proposed — 2026-11-11) = 1 / -
++  - Data Structures > Reinforcement (proposed — 2026-11-11) = 1 / 1
+   - Data Structures > Garrison (Recurring Claim — distinct from field units) = 1 / -
+   - Data Structures > Combat Envelope = 1 / -
+   - Data Structures > Traits & Interactions (sparse tags) = 1 / -
+@@ -425,8 +425,8 @@ Code: per-rule notes
    - Data Structures > Internal Armed Conflict (handed off from Internal Politics — settled 2026-11-01) = 1 / 1
--  - Data Structures > Show of Force (formerly Troop Training — 2026-11-10) = 1 / -
-+  - Data Structures > Show of Force (formerly Troop Training — 2026-11-10) = 1 / 1
+   - Data Structures > Show of Force (formerly Troop Training — 2026-11-10) = 1 / 1
    - Data Structures > Occupation (canonical — War-triggered, consequences owned elsewhere) = 1 / -
-   - Data Structures > Occupation garrison (soft, substitutable — settled 2026-11-02) = 1 / -
-   - Data Structures > Occupation and siege readouts (2026-11-10, confirmed — no rule change) = 1 / -
-diff --git a/src/modules/diplomacy/readouts.js b/src/modules/diplomacy/readouts.js
-index 7782071..259462b 100644
---- a/src/modules/diplomacy/readouts.js
-+++ b/src/modules/diplomacy/readouts.js
-@@ -54,7 +54,7 @@ export function leverage(ctx, a, bOrBloc) {
-   const bs = Array.isArray(bOrBloc) ? bOrBloc : [bOrBloc], keys = Object.keys(ctx.state.polity.cells).filter(k => bs.includes(ctx.derive.worldmap.regionOwner(ctx.state.polity.cells[k].region)))
-   const ideal = ctx.derive.polity.amalgam?.(a) ?? {}, tw = sum(keys.map(k => ctx.derive.polity.weight(k))) || 1
-   return { economic: sum(bs.map(b => tradeDependency(ctx, a, b))), diplomatic: sum(bs.map(b => reputation(ctx, b, a))),
--    military: armyMen(ctx, a) - sum(bs.map(b => armyMen(ctx, b))) - ctx.T('leverage.exhaustion') * (ctx.derive.war?.countryExhaustion?.(a) ?? 0),
-+    military: armyMen(ctx, a) - sum(bs.map(b => armyMen(ctx, b))) - ctx.T('leverage.exhaustion') * (ctx.derive.war?.countryExhaustion?.(a) ?? 0) + (ctx.derive.war?.showOfForce?.(a, bs) ?? 0),
-     cultural: sum(keys.map(k => ctx.derive.polity.weight(k) * (1 - sum(Object.entries(ideal).map(([ax, v]) => Math.abs(effectivePref(ctx.state.polity.cells[k], ax) - v) / 2)) / (Object.keys(ideal).length || 1)))) / tw } }
+-  - Data Structures > Occupation garrison (soft, substitutable — settled 2026-11-02) = 1 / -
+-  - Data Structures > Occupation and siege readouts (2026-11-10, confirmed — no rule change) = 1 / -
++  - Data Structures > Occupation garrison (soft, substitutable — settled 2026-11-02) = 1 / 1
++  - Data Structures > Occupation and siege readouts (2026-11-10, confirmed — no rule change) = 1 / 1
+   - Data Structures > Civil-war martial law (settled 2026-11-02) = 1 / 1
+   - Data Structures > Naval scope (alpha — settled 2026-11-02) = 1 / -
+   - Data Structures > Internal armed conflict — sizing and resolution (settled 2026-11-02) = 1 / 1
+diff --git a/src/modules/war/actions.js b/src/modules/war/actions.js
+index ef18662..9e1f2f0 100644
+--- a/src/modules/war/actions.js
++++ b/src/modules/war/actions.js
+@@ -3,12 +3,14 @@ import { findPath } from './graph.js'
+ import { atWar, armyStrength, logScore } from './step.js'
+ import { regionStock, takeRegionStock } from './stock.js'
+ import { registerInternalActions } from './internal.js'
++import { registerMobilizationActions } from './mobilization.js'
+ const sum = a => a.reduce((s, x) => s + x, 0)
+ const cell = (ctx, k) => ctx.state.polity.cells[k], ownerOfCell = (ctx, k) => ctx.derive.worldmap.regionOwner(cell(ctx, k).region)
+ const myArmy = (ctx, a) => { const ar = ctx.state.war.armies[a.params.armyId]; return ar && ar.owner === a.actor.country ? ar : null }
  
- // ---- Casus Belli: state-based + structural are DERIVED on read; only event-based are stored
+ export function registerWarActions(reg) {
+   registerInternalActions(reg)
++  registerMobilizationActions(reg)
+   reg.register({ id: 'fieldUnits', module: 'war', class: 'commitment', gateDomain: () => 'retinue', defaultVisibility: 'public', costs: () => [],
+     validate: (ctx, a) => { const c = cell(ctx, a.params.originCell), comp = a.params.composition ?? {}; if (!c || ownerOfCell(ctx, c.key) !== a.actor.country) return { ok: false, reasons: ['origin cell must belong to the Country'] }
+       for (const [pool, n] of Object.entries(comp)) { if (ctx.ruleset.pools[pool]?.kind !== 'army') return { ok: false, reasons: [`${pool} is not an army pool`] }
+@@ -23,7 +25,7 @@ export function registerWarActions(reg) {
+     apply: (ctx, a) => { const c = cell(ctx, a.params.originCell), men = sum(Object.values(a.params.composition)); takeRegionStock(ctx, c.region, 'Cold Weapons', men * ctx.T('war.field.goodsPerMan'))
+       const start = a.params.at ?? ctx.derive.worldmap.regionProvinces(c.region).sort((x, y) => ctx.derive.worldmap.presence(y, c.nation) - ctx.derive.worldmap.presence(x, c.nation))[0], id = ctx.nextId('a'), units = []
+       for (const [pool, n] of Object.entries(a.params.composition)) { const uid = ctx.nextId('u'); c.labourCommitted[pool] = (c.labourCommitted[pool] ?? 0) + n
+-        ctx.state.war.units[uid] = { id: uid, army: id, originCell: c.key, pool, n, cohesion: 0.7, supply: 1, wounded: [] }; units.push(uid) }
++        ctx.state.war.units[uid] = { id: uid, army: id, originCell: c.key, pool, n, mustered: n, cohesion: 0.7, supply: 1, wounded: [] }; units.push(uid) }
+       ctx.state.war.armies[id] = { id, owner: a.actor.country, units, position: start, prev: start, destination: null, path: [], tactic: 'balanced', stance: 'hold', traits: [] } } })
+   reg.register({ id: 'orderMove', module: 'war', class: 'dial', gateDomain: () => null, defaultVisibility: 'public', costs: () => [],
+     validate: (ctx, a) => { const ar = myArmy(ctx, a); if (!ar) return { ok: false, reasons: ['not your army'] }; const path = findPath(ctx, ar.position, a.params.to, ar); return path ? { ok: true } : { ok: false, reasons: ['no passable route'] } },
+diff --git a/src/modules/war/internal.js b/src/modules/war/internal.js
+index 1b045d7..72c7564 100644
+--- a/src/modules/war/internal.js
++++ b/src/modules/war/internal.js
+@@ -41,7 +41,7 @@ function muster(ctx, c, bloc, { comp, men }) {
+   takeRegionStock(ctx, c.region, 'Cold Weapons', men * ctx.T('war.field.goodsPerMan'))
+   const start = ctx.derive.worldmap.regionProvinces(c.region).sort((x, y) => ctx.derive.worldmap.presence(y, c.nation) - ctx.derive.worldmap.presence(x, c.nation))[0], id = ctx.nextId('a'), units = []
+   for (const [pool, n] of Object.entries(comp)) { if (n <= 0) continue; const uid = ctx.nextId('u'); c.labourCommitted[pool] = (c.labourCommitted[pool] ?? 0) + n
+-    W(ctx).units[uid] = { id: uid, army: id, originCell: c.key, pool, n, cohesion: 0.7, supply: 1, wounded: [] }; units.push(uid) }
++    W(ctx).units[uid] = { id: uid, army: id, originCell: c.key, pool, n, mustered: n, cohesion: 0.7, supply: 1, wounded: [] }; units.push(uid) }
+   W(ctx).armies[id] = { id, owner: bloc.id, units, position: start, prev: start, destination: null, path: [], tactic: 'defensive', stance: 'hold', traits: [] }; return id }
+ 
+ /** A cell takes the armed rung: raise a bloc for (country, need) or join the live one; muster its retinue; seize its home provinces. */
+diff --git a/src/modules/war/kinds.js b/src/modules/war/kinds.js
+new file mode 100644
+index 0000000..db12c4d
+--- /dev/null
++++ b/src/modules/war/kinds.js
+@@ -0,0 +1,5 @@
++// war/kinds.js — levy and standing units (kb war__kb.md: Levy, Standing Army and Mobilization). A unit without `kind` is a levy unit.
++export const KINDS_DEFAULTS = { 'war.standing.upkeepMult': 2 }                              // placeholder (numbers pass)
++export const unitKind = u => u.kind ?? 'levy'
++/** Upkeep multiplier of a unit: `war.standing.upkeepMult` (> 1) for a standing unit, 1 for a levy unit (same upkeep goods, same Supply rules otherwise). */
++export const upkeepMult = (ctx, u) => (unitKind(u) === 'standing' ? (ctx.ruleset?.tuning?.['war.standing.upkeepMult']?.value ?? KINDS_DEFAULTS['war.standing.upkeepMult']) : 1)
+diff --git a/src/modules/war/mobilization.js b/src/modules/war/mobilization.js
+new file mode 100644
+index 0000000..392d902
+--- /dev/null
++++ b/src/modules/war/mobilization.js
+@@ -0,0 +1,81 @@
++// war/mobilization.js — standing_share, Mobilize and Demobilize (kb war__kb.md: Levy, Standing Army and Mobilization; spec war__spec.md). Alpha shape, (spec decision) awaiting OK:
++//  - `standing_share` is a dial: entries {scope, value, declaredTurn, seq} per Country in `state.war.standing[country]`, most specific scope wins (kernel `resolveState`), silent = 0.
++//  - Mobilize{scope: cell | Region | Empire, at?}: each covered cell contributes floor(free army-pool labour x its Levy Duty x involuntary compliance), per Army pool, limited by Cold Weapons in its Region
++//    (`war.field.goodsPerMan`, as fieldUnits). One army per Region at the muster point (`at`, else the province with the most people of the first covered cell's Nation). Per cell and pool one `standing` Contingent
++//    (share = standing_share) and one `levy` Contingent (the rest); a Contingent is one pool x one origin cell. A silent Levy Duty (`war.levy.default` 0) means no obligation.
++//  - Demobilize{scope}: the covered cells' levy units of the Country go; their labour returns at once (wounded included); empty armies are removed. Standing units stay.
++//  - Not built: the standing upkeep paid by the origin cell and the Government's subsidy (the multiplier applies to the military goods demand, see kinds.js), the cell-petition route, templates (`templateId`).
++import { resolveState, cellsCovered } from '../../kernel/scope.js'
++import { scopeCtx } from '../administration/module.js'
++import { regionStock, takeRegionStock } from './stock.js'
++import { unitKind } from './kinds.js'
++const sum = a => a.reduce((s, x) => s + x, 0), clamp01 = x => Math.min(1, Math.max(0, x))
++export const MOBILIZE_DEFAULTS = { 'war.levy.default': 0 }
++const TK = (ctx, k) => ctx.ruleset?.tuning?.[k]?.value ?? MOBILIZE_DEFAULTS[k]
++const cells = ctx => ctx.state.polity.cells
++const armyPools = ctx => Object.entries(ctx.ruleset.pools).filter(([, v]) => v.kind === 'army').map(([k]) => k)
++const SCOPES = ['cell', 'region', 'empire']
++
++export function standingShare(ctx, key) {
++  const c = cells(ctx)[key]; if (!c) return 0
++  const country = ctx.derive.worldmap.regionOwner(c.region), v = resolveState(ctx.state.war.standing?.[country] ?? [], key, scopeCtx(ctx, country))
++  return v === undefined ? 0 : clamp01(Number(v) || 0) }
++export const scopeValid = scope => Boolean(scope && SCOPES.includes(scope.kind) && (scope.kind !== 'cell' || (scope.nation && scope.estate && scope.region)) && (scope.kind !== 'region' || scope.region))
++export const covered = (ctx, country, scope) => cellsCovered(scope, scopeCtx(ctx, country)).sort()
++
++/** Men a cell owes this turn per Army pool: floor(free labour x Levy Duty x involuntary compliance). */
++export function levyOwed(ctx, key) {
++  const c = cells(ctx)[key], duty = clamp01(Number(ctx.derive.polity.duty(key, 'Levy', TK(ctx, 'war.levy.default'))) || 0), inv = ctx.derive.polity.compliance(key).involuntary, out = {}
++  for (const pool of armyPools(ctx)) { const n = Math.floor(Math.max(0, (c.labour[pool] ?? 0) - (c.labourCommitted?.[pool] ?? 0)) * duty * inv); if (n > 0) out[pool] = n }
++  return out }
++
++/** The plan of a Mobilize: per Region the cells' Contingents after the weapons limit. Shared by validate and apply. */
++export function mobilizationPlan(ctx, country, scope) {
++  const byRegion = {}; for (const k of covered(ctx, country, scope)) { const r = cells(ctx)[k].region; (byRegion[r] ??= []).push(k) }
++  const gpm = ctx.T('war.field.goodsPerMan'), plan = []
++  for (const region of Object.keys(byRegion).sort()) {
++    const owed = byRegion[region].map(k => ({ key: k, pools: levyOwed(ctx, k) })), want = sum(owed.map(o => sum(Object.values(o.pools))))
++    if (!(want > 0)) continue
++    const f = gpm > 0 ? Math.min(1, regionStock(ctx, region, 'Cold Weapons') / (want * gpm)) : 1
++    const parts = []; for (const o of owed) for (const [pool, n] of Object.entries(o.pools)) { const m = Math.floor(n * f); if (m > 0) parts.push({ cell: o.key, pool, n: m }) }
++    if (parts.length) plan.push({ region, parts, men: sum(parts.map(p => p.n)) }) }
++  return plan }
++
++function musterPoint(ctx, region, parts, at) {
++  const wm = ctx.derive.worldmap, ps = wm.regionProvinces(region); if (at && ps.includes(at)) return at
++  const nation = parts[0].cell.split('|')[0]; return [...ps].sort((x, y) => wm.presence(y, nation) - wm.presence(x, nation) || (x < y ? -1 : 1))[0] }
++
++export function registerMobilizationActions(reg) {
++  reg.register({ id: 'setStandingShare', module: 'war', class: 'dial', gateDomain: () => 'retinue', defaultVisibility: 'public', costs: () => [], impact: () => ({ cost: 0.05, relief: 0 }),
++    validate: (ctx, a) => { const v = a.params?.value; if (!scopeValid(a.params?.scope)) return { ok: false, reasons: ['bad scope'] }
++      if (!(typeof v === 'number' && v >= 0 && v <= 1)) return { ok: false, reasons: ['value must be in [0, 1]'] }
++      return covered(ctx, a.actor.country, a.params.scope).length ? { ok: true } : { ok: false, reasons: ['the scope covers none of your cells'] } },
++    apply: (ctx, a) => { const list = ((ctx.state.war.standing ??= {})[a.actor.country] ??= []), same = JSON.stringify(a.params.scope), i = list.findIndex(e => JSON.stringify(e.scope) === same)
++      const entry = { scope: a.params.scope, value: a.params.value, declaredTurn: ctx.state.meta.turn, seq: (list.reduce((m, e) => Math.max(m, e.seq ?? 0), 0)) + 1 }
++      if (i >= 0) list[i] = entry; else list.push(entry) } })
++  reg.register({ id: 'mobilize', module: 'war', class: 'commitment', gateDomain: () => 'retinue', defaultVisibility: 'public', costs: () => [],
++    validate: (ctx, a) => { if (!scopeValid(a.params?.scope)) return { ok: false, reasons: ['bad scope'] }
++      const cap = ctx.derive.diplomacy?.militaryCap(a.actor.country) ?? Infinity, plan = mobilizationPlan(ctx, a.actor.country, a.params.scope), men = sum(plan.map(p => p.men))
++      if (!(men > 0)) return { ok: false, reasons: ['nobody owes a levy (no Levy Duty, no free Army labour, or no Cold Weapons)'] }
++      if (cap < Infinity && men + sum(Object.values(ctx.state.war.armies).filter(x => x.owner === a.actor.country).map(x => sum(x.units.map(id => ctx.state.war.units[id].n)))) > cap) return { ok: false, reasons: ['MilitaryCap axis: ceiling reached'] }
++      return { ok: true } },
++    impact: () => ({ cost: 0.05, relief: 0 }),
++    apply: (ctx, a) => { for (const g of mobilizationPlan(ctx, a.actor.country, a.params.scope)) {
++      takeRegionStock(ctx, g.region, 'Cold Weapons', g.men * ctx.T('war.field.goodsPerMan'))
++      const id = ctx.nextId('a'), units = [], start = musterPoint(ctx, g.region, g.parts, a.params.at)
++      for (const p of g.parts) { const c = cells(ctx)[p.cell], standing = Math.round(p.n * standingShare(ctx, p.cell))
++        for (const [kind, n] of [['standing', standing], ['levy', p.n - standing]]) { if (!(n > 0)) continue
++          const uid = ctx.nextId('u'); c.labourCommitted[p.pool] = (c.labourCommitted[p.pool] ?? 0) + n
++          ctx.state.war.units[uid] = { id: uid, army: id, originCell: c.key, pool: p.pool, n, mustered: n, kind, cohesion: 0.7, supply: 1, wounded: [] }; units.push(uid) } }
++      ctx.state.war.armies[id] = { id, owner: a.actor.country, units, position: start, prev: start, destination: null, path: [], tactic: 'balanced', stance: 'hold', traits: [] } } } })
++  reg.register({ id: 'demobilize', module: 'war', class: 'commitment', gateDomain: () => null, defaultVisibility: 'public', costs: () => [],
++    validate: (ctx, a) => (scopeValid(a.params?.scope) ? (demobilizable(ctx, a.actor.country, a.params.scope).length ? { ok: true } : { ok: false, reasons: ['no levy units in the scope'] }) : { ok: false, reasons: ['bad scope'] }),
++    apply: (ctx, a) => { const W = ctx.state.war
++      for (const u of demobilizable(ctx, a.actor.country, a.params.scope)) { const cell = cells(ctx)[u.originCell]
++        if (cell) cell.labourCommitted[u.pool] = Math.max(0, (cell.labourCommitted[u.pool] ?? 0) - u.n - sum((u.wounded ?? []).map(w => w.n)))
++        const army = W.armies[u.army]; if (army) army.units = army.units.filter(x => x !== u.id); delete W.units[u.id] }
++      for (const [id, ar] of Object.entries(W.armies)) if (!ar.units.length) delete W.armies[id] } })
++}
++function demobilizable(ctx, country, scope) {
++  const keys = new Set(covered(ctx, country, scope)), W = ctx.state.war
++  return Object.values(W.units).filter(u => unitKind(u) === 'levy' && keys.has(u.originCell) && W.armies[u.army]?.owner === country).sort((a, b) => (a.id < b.id ? -1 : 1)) }
 diff --git a/src/modules/war/module.js b/src/modules/war/module.js
-index 6531c3e..e9317f5 100644
+index e9317f5..8657728 100644
 --- a/src/modules/war/module.js
 +++ b/src/modules/war/module.js
-@@ -1,3 +1,5 @@
-+import { stepShowOfForce, showOfForce } from './showOfForce.js'
-+import { controlState, siegeReadout } from './readouts.js'
+@@ -1,5 +1,6 @@
+ import { stepShowOfForce, showOfForce } from './showOfForce.js'
+-import { controlState, siegeReadout } from './readouts.js'
++import { upkeepMult } from './kinds.js'
++import { controlState, siegeReadout, occupationReadout, occupationControlCost } from './readouts.js'
  import { step4, atWar, armyStrength, cellsIn, logScore } from './step.js'
  import { stance, approves } from '../../kernel/stance.js'
  import { isBloc, martialCost, resolveInternalPeace, activeBlocs } from './internal.js'
-@@ -39,4 +41,4 @@ const handlers = {
+@@ -39,6 +40,6 @@ const handlers = {
+     const r = enactPeace(ctx, w, terms); if (r.struck.length) w.lastProposal.struck = r.struck } }
+ /** military upkeep demand per supply-source province: [{province, good, qty}] — Economics adds it to zone demand and reserves it in the cascade */
  export function upkeepBySource(ctx) { const out = []
-   for (const a of Object.values(W(ctx).armies)) for (const id of a.units) { const u = W(ctx).units[id]; for (const [g, q] of Object.entries(ctx.ruleset.pools[u.pool].combat.upkeep)) out.push({ province: a.src ?? a.position, good: g, qty: q * u.n }) }
+-  for (const a of Object.values(W(ctx).armies)) for (const id of a.units) { const u = W(ctx).units[id]; for (const [g, q] of Object.entries(ctx.ruleset.pools[u.pool].combat.upkeep)) out.push({ province: a.src ?? a.position, good: g, qty: q * u.n }) }
++  for (const a of Object.values(W(ctx).armies)) for (const id of a.units) { const u = W(ctx).units[id]; for (const [g, q] of Object.entries(ctx.ruleset.pools[u.pool].combat.upkeep)) out.push({ province: a.src ?? a.position, good: g, qty: q * u.n * upkeepMult(ctx, u) }) }
    return out }
--export const warModule = { id: 'war', steps: { 4: step4 }, handlers, derive: { martialCost, blocs: ctx => activeBlocs(ctx), upkeepBySource, occupiedShare, exhaustion, countryExhaustion, warScore, peaceEvaluation, atWar: (ctx, a, b) => atWar(ctx, a, b) }, services: { enactPeace } }
-+export const warModule = { id: 'war', steps: { 4: ctx => { step4(ctx); stepShowOfForce(ctx) } }, handlers, derive: { martialCost, blocs: ctx => activeBlocs(ctx), upkeepBySource, occupiedShare, exhaustion, countryExhaustion, warScore, peaceEvaluation, atWar: (ctx, a, b) => atWar(ctx, a, b), showOfForce, controlState, siegeReadout }, services: { enactPeace } }
+-export const warModule = { id: 'war', steps: { 4: ctx => { step4(ctx); stepShowOfForce(ctx) } }, handlers, derive: { martialCost, blocs: ctx => activeBlocs(ctx), upkeepBySource, occupiedShare, exhaustion, countryExhaustion, warScore, peaceEvaluation, atWar: (ctx, a, b) => atWar(ctx, a, b), showOfForce, controlState, siegeReadout }, services: { enactPeace } }
++export const warModule = { id: 'war', steps: { 4: ctx => { step4(ctx); stepShowOfForce(ctx) } }, handlers, derive: { martialCost: (ctx, c) => martialCost(ctx, c) + occupationControlCost(ctx, c), blocs: ctx => activeBlocs(ctx), upkeepBySource, occupiedShare, exhaustion, countryExhaustion, warScore, peaceEvaluation, atWar: (ctx, a, b) => atWar(ctx, a, b), showOfForce, controlState, siegeReadout, occupationReadout }, services: { enactPeace } }
 diff --git a/src/modules/war/readouts.js b/src/modules/war/readouts.js
-new file mode 100644
-index 0000000..11e5fac
---- /dev/null
+index 11e5fac..8d0be1e 100644
+--- a/src/modules/war/readouts.js
 +++ b/src/modules/war/readouts.js
-@@ -0,0 +1,19 @@
-+// war/readouts.js — derived readouts over existing state; nothing is stored (kb war__kb.md: Occupation and siege readouts, confirmed 2026-11-10, no rule change; spec war__spec.md).
-+// `occupationReadout` is NOT here: the occupation garrison claim and martial-law cost on occupied cells are not in code (the readout would show costs the game does not charge).
-+import { siegeStrength, fortressCount, atWar, armyStrength } from './step.js'
-+const W = ctx => ctx.state.war, sum = a => a.reduce((s, x) => s + x, 0)
-+const armiesAt = (ctx, p) => Object.values(W(ctx).armies).filter(a => a.position === p && armyStrength(ctx, a) > 0).sort((a, b) => (a.id < b.id ? -1 : 1))
-+const supplyOf = (ctx, armies) => { const n = sum(armies.map(a => armyStrength(ctx, a))); return n > 0 ? sum(armies.map(a => sum(a.units.map(id => W(ctx).units[id].n * (W(ctx).units[id].supply ?? 1))))) / n : null }
-+/** Who holds the province: the occupier (a Country or a rebel bloc) once it is captured, else the owner. `contested` = a siege is under way or an army of a Country at war with the holder stands there. */
-+export function controlState(ctx, p) {
-+  const prov = ctx.state.world.provinces[p]; if (!prov) return null
-+  const occ = W(ctx).occupations[p], controller = occ ? occ.occupier : prov.owner
-+  const enemyHere = armiesAt(ctx, p).some(a => a.owner !== controller && atWar(ctx, a.owner, controller))
-+  return { owner: prov.owner, controller, contested: Boolean(W(ctx).sieges[p]) || enemyHere } }
-+/** The siege of a province; null when none is under way. `garrison` is the derived defence level (`war.garrison.perPop` x population x fortress count) the siege code uses; `maxCapacity` is null until the Garrison claim exists.
-+ *  `supplyCut` (spec decision): the besieger's troop-weighted supply is below 0.5, the line under which cohesion starts to fall. `assaultAvailable` is false: Assault is not built. */
-+export function siegeReadout(ctx, p) {
-+  const s = W(ctx).sieges[p], prov = ctx.state.world.provinces[p]; if (!s || !prov) return null
-+  const besiegers = armiesAt(ctx, p).filter(a => a.owner === s.besieger), defenders = armiesAt(ctx, p).filter(a => a.owner !== s.besieger), bSup = supplyOf(ctx, besiegers)
-+  return { besieger: s.besieger, progress: s.progress, capture: ctx.T('war.siege.capture'), since: s.since, besiegerStrength: sum(besiegers.map(a => siegeStrength(ctx, a))),
-+    garrison: ctx.T('war.garrison.perPop') * prov.population * fortressCount(ctx, p), maxCapacity: null, defenderSupply: supplyOf(ctx, defenders), besiegerSupply: bSup, supplyCut: bSup !== null && bSup < 0.5, assaultAvailable: false } }
-diff --git a/src/modules/war/showOfForce.js b/src/modules/war/showOfForce.js
+@@ -17,3 +17,28 @@ export function siegeReadout(ctx, p) {
+   const besiegers = armiesAt(ctx, p).filter(a => a.owner === s.besieger), defenders = armiesAt(ctx, p).filter(a => a.owner !== s.besieger), bSup = supplyOf(ctx, besiegers)
+   return { besieger: s.besieger, progress: s.progress, capture: ctx.T('war.siege.capture'), since: s.since, besiegerStrength: sum(besiegers.map(a => siegeStrength(ctx, a))),
+     garrison: ctx.T('war.garrison.perPop') * prov.population * fortressCount(ctx, p), maxCapacity: null, defenderSupply: supplyOf(ctx, defenders), besiegerSupply: bSup, supplyCut: bSup !== null && bSup < 0.5, assaultAvailable: false } }
++
++// ---- Occupation garrison (soft, substitutable; kb war__kb.md Occupation garrison, settled 2026-11-02) and the occupation readout. Alpha forms are (spec decision), awaiting OK.
++// Demand = war.garrison.perPop x the province's population x (1 + the occupied cells' mean war-attributable grievance, presence-weighted: `warHarm` stands in for "Grievance: Occupation").
++// Troops present = the occupier's armies standing in the province. The unmet share of the demand is paid in Control (troops and Control interchange): cost = `war.occ.control` x population x unmet share (OFF while the key is 0).
++// The uprising threshold of an occupied cell falls with the unmet share: war.uprising.base x (1 + war.martialLaw.raise) x (1 - unmet).
++const TKo = (ctx, k, d) => ctx.ruleset?.tuning?.[k]?.value ?? d
++const cellsAt = (ctx, p) => { const region = ctx.state.world.regionSnapshot?.assignment?.[p]; return Object.keys(ctx.state.polity.cells).sort().filter(k => k.endsWith(`|${region}`) && ctx.derive.worldmap.presence(p, k.split('|')[0]) > 0) }
++function occupiedGrievance(ctx, p) {
++  let w = 0, s = 0; for (const k of cellsAt(ctx, p)) { const n = ctx.derive.worldmap.presence(p, k.split('|')[0]); w += n; s += n * (ctx.state.polity.cells[k].warHarm ?? 0) }
++  return w > 0 ? s / w : 0 }
++export function garrisonDemand(ctx, p) { const prov = ctx.state.world.provinces[p]; return prov ? ctx.T('war.garrison.perPop') * prov.population * (1 + occupiedGrievance(ctx, p)) : 0 }
++/** The occupier's armies that stand in the province (any stance). */
++export const troopsPresent = (ctx, p, occupier) => sum(armiesAt(ctx, p).filter(a => a.owner === occupier).map(a => armyStrength(ctx, a)))
++/** What the garrison requirement of an occupied province is, what is present, and what the unmet part costs; null for a province that is not occupied. */
++export function occupationReadout(ctx, p) {
++  const occ = W(ctx).occupations[p], prov = ctx.state.world.provinces[p]; if (!occ || !prov) return null
++  const demand = garrisonDemand(ctx, p), present = troopsPresent(ctx, p, occ.occupier), unmet = demand > 0 ? Math.min(1, Math.max(0, 1 - present / demand)) : 0
++  const threshold = ctx.T('war.uprising.base') * (1 + ctx.T('war.martialLaw.raise')) * (1 - unmet)
++  return { occupier: occ.occupier, since: occ.since, garrisonRequired: demand, present, unmetShare: unmet, martialLawControlCost: TKo(ctx, 'war.occ.control', 0) * prov.population * unmet,
++    perCell: cellsAt(ctx, p).map(k => { const c = ctx.state.polity.cells[k]; return { key: k, occupationGrievance: c.warHarm ?? 0, liberatorSympathy: ctx.derive.countries?.sympathy?.(c.nation, occ.occupier) ?? 0, uprisingThreshold: threshold } }) } }
++/** Control a Country pays for the unmet garrison of the provinces it occupies (added to `martialCost`, which Administration subtracts from Control supply). Rebel blocs hold by the civil-war rules instead. */
++export function occupationControlCost(ctx, country) {
++  if (!(TKo(ctx, 'war.occ.control', 0) > 0)) return 0
++  let s = 0; for (const [p, o] of Object.entries(W(ctx).occupations)) if (o.occupier === country) s += occupationReadout(ctx, p)?.martialLawControlCost ?? 0
++  return s }
+diff --git a/src/modules/war/reinforce.js b/src/modules/war/reinforce.js
 new file mode 100644
-index 0000000..09795c6
+index 0000000..a132762
 --- /dev/null
-+++ b/src/modules/war/showOfForce.js
-@@ -0,0 +1,40 @@
-+// war/showOfForce.js — Show of Force (kb war__kb.md: Show of Force; spec war__spec.md). Derived from deployment: no order, no commitment.
-+// A decaying modifier per (Country, target Country) that Diplomacy's Military Leverage reads. Fed at step 4, after movement and supply, while the Country's armies stand in a
-+// border Region next to the target and the two are not at war. OFF while `war.show.k` is 0. Efficiency, the "stationed" test and the bloc sum are (spec decision), awaiting OK.
-+import { makeStack, push, tick, value } from '../../kernel/modifiers.js'
-+export const SOF_DEFAULTS = { 'war.show.k': 0, 'war.show.decay': 0.2 }                      // placeholders (numbers pass); in tuning.defaults.json since 2026-12-12
-+const TK = (ctx, k) => ctx.ruleset?.tuning?.[k]?.value ?? SOF_DEFAULTS[k]
-+const W = ctx => ctx.state.war
-+const men = (ctx, army) => army.units.reduce((s, id) => s + (W(ctx).units[id]?.n ?? 0), 0)
++++ b/src/modules/war/reinforce.js
+@@ -0,0 +1,26 @@
++// war/reinforce.js — Reinforcement (kb war__kb.md: Reinforcement, proposed 2026-11-11; spec war__spec.md). A Contingent regains lost strength, up to what it mustered, while its army's supply path is unbroken.
++// Lost men are replaced from the origin cell's own free Army labour (it becomes committed again: the cell pays); nothing is created from nowhere. Same Contingent, same detachment, no re-sort.
++// OFF while `war.reinforce.rate` is 0. A goods cost per head (`war.reinforce.goods`, Cold Weapons from the cell's Region, as fielding) applies when it is above 0. Units without `mustered` (older saves) are not reinforced.
++import { regionStock, takeRegionStock } from './stock.js'
++export const REINFORCE_DEFAULTS = { 'war.reinforce.rate': 0, 'war.reinforce.goods': 0 }            // placeholders (numbers pass)
++const TK = (ctx, k) => ctx.ruleset?.tuning?.[k]?.value ?? REINFORCE_DEFAULTS[k]
++const sum = a => a.reduce((s, x) => s + x, 0)
 +
-+/** Troop-weighted mean supply of the army's units (0..1): an army that is not fed is not a credible threat. */
-+export function efficiency(ctx, army) {
-+  let n = 0, s = 0; for (const id of army.units) { const u = W(ctx).units[id]; if (!u) continue; n += u.n; s += u.n * (u.supply ?? 1) }
-+  return n > 0 ? s / n : 0 }
++/** Men a Contingent may gain this turn from its cell, before the goods limit: min(deficit, rate x mustered, free labour); 0 when the supply path is severed. */
++export function reinforceGain(ctx, army, u) {
++  const rate = TK(ctx, 'war.reinforce.rate'), cell = ctx.state.polity.cells[u.originCell]
++  if (!(rate > 0) || !cell || !(u.mustered > 0) || army.pathSevered) return 0
++  const deficit = u.mustered - u.n - sum((u.wounded ?? []).map(w => w.n)), free = (cell.labour[u.pool] ?? 0) - (cell.labourCommitted?.[u.pool] ?? 0)
++  return Math.max(0, Math.min(deficit, rate * u.mustered, free)) }
 +
-+/** Stationed = not under way (no path left). */
-+export const stationed = army => !(army.path?.length > 0)
-+
-+/** The army's province lies in a Region owned by the army's owner that has a province sharing an edge with a province owned by `target`. */
-+export function inBorderRegionAdjacent(ctx, army, target) {
-+  const wm = ctx.derive.worldmap, region = ctx.state.world.regionSnapshot?.assignment?.[army.position]
-+  if (region === undefined || wm.regionOwner(region) !== army.owner) return false
-+  return wm.regionProvinces(region).some(p => wm.neighbors(p).some(q => ctx.state.world.provinces[q]?.owner === target)) }
-+
-+/** Step 4, after supply: decay what is stored, then feed this turn's deployment. Stacks are dropped when empty. */
-+export function stepShowOfForce(ctx) {
-+  const all = (W(ctx).showOfForce ??= {})
-+  for (const [k, s] of Object.entries(all)) { tick(s, ctx); if (!s.mods.length) delete all[k] }
-+  const K = TK(ctx, 'war.show.k'); if (!(K > 0)) return
-+  const countries = Object.keys(ctx.state.countries ?? {}).sort()
-+  for (const army of Object.values(W(ctx).armies).sort((a, b) => (a.id < b.id ? -1 : 1))) {
-+    if (!stationed(army) || !(men(ctx, army) > 0)) continue
-+    for (const target of countries) {
-+      if (target === army.owner || ctx.derive.war.atWar(army.owner, target) || !inBorderRegionAdjacent(ctx, army, target)) continue
-+      const v = K * men(ctx, army) * efficiency(ctx, army); if (!(v > 0)) continue
-+      push((all[`${army.owner}|${target}`] ??= makeStack(0)), { id: `sof.${ctx.state.meta.turn}.${army.id}`, value: v, decay: { kind: 'exp', rateKey: 'war.show.decay' }, turn: ctx.state.meta.turn, source: 'showOfForce' }) } } }
-+
-+/** Show of Force of `a` against a Country or an array of Countries (a bloc): the sum of the stored stacks. Read by Diplomacy's Military Leverage. */
-+export function showOfForce(ctx, a, bOrBloc) {
-+  const bs = Array.isArray(bOrBloc) ? bOrBloc : [bOrBloc], all = W(ctx).showOfForce ?? {}
-+  return bs.reduce((s, b) => s + (all[`${a}|${b}`] ? value(all[`${a}|${b}`]) : 0), 0) }
++/** Step 4, after `recover`. Units in id order, so two Contingents of one cell share its pool deterministically. */
++export function stepReinforcement(ctx) {
++  if (!(TK(ctx, 'war.reinforce.rate') > 0)) return
++  const W = ctx.state.war, goods = TK(ctx, 'war.reinforce.goods')
++  for (const army of Object.values(W.armies).sort((a, b) => (a.id < b.id ? -1 : 1))) for (const id of [...army.units].sort()) {
++    const u = W.units[id]; if (!u) continue
++    let gain = Math.floor(reinforceGain(ctx, army, u)); if (!(gain > 0)) continue
++    const cell = ctx.state.polity.cells[u.originCell]
++    if (goods > 0) gain = Math.min(gain, Math.floor(regionStock(ctx, cell.region, 'Cold Weapons') / goods)); if (!(gain > 0)) continue
++    if (goods > 0) takeRegionStock(ctx, cell.region, 'Cold Weapons', gain * goods)
++    u.n += gain; cell.labourCommitted[u.pool] = (cell.labourCommitted[u.pool] ?? 0) + gain } }
 diff --git a/src/modules/war/step.js b/src/modules/war/step.js
-index 5dfe91c..085c131 100644
+index 085c131..3ef36f6 100644
 --- a/src/modules/war/step.js
 +++ b/src/modules/war/step.js
-@@ -40,11 +40,15 @@ function clashes(ctx) {
-     const loser = r.winner === 'A' ? defender : attacker
-     if (armyStrength(ctx, loser) < 1) { for (const id of loser.units) delete W(ctx).units[id]; delete W(ctx).armies[loser.id] }
-     else if (loser.prev) { loser.position = loser.prev; loser.path = []; loser.destination = null } } }
-+/** The besieger's siege strength: men x the pool's siege rating x supply. Shared by `sieges` and the siege readout (war/readouts.js). */
-+export const siegeStrength = (ctx, army) => sum(army.units.map(id => { const u = W(ctx).units[id], s = ctx.ruleset.pools[u.pool].combat; return u.n * (s.siege ?? 0.2) * u.supply }))
-+/** 1 + the number of fortress edges touching the province (the siege defence multiplier). */
-+export const fortressCount = (ctx, p) => 1 + Object.keys(ctx.state.world.edges).filter(k => k.includes(p) && ctx.state.world.edges[k].fortress).length
- function sieges(ctx) {
-   for (const army of Object.values(W(ctx).armies)) {
-     const p = army.position, prov = P(ctx)[p], ctl = prov && controller(ctx, p); if (!prov || ctl === army.owner || !atWar(ctx, army.owner, ctl) || enemyArmies(ctx, army, p).length || W(ctx).occupations[p]?.occupier === army.owner) continue
--    const garrison = ctx.T('war.garrison.perPop') * prov.population, fort = 1 + Object.keys(ctx.state.world.edges).filter(k => k.includes(p) && ctx.state.world.edges[k].fortress).length
--    const siegeStr = sum(army.units.map(id => { const u = W(ctx).units[id], s = ctx.ruleset.pools[u.pool].combat; return u.n * (s.siege ?? 0.2) * u.supply }))
-+    const garrison = ctx.T('war.garrison.perPop') * prov.population, fort = fortressCount(ctx, p)
-+    const siegeStr = siegeStrength(ctx, army)
-     const s = (W(ctx).sieges[p] ??= { besieger: army.owner, progress: 0, since: ctx.state.meta.turn })
-     const def = ctx.T('war.siege.defRate') * garrison * fort * 10, ratio = Math.max(-0.5, Math.min(1, (ctx.T('war.siege.rate') * siegeStr - def) / (ctx.T('war.siege.rate') * siegeStr + def + 1e-9)))
-     s.progress += ctx.T('war.siege.capture') / ctx.T('war.siege.turns') * ratio                                      // ~`turns` turns when the besieger clearly dominates
-diff --git a/tests/war_readouts.test.js b/tests/war_readouts.test.js
+@@ -1,6 +1,8 @@
+ // war/step.js — step 4: movement, supply, clashes, sieges/occupation, recovery.
+ import { stepAllowed, findPath, bfsDistance } from './graph.js'
+ import { fight } from './combat.js'
++import { upkeepMult } from './kinds.js'
++import { stepReinforcement } from './reinforce.js'
+ import { controller, isBloc, stepInternal } from './internal.js'
+ const sum = a => a.reduce((s, x) => s + x, 0), clamp01 = x => Math.min(1, Math.max(0, x))
+ const W = ctx => ctx.state.war, P = ctx => ctx.state.world.provinces
+@@ -24,7 +26,8 @@ function supply(ctx) {
+     const src = bfsDistance(ctx, army.position, friendly, p => friendly(p) || p === army.position), d = src?.distance ?? 99
+     const infra = P(ctx)[army.position].infrastructureLevel ?? 30, base = d >= 99 ? 0 : clamp01(1 - ctx.T('war.supply.decay') * d * (1 - ctx.T('war.supply.infraRelief') * infra / 100))
+     // real draw against the nearest warehouse (zero-sum with civilians): upkeep goods per man
+-    let need = {}; for (const id of army.units) { const u = W(ctx).units[id]; for (const [g, q] of Object.entries(ctx.ruleset.pools[u.pool].combat.upkeep)) need[g] = (need[g] ?? 0) + q * u.n }
++    let need = {}; for (const id of army.units) { const u = W(ctx).units[id]; for (const [g, q] of Object.entries(ctx.ruleset.pools[u.pool].combat.upkeep)) need[g] = (need[g] ?? 0) + q * u.n * upkeepMult(ctx, u) }
++    army.pathSevered = d >= 99                                                                          // no friendly source reachable: Reinforcement is gated on it (war/reinforce.js)
+     army.src = src?.province ?? army.position                                                          // read back by Economics as military demand next turn
+     let got = 1                                                                                          // real zero-sum draw from the supply zone's market (competes with civilians)
+     for (const [g, q] of Object.entries(need)) { const take = ctx.services.economics.draw(army.src, g, q); got = Math.min(got, q > 0 ? take / q : 1) }
+@@ -61,4 +64,4 @@ function recover(ctx) {
+   for (const u of Object.values(W(ctx).units)) { const back = (u.wounded ?? []).filter(w => w.returnTurn <= ctx.state.meta.turn); u.wounded = (u.wounded ?? []).filter(w => w.returnTurn > ctx.state.meta.turn); u.n += sum(back.map(w => w.n)) }
+   for (const c of Object.values(ctx.state.polity.cells)) { c.warHarm = (c.warHarm ?? 0) * (1 - ctx.T('war.harm.decay'))
+     const occ = ctx.derive.war.occupiedShare(c.key); if (occ > 0) c.warHarm += ctx.T('war.occ.harm') * occ; if (c.warHarm < 1e-6) c.warHarm = 0 } }
+-export function step4(ctx) { moveArmies(ctx); supply(ctx); clashes(ctx); sieges(ctx); recover(ctx); stepInternal(ctx) }
++export function step4(ctx) { moveArmies(ctx); supply(ctx); clashes(ctx); sieges(ctx); recover(ctx); stepReinforcement(ctx); stepInternal(ctx) }
+diff --git a/tests/war_mobilize.test.js b/tests/war_mobilize.test.js
 new file mode 100644
-index 0000000..d288981
+index 0000000..281b361
 --- /dev/null
-+++ b/tests/war_readouts.test.js
-@@ -0,0 +1,43 @@
-+// controlState and siegeReadout (war/readouts.js; kb war__kb.md Occupation and siege readouts). WRITTEN 2026-12-12. Fake ctx, read-only.
++++ b/tests/war_mobilize.test.js
+@@ -0,0 +1,73 @@
++// standing_share, Mobilize, Demobilize and the standing upkeep multiplier (war/mobilization.js, war/kinds.js). WRITTEN 2026-12-12; on the demo package through the real action pipeline.
 +import test from 'node:test'
 +import assert from 'node:assert/strict'
-+import { controlState, siegeReadout } from '../src/modules/war/readouts.js'
-+import { siegeStrength, fortressCount } from '../src/modules/war/step.js'
-+
-+const close = (a, b, m) => assert.ok(Math.abs(a - b) < 1e-9, `${m ?? ''} ${a} vs ${b}`)
-+const mk = (o = {}) => {
-+  const TUNE = { 'war.siege.capture': 100, 'war.garrison.perPop': 0.01, ...o.T }
-+  const ctx = { T: k => TUNE[k] ?? 0, ruleset: { pools: { Inf: { combat: { siege: 0.5 } }, Cav: { combat: {} } } },
-+    state: { world: { provinces: { 'p:1,0': { owner: 'Y', population: 1000 }, 'p:2,0': { owner: 'X', population: 500 } }, edges: { 'p:1,0|p:2,0': { fortress: true }, 'p:5,5|p:5,6': {} } },
-+      war: { units: { u1: { pool: 'Inf', n: 200, supply: 0.8 }, u2: { pool: 'Cav', n: 100, supply: 0.3 }, u3: { pool: 'Inf', n: 50, supply: 1 } },
-+        armies: { a1: { id: 'a1', owner: 'X', position: 'p:1,0', units: ['u1'] }, a2: { id: 'a2', owner: 'Y', position: 'p:1,0', units: ['u3'] } },
-+        wars: [{ id: 'w', a: 'X', b: 'Y', active: true }], sieges: {}, occupations: {}, ...o.war } } }
-+  return ctx }
-+
-+test('controlState: owner and controller (the occupier once captured); contested while a siege runs or an enemy army stands there; unknown province is null', () => {
-+  const c = mk(); c.state.world.provinces['p:3,0'] = { owner: 'Y' }
-+  assert.deepEqual(controlState(c, 'p:1,0'), { owner: 'Y', controller: 'Y', contested: true }, 'enemy army X at war with Y stands there')
-+  assert.deepEqual(controlState(c, 'p:2,0'), { owner: 'X', controller: 'X', contested: false })
-+  assert.deepEqual(controlState(c, 'p:3,0'), { owner: 'Y', controller: 'Y', contested: false })
-+  c.state.war.sieges['p:3,0'] = { besieger: 'X', progress: 10, since: 1 }; assert.equal(controlState(c, 'p:3,0').contested, true, 'a siege makes it contested')
-+  c.state.war.occupations['p:1,0'] = { occupier: 'X', since: 2 }; c.state.war.armies = {}; assert.deepEqual(controlState(c, 'p:1,0'), { owner: 'Y', controller: 'X', contested: false })
-+  c.state.war.occupations['p:2,0'] = { occupier: 'rebels', since: 2 }; assert.equal(controlState(c, 'p:2,0').controller, 'rebels', 'a rebel bloc can hold it')
-+  assert.equal(controlState(c, 'p:9,9'), null)
-+  const peace = mk({ war: { wars: [{ id: 'w', a: 'X', b: 'Y', active: false }] } }); assert.equal(controlState(peace, 'p:1,0').contested, false, 'no war: an army standing there does not contest it')
-+})
-+
-+test('siege helpers: strength = men x the pool\'s siege rating (default 0.2) x supply; fortress count = 1 + the fortress edges touching the province', () => {
-+  const c = mk(); close(siegeStrength(c, { units: ['u1'] }), 200 * 0.5 * 0.8); close(siegeStrength(c, { units: ['u2'] }), 100 * 0.2 * 0.3); close(siegeStrength(c, { units: ['u1', 'u2'] }), 80 + 6)
-+  assert.equal(fortressCount(c, 'p:1,0'), 2); assert.equal(fortressCount(c, 'p:5,5'), 1, 'an edge without a fortress adds nothing'); assert.equal(fortressCount(c, 'p:9,9'), 1)
-+})
-+
-+test('siegeReadout: null without a siege; otherwise progress against capture, strengths, the derived garrison, both supplies, supplyCut and no Assault', () => {
-+  const c = mk(); assert.equal(siegeReadout(c, 'p:1,0'), null)
-+  c.state.war.sieges['p:1,0'] = { besieger: 'X', progress: 40, since: 3 }
-+  const r = siegeReadout(c, 'p:1,0')
-+  assert.equal(r.besieger, 'X'); assert.equal(r.progress, 40); assert.equal(r.capture, 100); assert.equal(r.since, 3)
-+  close(r.besiegerStrength, 80); close(r.garrison, 0.01 * 1000 * 2, 'perPop x population x fortress count'); assert.equal(r.maxCapacity, null)
-+  close(r.besiegerSupply, 0.8); close(r.defenderSupply, 1); assert.equal(r.supplyCut, false); assert.equal(r.assaultAvailable, false)
-+  c.state.war.units.u1.supply = 0.4; const cut = siegeReadout(c, 'p:1,0'); assert.equal(cut.supplyCut, true, 'below 0.5 the besieger is cut off')
-+  c.state.war.armies = {}; const empty = siegeReadout(c, 'p:1,0'); assert.equal(empty.besiegerSupply, null); assert.equal(empty.supplyCut, false); assert.equal(empty.defenderSupply, null); assert.equal(empty.besiegerStrength, 0)
-+})
-diff --git a/tests/war_showofforce.test.js b/tests/war_showofforce.test.js
-new file mode 100644
-index 0000000..4305d9b
---- /dev/null
-+++ b/tests/war_showofforce.test.js
-@@ -0,0 +1,63 @@
-+// Show of Force (war/showOfForce.js; kb war__kb.md, spec war__spec.md). WRITTEN 2026-12-12. Fake ctx: a row of provinces p:0..p:3, Region R owns p0,p1 (owner X), Y owns p2,p3.
-+import test from 'node:test'
-+import assert from 'node:assert/strict'
-+import { efficiency, stationed, inBorderRegionAdjacent, stepShowOfForce, showOfForce } from '../src/modules/war/showOfForce.js'
-+import { leverage } from '../src/modules/diplomacy/readouts.js'
-+
-+const close = (a, b, m) => assert.ok(Math.abs(a - b) < 1e-9, `${m ?? ''} ${a} vs ${b}`)
-+const mk = (T = {}, armies = null, atWar = () => false) => {
-+  const TUNE = { 'war.show.k': 0.01, 'war.show.decay': 0.5, 'eps.modifier': 1e-6, ...T }
-+  const ctx = { T: k => TUNE[k] ?? 0, ruleset: { tuning: Object.fromEntries(Object.entries(TUNE).map(([k, v]) => [k, { value: v }])) },
-+    state: { meta: { turn: 5 }, countries: { X: {}, Y: {}, Z: {} },
-+      world: { regionSnapshot: { assignment: { 'p:0,0': 'R', 'p:1,0': 'R', 'p:2,0': 'S', 'p:3,0': 'S' } },
-+        provinces: { 'p:0,0': { owner: 'X' }, 'p:1,0': { owner: 'X' }, 'p:2,0': { owner: 'Y' }, 'p:3,0': { owner: 'Y' } } },
-+      war: { units: { u1: { n: 200, supply: 1 }, u2: { n: 100, supply: 0.4 } }, armies: armies ?? { a1: { id: 'a1', owner: 'X', position: 'p:1,0', units: ['u1'], path: [] } }, wars: [], occupations: {}, showOfForce: undefined } } }
-+  const line = { 'p:0,0': ['p:1,0'], 'p:1,0': ['p:0,0', 'p:2,0'], 'p:2,0': ['p:1,0', 'p:3,0'], 'p:3,0': ['p:2,0'] }
-+  ctx.derive = { worldmap: { regionOwner: r => (r === 'R' ? 'X' : 'Y'), regionProvinces: r => Object.entries(ctx.state.world.regionSnapshot.assignment).filter(([, x]) => x === r).map(([p]) => p).sort(), neighbors: p => line[p] }, war: { atWar } }
-+  return ctx }
-+
-+test('efficiency is the troop-weighted mean supply; stationed means no path left', () => {
-+  const c = mk(); close(efficiency(c, { units: ['u1', 'u2'] }), (200 * 1 + 100 * 0.4) / 300); assert.equal(efficiency(c, { units: [] }), 0)
-+  assert.equal(stationed({ path: [] }), true); assert.equal(stationed({}), true); assert.equal(stationed({ path: ['p:2,0'] }), false)
-+})
-+
-+test('inBorderRegionAdjacent: only in a Region of the army\'s own Country that touches the target; not in the interior, not in the target\'s land', () => {
-+  const c = mk(); assert.equal(inBorderRegionAdjacent(c, { owner: 'X', position: 'p:1,0' }, 'Y'), true)
-+  assert.equal(inBorderRegionAdjacent(c, { owner: 'X', position: 'p:0,0' }, 'Y'), true, 'any province of the border Region counts')
-+  assert.equal(inBorderRegionAdjacent(c, { owner: 'X', position: 'p:1,0' }, 'Z'), false, 'Z does not border')
-+  assert.equal(inBorderRegionAdjacent(c, { owner: 'X', position: 'p:2,0' }, 'Y'), false, 'an army standing in the target\'s own Region is not a show')
-+})
-+
-+test('stepShowOfForce: off at war.show.k 0; on, a stationed army feeds k x men x efficiency against each bordering Country not at war', () => {
-+  const off = mk({ 'war.show.k': 0 }); stepShowOfForce(off); assert.deepEqual(off.state.war.showOfForce, {})
-+  const c = mk(); stepShowOfForce(c); close(showOfForce(c, 'X', 'Y'), 0.01 * 200 * 1); assert.equal(showOfForce(c, 'X', 'Z'), 0); assert.equal(showOfForce(c, 'Y', 'X'), 0, 'directional')
-+  const weak = mk({}, { a1: { id: 'a1', owner: 'X', position: 'p:1,0', units: ['u2'], path: [] } }); stepShowOfForce(weak); close(showOfForce(weak, 'X', 'Y'), 0.01 * 100 * 0.4, 'a poorly fed army shows less')
-+})
-+
-+test('stepShowOfForce: no feed for a marching army, an army of the target, or while at war; the stored modifier then decays and is dropped', () => {
-+  const march = mk({}, { a1: { id: 'a1', owner: 'X', position: 'p:1,0', units: ['u1'], path: ['p:0,0'] } }); stepShowOfForce(march); assert.equal(showOfForce(march, 'X', 'Y'), 0)
-+  const war = mk({}, null, () => true); stepShowOfForce(war); assert.equal(showOfForce(war, 'X', 'Y'), 0, 'at war: positioning is no longer a show')
-+  const c = mk(); stepShowOfForce(c); const v0 = showOfForce(c, 'X', 'Y')
-+  c.state.war.armies = {}; stepShowOfForce(c); close(showOfForce(c, 'X', 'Y'), v0 * 0.5, 'after withdrawal it decays by war.show.decay')
-+  for (let i = 0; i < 30; i++) stepShowOfForce(c); assert.deepEqual(c.state.war.showOfForce, {}, 'faded stacks are dropped')
-+})
-+
-+test('stepShowOfForce: a standing army keeps feeding, so the modifier settles near value / decay; an array target sums the bloc', () => {
-+  const c = mk(); for (let i = 0; i < 40; i++) stepShowOfForce(c); assert.ok(Math.abs(showOfForce(c, 'X', 'Y') - 2 * 2) < 0.01, `${showOfForce(c, 'X', 'Y')} ~ 2/0.5 x ... `)
-+  c.state.war.showOfForce['X|Z'] = { baseline: 0, mods: [{ id: 'm', value: 1, decay: { kind: 'none' }, turn: 1 }] }; close(showOfForce(c, 'X', ['Y', 'Z']), showOfForce(c, 'X', 'Y') + 1)
-+})
-+
-+// ---- on the demo package: Diplomacy's Military Leverage reads it (the keys are added in memory, so the test does not depend on a rebuilt data/ruleset.json)
 +import { readFileSync } from 'node:fs'
 +import { readPackage } from '../src/data/loaders/readPackage.js'
 +import { EngineClient } from '../src/client/engineClient.js'
++import { standingShare, levyOwed, mobilizationPlan, scopeValid } from '../src/modules/war/mobilization.js'
++import { upkeepMult, unitKind } from '../src/modules/war/kinds.js'
 +const readJson = async path => JSON.parse(readFileSync(new URL('../' + path, import.meta.url)))
-+test('Military Leverage adds the Show of Force on top of the men count and exhaustion (never replaces them); a bloc sums', async () => {
-+  const rs = await readJson('data/ruleset.json'); rs.tuning['war.show.k'] ??= { value: 0.01 }; rs.tuning['war.show.decay'] ??= { value: 0.2 }
++const boot = async (duty = 0.2) => { const rs = await readJson('data/ruleset.json'); rs.tuning['mig.rate'] = { value: 0 }; rs.tuning['pop.growth'] = { value: 0 }
 +  const c = new EngineClient(); await c.init(await readPackage(readJson, 'scenarios/demo'), rs)
-+  const ids = Object.keys(c.state.countries), [a, b, z] = ids, d = () => c.ctx().derive
-+  const before = d().diplomacy.leverage(a, b).military
-+  c.state.war.showOfForce = { [`${a}|${b}`]: { baseline: 0, mods: [{ id: 'm', value: 7, decay: { kind: 'none' }, turn: 0 }] } }
-+  close(d().diplomacy.leverage(a, b).military - before, 7); close(d().war.showOfForce(a, b), 7); assert.equal(d().war.showOfForce(b, a), 0)
-+  if (z) close(d().war.showOfForce(a, [b, z]), 7, 'a bloc sums the stacks of its members')
++  if (duty) c.state.polity.law.vantiria.duties.Levy = [{ scope: { kind: 'empire' }, value: duty, declaredTurn: 0, seq: 1 }]; return c }
++const V = { kind: 'government', country: 'vantiria' }
++const vcells = c => Object.keys(c.state.polity.cells).filter(k => c.ctx().derive.worldmap.regionOwner(c.state.polity.cells[k].region) === 'vantiria').sort()
++const regionOf = (c, k) => c.state.polity.cells[k].region
++const send = async (c, type, params, actor = V) => { await c.submit({ actor, type, params }); return (await c.endTurn()).report }
++const committed = c => Object.values(c.state.polity.cells).reduce((s, x) => s + Object.values(x.labourCommitted ?? {}).reduce((a, b) => a + b, 0), 0)
++
++test('scope validation: cell, region and empire only; a Levy unit is the default kind; a standing unit pays the multiplier', () => {
++  assert.equal(scopeValid({ kind: 'empire' }), true); assert.equal(scopeValid({ kind: 'region', region: 'r' }), true); assert.equal(scopeValid({ kind: 'region' }), false); assert.equal(scopeValid({ kind: 'estate', estate: 'x' }), false); assert.equal(scopeValid(null), false)
++  assert.equal(unitKind({}), 'levy'); assert.equal(upkeepMult({ ruleset: { tuning: {} } }, {}), 1); assert.equal(upkeepMult({ ruleset: { tuning: {} } }, { kind: 'standing' }), 2, 'code default')
++  assert.equal(upkeepMult({ ruleset: { tuning: { 'war.standing.upkeepMult': { value: 3 } } } }, { kind: 'standing' }), 3)
++})
++
++test('setStandingShare: a dial, most specific scope wins, silent = 0, the same scope replaces, a bad value or empty scope is rejected', async () => {
++  const c = await boot(), k = vcells(c)[0]; assert.equal(standingShare(c.ctx(), k), 0)
++  let rep = await send(c, 'setStandingShare', { scope: { kind: 'empire' }, value: 0.3 }); assert.equal(rep.rejected.length, 0); assert.equal(standingShare(c.ctx(), k), 0.3)
++  rep = await send(c, 'setStandingShare', { scope: { kind: 'region', region: regionOf(c, k) }, value: 0.8 }); assert.equal(standingShare(c.ctx(), k), 0.8, 'the Region entry is more specific than the Empire one')
++  const other = vcells(c).find(x => regionOf(c, x) !== regionOf(c, k)); if (other) assert.equal(standingShare(c.ctx(), other), 0.3)
++  await send(c, 'setStandingShare', { scope: { kind: 'region', region: regionOf(c, k) }, value: 0.1 }); assert.equal(standingShare(c.ctx(), k), 0.1); assert.equal(c.state.war.standing.vantiria.length, 2, 'replaced, not stacked')
++  assert.equal((await send(c, 'setStandingShare', { scope: { kind: 'empire' }, value: 1.5 })).rejected.length, 1); assert.equal((await send(c, 'setStandingShare', { scope: { kind: 'nation' }, value: 0.5 })).rejected.length, 1)
++  assert.equal((await send(c, 'setStandingShare', { scope: { kind: 'empire' }, value: 0.5 }, { kind: 'government', country: 'kerinia' })).rejected.length, 0, 'another Country sets its own dial'); assert.equal(standingShare(c.ctx(), k), 0.1, 'and does not touch ours')
++})
++
++test('levyOwed and the plan: free Army labour x the Levy Duty x involuntary compliance, floored; a silent Duty owes nothing', async () => {
++  const c = await boot(), x = c.ctx(), k = vcells(c).find(key => Object.keys(levyOwed(x, key)).length); assert.ok(k, 'some cell owes a levy')
++  const cell = c.state.polity.cells[k], inv = x.derive.polity.compliance(k).involuntary
++  for (const [pool, n] of Object.entries(levyOwed(x, k))) assert.equal(n, Math.floor(cell.labour[pool] * 0.2 * inv), pool)
++  const none = await boot(0); assert.deepEqual(levyOwed(none.ctx(), k), {}); assert.deepEqual(mobilizationPlan(none.ctx(), 'vantiria', { kind: 'empire' }), [])
++  const plan = mobilizationPlan(x, 'vantiria', { kind: 'region', region: regionOf(c, k) }); assert.ok(plan.length <= 1 && plan.every(g => g.region === regionOf(c, k)))
++})
++
++test('mobilize: one army per Region, a standing and a levy Contingent per cell and pool, labour committed, weapons consumed; Demobilize returns the levy only', async () => {
++  const c = await boot(), k = vcells(c).find(key => Object.keys(levyOwed(c.ctx(), key)).length), region = regionOf(c, k)
++  await send(c, 'setStandingShare', { scope: { kind: 'empire' }, value: 0.5 })
++  const plan = mobilizationPlan(c.ctx(), 'vantiria', { kind: 'region', region }), men = plan.reduce((s, g) => s + g.men, 0), before = committed(c); assert.ok(men > 0)
++  const rep = await send(c, 'mobilize', { scope: { kind: 'region', region } }); assert.equal(rep.rejected.length, 0, JSON.stringify(rep.rejected))
++  const armies = Object.values(c.state.war.armies).filter(a => a.owner === 'vantiria'); assert.equal(armies.length, 1, 'one army for the Region')
++  const units = armies[0].units.map(id => c.state.war.units[id]), kinds = new Set(units.map(unitKind)); assert.ok(kinds.has('standing') && kinds.has('levy'), 'both kinds')
++  const total = units.reduce((s, u) => s + u.n, 0); assert.ok(Math.abs(total - men) <= 1, `${total} vs ${men}`); assert.equal(committed(c) - before, total, 'the labour is committed')
++  for (const u of units) assert.equal(c.state.polity.cells[u.originCell].region, region)
++  const stand = units.filter(u => unitKind(u) === 'standing').reduce((s, u) => s + u.n, 0); assert.ok(Math.abs(stand / total - 0.5) < 0.1, `about half is standing: ${stand}/${total}`)
++  const d = await send(c, 'demobilize', { scope: { kind: 'region', region } }); assert.equal(d.rejected.length, 0)
++  const left = Object.values(c.state.war.units).filter(u => u.army === armies[0].id); assert.ok(left.length > 0 && left.every(u => unitKind(u) === 'standing'), 'only standing units remain')
++  assert.ok(Math.abs(committed(c) - before - stand) < 1e-6, 'the levy labour is back in production, the standing part stays committed in peace')
++  assert.equal((await send(c, 'demobilize', { scope: { kind: 'region', region } })).rejected.length, 1, 'nothing left to demobilize')
++})
++
++test('mobilize: rejected when nobody owes a levy or the scope is bad; an Empire scope makes an army in each Region that owes one', async () => {
++  const none = await boot(0); assert.equal((await send(none, 'mobilize', { scope: { kind: 'empire' } })).rejected.length, 1)
++  const c = await boot(); assert.equal((await send(c, 'mobilize', { scope: { kind: 'estate', estate: 'peasants' } })).rejected.length, 1)
++  const plan = mobilizationPlan(c.ctx(), 'vantiria', { kind: 'empire' }); assert.equal((await send(c, 'mobilize', { scope: { kind: 'empire' } })).rejected.length, 0)
++  assert.equal(Object.values(c.state.war.armies).filter(a => a.owner === 'vantiria').length, plan.length)
++})
++
++import { upkeepBySource } from '../src/modules/war/module.js'
++test('the military goods demand counts a standing unit at war.standing.upkeepMult and a levy unit at 1', async () => {
++  const c = await boot(); const k = vcells(c).find(key => Object.keys(levyOwed(c.ctx(), key)).length)
++  await send(c, 'setStandingShare', { scope: { kind: 'empire' }, value: 0.5 }); await send(c, 'mobilize', { scope: { kind: 'region', region: regionOf(c, k) } })
++  const army = Object.values(c.state.war.armies).find(a => a.owner === 'vantiria'), units = army.units.map(id => c.state.war.units[id])
++  const want = units.reduce((s, u) => s + Object.values(c.ruleset.pools[u.pool].combat.upkeep).reduce((a, q) => a + q * u.n * (unitKind(u) === 'standing' ? 2 : 1), 0), 0)
++  const got = upkeepBySource(c.ctx()).filter(r => r.province === (army.src ?? army.position)).reduce((s, r) => s + r.qty, 0); assert.ok(Math.abs(got - want) < 1e-6, `${got} vs ${want}`)
++})
+diff --git a/tests/war_readouts.test.js b/tests/war_readouts.test.js
+index d288981..938016f 100644
+--- a/tests/war_readouts.test.js
++++ b/tests/war_readouts.test.js
+@@ -41,3 +41,34 @@ test('siegeReadout: null without a siege; otherwise progress against capture, st
+   c.state.war.units.u1.supply = 0.4; const cut = siegeReadout(c, 'p:1,0'); assert.equal(cut.supplyCut, true, 'below 0.5 the besieger is cut off')
+   c.state.war.armies = {}; const empty = siegeReadout(c, 'p:1,0'); assert.equal(empty.besiegerSupply, null); assert.equal(empty.supplyCut, false); assert.equal(empty.defenderSupply, null); assert.equal(empty.besiegerStrength, 0)
+ })
++
++// ---- the occupation garrison and occupationReadout (WRITTEN 2026-12-12)
++import { occupationReadout, garrisonDemand, troopsPresent, occupationControlCost } from '../src/modules/war/readouts.js'
++const occ = (o = {}) => {
++  const c = mk({ T: { 'war.garrison.perPop': 0.1, 'war.uprising.base': 0.5, 'war.martialLaw.raise': 0.5, 'war.occ.control': 0.1, ...o.T } })
++  c.ruleset.tuning = Object.fromEntries(Object.entries({ 'war.occ.control': 0.1, ...o.T }).map(([k, v]) => [k, { value: v }]))
++  c.state.world.regionSnapshot = { assignment: { 'p:1,0': 'R' } }
++  c.state.polity = { cells: { 'A|peasants|R': { nation: 'A', warHarm: 0.5 }, 'B|peasants|R': { nation: 'B', warHarm: 0 } } }
++  c.derive = { worldmap: { presence: (p, n) => (n === 'A' ? 300 : 100) }, countries: { sympathy: (n, country) => (n === 'A' ? -0.2 : 0.4) } }
++  c.state.war.armies = { a1: { id: 'a1', owner: 'X', position: 'p:1,0', units: ['u3'] } }                // 50 men of X
++  c.state.war.occupations = { 'p:1,0': { occupier: 'X', since: 2 } }; c.state.war.wars = []
++  return c }
++
++test('garrison demand: perPop x population x (1 + the presence-weighted war grievance); troops present are the occupier\'s armies there', () => {
++  const c = occ(); close(garrisonDemand(c, 'p:1,0'), 0.1 * 1000 * (1 + 0.5 * 300 / 400), 'cell A weighs 300 of 400'); assert.equal(troopsPresent(c, 'p:1,0', 'X'), 50); assert.equal(troopsPresent(c, 'p:1,0', 'Y'), 0)
++  assert.equal(garrisonDemand(c, 'p:9,9'), 0)
++})
++
++test('occupationReadout: null when not occupied; the unmet share costs Control and lowers every cell\'s uprising threshold; liberator sympathy is reported per cell', () => {
++  const c = occ(); const need = garrisonDemand(c, 'p:1,0'), r = occupationReadout(c, 'p:1,0')
++  assert.equal(r.occupier, 'X'); close(r.garrisonRequired, need); assert.equal(r.present, 50); close(r.unmetShare, 1 - 50 / need); close(r.martialLawControlCost, 0.1 * 1000 * (1 - 50 / need))
++  assert.equal(r.perCell.length, 2); assert.deepEqual(r.perCell.map(x => x.key), ['A|peasants|R', 'B|peasants|R'])
++  close(r.perCell[0].uprisingThreshold, 0.5 * 1.5 * (50 / need)); assert.equal(r.perCell[0].occupationGrievance, 0.5); assert.equal(r.perCell[0].liberatorSympathy, -0.2); assert.equal(r.perCell[1].liberatorSympathy, 0.4)
++  assert.equal(occupationReadout(c, 'p:2,0'), null)
++  c.state.war.units.u3.n = 5000; const full = occupationReadout(c, 'p:1,0'); assert.equal(full.unmetShare, 0, 'enough troops: no shortfall'); assert.equal(full.martialLawControlCost, 0); close(full.perCell[0].uprisingThreshold, 0.75, 'the base raised by martial law, none lost')
++})
++
++test('occupationControlCost: only for the occupier Country, and only while war.occ.control > 0', () => {
++  const c = occ(); assert.ok(occupationControlCost(c, 'X') > 0); assert.equal(occupationControlCost(c, 'Y'), 0)
++  const off = occ({ T: { 'war.occ.control': 0 } }); assert.equal(occupationControlCost(off, 'X'), 0)
++})
+diff --git a/tests/war_reinforce.test.js b/tests/war_reinforce.test.js
+new file mode 100644
+index 0000000..4d463b1
+--- /dev/null
++++ b/tests/war_reinforce.test.js
+@@ -0,0 +1,50 @@
++// Reinforcement (war/reinforce.js). WRITTEN 2026-12-12. Fake ctx for the rule, the demo for the wiring.
++import test from 'node:test'
++import assert from 'node:assert/strict'
++import { readFileSync } from 'node:fs'
++import { readPackage } from '../src/data/loaders/readPackage.js'
++import { EngineClient } from '../src/client/engineClient.js'
++import { reinforceGain, stepReinforcement } from '../src/modules/war/reinforce.js'
++const readJson = async path => JSON.parse(readFileSync(new URL('../' + path, import.meta.url)))
++const mk = (T = {}, u = {}, cell = {}, army = {}) => {
++  const TUNE = { 'war.reinforce.rate': 0.1, 'war.reinforce.goods': 0, ...T }
++  const ctx = { ruleset: { tuning: Object.fromEntries(Object.entries(TUNE).map(([k, v]) => [k, { value: v }])) }, derive: { worldmap: { regionProvinces: () => ['p:0,0'] } },
++    state: { economy: { warehouses: { 'p:0,0': { stock: { 'Cold Weapons': 100 } } } }, polity: { cells: { c1: { key: 'c1', region: 'R', labour: { Inf: 500 }, labourCommitted: { Inf: 300 }, ...cell } } },
++      war: { armies: { a1: { id: 'a1', pathSevered: false, units: ['u1', 'u2'], ...army } }, units: { u1: { id: 'u1', army: 'a1', originCell: 'c1', pool: 'Inf', n: 60, mustered: 100, wounded: [{ n: 10 }], ...u }, u2: { id: 'u2', army: 'a1', originCell: 'c1', pool: 'Inf', n: 90, mustered: 100, wounded: [] } } } } }
++  return ctx }
++
++test('reinforceGain: min(deficit, rate x mustered, free labour); wounded due back are not a deficit; 0 when off, severed, empty pool or no mustered count', () => {
++  const c = mk(), a = c.state.war.armies.a1, u = c.state.war.units.u1
++  assert.equal(reinforceGain(c, a, u), 10, 'deficit 100-60-10=30, rate cap 0.1x100=10, free 200 -> 10')
++  assert.equal(reinforceGain(mk({}, { n: 95, wounded: [] }), a, { ...u, n: 95, wounded: [] }), 5, 'deficit 5 is the limit')
++  assert.equal(reinforceGain(mk({}, {}, { labourCommitted: { Inf: 495 } }), a, u), 5, 'free labour 5 is the limit')
++  assert.equal(reinforceGain(mk({}, {}, { labourCommitted: { Inf: 500 } }), a, u), 0, 'empty pool')
++  assert.equal(reinforceGain(mk({ 'war.reinforce.rate': 0 }), a, u), 0, 'off'); assert.equal(reinforceGain(c, { pathSevered: true }, u), 0, 'severed supply path')
++  assert.equal(reinforceGain(c, a, { ...u, mustered: undefined }), 0); assert.equal(reinforceGain(c, a, { ...u, n: 100, wounded: [] }), 0, 'at strength')
++})
++
++test('stepReinforcement: units regain men and the cell commits the labour; the ceiling holds; a severed army gets nothing; two Contingents share one pool in id order', () => {
++  const c = mk(); stepReinforcement(c); const u1 = c.state.war.units.u1, u2 = c.state.war.units.u2
++  assert.equal(u1.n, 70); assert.equal(u2.n, 90 + 10); assert.equal(c.state.polity.cells.c1.labourCommitted.Inf, 300 + 10 + 10, 'the origin cell pays')
++  for (let i = 0; i < 10; i++) stepReinforcement(c); assert.equal(c.state.war.units.u1.n + 10, 100, 'never above mustered (wounded still due count against it)'); assert.equal(c.state.war.units.u2.n, 100)
++  const cut = mk({}, {}, {}, { pathSevered: true }); stepReinforcement(cut); assert.equal(cut.state.war.units.u1.n, 60)
++  const tight = mk({}, {}, { labourCommitted: { Inf: 495 } }); stepReinforcement(tight); assert.equal(tight.state.war.units.u1.n, 65, 'the first Contingent takes the 5 that are free'); assert.equal(tight.state.war.units.u2.n, 90)
++  const off = mk({ 'war.reinforce.rate': 0 }); stepReinforcement(off); assert.equal(off.state.war.units.u1.n, 60)
++})
++
++test('goods cost per head: limited by Cold Weapons in the cell\'s Region, and taken from it', () => {
++  const c = mk({ 'war.reinforce.goods': 4 }); c.state.economy.warehouses['p:0,0'].stock['Cold Weapons'] = 28; stepReinforcement(c)
++  assert.equal(c.state.war.units.u1.n, 67, '28 / 4 = 7 men'); assert.equal(c.state.war.units.u2.n, 90); assert.equal(c.state.economy.warehouses['p:0,0'].stock['Cold Weapons'], 0)
++})
++
++test('wiring on the demo: fieldUnits records mustered; losses are refilled from the origin cell, and supply() sets pathSevered', async () => {
++  const rs = await readJson('data/ruleset.json'); rs.tuning['mig.rate'] = { value: 0 }; rs.tuning['war.reinforce.rate'] = { value: 0.25 }
++  const c = new EngineClient(); await c.init(await readPackage(readJson, 'scenarios/demo'), rs)
++  const V = { kind: 'government', country: 'vantiria' }, cell = Object.values(c.state.polity.cells).filter(x => c.ctx().derive.worldmap.regionOwner(x.region) === 'vantiria').sort((a, b) => (b.labour['Shock Infantry'] ?? 0) - (a.labour['Shock Infantry'] ?? 0))[0]; assert.ok(cell, 'a cell with Shock Infantry labour')
++  const m = Math.floor(cell.labour['Shock Infantry'] * 0.6)
++  await c.submit({ actor: V, type: 'fieldUnits', params: { originCell: cell.key, composition: { 'Shock Infantry': m } } }); await c.endTurn()
++  const u = Object.values(c.state.war.units).find(x => x.originCell === cell.key); assert.equal(u.mustered, m); assert.equal(u.n, m)
++  const uid = u.id; u.n = m - 10; const live = () => c.state.polity.cells[cell.key], committed = live().labourCommitted['Shock Infantry'], gain = Math.floor(Math.min(10, 0.25 * m, live().labour['Shock Infantry'] - committed)); assert.ok(gain > 0)
++  await c.endTurn(); assert.equal(c.state.war.units[uid].n, m - 10 + gain, 'refilled by the rate cap or the deficit'); assert.equal(live().labourCommitted['Shock Infantry'], committed + gain)
++  assert.equal(c.state.war.armies[c.state.war.units[uid].army].pathSevered, false, 'supply() sets it each turn: a home army has a source')
 +})
