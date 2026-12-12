@@ -2,6 +2,7 @@
 import { stance, approves } from '../../kernel/stance.js'
 import { D, KINDS, ALLIANCE_TIERS, NON_AGGRESSION, treatiesOf, partiesOf, isCountry, countryIds, sum } from './common.js'
 import { reputation, addReputation, grantCB, grantsOver, axisGrants, applyOverreach, bestCBRank, externallyRecognised, activeCBs, treatyTier } from './readouts.js'
+import { mergerTreatyValue, mergerCheck, executeMerger, lesserOf } from './merger.js'
 const W = ctx => ctx.state.war
 
 // ---- axis hooks (data in ruleset.axes; code here). Inert-by-design axes are listed in the module Status: Succession/CommonRuler (post-alpha), Fortification, LaborMigrationBan (no engine consumer yet).
@@ -31,9 +32,11 @@ export function treatyValue(ctx, party, p) {
     case 'Dependency': return p.overlord === party ? T('treaty.axisGain') * n : T('treaty.depBenefit') - T('treaty.axisBurden') * n
     case 'Confederation': return T('treaty.conf') + enemy - T('treaty.axisBurden') * n * T('treaty.confAxisShare')
     case 'Cooperation': return T('treaty.coop') * Math.max(1, (p.cooperation ?? []).length)
+    case 'Merger': return mergerTreatyValue(ctx, party, p)                                                           // the senior gains with the strategic benefits; the lesser loses its state, pressed by Leverage (merger.js)
     default: return 0 } }
 const treatyStanceFns = (ctx, p) => ({ selfInterest: party => treatyValue(ctx, party, p), modifier: party => 1 + ctx.T('treaty.rep') * reputation(ctx, party, p.from === party ? p.to : p.from) })
 export function ratify(ctx, p) {
+  if (p.kind === 'Merger') { const m = mergerCheck(ctx, p.senior, lesserOf(p)); if (!m.ok) return { ok: false, reason: `merger conditions no longer hold: ${m.reasons[0]}` } }      // checked again at ratification
   const parties = [p.from, p.to].filter(x => isCountry(ctx, x))
   for (const party of parties) for (const g of grantsOver(ctx, party, 'ForeignPolicy'))                                 // ForeignPolicy: the party cannot ratify without the grantee's consent
     if (![p.from, p.to].includes(g.grantee) && isCountry(ctx, g.grantee) && reputation(ctx, g.grantee, party) < ctx.T('veto.repMin')) return { ok: false, reason: `ForeignPolicy consent withheld by ${g.grantee}` }
@@ -58,9 +61,10 @@ export function resolveProposals(ctx) {
     if (isCountry(ctx, p.to) && ctx.state.countries[p.to].isPlayer && !p.accepted) { if (ctx.state.meta.turn - p.turn < ctx.T('treaty.proposalTTL')) keep.push(p); continue }   // waits for the player's answer
     const r = ratify(ctx, p)
     if (r.ok) { const spec = { kind: p.kind, tier: p.tier, axes: p.axes, cooperation: p.cooperation, stripsCB: p.stripsCB, from: p.from, to: p.to, guarantor: p.guarantor, overlord: p.overlord, subject: p.subject }
-      if (p.kind === 'Alliance' && p.tier === 'Guarantee') spec.parties = [p.guarantor, p.guarantor === p.from ? p.to : p.from]
-      if (p.amend) { const old = D(ctx).treaties.find(t => t.id === p.amend); if (old) old.status = 'replaced' }
-      installTreaty(ctx, spec) }
+      if (p.kind === 'Merger') executeMerger(ctx, { senior: p.senior, lesser: lesserOf(p) })                           // not an enduring treaty: executes once and leaves a record (merger.js)
+      else { if (p.kind === 'Alliance' && p.tier === 'Guarantee') spec.parties = [p.guarantor, p.guarantor === p.from ? p.to : p.from]
+        if (p.amend) { const old = D(ctx).treaties.find(t => t.id === p.amend); if (old) old.status = 'replaced' }
+        installTreaty(ctx, spec) } }
     else { p.status = 'rejected'; p.reason = r.reason; ctx.state.diplomacy.rejected = [...(ctx.state.diplomacy.rejected ?? []).slice(-19), { id: p.id, turn: ctx.state.meta.turn, reason: r.reason }] } }
   D(ctx).proposals = keep }                                                                                           // ratified/rejected proposals leave the list (`diplomacy.rejected` keeps the last reasons)
 

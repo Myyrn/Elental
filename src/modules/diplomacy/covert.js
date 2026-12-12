@@ -20,7 +20,7 @@ const TYPE = { propaganda: { id: 'foreignPropaganda', targetScale: (ctx, t) => t
 export const opThreshold = (ctx, p) => { const t = TYPE[p.kind]; return threshold(t, p.kind === 'propaganda' ? (p.tier === 'overt' ? 'overt' : 'covert') : 'influence', { region: p.region }, ctx) + (p.falseFlag ? ctx.T('thresholds.falseFlag') * targetScale(ctx, p.region) : 0) }
 
 // ---- Observation (Administration): the Government's Observation pool, spread by its Observation Dial (even by population when the dial is empty)
-export const observationSupply = (ctx, country) => ctx.derive.economics.produceCCO(country).observation
+export const observationSupply = (ctx, country) => ctx.derive.administration.observationSupply(country)      // produced (or scenario override), less what Emergency Powers cost
 export const observationResult = (ctx, country) => resolveAllocation(ctx.state.admin.governments[country].observationDial ?? { entries: [] }, observationSupply(ctx, country), scopeCtx(ctx, country))
 export function observationAt(ctx, country, region) {
   const g = ctx.state.admin.governments[country], mine = cellsIn(ctx, region, country); if (!mine.length) return 0
@@ -73,7 +73,7 @@ export function resolveCovert(ctx) {
 // ---- actions
 const regionOk = (ctx, region, country) => ctx.derive.worldmap.regionProvinces(region).length > 0 && ctx.derive.worldmap.regionOwner(region) === country
 export function registerCovertActions(reg) {
-  const base = { module: 'diplomacy', class: 'commitment', gateDomain: () => null, defaultVisibility: 'covert', costs: () => [], axisLoads: { ruthlessness_restraint: -1 } }
+  const base = { module: 'diplomacy', class: 'commitment', gateDomain: () => null, defaultVisibility: 'covert', costs: () => [], axisLoads: { ruthlessness_restraint: 1 } }
   const validate = kind => (ctx, a) => { const p = a.params ?? {}, me = a.actor.country
     if (!isCountry(ctx, p.target) || p.target === me) return { ok: false, reasons: ['unknown target Country'] }
     if (!regionOk(ctx, p.region, p.target)) return { ok: false, reasons: ['the Region must belong to the target Country'] }

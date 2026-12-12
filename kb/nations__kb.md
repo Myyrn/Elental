@@ -33,6 +33,8 @@ titular_effects(nation) = { Prestige+ on declaration (a decaying modifier on the
                             Identity+ only while the Nation's cultural need is actually met }
 non_titular_cost(other_nation) ∝ size × concentration
 ```
+**Identity bonus in the alpha (proposed 2026-12-12)**: on a titular Nation's cells the Identity/Autonomy shortfall is eased in proportion to the share of that need actually delivered, so a bare declaration eases nothing. Off until the numbers pass.
+
 No new cost rule: Culture, Teaching and Print output is zero-sum, so funding more languages spreads it thinner, and each remaining non-titular Nation still pays its size × concentration cost. A bare declaration gives Prestige only; the Identity bonus requires delivered cultural output (Economics' non-material consumption channel).
 
 ### Sympathy (computed, not stored)
@@ -41,9 +43,13 @@ sympathy(nation, country) = base_need_satisfaction(nation, country) + Σ standin
 ```
 Independent per (Nation, Country) pair. Internal Politics' per-cell Foreign Standing reads this value as its base; nothing is aggregated back into Sympathy.
 
+**Base term in the alpha (proposed 2026-12-12)**: how well the Country serves the Nation's cultural need is the share of the Nation's Identity/Autonomy need that is delivered, weighted by population over its cells in the Country. Half delivered counts as neutral; more raises Sympathy, less lowers it. With no cultural delivery (the channel off) the term is zero.
+
 ### Reaction Temperament
 Per-Nation trait: reaction magnitude to treatment — independent of
 distance-from-core (distance affects distinctiveness, not magnitude).
+It multiplies each Sympathy standing modifier a treatment event creates.
+Declaring a Nation titular, or ending that status, is such an event (confirmed 2026-12-11).
 
 ### Nation pool affinity (settled 2026-11-02)
 Besides Reaction Temperament (magnitude) and the political Preference baseline
@@ -63,9 +69,22 @@ moves into the dominant Nation's cell of the **same Estate and Region**, carryin
 pro-rata stocks (as in the Region-split rule); its Preference baseline shifts
 gradually through a decaying modifier. Funding a culture counteracts the drift.
 
+**Passive drift (confirmed 2026-12-11)**: faster with higher Sympathy of the
+minority Nation toward the Country, greater distance from its cores and a larger
+local share of the dominant Nation. Without a dominant-Nation cell of the same
+Estate in the Region nobody moves.
+
+**Accommodation (proposed 2026-12-11)**: the counterpart of suppression. It eases
+the Nation's Identity/Autonomy shortfall, raises its Sympathy and slows the drift,
+and holds Coordination for as long as it runs. A Nation is under one policy at a time.
+
+**Funding a culture (confirmed 2026-12-11)**: the Country directs its cultural output toward the Nation. Its cells weigh more in the share-out of cultural output for Identity/Autonomy (Economics, Non-Material Consumption Channel), which takes output from the others, and the drift slows. A Nation under this policy gets a Sympathy gain. `language_policy` is still not built.
+
 ### Statehood Pathway
 Stateless Nation + concentrated population + low sympathy + internal
 pressure → autonomy → independence. Feeds Countries' Formation-via-secession.
+
+**Readout (confirmed 2026-12-10)**: internal pressure = any live Identity/Autonomy Question of the Nation's cells in the Country, at any escalation rung. Placeholder thresholds: concentration at least 0.5, Sympathy at most 0.2 (numbers pass). The readout triggers nothing by itself.
 
 ### Placeholder world (alpha scenario seed — 2026-11-09)
 Five Countries seed the alpha scenario package (`nations.json` / `countries.json` / `polity.json`; see `spec/scenario_editor__spec.md`). All values are **placeholders** (colours included), data on existing quantities, replaceable at the numbers pass. Sign convention: **+ = Pole A** of each Portrait axis (Internal Politics). Axis order: Ruthlessness, Conservatism, Extraction, Homogenizing, Fervor.
@@ -73,10 +92,10 @@ Five Countries seed the alpha scenario package (`nations.json` / `countries.json
 | Country | Nation | Position | Terrain | Ruth. | Cons. | Extr. | Homog. | Fervor | Colour |
 |---|---|---|---|---|---|---|---|---|---|
 | Family | Family | north | Arctic, Hill, Jungle | 0.2 | 0.8 | 0.5 | 0 | 0.3 | dark green |
-| Alatyr | Gospels | south | — | −0.2 | 0.5 | 0 | 0.2 | 0.9 | white |
+| Alatyr | Gospels | south | Grassland, Hill, Steppe, Taiga, Jungle | −0.2 | 0.5 | 0 | 0.2 | 0.9 | white |
 | Yuku | Yukan | east | Desert, Jungle, Steppe | 1 | 0.2 | 1 | −0.5 | 0.5 | orange-brown |
 | Venz | Venzs | centre, mega-country | temperate, varied | 0.2 | 0.4 | 0.5 | −0.2 | 0.5 | red |
-| Retlaytiland | — | west, by the Sea | Wetland, Grassland, Jungle | −0.5 | 0 | −0.2 | −0.2 | 0.15 | turquoise |
+| Retlaytiland | Retlaytilanian | west, by the Sea | Wetland, Grassland, Jungle | −0.5 | 0 | −0.2 | −0.2 | 0.15 | turquoise |
 
 The axis values are the Nation/Country Preference baselines (Internal Politics: Preference vector, Government Portrait). **Estates** (two of the four per Country are relabelled by configuration; the other two keep their defaults):
 - **Family** — Nobility (highly privileged) + Peasantry (depraved, enforced serfdom).
@@ -115,15 +134,23 @@ The axis values are the Nation/Country Preference baselines (Internal Politics: 
 - **2026-11-02 — settled**: co-titular support (set, no cap, Identity bonus conditional); kin-state toolkit dissolved; Nation pool affinity; assimilation transfer rule.
 - **2026-11-03 — settled**: Sympathy is the base of Internal Politics' Foreign Standing (no reverse aggregation); titular declaration gives a Prestige modifier.
 - **2026-11-09 — designer input**: five-Country placeholder world (Family, Alatyr, Yuku, Venz, Retlaytiland) with Preference baselines, terrain, Estate configuration and placeholder colours; Rule 13. **Open**: Retlaytiland has no named Nation in the input (shown as "—"); Alatyr's terrain is unspecified; the placeholder values await the numbers pass.
+- **2026-12-09 — built, awaiting OK (proposed)**: Core / influence / cores as derives; `setTitularNations` (public, gated by the titular-autonomy Veto; newly titular Nation gets the Prestige modifier); the non-titular cost wired into the Identity/Autonomy shortfall but switched off (`titular.cost` = 0) until the numbers pass. Spec: `nations__spec.md`.
+- **2026-12-10 — confirmed**: the Statehood readout's pressure reading and its two placeholder thresholds.
+- **2026-12-11 — confirmed**: declaring a Nation titular, or ending that status, is a treatment event: a decaying Sympathy modifier (up or down) scaled by Reaction Temperament.
+- **2026-12-11 — confirmed**: passive Assimilation Drift with the transfer rule, switched off (`assim.k` = 0) until the numbers pass.
+- **2026-12-11 — confirmed**: the suppression policy: faster drift, the mandatory Identity/Autonomy cost, a Sympathy event. `fund_culture` and `language_policy` are not built.
+- **2026-12-11 — built, awaiting OK (proposed)**: the accommodation policy (shape and numbers).
+- **2026-12-11 — confirmed**: the `fund_culture` policy (shape and numbers); with it Economics' cultural delivery exists in its alpha form.
+- **2026-12-12 — built, awaiting OK (proposed)**: Sympathy's base term (delivered Identity/Autonomy need) and the titular Identity bonus (conditional on that delivery).
 - **Rev:** (tracked = every `###` under Data Structures; `Rules` as one section while it has no `###`; bootstrap 2026-11-14)
   - Data Structures > Nation = 1
   - Data Structures > Population Presence = 1
   - Data Structures > Core (emergent, computed) = 1
-  - Data Structures > Titular Nation (set, settled 2026-11-02) = 1
-  - Data Structures > Sympathy (computed, not stored) = 1
-  - Data Structures > Reaction Temperament = 1
+  - Data Structures > Titular Nation (set, settled 2026-11-02) = 2
+  - Data Structures > Sympathy (computed, not stored) = 2
+  - Data Structures > Reaction Temperament = 3
   - Data Structures > Nation pool affinity (settled 2026-11-02) = 1
-  - Data Structures > Assimilation Drift = 1
-  - Data Structures > Statehood Pathway = 1
+  - Data Structures > Assimilation Drift = 4
+  - Data Structures > Statehood Pathway = 2
   - Data Structures > Placeholder world (alpha scenario seed — 2026-11-09) = 1
   - Rules = 1

@@ -123,7 +123,7 @@ export function resolveInternalPeace(ctx, w, terms) {
 
 // ---- the armed rung as a cell action
 export function registerInternalActions(reg) {
-  reg.register({ id: 'armedRevolt', module: 'war', class: 'commitment', cellAvailability: 'permitted', minRung: 0, defaultVisibility: 'public', costs: () => [], axisLoads: { ruthlessness_restraint: -1 },
+  reg.register({ id: 'armedRevolt', module: 'war', class: 'commitment', cellAvailability: 'permitted', minRung: 0, defaultVisibility: 'public', costs: () => [], axisLoads: { ruthlessness_restraint: 1 },
     // availability: `granted` in kind (needs the scalar Retinue Right > 0 and men to field) — checked here because the registry's `granted` gate is boolean-only
     propose: (ctx, key) => { const c = cells(ctx)[key]; if (!c || c.flags?.martialLaw) return null
       if (c.flags?.rebel && W(ctx).blocs?.[c.flags.rebel]?.status === 'active') return { continuing: true, need: W(ctx).blocs[c.flags.rebel].need }

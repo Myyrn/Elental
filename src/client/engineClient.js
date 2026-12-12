@@ -7,7 +7,8 @@ import * as D from '../modules/economics/derive.js'
 import { aiOrders } from '../modules/ai/index.js'
 import { readouts } from './readouts.js'
 import { adminReadouts } from './readoutsAdmin.js'
-const sum = a => a.reduce((s, x) => s + x, 0), READOUTS = { ...readouts, ...adminReadouts }
+import { diplomacyReadouts } from './readoutsDiplomacy.js'
+const sum = a => a.reduce((s, x) => s + x, 0), READOUTS = { ...readouts, ...adminReadouts, ...diplomacyReadouts }
 export class EngineClient {
   constructor() { this.modules = createModules(); this.registry = createRegistry(); this.orders = []; this.history = [] }
   async init(pkg, baseRuleset) { this.version = 0; this.ruleset = effectiveRuleset(baseRuleset, pkg.overrides); this.state = buildState(pkg, this.ruleset); this.seq = 0; this.orders = []; return this.snapshotMeta() }

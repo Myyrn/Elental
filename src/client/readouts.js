@@ -15,6 +15,15 @@ const cellsOf = (ctx, country) => Object.values(ctx.state.polity.cells).filter(c
 const provincesOf = (ctx, country) => Object.entries(ctx.state.world.provinces).filter(([, p]) => !country || p.owner === country).map(([id]) => id)
 export const PORTRAIT_AXES = ['extraction_investment', 'homogenizing_pluralist', 'fervor_secular', 'ruthlessness_restraint', 'conservatism_reformism']
 
+/** The Government's own debts (obligations whose debtor is `gov:<country>`), one row per creditor cell, largest principal first (ties by key). `foreign` = the creditor cell belongs to another Country (a default
+ *  would then give that Country a Rights-tier Restitution CB: economics__spec Credit). Read by `govCard` (2026-12-08) and so by the `defaultDebt` form's creditor select. A creditor key with no cell reads as not foreign. */
+export function governmentDebts(ctx, country) {
+  const by = {}
+  for (const o of ctx.state.economy.obligations ?? []) { if (o.debtor !== `gov:${country}`) continue
+    const e = (by[o.creditor] ??= { creditor: o.creditor, principal: 0, arrears: 0, records: 0 }); e.principal += o.principal ?? 0; e.arrears += o.arrears ?? 0; e.records++ }
+  return Object.values(by).map(e => { const c = ctx.state.polity.cells[e.creditor]; return { ...e, principal: r2(e.principal), arrears: r2(e.arrears), foreign: !!c && owner(ctx, c) !== country } })
+    .sort((a, b) => b.principal - a.principal || (a.creditor < b.creditor ? -1 : a.creditor > b.creditor ? 1 : 0)) }
+
 export const readouts = {
   /** Nation x Estate x Region matrix rows (the Estates tab and the Docked cell card read these). */
   estates(client, ctx, { country }) {
@@ -42,7 +51,8 @@ export const readouts = {
     return { country, ledger: r2(g.ledger), upkeepFraction: r2(g.upkeepFraction ?? 0), cco, controlSupply: r2(ctx.derive.administration.controlSupply(country)), controlBonus: r2(g.controlBonus ?? 0), martialCost: r2(ctx.derive.war.martialCost(country)),
       controlDial: structuredClone(g.controlDial ?? { entries: [] }), observationDial: structuredClone(g.observationDial ?? { entries: [] }), spendingDial: structuredClone(g.spendingDial ?? { entries: [] }),
       tax: structuredClone(law.duties?.Taxation ?? []), requisitions: structuredClone(law.requisitions ?? []), amalgam: Object.fromEntries(Object.entries(amalgam(ctx, country)).map(([k, v]) => [k, r2(v)])),
-      propaganda: ctx.state.commitments.filter(c => c.type === 'propaganda' && c.actor.kind === 'government' && c.actor.country === country).map(c => ({ id: c.id, amount: c.params.amount, ideal: c.params.ideal ?? null, targets: c.params.targets })), propagandaDraw: ctx.derive.polity.propagandaDraw(country) } },
+      propaganda: ctx.state.commitments.filter(c => c.type === 'propaganda' && c.actor.kind === 'government' && c.actor.country === country).map(c => ({ id: c.id, amount: c.params.amount, ideal: c.params.ideal ?? null, targets: c.params.targets })), propagandaDraw: ctx.derive.polity.propagandaDraw(country),
+      debts: governmentDebts(ctx, country) } },
   economy(client, ctx, { country }) {
     const cells = cellsOf(ctx, country), ps = provincesOf(ctx, country), W = ctx.state.economy.warehouses, lvl = ctx.derive.economics.priceLevel(), M = ctx.state.economy.lastMarket ?? {}
     const pools = Object.entries(ctx.ruleset.pools).map(([id, d]) => { const total = sum(cells.map(c => c.labour[id] ?? 0)), com = sum(cells.map(c => c.labourCommitted?.[id] ?? 0)); return { id, kind: d.kind, total: Math.round(total), committed: Math.round(com), free: Math.round(total - com) } })

@@ -45,12 +45,12 @@ const war = { interaction: { mounted: { reach: 0.4, ranged: 1.5, melee: 1, mount
 const needs = {
   subsistence: { class: 'existential', kind: 'material', tier: 'subsistence', accum: 0.5, decay: 0.05 }, comfort: { class: 'secondary', kind: 'material', tier: 'comfort', accum: 0.1, decay: 0.2 },
   luxury: { class: 'secondary', kind: 'material', tier: 'luxury', accum: 0.05, decay: 0.3 },
-  identity_autonomy: { class: 'existential', kind: 'nonMaterial', accum: 0.4, decay: 0.05, axisLoads: { homogenizing_pluralist: 1 } },
+  identity_autonomy: { class: 'existential', kind: 'nonMaterial', accum: 0.4, decay: 0.05, axisLoads: { homogenizing_pluralist: -1 } },
   solidarity: { class: 'existential', kind: 'nonMaterial', accum: 0.4, decay: 0.05 }, purpose_meaning: { class: 'secondary', kind: 'nonMaterial', accum: 0.1, decay: 0.2 },
   faith_cosmology: { class: 'secondary', kind: 'nonMaterial', accum: 0.1, decay: 0.2, axisLoads: { fervor_secular: 1 } },
-  security: { class: 'secondary', kind: 'nonMaterial', accum: 0.1, decay: 0.2, axisLoads: { ruthlessness_restraint: 1, conservatism_reformism: -1 } },
-  excellence: { class: 'secondary', kind: 'nonMaterial', accum: 0.1, decay: 0.2, axisLoads: { extraction_investment: 1, conservatism_reformism: 1 } },
-  superiority: { class: 'secondary', kind: 'nonMaterial', accum: 0.1, decay: 0.2, axisLoads: { homogenizing_pluralist: -1, ruthlessness_restraint: -1 } },
+  security: { class: 'secondary', kind: 'nonMaterial', accum: 0.1, decay: 0.2, axisLoads: { ruthlessness_restraint: -1, conservatism_reformism: 1 } },
+  excellence: { class: 'secondary', kind: 'nonMaterial', accum: 0.1, decay: 0.2, axisLoads: { extraction_investment: -1, conservatism_reformism: -1 } },
+  superiority: { class: 'secondary', kind: 'nonMaterial', accum: 0.1, decay: 0.2, axisLoads: { homogenizing_pluralist: 1, ruthlessness_restraint: 1 } },
   pleasure: { class: 'secondary', kind: 'nonMaterial', accum: 0.1, decay: 0.2 }, fairness: { class: 'secondary', kind: 'fairness', accum: 0.1, decay: 0.2 } }
 const consumption = { subsistence: [{ any: ['Bread', 'Preserved Food'], perCapita: 0.03 }, { any: ['Garments'], perCapita: 0.005 }, { any: ['Coal', 'Lumber'], perCapita: 0.01 }],
   comfort: [{ any: ['Furniture/Household Goods'], perCapita: 0.005 }, { any: ['Medicine'], perCapita: 0.005 }], luxury: [{ any: ['Consumer/Luxury Goods'], perCapita: 0.002 }, { any: ['Printed Goods'], perCapita: 0.002 }] }

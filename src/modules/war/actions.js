@@ -31,7 +31,7 @@ export function registerWarActions(reg) {
   reg.register({ id: 'setTactic', module: 'war', class: 'dial', gateDomain: () => null, defaultVisibility: 'public', costs: () => [],
     validate: (ctx, a) => (myArmy(ctx, a) && ['balanced', 'aggressive', 'defensive'].includes(a.params.tactic) ? { ok: true } : { ok: false, reasons: ['bad army or tactic'] }),
     apply: (ctx, a) => { myArmy(ctx, a).tactic = a.params.tactic } })
-  reg.register({ id: 'declareWar', module: 'war', class: 'event', gateDomain: () => 'war', defaultVisibility: 'public', costs: () => [], axisLoads: { ruthlessness_restraint: -1 },
+  reg.register({ id: 'declareWar', module: 'war', class: 'event', gateDomain: () => 'war', defaultVisibility: 'public', costs: () => [], axisLoads: { ruthlessness_restraint: 1 },
     validate: (ctx, a) => (a.params?.target && a.params.target !== a.actor.country && ctx.state.countries[a.params.target] && !ctx.state.war.wars.some(w => !w.ended && [w.a, w.b].includes(a.actor.country) && [w.a, w.b].includes(a.params.target)) ? (ctx.derive.diplomacy?.warForbidden(a.actor.country, a.params.target) ? { ok: false, reasons: ['a treaty forbids this war (denounce it first)'] } : { ok: true }) : { ok: false, reasons: ['invalid target or already at war'] }),
     impact: (ctx, a, key) => ({ cost: 0.3 * Math.min(1, (cell(ctx, key).warHarm ?? 0) + 0.3), relief: 0 }),     // war is costly; exhaustion makes it costlier (same stance function as continuing)
     apply: (ctx, a) => { const id = ctx.nextId('w'); ctx.state.war.wars.push({ id, a: a.actor.country, b: a.params.target, active: false, startedTurn: ctx.state.meta.turn, goals: a.params.goals ?? [] })

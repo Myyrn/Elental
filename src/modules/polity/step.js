@@ -14,6 +14,10 @@ export function updateGrievance(ctx, key) {
     if (n.kind === 'material') shortfall = 1 - (c.satisfaction?.[n.tier] ?? 1)
     else if (n.kind === 'fairness') shortfall = clamp01(ctx.derive.polity.fairnessGap(key) * ctx.T('fair.scale')) + sum((c.fairnessMods ?? []).map(m => m.value))
     else { const target = c.target?.[id] ?? 0; shortfall = target > ctx.T('eps.need') ? 1 - (c.delivered?.[id] ?? 0) / target : 0 }
+    if (id === 'identity_autonomy') shortfall += ctx.derive.nations?.nonTitularCost?.(key) ?? 0          // a non-titular Nation's cost (Nations: size x concentration x titular.cost; 0 while the key is 0)
+    if (id === 'identity_autonomy') shortfall += ctx.derive.nations?.suppressionCost?.(key) ?? 0        // the mandatory cost of suppressing the cell's Nation (nations/policy.js)
+    if (id === 'identity_autonomy') shortfall -= ctx.derive.nations?.titularIdentityEase?.(key) ?? 0      // Identity+ of a titular Nation, only while its cultural need is delivered (nations/needs.js; 0 while titular.identity is 0)
+    if (id === 'identity_autonomy') shortfall -= ctx.derive.nations?.accommodationEase?.(key) ?? 0      // accommodation eases it (clamped at 0 below)
     if (id === 'security') shortfall += clamp01(c.warHarm ?? 0) + (ctx.derive.war?.occupiedShare?.(key) ?? 0)          // war-attributable grievance (also read back as the Exhaustion readout)
     c.grievance[id] = clamp01((c.grievance[id] ?? 0) * (1 - n.decay) + n.accum * clamp01(shortfall))      // leaky accumulator
   } }
@@ -24,13 +28,18 @@ export function readDecisionLog(ctx) {                              // attributi
     if (ctx.derive.polity.awareness(h.cell) < ctx.T('attr.lowAwareness')) k = 0                         // low awareness: blame redirected (fate / local authority)
     c.opinionGovMods ??= []; if (k > 0) c.opinionGovMods.push({ id: `att.${h.logId}`, value: -h.magnitude * k, decay: { kind: 'exp', rateKey: 'opinion.modDecay' }, turn: ctx.state.meta.turn, source: h.logId }) }
   ctx.harmQueue.length = 0 }
+/** The Country an obligation party belongs to: a Government debtor `gov:<country>` names it directly, a cell key belongs to the owner of its Region (null when unknown, or when the ctx has no World Map derive). */
+const countryOfParty = (ctx, key) => typeof key !== 'string' ? null : key.startsWith('gov:') ? key.slice(4) : (ctx.state.polity.cells[key] ? ctx.derive?.worldmap?.regionOwner?.(parseCellKey(key).region) ?? null : null)
 /** Economics hand-offs of step 3 (`ctx.polityQueue`), consumed here and drained (spec decisions, confirmed 2026-11-15; sizes are tuning, "numbers pass"):
  *  requisitionHits {cell, target, claimed, delivered, value, shortfall}: the DIRECT Opinion-toward-Government hit of a Requisition — what the cell feels is what was taken,
  *    so a requisition that delivered nothing is no hit; size = req.opinionHit × burden, burden = share of the cell's own market output (base value) that was taken.
  *    The structural hit (Extraction↔Investment) is not a stock: the executed placeRequisition is a public Government act with a direction in the Decision Log (`loads`)
  *    and reaches cells through the alignment channel (portrait.js). The offset by later benefits works only through decay.
  *  defaults {creditor, debtor, principal}: the creditor loses its claim (already gone with the removed obligation) and takes an Opinion hit and a Fairness grievance, size × loss,
- *    loss = principal / (wealth + principal). The debtor's net-position effect is Demotion's `netPosition`; the cross-Country remedy (a Rights-tier CB) is Diplomacy's and not wired. */
+ *    loss = principal / (wealth + principal). The debtor's net-position effect is Demotion's `netPosition`. **Cross-Country remedy (designer 2026-12-07; wired 2026-12-07)**: when the creditor
+ *    cell and the debtor (a `gov:<country>` Government or a cell) belong to DIFFERENT Countries, the creditor's Country is granted a Rights-tier CB against the debtor's Country,
+ *    reason `restitution`, magnitude `cb.mag.default`, through `services.diplomacy.grantCB` (event-based: it decays with `cb.decay.Rights`; an absent Diplomacy service, or a ctx without
+ *    `services`, means none). It follows every default, automatic (the arrears limit) or voluntary (`defaultDebt`); there is no separate Reputational Leverage penalty. */
 export function readPolityQueue(ctx) {
   const Q = ctx.polityQueue ?? {}, turn = ctx.state.meta.turn, P = ctx.state.polity.cells, decay = { kind: 'exp', rateKey: 'opinion.modDecay' }
   for (const h of Q.requisitionHits ?? []) { const c = P[h.cell]; if (!c || !(h.value > 0)) continue
@@ -39,7 +48,9 @@ export function readPolityQueue(ctx) {
   for (const d of Q.defaults ?? []) { const c = P[d.creditor]; if (!c) continue
     const loss = d.principal / Math.max(1e-9, (c.wealth ?? 0) + d.principal)
     addOpinionMod(c, { id: `default.${turn}`, value: -ctx.T('default.opinionHit') * loss, decay: { ...decay }, turn, source: 'default' })
-    ;(c.fairnessMods ??= []).push({ id: `default.${turn}`, value: ctx.T('default.fairnessHit') * loss, decay: { ...decay }, turn, source: 'default' }) }
+    ;(c.fairnessMods ??= []).push({ id: `default.${turn}`, value: ctx.T('default.fairnessHit') * loss, decay: { ...decay }, turn, source: 'default' })
+    const creditorCountry = countryOfParty(ctx, d.creditor), debtorCountry = countryOfParty(ctx, d.debtor)
+    if (creditorCountry && debtorCountry && creditorCountry !== debtorCountry) ctx.services?.diplomacy?.grantCB?.(creditorCountry, debtorCountry, 'Rights', 'restitution', ctx.T('cb.mag.default')) }
   if (Q.requisitionHits) Q.requisitionHits.length = 0
   if (Q.defaults) Q.defaults.length = 0 }
 const rungOf = (ctx, m, prev) => { const en = ctx.T('rung.enter'), ex = ctx.T('rung.exit'); let r = 0

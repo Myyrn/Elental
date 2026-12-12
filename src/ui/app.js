@@ -95,13 +95,17 @@ async function renderTray() {
 
 // ---- Event Draft sheet: choose fields -> Preview (validate + gating verdict) -> Queue
 async function draftOptions() {
-  const me = app.me(), [est, gov, mil, tre, rules, world, laws, slate] = await Promise.all([app.q('estates', { country: me }), app.q('govCard', { country: me }), app.q('military', { country: me }), app.q('treaties', { country: me }), app.q('rules'), app.q('world', { country: me }), app.q('laws', { country: me }), app.q('slate', { country: me })])
+  const me = app.me(), [est, gov, mil, tre, rules, world, laws, slate, neg] = await Promise.all([app.q('estates', { country: me }), app.q('govCard', { country: me }), app.q('military', { country: me }), app.q('treaties', { country: me }), app.q('rules'), app.q('world', { country: me }), app.q('laws', { country: me }), app.q('slate', { country: me }), app.q('negotiations', { country: me })])
   const sc = app.scope(), sel = app.ui.selected?.kind === 'province' ? app.ui.selected.id : null, map = await app.q('provinceCard', { id: sel ?? Object.keys(app.pkg ? {} : {})[0] ?? 'p:0,0' }).catch(() => null)
+  const openNeg = neg.filter(n => n.state === 'open'), otherOf = n => (n.a === me ? n.b : n.a)
   return { me, scope: sc.scope, scopeError: sc.error, filter: app.ui.filter, gov, rights: rules.rights, duties: rules.duties, goods: rules.goods, armyPools: rules.armyPools, axes: rules.axes, axisNames: rules.axisNames,
     estates: [...new Set(est.flatMap(e => e.estate.split('+')))].sort(), myCells: est.map(e => e.key), armies: mil.mine.map(a => a.id), wars: mil.wars.filter(w => w.active && !w.ended).map(w => ({ v: w.id, l: `${w.a} vs ${w.b}${w.internal ? ' (internal)' : ''}` })),
     countries: world.others.map(o => ({ v: o.id, l: o.name })), counterparts: world.others.map(o => ({ v: o.id, l: o.name })), granteeIds: [...world.others.map(o => ({ v: o.id, l: o.name })), ...mil.blocs.filter(b => b.status === 'active').map(b => ({ v: b.id, l: `bloc ${b.id}` }))],
     treaties: tre.active.map(t => ({ v: t.id, l: `${t.kind}${t.tier ? ' ' + t.tier : ''} ${t.id}` })), proposals: tre.proposals.filter(p => p.incoming).map(p => ({ v: p.id, l: `${p.kind} ${p.tier ?? ''} from ${p.from}` })), blocs: mil.blocs.filter(b => b.status === 'active' && b.country !== me).map(b => ({ v: b.id, l: `${b.id} (vs ${b.country})` })),
+    negotiations: openNeg.map(n => ({ v: n.id, l: `${n.id}${n.kind === 'peace' ? ` (peace, ${n.war})` : ''} with ${otherOf(n)}` })), negoWith: Object.fromEntries(openNeg.map(n => [n.id, otherOf(n)])), negoKind: Object.fromEntries(openNeg.map(n => [n.id, n.kind ?? 'treaty'])),
+    negoTerms: openNeg.flatMap(n => n.terms.filter(t => t.by === me).map(t => ({ v: `${n.id}|${t.id}`, l: `${n.id}: ${t.spec.kind}${t.spec.tier ? ' ' + t.spec.tier : ''}${t.spec.kind === 'Cede' ? ' ' + t.spec.province : ''}` }))),
     propaganda: gov.propaganda.map(p => ({ v: p.id, l: `${p.id} (${p.amount})` })),
+    govDebts: (gov.debts ?? []).map(d => ({ v: d.creditor, l: `${d.creditor} · owed ${d.principal}${d.arrears ? ` (arrears ${d.arrears})` : ''}${d.foreign ? ' · foreign: gives its Country a Restitution CB' : ''}` })),
     colonization: slate.colonization.map(c => ({ v: c.id, l: `${c.id} (incentive ${c.incentive})` })), extensions: slate.extensions.map(e => ({ v: e.id, l: `${e.id} → ${e.questionKey} (+${e.turns} turns)` })),
     debates: slate.questions.filter(q => q.status === 'slate' || q.status === 'debate' || q.status === 'standing').map(q => ({ v: q.key, l: `${q.tier} · ${q.need} · ${q.cell} (${q.status})` })), regions: [...new Set(est.map(e => e.region))].sort(),
     selectedProvince: sel, provinceOwner: map?.owner } }

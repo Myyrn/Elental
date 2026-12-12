@@ -1,13 +1,13 @@
 {"file":"kb/countries__kb.md","headings":[
-  {"l":1,"t":"Countries — Knowledge Base","s":1,"e":118},
-  {"l":2,"t":"Data Structures","s":9,"e":83},
-  {"l":3,"t":"Country","s":11,"e":24},
-  {"l":3,"t":"RelationState (per country-pair, bilateral, no global tension metric)","s":25,"e":31},
-  {"l":3,"t":"Sovereignty & Dependency (freeform social-contract model)","s":32,"e":56},
-  {"l":3,"t":"Confederation (settled 2026-11-02)","s":57,"e":63},
-  {"l":3,"t":"Country Lifecycle","s":64,"e":74},
-  {"l":3,"t":"Government (Triangle retired; Institutional↔Personalistic derived — 2026-11-01)","s":75,"e":83},
-  {"l":2,"t":"Rules","s":84,"e":95},
-  {"l":2,"t":"Cross-references","s":96,"e":104},
-  {"l":2,"t":"Status","s":105,"e":118}
+  {"l":1,"t":"Countries — Knowledge Base","s":1,"e":151},
+  {"l":2,"t":"Data Structures","s":11,"e":111},
+  {"l":3,"t":"Country","s":13,"e":28},
+  {"l":3,"t":"RelationState (per country-pair, bilateral, no global tension metric)","s":29,"e":44},
+  {"l":3,"t":"Sovereignty & Dependency (freeform social-contract model)","s":45,"e":71},
+  {"l":3,"t":"Confederation (settled 2026-11-02)","s":72,"e":78},
+  {"l":3,"t":"Country Lifecycle","s":79,"e":100},
+  {"l":3,"t":"Government (Triangle retired; Institutional↔Personalistic derived — 2026-11-01)","s":101,"e":111},
+  {"l":2,"t":"Rules","s":112,"e":124},
+  {"l":2,"t":"Cross-references","s":125,"e":133},
+  {"l":2,"t":"Status","s":134,"e":151}
 ]}

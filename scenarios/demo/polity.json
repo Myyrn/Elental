@@ -4,8 +4,8 @@
    "label": "Peasantry",
    "populationShare": 0.92,
    "prefBaseline": {
-    "extraction_investment": 0.3,
-    "conservatism_reformism": -0.2
+    "extraction_investment": -0.3,
+    "conservatism_reformism": 0.2
    },
    "wealthPerCap": 0.5,
    "labourShare": {
@@ -28,8 +28,8 @@
    "label": "Nobility",
    "populationShare": 0.08,
    "prefBaseline": {
-    "extraction_investment": -0.5,
-    "conservatism_reformism": -0.6
+    "extraction_investment": 0.5,
+    "conservatism_reformism": 0.6
    },
    "wealthPerCap": 6,
    "labourShare": {

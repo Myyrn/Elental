@@ -64,6 +64,7 @@ export function step6(ctx) {
     const routine = qs.filter(q => q.tier === 'routine'), handled = overhead > 0 ? Math.min(routine.length, Math.floor(coord / overhead + 1e-9)) : routine.length
     g.standing = routine.slice(0, handled).map(q => q.key); coord -= overhead * handled      // the rest become unaddressed (never removed; their factions may escalate)
     coord -= propagandaDraw(ctx, country)                                                    // the Government's propaganda is paid from the Coordination pool
+    coord -= ctx.derive.nations?.accommodationDraw?.(country) ?? 0                           // standing assimilation accommodations
     g.attention = []
     for (const q of qs) { if (q.tier === 'routine') continue
       const th = ctx.T(`slate.${q.tier}`)                                                    // fixed Coordination threshold per tier: breadth, not depth

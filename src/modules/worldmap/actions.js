@@ -7,7 +7,7 @@ import { planForcedMove, scopeFor, queueMove, settleProposal, settleUtility, che
 // Forced moves (direct resettlement = 'resettle', Expulsion = 'expel'): Event Drafts with a dry-run preview (`validate` = planForcedMove), gated by the Veto holders of domain administration (the ruleset has no movement
 // domain), queued and applied once at step 8 (module.js). `impact` = the covered cells' entitlement loss (Expulsion: maximal; resettlement: the share moved, where the Movement autonomy Right is held).
 const forced = kind => ({ module: 'worldmap', class: 'event', gateDomain: () => 'administration', defaultVisibility: 'public', costs: () => [],
-  axisLoads: kind === 'expel' ? { ruthlessness_restraint: -1, homogenizing_pluralist: -1 } : {},
+  axisLoads: kind === 'expel' ? { ruthlessness_restraint: 1, homogenizing_pluralist: 1 } : {},
   validate: (ctx, a) => { const r = planForcedMove(ctx, a.actor.country, kind, a.params); return r.ok ? { ok: true } : { ok: false, reasons: r.reasons } },
   impact: (ctx, a, key) => { let hit = false; try { hit = covers(a.params.scope, key, scopeFor(ctx, a.actor.country)) } catch { hit = false }
     if (!hit) return { cost: 0, relief: 0 }

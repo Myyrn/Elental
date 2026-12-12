@@ -21,6 +21,8 @@ money metal (Refined Precious Metals), not a food unit.
 
 **2026-11-09 designer input**: Government as seller/grantor of goods (Rule 23); numbers-pass calibration target (Rule 24); pool wiring audit flagged open. See Status.
 
+**2026-12-04 designer input**: the Government's voluntary Default is ungated (no Veto domain covers it) and, for a foreign creditor, carries a Rights-tier Restitution CB (Credit rev 3, Rule 25). **Confirmed in full by the designer 2026-12-07** (the CB is event-based, the automatic default creates it too, "Restitution" names the consequence).
+
 ## Data Structures
 
 ### Resource Tiers (45 goods, 5 tiers)
@@ -94,6 +96,8 @@ Administration's Coordination pool instead); later tech eras are intended to
 amplify it (post-alpha, not designed). Printed Goods consumption is also an
 awareness input; abundance alone does not set orientation.
 
+**Alpha shape of the delivery (confirmed 2026-12-11)**: each turn a Country's cultural output (its free Culture labour, minus what is committed or directed to propaganda, times a rate) is shared out over its cells for Identity/Autonomy, Solidarity and Purpose/Meaning, in proportion to each cell's grievance in that need times its population, never beyond what the cell needs; what is not delivered is lost. A cell's need is its population times one level per turn. Switched off until the numbers pass.
+
 ### Contribution valuation (supplies Internal Politics' Fairness bucket — settled 2026-11-02 except ritual catalogue)
 ```
 contribution_share(cell) = cell's share of current value to the common pool
@@ -147,6 +151,7 @@ net_position(actor) = Wealth + Σ claims − Σ obligations owed      // derived
 - **Range follows the trade-zone network, like goods**: mostly within a zone; inter-zone lending is possible through zone edges (cross-Empire edges gated by Diplomacy). Cross-zone friction (settled 2026-11-03) is a spread between zone rates, derived from the lower of the two hubs' `trade_infrastructure_level` and any Diplomacy gating on the edge; lending flows until the rate gap equals the spread. No new stock. Cross-Country default has no collection mechanism: the creditor's remedy is Opinion/Grievance and a Rights-tier CB for its Country.
 - **Debt service (settled 2026-11-03)** comes after the consumption cascade (necessities first) and taxation; a shortfall is arrears; default costs the creditor its claim and Opinion/Grievance, and the debtor's net position falls (Demotion Duty trigger).
 - **Creditor's Opinion/Grievance (settled 2026-11-15)**: a default hits the creditor cell twice — an Opinion-toward-Government hit and a Fairness grievance — each sized by the creditor's loss share, principal ÷ (Wealth + principal). The debtor takes no extra Opinion hit (its cost is the net-position fall above). The sizing and the hits' decay are Internal Politics' (`internal_politics__kb.md`, Requisition Duty and credit defaults).
+- **Voluntary Default (settled 2026-12-04 and confirmed in full 2026-12-07, designer; the Event's details are Economics' spec)**: besides the automatic default after the arrears limit, the Government may **repudiate its own obligations** by the Event `defaultDebt`, all of them or only those owed to a named creditor cell. The effect is the same as an automatic default: the principal and its arrears are removed, the creditor cells take the same Opinion and Fairness hits in the same turn, the debtor's net position rises by the debt removed and borrowing stays possible. **No Veto domain covers it** (settled): it is the Government's own decision, ungated, and its cost is its consequences. **A foreign creditor** (a creditor cell of another Country) gains a **Rights-tier CB** against the defaulting Country, the **Restitution** consequence named under Cross-Country default above; no other consequence (no separate Reputational Leverage penalty) is defined. The CB is **event-based** (a decaying modifier, since the debt record is gone and no grounding fact remains, Diplomacy's persistence classes) and the **automatic default creates it too** (both confirmed 2026-12-07); Diplomacy owns the CB (`diplomacy__kb.md`, Casus Belli rev 2, Rule 32).
 - **Loans stay nominal**: debasement hurts creditors (Money).
 
 ### Prices (settled shape 2026-11-02)
@@ -229,6 +234,7 @@ Government inventory: requisitioned goods go to an abstract Government inventory
 22. Labour and population spread over the provinces of a Region by the cell's presence share per province.
 23. The Government may sell inventory goods into a zone market at the derived price (proceeds to the Ledger, price pressure through scarcity) or grant goods in kind to a cell, scope filter or Nation (a benefit, no Ledger flow); both are Event Drafts (2026-11-09).
 24. **Calibration target (numbers pass)**: starting numbers must make aggregate labour in food-relevant pools only slightly above what subsistence needs require, so the disposable surplus is a thin margin — medieval societies spend almost all agricultural output on subsistence. A demo run that piles up grain nobody can use fails the target. Spoilage (Warehousing) is the natural sink for excess perishables. No number is changed here (2026-11-09).
+25. **(2026-12-04, designer; confirmed 2026-12-07)** The Government's voluntary Default (`defaultDebt`) has no Veto domain and is ungated; it removes the Government's obligations (all, or those owed to a named creditor) with the same creditor hits as an automatic default, and a foreign creditor's Country gains a Rights-tier CB (Restitution), event-based, for the automatic default too. No other consequence is defined.
 
 
 ## Cross-references
@@ -245,6 +251,7 @@ Government inventory: requisitioned goods go to an abstract Government inventory
 - **Diplomacy (2026-11-13)** — the border's trade openness (embargo, tariffs, restrictions) also scales the pull a neighbour exerts across it in the zone hub climb.
 - **Administration (2026-11-13)** — reads the per-pool unmet-upkeep fraction written by the Ledger step (`administration__kb.md`, Government upkeep).
 - **Diplomacy / Internal Politics (2026-11-15)** — Diplomacy defines a border's openness as the share of goods that can cross it (this file, Trade-Zone Network); Internal Politics owns the creditor's Opinion and Fairness hits from a credit default (Credit).
+- **Diplomacy (2026-12-04; Casus Belli written 2026-12-07)** — owns the CB a foreign creditor's Country gains from a Government default, automatic or voluntary (Credit, Voluntary Default; `diplomacy__kb.md`, Casus Belli rev 2, Rule 32).
 
 ## Status
 - Resource tiers, pool list (19), consumption tiers, money standard, trade-zone shape, estate-tariffs, warehousing ownership: **settled**.
@@ -267,20 +274,23 @@ Government inventory: requisitioned goods go to an abstract Government inventory
 - **2026-11-13 — designer decisions on three kb ↔ code conflicts**: (1) trade zones are not bounded by Country borders, except where foreign trade is very heavily restricted (then the trade-volume calculation splits them) — Trade-Zone Network; (2) the Capability Envelope is **per committed unit and linear** (revised 2026-11-14: the first reading, a blend dividing by total committed units, was dropped because output would not grow with the units committed) — Administrative Capability Envelope rev 2; (3) the Ledger step writes the per-pool unmet-upkeep fraction (designer delegated the mechanics, tag of the row's pool confirmed 2026-11-14) — Resolution order rev 2.
 - **2026-11-14 — confirmed**: the multiplicative border-openness shape of Trade-Zone Network for alpha (rev 3; finer border agreements are post-alpha and not designed).
 - **2026-11-15 — settled (designer-confirmed implementation choices)**: border openness as the share of goods that can cross, with a closed-border floor and no pull from unowned land or water across an owner boundary (Trade-Zone Network rev 4); the creditor's Opinion and Fairness hits from a credit default (Credit rev 2, detail in Internal Politics). Floor value and hit sizes: numbers pass.
+- **2026-12-04 — settled (designer; Credit rev 3, Rule 25); all three proposals confirmed in full 2026-12-07**: the Government's voluntary Default has **no Veto domain** (ungated), and a **foreign creditor's Country gains a Rights-tier CB (Restitution)**, **event-based**, and **the automatic default creates it too**; no reputation consequence beyond it. Code and tests written 2026-12-07 (`polity/step.js` `readPolityQueue` calls Diplomacy's `grantCB`; not run). **Open**: the CB's magnitude (`cb.mag.default`, numbers pass); the form for `defaultDebt` in the UI.
+- **2026-12-11 — confirmed**: the alpha shape of the cultural delivery above (Non-Material Consumption Channel rev 2); until now non-material needs were never delivered and so never relieved. Spec: economics__spec.md.
+- **2026-12-12 — confirmed**: Culture workers are credited for the relief their output delivers, as non-market contribution (the kb's rule that Culture contributes the grievance its output relieves); size placeholder, off until the numbers pass.
 - **Rev:** (tracked = every `###` under Data Structures; `Rules` as one section while it has no `###`; bootstrap 2026-11-13)
   - Data Structures > Resource Tiers (45 goods, 5 tiers) = 1
   - Data Structures > Skilled Labor Pools (19, independent, non-fungible) = 1
   - Data Structures > Administrative Capability Envelope (per pool — production side) = 2
   - Data Structures > Consumption Tiers = 1
-  - Data Structures > Non-Material Consumption Channel = 1
+  - Data Structures > Non-Material Consumption Channel = 2
   - Data Structures > Contribution valuation (supplies Internal Politics' Fairness bucket — settled 2026-11-02 except ritual catalogue) = 1
   - Data Structures > Land (ownership share — settled 2026-11-02) = 1
   - Data Structures > Money (settled 2026-11-02) = 1
-  - Data Structures > Credit (obligation records — settled shape 2026-11-02) = 2
+  - Data Structures > Credit (obligation records — settled shape 2026-11-02) = 3
   - Data Structures > Prices (settled shape 2026-11-02) = 1
   - Data Structures > Resolution order within Economics (settled 2026-11-03) = 2
   - Data Structures > Trade-Zone Network = 4
   - Data Structures > Trade-Zone Edges = 1
   - Data Structures > Estate-Tariffs = 1
   - Data Structures > Warehousing (per province) = 1
-  - Rules = 2
+  - Rules = 3

@@ -40,9 +40,9 @@ const countries = { countries: { vantiria: { name: 'Empire of Vantiria', color: 
 // regions from the engine's own function (ids match the loader)
 const owners = Object.fromEntries(Object.entries(provinces).map(([p, pr]) => [p, pr.owner]))
 const regs = deriveRegions({ w: W, h: H }, owners)
-const estates = { peasants: { label: 'Peasantry', populationShare: 0.92, wealthPerCap: 0.5, prefBaseline: { extraction_investment: 0.3, conservatism_reformism: -0.2 },
+const estates = { peasants: { label: 'Peasantry', populationShare: 0.92, wealthPerCap: 0.5, prefBaseline: { extraction_investment: -0.3, conservatism_reformism: 0.2 },
     labourShare: { Agriculture: 0.4, Mining: 0.04, Woodcraft: 0.04, Fishing: 0.01, 'Crafting/Industry': 0.2, 'Trade/Commerce': 0.02, Medicine: 0.01, Builders: 0.01, Teaching: 0.005, Culture: 0.005, 'Shock Infantry': 0.02, 'Pike Infantry': 0.01, Skirmishers: 0.01 } },
-  nobility: { label: 'Nobility', populationShare: 0.08, wealthPerCap: 6, prefBaseline: { extraction_investment: -0.5, conservatism_reformism: -0.6 }, labourShare: { Bureaucrats: 0.25, Cavalry: 0.15, Diplomacy: 0.05, Espionage: 0.04, Culture: 0.05, Teaching: 0.05 } } }
+  nobility: { label: 'Nobility', populationShare: 0.08, wealthPerCap: 6, prefBaseline: { extraction_investment: 0.5, conservatism_reformism: 0.6 }, labourShare: { Bureaucrats: 0.25, Cavalry: 0.15, Diplomacy: 0.05, Espionage: 0.04, Culture: 0.05, Teaching: 0.05 } } }
 const cells = {}
 for (const [rid, reg] of Object.entries(regs.regions)) for (const n of ['vantir', 'kerin', 'dorn']) {
   const pop = reg.provinces.reduce((s, p) => s + (presence[p][n] ?? 0), 0); if (pop < 1) continue

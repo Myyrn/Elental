@@ -545,6 +545,7 @@ Homogenizing↔Pluralist are positions on it.
 ### Cell Preferences & Propaganda (settled shape 2026-11-01; mechanics partly proposed)
 ```
 pref(cell, axis) = { baseline, modifier_stack } ∈ [-1,+1]
+// sign (settled 2026-12-11): + = Pole A on every axis, for preferences, Portraits and act loads alike
   over the Government Portrait axes — same baseline + decaying-modifier
   shape as Prestige and Portrait. Baseline generated at worldgen, outside
   player control (generation rule settled: seeded from Estate profile + Nation
@@ -563,7 +564,7 @@ according to their ideals.
 record(Country, axis)         = Σ over public Government acts in the Decision Log of
                                 load(act, axis) × (1 − opinion.modDecay)^age
 load(act, axis) = ±1: the act's realized direction on the axis when its action type declares one
-                  (a tax rise or a bigger requisition = Extraction (−1); a tax cut or a smaller or lifted requisition = Investment (+1)),
+                  (a tax rise or a bigger requisition = Extraction (+1); a tax cut or a smaller or lifted requisition = Investment (−1)),
                   else the action type's static signed load
 observed_portrait(cell, axis) = awareness(cell) × record / (1 + |record|)         // in (−1,+1); covert acts are invisible to cells
 match(cell, axis)             = 1 − |effective_pref − observed_portrait|          // +1: the Government sits at the cell's ideal; 0: half an axis away; −1: opposite poles
@@ -722,5 +723,5 @@ foreign-policy and Fervor↔Secular overlaps the open Faith/Cosmology bucket).
   - Data Structures > Pressure and Question queue = 1
   - Data Structures > Question handling — consultation and petition (2026-11-09, proposed: modifiers land on the Fairness bucket) = 3
   - Data Structures > Government Portrait (Country-level root trait bundle) = 3
-  - Data Structures > Cell Preferences & Propaganda (settled shape 2026-11-01; mechanics partly proposed) = 3
+  - Data Structures > Cell Preferences & Propaganda (settled shape 2026-11-01; mechanics partly proposed) = 4
   - Rules = 3
