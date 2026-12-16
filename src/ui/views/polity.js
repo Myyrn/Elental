@@ -28,6 +28,7 @@ export async function render(app, { ests }) {
     card('Amalgam (Weight-weighted preference of your cells)', h('div', { class: 'col' }, Object.entries(g.amalgam).map(([a, v]) => h('div', { class: 'row' }, h('span', { class: 'lbl' }, a), bar(v, { min: -1, max: 1, signed: true }), fmt(v))))),
     g.form ? card('Form of government (a readout; nothing depends on it)', kv({ Institutional: g.form.institutional, Personalistic: g.form.personalistic, 'Council share': g.form.councilShare, 'Veto share': g.form.vetoShare, 'Control reaching your cells': g.form.controlShare })) : null,
     g.dependencies?.length ? card('Dependencies', h('ul', null, g.dependencies.map(d => h('li', null, `${d.subject} under ${d.overlord}: satisfaction ${d.value} (standing ${d.standing}, benefits \u2212 burden ${d.material}, rival offers ${d.rival})`)))) : null,
+    g.autonomy?.length ? card('Demands for autonomy', h('ul', null, g.autonomy.map(d => h('li', null, `${d.nation}: ${d.status} (since turn ${d.since})`)))) : null,
     g.requisitions.length ? card('Requisitions', h('ul', null, g.requisitions.map(r => h('li', null, `${r.target?.good ?? r.good} ${r.amount}`)))) : null)
 }
 const parse = k => { const [nation, estate, region] = k.split('|'); return { nation, estate, region } }

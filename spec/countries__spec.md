@@ -68,7 +68,7 @@ satisfaction(subject, overlord) = null without an active Dependency treaty of th
      value: standing + material + rival }
 ```
 - Renegotiable any time (proposals), never a fixed tier; the dependent is a full entity, constrained only on ceded axes.
-- **Dissatisfaction (proposed 2026-12-16)**: `dependencyStrain(c) = T('dep.strain') × clamp(max over active Dependencies of −satisfaction, 0, 1)` (`countries/standing.js`), added to the Identity/Autonomy shortfall in polity `updateGrievance`. Never an exit trigger. **Not in code**: the religion axis (deferred).
+- **Dissatisfaction (confirmed by the designer 2026-12-17)**: `dependencyStrain(c) = T('dep.strain') × clamp(max over active Dependencies of −satisfaction, 0, 1)` (`countries/standing.js`), added to the Identity/Autonomy shortfall in polity `updateGrievance`. Never an exit trigger. **Not in code**: the religion axis (deferred).
 - **Titular-survives-dependency**: the only outside change is `forceTitularNations {subject, nations}` (`nations/actions.js`, event, no Veto gate), valid for the overlord of an active Dependency whose axes include `CultureLanguageSovereignty`; same effects as `setTitularNations` on the subject.
 
 ### Confederation (settled 2026-11-02)
@@ -87,8 +87,9 @@ Dependency:  enter/renegotiate/exit = proposeTreaty / answerProposal / denounceT
 Recognition: recognizeBloc(rebels) by a foreign Country → state.diplomacy.recognition, CB against the parent (cb.mag.recognize), enables Facilitation Grants/Coalition (code); what recognition changes mechanically beyond that is open in kb
 ```
 - **(code-led)** an emptied Country (all provinces lost) is not removed, merged or flagged except by a Merger; `countryIds` still lists it; `derive.countries.isEmpty` reads it.
-- **Triggers (proposed 2026-12-16)**: `derive.diplomacy.recognitionRoute(bloc)` = 'independence' | 'refused' (a rejected proposal, the parent withdrew from the conference, or `turn − formed ≥ recog.unaddressed`) | null; `recognizeBloc` needs non-null.
-- **Dissolution (proposed 2026-12-16)**: `countries/lifecycle.js`, step 8: no province → `dissolved = turn`, titular set cleared (kept in `titularNationsBefore`), `services.war.dissolveCountry`, `services.diplomacy.dissolveCountry`, its Government commitments and debts removed. `isCountry` is false for it; AI skips it. `derive.countries.isDefunct` = merged or dissolved. Tests: `tests/countries_lifecycle.test.js`.
+- **Triggers (confirmed by the designer 2026-12-17)**: `derive.diplomacy.recognitionRoute(bloc)` = 'independence' | 'refused' (a rejected proposal, the parent withdrew from the conference, or `turn − formed ≥ recog.unaddressed`) | null; `recognizeBloc` needs non-null.
+- **Merger side effects (proposed 2026-12-17)**, `diplomacy/merger.js` before the provinces change owner: `polity/remaining.js lawChangeCost(cell, L, S)` → `polity/behaviour.js imposeLoss`; recognizers L → S, S removed from recognition of its own blocs. Not designed: a CB for a creditor of the lesser.
+- **Dissolution (confirmed by the designer 2026-12-17)**: `countries/lifecycle.js`, step 8: no province → `dissolved = turn`, titular set cleared (kept in `titularNationsBefore`), `services.war.dissolveCountry`, `services.diplomacy.dissolveCountry`, its Government commitments and debts removed. `isCountry` is false for it; AI skips it. `derive.countries.isDefunct` = merged or dissolved. Tests: `tests/countries_lifecycle.test.js`.
 - **Merger (settled shape; alpha forms confirmed 2026-11-29 evening; code 2026-11-29, tests written, not run)** — the preconditions are checked **twice**: when the proposal is made (`proposeTreaty` validate) and again at ratification (step 7), so a proposal whose conditions lapsed is rejected with its reason:
 ```js
 // Alpha forms (spec decision, CONFIRMED by the designer 2026-11-29 evening). Keys read through mergerKey(ctx, k) = ruleset.tuning[k].value ?? MERGER_DEFAULTS[k]; in tuning.defaults.json since 2026-11-30 (placeholders, numbers pass)
@@ -159,6 +160,6 @@ Code: per-rule notes
   - Data Structures > RelationState (per country-pair, bilateral, no global tension metric) = 2 / -
   - Data Structures > Sovereignty & Dependency (freeform social-contract model) = 3 / 3
   - Data Structures > Confederation (settled 2026-11-02) = 1 / 1
-  - Data Structures > Country Lifecycle = 6 / 6
+  - Data Structures > Country Lifecycle = 7 / 7
   - Data Structures > Government (Triangle retired; Institutional↔Personalistic derived — 2026-11-01) = 2 / -
   - Rules = 3 / -

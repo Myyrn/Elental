@@ -29,7 +29,10 @@ export function stanceFns(ctx, type) {
 export const alignment = (ctx, key, loads) => Math.max(0, 1 + ctx.T('stance.align') * sum(Object.entries(loads ?? {}).map(([ax, sg]) => Math.sign(sg) * effectivePref(cells(ctx)[key], ax))))
 export function entitlementLoss(ctx, holders, a) {                     // forced through Control: same acceptance function as any loss; no bespoke penalty
   const t = ctx.registry.get(a.type)
-  for (const k of holders) { const { cost = 0 } = t.impact?.(ctx, a, k) ?? {}, acc = acceptance(ctx, k, a, cost), c = cells(ctx)[k]
+  for (const k of holders) imposeLoss(ctx, k, t.impact?.(ctx, a, k)?.cost ?? 0, a) }
+/** One cell takes a loss of this size: a decaying Fairness modifier, as large as it is unaccepted. */
+export function imposeLoss(ctx, k, cost, a) {
+  { const acc = acceptance(ctx, k, a, cost), c = cells(ctx)[k]
     ;(c.fairnessMods ??= []).push({ id: `loss.${a.id}`, value: cost * (1 - acc) + ctx.T('eps.modifier'), decay: { kind: 'ctx', fn: 'lossDecay' }, turn: ctx.state.meta.turn, source: a.id, addresses: a.params?.addresses ?? [] }) } }
 export const decayFns = { lossDecay: (ctx, mod) => {                   // read from CURRENT state, never from crisis age
   const live = (mod.addresses ?? []).length && ctx.derive.polity.questions().some(q => mod.addresses.includes(q.need))

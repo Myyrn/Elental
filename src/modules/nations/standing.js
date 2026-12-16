@@ -10,3 +10,7 @@ export function pushStanding(ctx, nation, country, { id, value, decay, source })
 export function tickStanding(ctx) {
   const all = ctx.state.nations?.standing; if (!all) return
   for (const [k, s] of Object.entries(all)) { tick(s, ctx); if (!s.mods.length && !s.baseline) delete all[k] } }
+/** Treatment events of an internal war's end: rebels crushed lowers the Sympathy of their Nations toward the Country, a settlement raises it. */
+export function rebelOutcome(ctx, country, nations, how) {
+  const sign = how === 'suppressed' ? -1 : how === 'conceded' ? 1 : 0; if (!sign) return
+  for (const nation of nations) pushStanding(ctx, nation, country, { id: `rebels.${ctx.state.meta.turn}.${nation}`, value: sign * (ctx.ruleset?.tuning?.['treat.rebels.impact']?.value ?? 0.2), decay: { kind: 'exp', rateKey: 'titular.decay' }, source: `rebels-${how}` }) }

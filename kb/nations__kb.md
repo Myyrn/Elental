@@ -78,13 +78,19 @@ Estate in the Region nobody moves.
 the Nation's Identity/Autonomy shortfall, raises its Sympathy and slows the drift,
 and holds Coordination for as long as it runs. A Nation is under one policy at a time.
 
-**Funding a culture (confirmed 2026-12-11)**: the Country directs its cultural output toward the Nation. Its cells weigh more in the share-out of cultural output for Identity/Autonomy (Economics, Non-Material Consumption Channel), which takes output from the others, and the drift slows. A Nation under this policy gets a Sympathy gain. `language_policy` is still not built.
+**Funding a culture (confirmed 2026-12-11)**: the Country directs its cultural output toward the Nation. Its cells weigh more in the share-out of cultural output for Identity/Autonomy (Economics, Non-Material Consumption Channel), which takes output from the others, and the drift slows. A Nation under this policy gets a Sympathy gain. 
+
+**Language policy (confirmed by the designer 2026-12-17)**: a policy between suppression and doing nothing: faster drift and a smaller Identity/Autonomy cost than suppression, a smaller Sympathy loss, and no Oppression-of-a-Nation CB.
+
+**Rebel outcomes are treatment events (confirmed 2026-12-17)**: crushing a rebellion lowers the Sympathy of the rebels' Nations toward the Country, settling with them raises it, scaled by Reaction Temperament.
 
 ### Statehood Pathway
 Stateless Nation + concentrated population + low sympathy + internal
 pressure → autonomy → independence. Feeds Countries' Formation-via-secession.
 
 **Readout (confirmed 2026-12-10)**: internal pressure = any live Identity/Autonomy Question of the Nation's cells in the Country, at any escalation rung. Placeholder thresholds: concentration at least 0.5, Sympathy at most 0.2 (numbers pass). The readout triggers nothing by itself.
+
+**The autonomy step (confirmed by the designer 2026-12-17)**: when the pathway's preconditions hold, the Nation demands a say over its own affairs: the titular-autonomy Veto for its cells in the Country. The Government grants it (gated by the titular-autonomy Veto holders; Sympathy rises) or refuses (Sympathy falls). A demand left unanswered for `autonomy.answerTurns` counts as refused. While refused, rebels raised from the Nation's cells seek independence. A demand lapses when the Nation stops being stateless or concentrated, a refusal also when Sympathy recovers; a granted Veto that is taken away can be demanded again.
 
 ### Placeholder world (alpha scenario seed — 2026-11-09)
 Five Countries seed the alpha scenario package (`nations.json` / `countries.json` / `polity.json`; see `spec/scenario_editor__spec.md`). All values are **placeholders** (colours included), data on existing quantities, replaceable at the numbers pass. Sign convention: **+ = Pole A** of each Portrait axis (Internal Politics). Axis order: Ruthlessness, Conservatism, Extraction, Homogenizing, Fervor.
@@ -148,9 +154,9 @@ The axis values are the Nation/Country Preference baselines (Internal Politics: 
   - Data Structures > Core (emergent, computed) = 1
   - Data Structures > Titular Nation (set, settled 2026-11-02) = 2
   - Data Structures > Sympathy (computed, not stored) = 2
-  - Data Structures > Reaction Temperament = 3
+  - Data Structures > Reaction Temperament = 4
   - Data Structures > Nation pool affinity (settled 2026-11-02) = 1
-  - Data Structures > Assimilation Drift = 4
-  - Data Structures > Statehood Pathway = 2
+  - Data Structures > Assimilation Drift = 5
+  - Data Structures > Statehood Pathway = 3
   - Data Structures > Placeholder world (alpha scenario seed — 2026-11-09) = 1
   - Rules = 1

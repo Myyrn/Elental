@@ -90,9 +90,12 @@ export function satisfaction(ctx, n, country) {
   const modifier = party => 1 + ctx.T('treaty.rep') * reputation(ctx, party, other)
   return ps.reduce((s, p) => s + stance(country, p, ctx, { selfInterest: party => treatyValue(ctx, party, p), modifier }), 0) / ps.length }
 
-/** The stronger of two Countries by the Leverage readouts: the one that wins more of the four categories (each compared one by one, never summed); null on a tie. Bilateral only in alpha. */
+/** `c` with those bound to fight beside it (Defensive or Standing Offensive allies, Confederation members), without `other`. */
+export const blocOf = (ctx, c, other) => [c, ...new Set((ctx.state.diplomacy?.treaties ?? []).filter(t => t.status === 'active' && (t.kind === 'Confederation' || (t.kind === 'Alliance' && ['Defensive', 'StandingOffensive'].includes(t.tier))) && t.parties?.includes(c))
+  .flatMap(t => t.parties).filter(x => x !== c && x !== other))]
+/** The stronger of two Countries by the Leverage readouts, each against the other's whole bloc: the one that wins more of the four categories (each compared one by one, never summed); null on a tie. */
 export function strongerParty(ctx, x, y) {
-  const lx = leverage(ctx, x, y), ly = leverage(ctx, y, x), wins = (p, q) => CATS.filter(c => p[c] > q[c]).length, a = wins(lx, ly), b = wins(ly, lx)
+  const lx = leverage(ctx, x, blocOf(ctx, y, x)), ly = leverage(ctx, y, blocOf(ctx, x, y)), wins = (p, q) => CATS.filter(c => p[c] > q[c]).length, a = wins(lx, ly), b = wins(ly, lx)
   return a > b ? x : b > a ? y : null }
 /** Would the `war` Veto holders of `country` refuse to let it sign off this Peace Conference as it stands? The same gate the engine applies to the `acceptTerms` order; false where there is no polity module (a test ctx). */
 export function vetoedByWar(ctx, n, country, terms) {

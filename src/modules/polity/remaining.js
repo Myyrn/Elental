@@ -4,7 +4,7 @@ import { stepMobility } from './mobility.js'
 import { stepDemotion, netPosition } from './demotion.js'
 import { convergenceCandidates, checklistDistance, divergeCell, runConvergence } from './convergence.js'
 import { scopeCtx } from '../administration/module.js'
-import { covers } from '../../kernel/scope.js'
+import { covers, resolveState } from '../../kernel/scope.js'
 import { cellsOf, countryOfKey, effectivePref, prefMods } from './cellstate.js'
 const clamp01 = x => Math.min(1, Math.max(0, x))
 
@@ -32,6 +32,13 @@ export function lawImpact(ctx, country, entries, key) {
   let l = 0; const sc = scopeCtx(ctx, country)
   for (const e of entries) if (covers(e.scope ?? { kind: 'empire' }, key, sc)) { const cur = e.kind === 'rights' ? ctx.derive.polity.right(key, e.id) : ctx.derive.polity.duty(key, e.id, 0); l += e.kind === 'rights' ? -loss(cur, e.value) : loss(cur, e.value) }
   return { cost: l > 0 ? clamp01(0.3 * l) : 0, relief: l < 0 ? clamp01(-0.3 * l) : 0 } }
+
+/** What each cell of Country `from` loses by coming under the law of `to`: the loss size of swapping every Right and Duty either law writes. Read BEFORE the change of owner. */
+export function lawChangeCost(ctx, key, from, to) {
+  const P = ctx.state.polity.law, sc = scopeCtx(ctx, to), entries = []
+  for (const kind of ['rights', 'duties']) for (const id of new Set([...Object.keys(P[from]?.[kind] ?? {}), ...Object.keys(P[to]?.[kind] ?? {})]))
+    entries.push({ kind, id, value: resolveState(P[to]?.[kind]?.[id] ?? [], key, sc) ?? (kind === 'rights' ? ctx.ruleset.rights?.[id]?.silentDefault : 0) })
+  return lawImpact(ctx, from, entries, key).cost }
 
 export function registerRemainingActions(reg) {
   // Generic Rights/Duties reform bundle: sets scoped entries (most specific scope wins at read). value === null removes the entry for that scope.

@@ -165,7 +165,8 @@ Code: per-rule notes
 - **Written 2026-12-11, no test**: the accommodation policy (`nations/policy.js`, step 6 draw). Awaiting OK.
 - **Written 2026-12-11, no test**: the `fund_culture` policy (`nations/policy.js`; the share-out is Economics', `economics/nonmaterial.js`). Confirmed the same day.
 - **Written 2026-12-12, tested the same day (`tests/nations_needs.test.js`, `tests/nations_standing.test.js`)**: Sympathy's delivered-need term and the titular Identity bonus (`nations/needs.js`: `identityMet`, `needSatisfaction`, `titularIdentityEase`). Awaiting OK.
-- **Not in code**: other treatment events, `language_policy`, the autonomy step, migration/settlement presence changes, the five-Country scenario package, default labour profile bias from affinity.
+- **Confirmed by the designer 2026-12-17**: `language_policy` (`policy.js`; keys `assim.language.{cost,boost,impact}`); the autonomy step (`nations/autonomy.js`, step 8: `countries[c].autonomy[nation] = {status: demanded|refused|granted, since}`, action `answerAutonomy {nation, grant}`, keys `autonomy.answerTurns`, `autonomy.impact`; War sets a bloc's goal to independence for a refused Nation's cell); rebel outcomes as treatment events (`standing.js rebelOutcome`, called by `war/internal.js endBloc`, key `treat.rebels.impact`). Tests: `tests/nations_autonomy.test.js`.
+- **Not in code**: migration/settlement presence changes, the five-Country scenario package, default labour profile bias from affinity.
 - **(code-led)**: presence is a count and its share is derived; name/colour/`prefTraits` stay in the scenario docs; no Nation entity in state.
 - **(spec decision)**: core and non-titular formulas and their keys, `standing` stack storage, `setTitularNations` and `setAssimilationPolicy` as new event types, `nations` derive service names, the statehood readout's shape.
 - **Open (kb)**: core-strength and assimilation coefficients; standing-modifier decay rate; Retlaytiland's Nation; Alatyr's terrain; placeholder values.
@@ -176,9 +177,9 @@ Code: per-rule notes
   - Data Structures > Core (emergent, computed) = 1 / 1
   - Data Structures > Titular Nation (set, settled 2026-11-02) = 2 / 2
   - Data Structures > Sympathy (computed, not stored) = 2 / 2
-  - Data Structures > Reaction Temperament = 3 / -
+  - Data Structures > Reaction Temperament = 4 / 4
   - Data Structures > Nation pool affinity (settled 2026-11-02) = 1 / -
-  - Data Structures > Assimilation Drift = 4 / -
-  - Data Structures > Statehood Pathway = 2 / -
+  - Data Structures > Assimilation Drift = 5 / 5
+  - Data Structures > Statehood Pathway = 3 / 3
   - Data Structures > Placeholder world (alpha scenario seed — 2026-11-09) = 1 / -
   - Rules = 1 / -

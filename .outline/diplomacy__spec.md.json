@@ -1,5 +1,5 @@
 {"file":"spec/diplomacy__spec.md","headings":[
-  {"l":1,"t":"Diplomacy — Specification","s":1,"e":337},
+  {"l":1,"t":"Diplomacy — Specification","s":1,"e":338},
   {"l":2,"t":"Data Structures","s":5,"e":266},
   {"l":3,"t":"Casus Belli (CB)","s":18,"e":45},
   {"l":3,"t":"Reputational Leverage","s":46,"e":56},
@@ -15,5 +15,5 @@
   {"l":3,"t":"Action Catalogue (2026-11-10)","s":227,"e":248},
   {"l":3,"t":"Covert Faction Influence & Foreign Propaganda (settled shape 2026-11-01)","s":249,"e":266},
   {"l":2,"t":"Rules","s":267,"e":305},
-  {"l":2,"t":"Status","s":306,"e":337}
+  {"l":2,"t":"Status","s":306,"e":338}
 ]}

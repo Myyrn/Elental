@@ -49,6 +49,7 @@ export function raiseOrJoin(ctx, c, need) {
   const country = countryOfCell(ctx, c), B = (W(ctx).blocs ??= {})
   let bloc = activeBlocs(ctx).find(b => b.country === country && (b.need === need || c.flags?.rebel === b.id))
   if (!bloc) { const id = ctx.nextId('rb'); bloc = B[id] = { id, country, need, goal: need === 'identity_autonomy' ? 'independence' : 'concession', cells: [], formed: ctx.state.meta.turn, secure: 0, calm: 0, status: 'active' } }
+  if (ctx.derive.nations?.autonomyRefused?.(c.nation, country)) bloc.goal = 'independence'                  // refused autonomy: its rebels want out (nations/autonomy.js)
   ensureWar(ctx, bloc)
   const joining = c.flags?.rebel !== bloc.id; (c.flags ??= {}).rebel = bloc.id; c.defiance = { ...(c.defiance ?? {}), tax: 1 }      // open revolt: Duties are simply not delivered
   if (!joining) return bloc
@@ -81,6 +82,7 @@ export function endBloc(ctx, bloc, how) {
   const ms = members(ctx, bloc), w = W(ctx).wars.find(x => x.internal && x.b === bloc.id)
   if (how === 'seceded') bloc.country2 = formCountry(ctx, bloc)
   else { disbandArmies(ctx, bloc.id); releaseHeld(ctx, bloc.id); for (const c of ms) { delete c.flags.rebel; c.defiance = {} } }
+  ctx.services.nations?.rebelOutcome(bloc.country, [...new Set(ms.map(c => c.nation))].sort(), how)
   ctx.services.diplomacy?.onBlocEnded(bloc.id)                                                                                              // chained foreign wars end with their cause
   bloc.status = how; bloc.ended = ctx.state.meta.turn; if (w) { w.active = false; w.ended = ctx.state.meta.turn; w.result = how }
   if (how === 'suppressed') for (const c of ms) { (c.flags ??= {}).martialLaw = { since: ctx.state.meta.turn, until: ctx.state.meta.turn + ctx.T('civil.martial.turns') }    // civil-war martial law: same Control cost as occupation

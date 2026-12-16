@@ -114,7 +114,7 @@ Leverage(A, B or Bloc) = { Economic, Diplomatic(Reputational), Military, Cultura
 ```
 - **Scope**: bilateral per Country-pair, OR per Alliance-bloc-pair (e.g.
   A vs. B+B's allies combined) — resolved at negotiation/decision time,
-  not stored continuously.
+  not stored continuously. **In code for the stronger-party read (proposed 2026-12-17)**: a bloc is the Country with its Defensive and Standing Offensive allies and Confederation members.
 - **Weighting**: per-decision, weights vary by country profile and
   challenge/situation type — not a fixed global weighting. Weighting is owned by AI-Diplomacy and seeded from the Portrait (e.g. Ruthlessness raises the Military weight); player-run Countries see only the readouts.
 - **Threshold override**: an existential-threat state can promote a
@@ -420,7 +420,7 @@ deniability cost.
   - Data Structures > Great-power backing (derived — replaces "Concert", 2026-11-03) = 1
   - Data Structures > Government-to-Government standing (settled 2026-11-03) = 1
   - Data Structures > Leverage (general) = 1
-  - Data Structures > Leverage Categories (readouts settled 2026-11-02; weights by AI-Diplomacy from the Portrait, settled 2026-11-03) = 2
+  - Data Structures > Leverage Categories (readouts settled 2026-11-02; weights by AI-Diplomacy from the Portrait, settled 2026-11-03) = 3
   - Data Structures > Negotiation Session (2026-11-10) = 8
   - Data Structures > Axis Bundle (shared substrate — Sanctions/Dependency/Alliance) = 2
   - Data Structures > Sanction / Dependency / Alliance = 3

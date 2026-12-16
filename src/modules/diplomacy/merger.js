@@ -5,6 +5,8 @@
 // The thirteen `merger.*` keys fall back to MERGER_DEFAULTS until they are in the tuning file.
 import { D, treatiesOf, partiesOf, isCountry, sum } from './common.js'
 import { leverage, armyMen } from './readouts.js'
+import { lawChangeCost } from '../polity/remaining.js'
+import { imposeLoss } from '../polity/behaviour.js'
 export const MERGER_DEFAULTS = { 'merger.lev.economic': 100, 'merger.lev.diplomatic': 0.5, 'merger.lev.military': 20, 'merger.lev.cultural': 0.6, 'merger.lev.categories': 3,
   'merger.strat.contiguity': 0.3, 'merger.strat.population': 0.2, 'merger.strat.military': 0.2, 'merger.strat.terms': 2,
   'merger.gain': 1, 'merger.loss': 1, 'merger.pressure': 1.5, 'merger.cellLoss': 0.5 }
@@ -59,6 +61,11 @@ export function rekeyGovernmentDebts(ctx, senior, lesser) {
 export function executeMerger(ctx, { senior: S, lesser: L }) {
   const st = ctx.state, W = st.war, P = st.world.provinces, turn = st.meta.turn, remap = x => (x === L ? S : x)
   const rec = { id: ctx.nextId('tr'), kind: 'Merger', senior: S, lesser: L, parties: [S, L], status: 'executed', since: turn, axes: [], inherited: { wars: [], treaties: [], ended: [], debts: [] } }
+  // The lesser's cells come under the senior's law: what that takes from them is an ordinary entitlement loss (read before the change of owner).
+  if (ctx.derive.polity) for (const k of Object.keys(st.polity.cells).sort()) if (ctx.derive.worldmap.regionOwner(st.polity.cells[k].region) === L) {
+    const cost = lawChangeCost(ctx, k, L, S); if (cost > 0) imposeLoss(ctx, k, cost, { id: `merger.${turn}.${L}`, params: {} }) }
+  for (const R of Object.values(D(ctx).recognition)) R.recognizers = [...new Set(R.recognizers.map(remap))]                          // recognitions the lesser gave are the senior's
+  for (const b of Object.values(W.blocs ?? {})) if ((b.country === L || b.country === S) && D(ctx).recognition[b.id]) D(ctx).recognition[b.id].recognizers = D(ctx).recognition[b.id].recognizers.filter(x => x !== S)
   for (const p of provincesOf(ctx, L)) P[p].owner = S                                                                              // Regions re-derive at step 8
   for (const [p, o] of Object.entries(W.occupations)) { if (o.occupier === L) o.occupier = S; if (o.occupier === S && P[p]?.owner === S) delete W.occupations[p] }
   for (const a of Object.values(W.armies)) if (a.owner === L) a.owner = S

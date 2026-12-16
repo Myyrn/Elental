@@ -55,6 +55,7 @@ export const readouts = {
       tax: structuredClone(law.duties?.Taxation ?? []), requisitions: structuredClone(law.requisitions ?? []), amalgam: Object.fromEntries(Object.entries(amalgam(ctx, country)).map(([k, v]) => [k, r2(v)])),
       propaganda: ctx.state.commitments.filter(c => c.type === 'propaganda' && c.actor.kind === 'government' && c.actor.country === country).map(c => ({ id: c.id, amount: c.params.amount, ideal: c.params.ideal ?? null, targets: c.params.targets })), propagandaDraw: ctx.derive.polity.propagandaDraw(country),
       debts: governmentDebts(ctx, country),
+      autonomy: Object.entries(ctx.state.countries[country]?.autonomy ?? {}).map(([nation, r]) => ({ nation, status: r.status, since: r.since })),
       form: ctx.derive.countries ? Object.fromEntries(Object.entries(ctx.derive.countries.governmentReadout(country)).map(([k, v]) => [k, r2(v)])) : null,           // display only: nothing reads it back (countries Rule 5)
       dependencies: (ctx.state.diplomacy?.treaties ?? []).filter(t => t.kind === 'Dependency' && t.status === 'active' && (t.subject === country || t.overlord === country)).map(t => { const s = ctx.derive.countries?.satisfaction(t.subject, t.overlord)
         return s ? { subject: t.subject, overlord: t.overlord, standing: r2(s.standing), material: r2(s.material), rival: r2(s.rival), value: r2(s.value) } : null }).filter(Boolean) } },
