@@ -176,7 +176,7 @@ Negotiation(A, B) = { terms (each side's proposals; the Peace Conference's are s
   - **White Peace (2026-12-03).** No obligatory term and no accepted optional term at conclusion: the war ends, nothing changes hands, no treaty is made, the Occupation of both sides is removed. Shown in the UI as **White Peace** with an explanation, never as a lack of terms; derived, never stored.
   - **Conclusion** installs the obligatory terms and the accepted optional terms **without the treaty Veto ratification**, removes Occupation and ends the war; the conference then closes. A Cede whose province no longer belongs to the ceding side is struck (2026-12-03, built on the designer's order, to be confirmed; proposed 2026-12-04: the same check guards the one-shot Propose Peace, `war__kb.md`). A conference whose war ends by another path closes without a mark.
   - **AI Countries (2026-12-04, proposed)** open a conference and put their demands with the player's own acts (`openPeaceConference`, `putTerm`; the rules are `ai_war__kb.md`); their sign-off, optional-term choices and walk-out are this file's automatic step above. A treaty session has no AI proposer yet.
-  - **Not in this shape**: internal conflicts (they keep the one-shot Rights/Duties path), a Merger or Sanction as a peace term, an AI proposing in a treaty session.
+  - **Internal wars** open the same session with Concession and Secession terms (`war__kb.md`, Internal armed conflict — sizing and resolution; proposed 2026-12-16). **Not in this shape**: a Merger or Sanction as a peace term, an AI proposing in a treaty session.
 
 ### Axis Bundle (shared substrate — Sanctions/Dependency/Alliance)
 ```
@@ -421,7 +421,7 @@ deniability cost.
   - Data Structures > Government-to-Government standing (settled 2026-11-03) = 1
   - Data Structures > Leverage (general) = 1
   - Data Structures > Leverage Categories (readouts settled 2026-11-02; weights by AI-Diplomacy from the Portrait, settled 2026-11-03) = 2
-  - Data Structures > Negotiation Session (2026-11-10) = 7
+  - Data Structures > Negotiation Session (2026-11-10) = 8
   - Data Structures > Axis Bundle (shared substrate — Sanctions/Dependency/Alliance) = 2
   - Data Structures > Sanction / Dependency / Alliance = 3
   - Data Structures > Cooperation / Facilitation Grant = 1

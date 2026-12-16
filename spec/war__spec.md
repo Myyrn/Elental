@@ -303,7 +303,14 @@ Code: none for sea lanes in `graph.js` (not checked beyond `stepAllowed`)
 ### Internal armed conflict — sizing and resolution (settled 2026-11-02)
 Code: `internal.js` (`retinueScalar`, `internalPeaceEvaluation`, `resolveInternalPeace`, `concessionValue`)
 - Retinue is a scalar per cell: max fraction of the cell's own armed pools; no Right → no armed rung (tested). Cells without it can still defect under Administration's leaderless defection.
-- Rebel Peace Conference = the same conference: `proposePeace {war, terms:{concessions: [{kind:'rights'|'duties', id, scope, value}], secede?}}` → `war.peaceResolve` → `resolveInternalPeace`; `internalPeaceEvaluation` = stance with `selfInterest = (0.5 − own/(own+foe)) + war.peace.exh × harm + civil.concession × concessionValue + (independence ? (secede ? civil.secedeValue : −civil.independenceHold) : 0) − recog.hold × #recognizers`, `modifier = 1`; accepted concessions go through `applyLawEntries` (Rights/Duties Events; gating of the accepted entries is an open note); `secede` forms the Country (`formCountry`); recognised rebels' terms are backed by recognizers via `diplomacy.recognizersOf`. **Internal conflicts stay on this one-shot path in alpha (2026-12-02, confirmed 2026-12-03): a rebel bloc is not a Country, so there is no session for it.**
+- Rebel Peace Conference = the same conference: `proposePeace {war, terms:{concessions: [{kind:'rights'|'duties', id, scope, value}], secede?}}` → `war.peaceResolve` → `resolveInternalPeace`; `internalPeaceEvaluation` = stance with `selfInterest = (0.5 − own/(own+foe)) + war.peace.exh × harm + civil.concession × concessionValue + (independence ? (secede ? civil.secedeValue : −civil.independenceHold) : 0) − recog.hold × #recognizers`, `modifier = 1`; accepted concessions go through `applyLawEntries` (Rights/Duties Events; gating of the accepted entries is an open note); `secede` forms the Country (`formCountry`); recognised rebels' terms are backed by recognizers via `diplomacy.recognizersOf`. **Conference (proposed 2026-12-16)**: a peace session with `internal: true`, `a` = parent, `b` = bloc (`diplomacy__spec.md`). War supplies:
+```js
+derive.war.checkInternalTerm(warId, spec, tableSpecs) -> {ok, reasons?}   // {kind:'Concession', entry:{kind,id,scope,value}} (known id, improves the rebels, unique per entry+scope) | {kind:'Secession'} (bloc holds a province; only one)
+derive.war.internalSatisfaction(warId, side, {concessions, secede})       // side = bloc -> internalPeaceEvaluation; else parentPeaceEvaluation = (0.5 − own/(own+foe)) + war.peace.exh × countryExhaustion − civil.concession × concessionValue − (secede ? civil.secedeValue : 0)
+derive.war.internalPeaceImpact(warId, terms, key, cedeWeight) -> {cost, relief}   // lawImpact of the entries (polity/remaining.js) + cedeWeight × share of the cell's Region provinces the rebels hold, if seceding; used by acceptTerms and proposePeace (base relief added by the caller)
+services.war.enactInternalPeace(war, terms) -> {struck}                    // applyLawEntries, then endBloc 'seceded' | 'conceded'; a secession with no held province is struck
+```
+Tests: `tests/internal_peace.test.js`.
 
 ### War Score (computed ledger, not spendable — revised 2026-11-01)
 Code: `step.js` (`logScore`), `module.js` (`warScore`)
@@ -349,7 +356,7 @@ whitePeace (readout, derived, never stored) = no obligatory term and no accepted
 - **Gating (designer, 2026-12-03; code 2026-12-04, tests written, not run)**: the `war` Veto gates **signing off** the deal, not opening a conference, not editing; a player's sign-off is an ordinary `acceptTerms` order through step 2's gate (a refusal can be forced through Control with entitlement loss, like any domestic refusal), an AI side's is checked at step 7. The cession re-check is in `enactPeace` (both paths) and, with reasons, in `concludePeace`.
 - **AI Countries (2026-12-04, proposed; `ai_war__spec.md`)**: `aiPeaceOrders` opens a conference (`openPeaceConference`) for a weary AI or one holding enemy provinces the enemy would give up, and puts its demands (`putTerm`, obligatory Cede of occupied enemy provinces, the largest set the enemy would sign); the AI emits no `acceptTerms` or `withdrawNegotiation`.
 - **Placeholders (spec decision, 2026-12-04, to confirm)**: `neg.peace.relief` 0.2 and `neg.peace.cede` 0.3 (**in `tuning.defaults.json` since 2026-12-07**; the code defaults in `negotiation.js` remain as a fallback); the other side's optional terms count in the signer's deal only if named; the war ends even when every cession was struck.
-- **Not in the alpha shape**: internal conflicts (they keep the one-shot path), concessions in the Rights/Duties vocabulary, a Merger or Sanction as a peace term, bloc-pair scoping, AI Countries in a **treaty** session.
+- **Not in the alpha shape**: a Merger or Sanction as a peace term, bloc-pair scoping, AI Countries in a **treaty** session.
 - Veto-to-declare and Veto-to-continue share one stance function: `declareWar.impact` uses `warHarm`; same `stanceFns` for `declareWar` and continue.
 
 ## Rules
@@ -454,8 +461,8 @@ Code for the kb alpha forms of 2026-12-13; numbers are `war__kb.md`'s, fallbacks
   - Data Structures > Occupation and siege readouts (2026-11-10, confirmed — no rule change) = 1 / 1
   - Data Structures > Civil-war martial law (settled 2026-11-02) = 1 / 1
   - Data Structures > Naval scope (alpha — settled 2026-11-02) = 1 / -
-  - Data Structures > Internal armed conflict — sizing and resolution (settled 2026-11-02) = 1 / 1
+  - Data Structures > Internal armed conflict — sizing and resolution (settled 2026-11-02) = 2 / 2
   - Data Structures > War Score (computed ledger, not spendable — revised 2026-11-01) = 1 / 1
   - Data Structures > War Exhaustion (derived, per-cell — revised 2026-11-01) = 1 / 1
-  - Data Structures > Peace Conference (capability assessment, not War Score arithmetic) = 5 / -
-  - Rules = 5 / -
+  - Data Structures > Peace Conference (capability assessment, not War Score arithmetic) = 6 / 6
+  - Rules = 6 / -

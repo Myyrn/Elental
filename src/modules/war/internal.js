@@ -8,7 +8,7 @@
 // member cells, reusing occupation's Control cost), secession (Countries Formation). No Occupation Grievance applies to a bloc's own people.
 import { regionStock, takeRegionStock } from './stock.js'
 import { stance, approves } from '../../kernel/stance.js'
-import { applyLawEntries } from '../polity/remaining.js'
+import { applyLawEntries, lawImpact } from '../polity/remaining.js'
 const sum = a => a.reduce((s, x) => s + x, 0), clamp01 = x => Math.min(1, Math.max(0, x))
 const W = ctx => ctx.state.war, cells = ctx => ctx.state.polity.cells
 
@@ -115,11 +115,47 @@ export function internalPeaceEvaluation(ctx, bloc, terms) {
   const own = strength(ctx, bloc.id), foe = strength(ctx, bloc.country), ms = members(ctx, bloc), harm = sum(ms.map(c => c.warHarm ?? 0)) / (ms.length || 1), T = ctx.T
   return stance(bloc.id, terms, ctx, { selfInterest: () => (0.5 - own / (own + foe + 1e-9)) + T('war.peace.exh') * harm + T('civil.concession') * concessionValue(ctx, bloc, terms.concessions ?? [])
       + (bloc.goal === 'independence' ? (terms.secede ? T('civil.secedeValue') : -T('civil.independenceHold')) : 0) - T('recog.hold') * (ctx.derive.diplomacy?.recognizersOf(bloc.id).length ?? 0), modifier: () => 1 }) }
+/** The Government's side of the same conference: what it gives away (concessions, a secession) weighed against how the war stands. */
+export function parentPeaceEvaluation(ctx, bloc, terms) {
+  const own = strength(ctx, bloc.country), foe = strength(ctx, bloc.id), T = ctx.T
+  return stance(bloc.country, terms, ctx, { selfInterest: () => (0.5 - own / (own + foe + 1e-9)) + T('war.peace.exh') * ctx.derive.war.countryExhaustion(bloc.country)
+      - T('civil.concession') * concessionValue(ctx, bloc, terms.concessions ?? []) - (terms.secede ? T('civil.secedeValue') : 0), modifier: () => 1 }) }
+export function internalSatisfaction(ctx, warId, side, terms) {
+  const w = W(ctx).wars.find(x => x.id === warId), bloc = w && W(ctx).blocs?.[w.b]; if (!bloc) return 0
+  return side === bloc.id ? internalPeaceEvaluation(ctx, bloc, terms) : parentPeaceEvaluation(ctx, bloc, terms) }
+
+const heldBy = (ctx, id) => Object.keys(W(ctx).occupations).filter(p => W(ctx).occupations[p].occupier === id)
+/** May this Concession or Secession term go on the table? `table` = the specs already on it. */
+export function checkInternalTerm(ctx, warId, spec, table = []) {
+  const no = reason => ({ ok: false, reasons: [reason] }), w = W(ctx).wars.find(x => x.id === warId), bloc = w && W(ctx).blocs?.[w.b]
+  if (!bloc || bloc.status !== 'active') return no('no active rebel bloc in this war')
+  if (spec.kind === 'Secession') { if (table.some(s => s.kind === 'Secession')) return no('a Secession is already on the table')
+    return heldBy(ctx, bloc.id).length ? { ok: true } : no('the rebels hold no province to secede with') }
+  if (spec.kind !== 'Concession') return no('a term of an internal conflict is a Concession or a Secession')
+  const e = spec.entry
+  if (!e || !['rights', 'duties'].includes(e.kind) || !ctx.ruleset[e.kind]?.[e.id] || e.value === undefined) return no('a Concession needs an entry {kind, id, value} of a known Right or Duty')
+  const k = x => JSON.stringify([x.kind, x.id, x.scope ?? { kind: 'empire' }])
+  if (table.some(s => s.kind === 'Concession' && k(s.entry) === k(e))) return no('an entry for this Right or Duty and scope is already on the table')
+  return concessionValue(ctx, bloc, [e]) > 0 ? { ok: true } : no('a Concession must improve the position of the rebels') }
+
+/** Veto impact on one cell of settling on these terms (without the relief of ending the war): the law it changes, and the share of its Region that leaves with a secession. */
+export function internalPeaceImpact(ctx, warId, terms, key, cedeWeight) {
+  const w = W(ctx).wars.find(x => x.id === warId), bloc = w && W(ctx).blocs?.[w.b], c = cells(ctx)[key]; if (!bloc || !c) return { cost: 0, relief: 0 }
+  const law = lawImpact(ctx, bloc.country, terms.concessions ?? [], key), provs = ctx.derive.worldmap.regionProvinces(c.region), held = new Set(heldBy(ctx, bloc.id))
+  const share = terms.secede && provs.length ? provs.filter(p => held.has(p)).length / provs.length : 0
+  return { cost: Math.min(1, law.cost + cedeWeight * share), relief: law.relief } }
+
+/** Carry out an agreed settlement: concessions become law, then the bloc secedes or stands down. A secession of a bloc that holds no province any more is struck. */
+export function enactInternalPeace(ctx, w, terms) {
+  const bloc = W(ctx).blocs?.[w.b]; if (!bloc || bloc.status !== 'active') return { struck: [] }
+  const secede = !!terms.secede && heldBy(ctx, bloc.id).length > 0
+  if (terms.concessions?.length) applyLawEntries(ctx, bloc.country, terms.concessions)                              // Rights/Duties Events
+  endBloc(ctx, bloc, secede ? 'seceded' : 'conceded'); return { struck: terms.secede && !secede ? ['Secession'] : [] } }
+
 export function resolveInternalPeace(ctx, w, terms) {
   const bloc = W(ctx).blocs[w.b]; if (!bloc || bloc.status !== 'active') return
   const ok = approves(internalPeaceEvaluation(ctx, bloc, terms), ctx); w.lastProposal = { turn: ctx.state.meta.turn, accepted: ok }; if (!ok) return
-  if (terms.concessions?.length) applyLawEntries(ctx, bloc.country, terms.concessions)                              // Rights/Duties Events (accepted at the table; see Status for gating)
-  endBloc(ctx, bloc, terms.secede ? 'seceded' : 'conceded') }
+  enactInternalPeace(ctx, w, terms) }
 
 // ---- the armed rung as a cell action
 export function registerInternalActions(reg) {

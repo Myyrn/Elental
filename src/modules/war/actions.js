@@ -58,7 +58,10 @@ export function registerWarActions(reg) {
     impact: (ctx, a, key) => ({ cost: 0.3 * Math.min(1, (cell(ctx, key).warHarm ?? 0) + 0.3), relief: 0 }),     // war is costly; exhaustion makes it costlier (same stance function as continuing)
     apply: (ctx, a) => { const id = ctx.nextId('w'); ctx.state.war.wars.push({ id, a: a.actor.country, b: a.params.target, active: false, startedTurn: ctx.state.meta.turn, goals: a.params.goals ?? [] })
       ctx.schedule({ dueTurnOffset: 0, dueStep: 7, kind: 'war.declared', payload: { war: id } }); ctx.schedule({ dueTurnOffset: 0, dueStep: 7, kind: 'diplomacy.warDeclared', payload: { war: id } }); ctx.schedule({ dueTurnOffset: 1, dueStep: 4, kind: 'war.hostilitiesBegin', payload: { war: id } }) } })
-  reg.register({ id: 'proposePeace', module: 'war', class: 'event', gateDomain: () => 'war', defaultVisibility: 'public', costs: () => [], impact: () => ({ cost: 0, relief: 0.2 }),
+  reg.register({ id: 'proposePeace', module: 'war', class: 'event', gateDomain: () => 'war', defaultVisibility: 'public', costs: () => [],
+    // Ending a war relieves the cells; in an internal war the Veto holders also judge the law conceded and the land that leaves.
+    impact: (ctx, a, key) => { const w = ctx.state.war.wars.find(x => x.id === a.params?.war), base = { cost: 0, relief: 0.2 }; if (!w?.internal) return base
+      const i = ctx.derive.war.internalPeaceImpact(w.id, a.params.terms ?? {}, key, ctx.ruleset.tuning?.['neg.peace.cede']?.value ?? 0.3); return { cost: i.cost, relief: Math.min(1, base.relief + i.relief) } },
     validate: (ctx, a) => (ctx.state.war.wars.some(w => w.id === a.params?.war && w.active && !w.ended && [w.a, w.b].includes(a.actor.country)) ? { ok: true } : { ok: false, reasons: ['no such active war'] }),
     apply: (ctx, a) => ctx.schedule({ dueTurnOffset: 0, dueStep: 7, kind: 'war.peaceResolve', payload: { war: a.params.war, proposer: a.actor.country, terms: a.params.terms ?? { cede: [] } } }) })
 }
