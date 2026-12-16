@@ -1,0 +1,406 @@
+From a666f05dcdd5ce210bff9e8e20820096eca19c27 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 16 Dec 2026 23:42:28 +0000
+Subject: [PATCH] administration: observation stamps and audits
+
+---
+ .outline/administration__kb.md.json       | 22 ++++++------
+ .outline/administration__spec.md.json     | 20 +++++------
+ changelog/2026-12-10.md                   |  6 ++++
+ kb/administration__kb.md                  |  5 ++-
+ package.json                              |  2 +-
+ spec/administration__spec.md              | 21 ++++++------
+ spec/economics__spec.md                   |  2 +-
+ src/client/readouts.js                    |  4 ++-
+ src/modules/administration/actions.js     |  2 ++
+ src/modules/administration/module.js      |  6 ++--
+ src/modules/administration/observation.js | 41 +++++++++++++++++++++++
+ src/ui/forms.js                           |  1 +
+ src/ui/views/dock.js                      |  2 +-
+ src/ui/views/polity.js                    |  2 +-
+ tests/observation.test.js                 | 33 ++++++++++++++++++
+ 15 files changed, 129 insertions(+), 40 deletions(-)
+ create mode 100644 src/modules/administration/observation.js
+ create mode 100644 tests/observation.test.js
+
+diff --git a/.outline/administration__kb.md.json b/.outline/administration__kb.md.json
+index fa43d98..5836f51 100644
+--- a/.outline/administration__kb.md.json
++++ b/.outline/administration__kb.md.json
+@@ -1,14 +1,14 @@
+ {"file":"kb/administration__kb.md","headings":[
+-  {"l":1,"t":"Administration — Knowledge Base","s":1,"e":304},
+-  {"l":2,"t":"Data Structures","s":50,"e":231},
++  {"l":1,"t":"Administration — Knowledge Base","s":1,"e":307},
++  {"l":2,"t":"Data Structures","s":50,"e":233},
+   {"l":3,"t":"Control Allocation (settled; Allocation Dial semantics settled 2026-11-03)","s":52,"e":97},
+-  {"l":3,"t":"Observation Allocation (settled 2026-11-01; detection settled 2026-11-02)","s":98,"e":106},
+-  {"l":3,"t":"Question Active Slate (attention commitment — revised 2026-11-02)","s":107,"e":138},
+-  {"l":3,"t":"Assembly Queue and Question Resolution Time (2026-11-10)","s":139,"e":186},
+-  {"l":3,"t":"Government upkeep (execution side — settled 2026-11-02)","s":187,"e":202},
+-  {"l":3,"t":"Emergency Powers (settled 2026-11-02)","s":203,"e":212},
+-  {"l":3,"t":"Administration actions (execution layer; classes per `actions__kb.md`)","s":213,"e":231},
+-  {"l":2,"t":"Rules","s":232,"e":258},
+-  {"l":2,"t":"Cross-references","s":259,"e":268},
+-  {"l":2,"t":"Status","s":269,"e":304}
++  {"l":3,"t":"Observation Allocation (settled 2026-11-01; detection settled 2026-11-02)","s":98,"e":108},
++  {"l":3,"t":"Question Active Slate (attention commitment — revised 2026-11-02)","s":109,"e":140},
++  {"l":3,"t":"Assembly Queue and Question Resolution Time (2026-11-10)","s":141,"e":188},
++  {"l":3,"t":"Government upkeep (execution side — settled 2026-11-02)","s":189,"e":204},
++  {"l":3,"t":"Emergency Powers (settled 2026-11-02)","s":205,"e":214},
++  {"l":3,"t":"Administration actions (execution layer; classes per `actions__kb.md`)","s":215,"e":233},
++  {"l":2,"t":"Rules","s":234,"e":260},
++  {"l":2,"t":"Cross-references","s":261,"e":270},
++  {"l":2,"t":"Status","s":271,"e":307}
+ ]}
+diff --git a/.outline/administration__spec.md.json b/.outline/administration__spec.md.json
+index 46c108e..43c5ec9 100644
+--- a/.outline/administration__spec.md.json
++++ b/.outline/administration__spec.md.json
+@@ -1,13 +1,13 @@
+ {"file":"spec/administration__spec.md","headings":[
+-  {"l":1,"t":"Administration — Specification","s":1,"e":272},
+-  {"l":2,"t":"Data Structures","s":5,"e":223},
++  {"l":1,"t":"Administration — Specification","s":1,"e":271},
++  {"l":2,"t":"Data Structures","s":5,"e":222},
+   {"l":3,"t":"Control Allocation (settled; Allocation Dial semantics settled 2026-11-03)","s":26,"e":38},
+-  {"l":3,"t":"Observation Allocation (settled 2026-11-01; detection settled 2026-11-02)","s":39,"e":60},
+-  {"l":3,"t":"Question Active Slate (attention commitment — revised 2026-11-02)","s":61,"e":131},
+-  {"l":3,"t":"Assembly Queue and Question Resolution Time (2026-11-10)","s":132,"e":172},
+-  {"l":3,"t":"Government upkeep (execution side — settled 2026-11-02)","s":173,"e":182},
+-  {"l":3,"t":"Emergency Powers (settled 2026-11-02; in code 2026-11-28, tests written, not yet run)","s":183,"e":203},
+-  {"l":3,"t":"Administration actions (execution layer; classes per `actions__kb.md`)","s":204,"e":223},
+-  {"l":2,"t":"Rules","s":224,"e":250},
+-  {"l":2,"t":"Status","s":251,"e":272}
++  {"l":3,"t":"Observation Allocation (settled 2026-11-01; detection settled 2026-11-02)","s":39,"e":59},
++  {"l":3,"t":"Question Active Slate (attention commitment — revised 2026-11-02)","s":60,"e":130},
++  {"l":3,"t":"Assembly Queue and Question Resolution Time (2026-11-10)","s":131,"e":171},
++  {"l":3,"t":"Government upkeep (execution side — settled 2026-11-02)","s":172,"e":181},
++  {"l":3,"t":"Emergency Powers (settled 2026-11-02; in code 2026-11-28, tests written, not yet run)","s":182,"e":202},
++  {"l":3,"t":"Administration actions (execution layer; classes per `actions__kb.md`)","s":203,"e":222},
++  {"l":2,"t":"Rules","s":223,"e":249},
++  {"l":2,"t":"Status","s":250,"e":271}
+ ]}
+diff --git a/changelog/2026-12-10.md b/changelog/2026-12-10.md
+index feef046..0c48930 100644
+--- a/changelog/2026-12-10.md
++++ b/changelog/2026-12-10.md
+@@ -200,3 +200,9 @@
+ - tuning (**run `npm run build:data`**): `dep.strain`, `recog.unaddressed`.
+ - Tests: `tests/countries_lifecycle.test.js` (4, added to `npm test`; passed in a scratch run). Full suite **not run**.
+ 
++## Observation stamps and audits — 2026-12-16
++
++- designer: continue (Administration slice).
++- administration: stamps on off-slate escalation and `commissionAudit` (proposed). Questions table, cell card and a form.
++- Stale spec notes cleared: standing Persuasion, defection to the rebels and theft of warehouse stock were already in code; pool split was superseded.
++- Tests: `tests/observation.test.js` (2, added to `npm test`; passed in a scratch run). Full suite **not run**. No new tuning keys.
+diff --git a/kb/administration__kb.md b/kb/administration__kb.md
+index fbc8119..ec86b75 100644
+--- a/kb/administration__kb.md
++++ b/kb/administration__kb.md
+@@ -104,6 +104,8 @@ covert action there**, alongside counter-intelligence Espionage (two ways of
+ noticing: official observation vs. counterintelligence). Tiers, sender
+ attribution and false flags: `diplomacy__kb.md`.
+ 
++**Stamps and audits (proposed 2026-12-16)**: a Question the Government is attending to is always known. Off the slate, its escalation (rung, momentum) is **live** when the Observation on its Region reaches `observe.liveThresholdPerPop` × population, **estimated** (rung only) from `observe.estimateFraction` of that, otherwise **stale** (what was last seen live) or **unknown**. The Question and its cell's need stay listed. An **audit** of one of the Country's Regions (covert, ungated) spends that threshold of Observation for one turn and shows the Region live. Investigating a rumor is not built (there are no rumors). Stamps are presentation: nothing in the simulation reads them.
++
+ ### Question Active Slate (attention commitment — revised 2026-11-02)
+ ```
+ Question.severity ∈ { existential, structural, routine }   // roughly:
+@@ -292,9 +294,10 @@ The cost lands as the usual decaying Opinion/Fairness modifier. When crisis seve
+ - **2026-11-25 — designer confirmed (settled as answered)**: the decision object — the answer (`proposeAnswer {questionKey, act}`, one per debate, replaceable), who votes (cells with a Council seat, Petition Right or a covering Veto), support = the stance skeleton on the act's impact, the check at step 6, execution of the adopted act at the next step 2, `decision.majority` 2/3 — and the size shape of a Right as a concession (`concession.rightK` × the mean gain over the faction's cells, no subtraction of loss). Built the same day (`administration/decision.js`; tests written, not run). **Proposed while building (awaiting OK)**: the check runs before the queue opens new debates; the adopted act is gated once more at execution; a proposal that is invalid or gated stays until the debate's end; routine Questions in standing administration are not decided (no assembly). **Open**: standing Persuasion; the Government answering a Question that has no debate yet (alone, outside a debate: the ordinary gate).
+ - **2026-12-09 — built, awaiting OK (proposed)**: the slate's consumer 6 in its alpha shape: an AI Government attaches one answer to each debated Question of its Country (a tax cut for a material need, none otherwise), voted like a player's. Opt-in. Spec: administration__spec.md.
+ - **2026-12-12 — built, awaiting OK (proposed)**: leaderless defection in its alpha shape: above the unmet threshold a pool returns the matching share of its labour to its origin cells (proportional, none at the threshold). Joining the rebels is not built.
++- **2026-12-16 — proposed (awaiting the designer's OK)**: observation stamps on off-slate escalation and Region audits (Observation Allocation). With the current placeholder keys the demo's Observation is far above the threshold, so everything reads live until the numbers pass.
+ - **Rev:** (tracked = every `###` under Data Structures; `Rules` as one section while it has no `###`; bootstrap 2026-11-12)
+   - Data Structures > Control Allocation (settled; Allocation Dial semantics settled 2026-11-03) = 1
+-  - Data Structures > Observation Allocation (settled 2026-11-01; detection settled 2026-11-02) = 1
++  - Data Structures > Observation Allocation (settled 2026-11-01; detection settled 2026-11-02) = 2
+   - Data Structures > Question Active Slate (attention commitment — revised 2026-11-02) = 5
+   - Data Structures > Assembly Queue and Question Resolution Time (2026-11-10) = 6
+   - Data Structures > Government upkeep (execution side — settled 2026-11-02) = 1
+diff --git a/package.json b/package.json
+index 9d6788f..84e9231 100644
+--- a/package.json
++++ b/package.json
+@@ -3,7 +3,7 @@
+   "private": true,
+   "type": "module",
+   "scripts": {
+-    "test": "node --test tests/kernel.test.js tests/worldmap.test.js tests/engine.test.js tests/econ_polity.test.js tests/client.test.js tests/behaviour.test.js tests/war.test.js tests/editor.test.js tests/politics_remaining.test.js tests/internal_conflict.test.js tests/internal_peace.test.js tests/countries_lifecycle.test.js tests/diplomacy.test.js tests/population.test.js tests/ui.test.js tests/espionage.test.js tests/ai_diplomacy.test.js tests/economics_upkeep.test.js tests/economics_zones.test.js tests/polity_queue.test.js tests/portrait.test.js tests/administration.test.js tests/worldmap_reorg.test.js tests/worldmap_migration.test.js tests/slate_colonize.test.js tests/debate.test.js tests/queue.test.js tests/handling.test.js tests/decision.test.js tests/worldgen_terrain.test.js tests/worldmap_sea.test.js tests/alpha_world.test.js tests/alpha_estates.test.js tests/emergency.test.js tests/countries.test.js tests/emergency_ui.test.js tests/merger.test.js tests/economics_gov.test.js tests/merger_debts.test.js tests/forms_gov.test.js tests/negotiation.test.js tests/negotiation_ui.test.js tests/peace_conference.test.js tests/ai_peace.test.js tests/enact_peace.test.js tests/default_debt.test.js tests/default_cb.test.js tests/govcard_debts.test.js tests/nations.test.js tests/nations_needs.test.js tests/nations_standing.test.js tests/war_showofforce.test.js tests/war_readouts.test.js tests/ai_answer.test.js tests/war_mobilize.test.js tests/war_reinforce.test.js tests/war_armor.test.js tests/war_retinue.test.js tests/war_templates.test.js tests/war_standing.test.js tests/war_generation.test.js tests/war_formation.test.js tests/war_depths.test.js tests/war_tactics.test.js tests/ai_war.test.js tests/war_supply_report.test.js tests/war_gaps.test.js tests/economics_gaps.test.js tests/economics_planning.test.js tests/economics_treasury.test.js tests/economics_ritual.test.js tests/economics_cells.test.js tests/politics_reforms.test.js tests/politics_more.test.js tests/diplomacy_relations.test.js tests/diplomacy_demands.test.js tests/ai_talks.test.js tests/casus_belli.test.js",
++    "test": "node --test tests/kernel.test.js tests/worldmap.test.js tests/engine.test.js tests/econ_polity.test.js tests/client.test.js tests/behaviour.test.js tests/war.test.js tests/editor.test.js tests/politics_remaining.test.js tests/internal_conflict.test.js tests/internal_peace.test.js tests/countries_lifecycle.test.js tests/observation.test.js tests/diplomacy.test.js tests/population.test.js tests/ui.test.js tests/espionage.test.js tests/ai_diplomacy.test.js tests/economics_upkeep.test.js tests/economics_zones.test.js tests/polity_queue.test.js tests/portrait.test.js tests/administration.test.js tests/worldmap_reorg.test.js tests/worldmap_migration.test.js tests/slate_colonize.test.js tests/debate.test.js tests/queue.test.js tests/handling.test.js tests/decision.test.js tests/worldgen_terrain.test.js tests/worldmap_sea.test.js tests/alpha_world.test.js tests/alpha_estates.test.js tests/emergency.test.js tests/countries.test.js tests/emergency_ui.test.js tests/merger.test.js tests/economics_gov.test.js tests/merger_debts.test.js tests/forms_gov.test.js tests/negotiation.test.js tests/negotiation_ui.test.js tests/peace_conference.test.js tests/ai_peace.test.js tests/enact_peace.test.js tests/default_debt.test.js tests/default_cb.test.js tests/govcard_debts.test.js tests/nations.test.js tests/nations_needs.test.js tests/nations_standing.test.js tests/war_showofforce.test.js tests/war_readouts.test.js tests/ai_answer.test.js tests/war_mobilize.test.js tests/war_reinforce.test.js tests/war_armor.test.js tests/war_retinue.test.js tests/war_templates.test.js tests/war_standing.test.js tests/war_generation.test.js tests/war_formation.test.js tests/war_depths.test.js tests/war_tactics.test.js tests/ai_war.test.js tests/war_supply_report.test.js tests/war_gaps.test.js tests/economics_gaps.test.js tests/economics_planning.test.js tests/economics_treasury.test.js tests/economics_ritual.test.js tests/economics_cells.test.js tests/politics_reforms.test.js tests/politics_more.test.js tests/diplomacy_relations.test.js tests/diplomacy_demands.test.js tests/ai_talks.test.js tests/casus_belli.test.js",
+     "serve": "python3 serve.py",
+     "headless": "node tools/headless.mjs demo 20",
+     "build:data": "node tools/buildRuleset.mjs && node tools/makeDemo.mjs && node tools/makeAlpha.mjs",
+diff --git a/spec/administration__spec.md b/spec/administration__spec.md
+index a068e66..ef82455 100644
+--- a/spec/administration__spec.md
++++ b/spec/administration__spec.md
+@@ -48,15 +48,14 @@ detectionStrength(ctx, c, region) = observationAt + counterIntel(ctx, c, region)
+ ```
+ - **(code-led)** the code lives in the Diplomacy folder because detection reads it; the module id of the types is `administration`. The action `setObservationAllocation {entries}` is registered as class `event` (kb: dial, free to change): needs a fix in code, not in the kb. `gateDomain` null, public.
+ - **Emergency Powers (2026-11-28; wired into detection 2026-12-11, not run)**: the Observation expense of the powers is applied in `derive.administration.observationSupply`, which `covert.js` `observationSupply` reads, so it lowers `observationAt` (dialled or default spread) and `detectionStrength`.
+-- Off-slate escalation visibility: the visibility stamp is derived from `observationAt` (**target**):
++- **Stamps and audits (proposed 2026-12-16)**, `administration/observation.js`:
+ ```js
+-stampFor(ctx, viewer, kind, target) =
+-  domestic: obs = observationAt(viewer, target); full = T('observe.liveThresholdPerPop') × population(target)
+-            obs ≥ full → 'live';  obs ≥ T('observe.estimateFraction') × full → 'estimated';  lastSeen(kind, target) → 'stale';  else 'unknown'
+-  foreign:  by Diplomacy detection / Cooperation; 'unknown' is never guessed
+-// every 'live' read refreshes gov.observationCache (presentation only; never read by simulation)
++liveThreshold(region) = T('observe.liveThresholdPerPop') × population(region)
++recordObservations(ctx)          // step 6 after the slate: gov.observationCache[`${cell}|${need}`] = {turn, audited, rung, momentum} for every Question seen live (listed, audited, or observationAt ≥ threshold)
++derive.administration.observedEscalation(country, q) -> {stamp: 'live'|'estimated'|'stale'|'unknown', rung, momentum, asOfTurn}
++commissionAudit {region}         // event, covert, ungated: needs observationSupply ≥ liveThreshold; gov.audits[] = {region, turn, cost}; this turn's costs come off observationSupply
+ ```
+-- Stamp wire format and `EngineClient.query` stamps: `actions__spec.md` (not in code).
++  Read by the `questions` and cell queries (presentation only; the cache is never read by simulation). Stamps on other query results are **not in code** (`actions__spec.md`). Tests: `tests/observation.test.js`.
+ 
+ ### Question Active Slate (attention commitment — revised 2026-11-02)
+ Code: `src/modules/administration/step.js` (`step6`, `questionPriority`, `isListed`, `addressed`, `factionOf`, `questionScope`, `durationOf`, `assemblyOf`, `extensions`, `extensionTurns`, `extensionShare`, `extendedNow`, `debateLength`), `queue.js` (`openDebates`), `decision.js` (`decideDebates`, `onAct`; step 6 runs `applyEmergencyCosts` (`emergency.js`), then the slate, then `decideDebates`, then `openDebates`), `module.js` (`steps: {6}`, `onAct`, derives `coordinationSupply`, `observationSupply`, `slate`, `extensionShare`, `emergency`), `actions.js` (`extendDebates`, `liftExtendDebates`, `persuade`, `proposeAnswer`, and `registerEmergencyActions`), `src/modules/polity/step.js` (`updateMomentum`); tests `tests/administration.test.js` (written 2026-11-17, **green since 2026-11-18**), `tests/slate_colonize.test.js` (2026-11-19, **green in the run of 2026-11-20**; its debate-record assertion was adapted on 2026-11-21), `tests/debate.test.js` (2026-11-20), `tests/queue.test.js` (2026-11-21), `tests/handling.test.js` (2026-11-22) and `tests/decision.test.js` (2026-11-25), **not yet run**
+@@ -218,7 +217,7 @@ Code: `polity/actions.js` (`setControlAllocation`, `placeRequisition`), `diploma
+ | `setPlanningPosture {value 0..1}` | dial | — | target: Economics reads `gov.planningPosture` |
+ | `setBorderPolicy {scope, policy}` | dial | market | target: Economics `frictionOf` / `zoneEdgeGate` read it |
+ | `placeRequisition`, `liftRequisition` | event | market / skilled-labour | `placeRequisition` in code (polity, enforcement via Control grant); `liftRequisition` not seen (`placeRequisition` with amount 0 lifts) |
+-| `commissionAudit {region \| cell \| rumor}` | event, covert | — | target: consumes Observation; surfaces hidden Grievance/compliance state: sets `observationCache` (stamp `live`) for the target for the turn **(spec decision)** |
++| `commissionAudit {region}` | event, covert | — | in code (`observation.js`, proposed): spends Observation for one turn; `cell` / `rumor` targets not built |
+ - Informational actions never mutate simulation state beyond the Decision Log and `observationCache`.
+ 
+ ## Rules
+@@ -230,7 +229,7 @@ Code: per-rule notes
+ 5. Questions are polity state, independent of `attention` (step 6 writes only `attention` and `standing`); an addressed Question (debated, or routine in `standing`, or extended) has the rise of its momentum frozen only while it is discussed (`updateMomentum`, `slate.addressedRise`); a Question on the slate that the queue gave no slot waits and rises; the rise resumes when the debate ends while it is still pressing, and an unresolved ending leaves the expiry modifier once on the faction's cells (2026-11-19/22).
+ 6. Requisition scope is enforced through `controlGrant` additively per covered cell (target: `requisitionEnforcementShare`).
+ 7. Government propaganda draws on Coordination (step 6 subtracts the draw of its commitments before the slate).
+-8. Routine Questions cost `admin.routineOverhead` each of Coordination (in code); Observation controls the stamp of off-slate escalation (target).
++8. Routine Questions cost `admin.routineOverhead` each of Coordination (in code); Observation controls the stamp of off-slate escalation (in code, proposed).
+ 9. `detectionStrength = observationAt + counterIntel` (in code; Diplomacy owns the thresholds).
+ 10. Default unit of a dial is the cell (`cellsCovered`).
+ 11. Surplus auto-fill costs nothing: no claim, no order (in `resolveAllocation`).
+@@ -256,13 +255,13 @@ Code: per-rule notes
+ - **Written 2026-11-28/29, tests written and not yet run** (`tests/emergency.test.js` 5 tests, `tests/emergency_ui.test.js` 2 tests, both in `npm test`): Emergency Powers (`emergency.js`; supplies in `module.js`; `applyEmergencyCosts` in step 6 before the slate), the forms `declareEmergencyPowers` / `liftEmergencyPowers`, the Apparatus card and the `emergency` field of the `slate` query. **Risks to look at first**: `renew: true` on the commitment (the engine's commitment renewal/lapse path was not re-read: if renewal drops it after one turn, `tests/emergency_ui.test.js` fails on the `active` assertion after `endTurn`); `ctx.derive.polity.crisisSeverity` returning a number (the card prints `—` otherwise).
+ - **Written and green 2026-12-09** (`tests/ai_answer.test.js`, 3 tests; **(spec decision)**, awaiting OK): the slate's consumer 6, `ai/aiAnswer.js` (wired in `ai/index.js`), opt-in by `ruleset.aiPolity.enabled === true`. For each open debate of a non-player Country with no proposal, one ordinary `proposeAnswer` order: for a material need a `setTaxLaw` cutting both current rates by `ai.answer.cut` (0.25), scoped to the cell that raised the Question; other needs, and cases with nothing to cut, get no answer. Vote, gate and adoption are `decision.js`, unchanged.
+ - **Written 2026-12-12, no test**: leaderless defection of a deeply unmet pool (`economics/defection.js`), proportional above `defect.threshold`; awaiting OK.
+-- **Not in code**: standing Persuasion, defection to the rebels, audits, stamps, Observation stamp wiring, AI Governments' use of Persuasion, Emergency Powers and `extendDebates`, and AI answers to non-material Questions; the slate card does not show the proposed answer or the vote.
++- **Not in code**: rumor investigation, stamps outside the Question and cell queries; the slate card does not show the proposed answer or the vote.
+ - **(code-led)**: `controlSupply` override and martial-law subtraction; `coordinationSupply` override (same role; a Region assembly gets it split by population); Observation default spread by population with `obs.defaultSpread`; `setObservationAllocation` registered as an event; routine Questions have no slate threshold (kb), `slate.routine` unused; the debate lives in `polity.debate` (no stored Question object); **Emergency Powers is a commitment, not a `gov.emergency` field, and goes through the generic `entitlementLoss` and acceptance function (no `acceptanceOfEmergency` export)**.
+ - **(spec decision)**: group targets allocation-local; audit as an `observationCache` refresh; the slate details above (overhead first, then propaganda draw, cut routine by lowest priority, `gov.standing`, `questionPriority` = gap × Weight × Petition multiplier); tuning keys (placeholders; values in `tuning.defaults.json`, the three `emergency.*` keys included since 2026-11-30). **2026-11-19/22**: the status vocabulary of the readout (`slate | standing | debate | waiting | unaddressed`) and the handling vocabulary; the expiry modifier as a Fairness-type modifier; the extension as a share multiplying both supplies rather than a claim; routine Questions not queued and with the Region length; the petition refusal clock, the expiry multiplier, the comparable concession and `persuade` (cost formula, Opinion modifier) — **the Country's assembly and the whole Petition/Persuasion shape were confirmed 2026-11-24; the decision object and the concession shape of a Right were confirmed 2026-11-25**. **2026-11-25, awaiting OK (the kb lists them)**: the check before the queue, the adopted act gated again at execution, a proposal that stays when invalid or gated, routine Questions never voted, the `onAct` hook as the home of the Right-as-concession, `NOT_ANSWERS`. **2026-11-28, awaiting OK**: the Emergency Powers forms listed in that section (relative magnitude, `coordK`, `obsK`, one declaration per Country, cost on every cell, ungated).
+ - **Open (kb)**: existential Questions bypassing the cap; `g(Coordination)` shape; Weight × right-strength split; degradation curve beyond proportional; numbers pass (sizes of `s0`, the expiry modifier, `assembly.k`, the petition, persuasion and concession keys, and the three Emergency Powers keys among them); standing Persuasion.
+ - **Sync:** (`<section> = <kb rev> / <code rev>`; `-` = no or insufficient code+tests; revs set on tests written but not yet run are provisional)
+   - Data Structures > Control Allocation (settled; Allocation Dial semantics settled 2026-11-03) = 1 / -
+-  - Data Structures > Observation Allocation (settled 2026-11-01; detection settled 2026-11-02) = 1 / 1
++  - Data Structures > Observation Allocation (settled 2026-11-01; detection settled 2026-11-02) = 2 / 2
+   - Data Structures > Question Active Slate (attention commitment — revised 2026-11-02) = 5 / 5
+   - Data Structures > Assembly Queue and Question Resolution Time (2026-11-10) = 6 / 6
+   - Data Structures > Government upkeep (execution side — settled 2026-11-02) = 1 / -
+diff --git a/spec/economics__spec.md b/spec/economics__spec.md
+index b1045f8..207f0be 100644
+--- a/spec/economics__spec.md
++++ b/spec/economics__spec.md
+@@ -305,7 +305,7 @@ Code: per-rule notes
+ - **Written 2026-12-11, no test, not run**: the Non-Material Consumption Channel's delivery (`economics/nonmaterial.js`), off at `nonmat.target` 0. Confirmed the same day.
+ - **Written 2026-12-12, no test, not run**: the relief credit of Culture workers (`cell.reliefDelivered` = `nonmat.value` × own Culture output × the delivered share of the Country's output; `nonmat.value` 0 code default). Confirmed 2026-12-12 (the formula and that the cells producing the output are the ones credited).
+ - **2026-12-14** (`cellActs.js`, `tests/economics_cells.test.js`): cell commitments `cellMint` (Right `Minting`), `cellBuildGranary` (`w.private`), `cellRitual`; `planning.js` `exchangeRate` in `spreadOf(lender, borrower)` (`credit.debasement`); `essentialness` on `requisitionHits.essential`, read by `polity/step.js`; `friction(a, b)` (`flow.infraFriction`); `state.economy.currentFlow['lo~hi'][good]`.
+-- **Not in code**: `setPoolSplit` (Administration), theft of hoards. Ritual, non-material delivery and the Requisition hits are in code (see above).
++- **Not in code**: `setPoolSplit` (superseded by Control Allocation, `administration__kb.md`). Theft during unrest is in code for warehouse stock (`trade.js` `spoilage`). Ritual, non-material delivery and the Requisition hits are in code (see above).
+ - **(code-led)**: `poolScarcity` without a mean divisor; smoothed gravity with tie-break; constant flow friction; one-pass demand from cells and military; `cash = salesValue + wealth × cash.wealthFraction`; `cellZone` by Nation presence; `shortfall` as unmet subsistence value; obligations cells-only **(now cells and Governments)**; arrears limit → removal; tuning keys `yield.baseline`, `yield.timberPerForest`, `cash.wealthFraction`, `credit.reservePerCap`, `infra.decay`, `teach.value`.
+ - **Decided and implemented (kb right)**: (1) 2026-11-13, shape confirmed 2026-11-14, aggregate and floor confirmed 2026-11-15: the cross-border pull scaled by border openness (kb rev 4); (2) 2026-11-14: `produceCCO` per committed unit and linear (kb rev 2); (3) 2026-11-13, tag confirmed 2026-11-14: `poolUnmet` written per pool by `ledgerUpdate` from `pool`-tagged mandatory rows (kb rev 2); (4) 2026-11-15: the creditor's Opinion and Fairness hits from a credit default (kb Credit rev 2, polity side); **(5) 2026-12-07 (designer): the voluntary Default has no Veto domain and a foreign creditor's Country gains a Rights-tier Restitution CB (kb Credit rev 3, Rule 25; code written, not run)**.
+ - **Confirmed 2026-11-15 (were spec decisions)**: `polityQueue` hand-offs (requisition hits carry `claimed`/`delivered`/`value`; defaults `{creditor, debtor, principal}`), `zone.openFloor`, the `borderOpenness` aggregate, no pull from unowned land or water across an owner boundary.
+diff --git a/src/client/readouts.js b/src/client/readouts.js
+index 1989411..55b95a0 100644
+--- a/src/client/readouts.js
++++ b/src/client/readouts.js
+@@ -33,6 +33,8 @@ export const readouts = {
+   /** Live Questions sorted by severity + the derived, Question-scoped groupings (blocs). Never persistent entities. */
+   questions(client, ctx, { country }) {
+     const mine = k => owner(ctx, ctx.state.polity.cells[k]) === country, qs = ctx.derive.polity.questions().filter(q => mine(q.cell)).map(q => ({ ...q, momentum: r2(ctx.state.polity.momentum[`${q.cell}|${q.need}`] ?? 0), rung: ctx.state.polity.rung[`${q.cell}|${q.need}`] ?? 0, population: Math.round(ctx.state.polity.cells[q.cell].population) }))
++    for (const q of qs) { const o = ctx.derive.administration?.observedEscalation?.(country, q); if (!o) continue          // what the Government has seen, not the true state (administration/observation.js)
++      Object.assign(q, { stamp: o.stamp, asOfTurn: o.asOfTurn, rung: o.rung, momentum: o.momentum === null ? null : r2(o.momentum) }) }
+     const order = { existential: 0, structural: 1, routine: 2 }; qs.sort((a, b) => order[a.tier] - order[b.tier] || b.gap - a.gap)
+     return { questions: qs, routine: qs.filter(q => q.tier === 'routine').length, blocs: (ctx.derive.polity.factions() ?? []).filter(f => (f.blocs ? true : true)).map(f => structuredClone(f)).slice(0, 40), note: 'Government slate/attention line: not modelled yet (Questions are shown by severity)' } },
+   /** Rights/Duties entries (rows) x Scope columns (Empire, Estates, Nations): effective value, inherited vs overridden; silence shown as the default. */
+@@ -107,7 +109,7 @@ export const readouts = {
+       satisfaction: c.satisfaction ?? {}, grievance: c.grievance ?? {}, compliance: ctx.derive.polity.compliance(key), rung: ctx.derive.polity.cellRung(key), pref: Object.fromEntries(PORTRAIT_AXES.map(a => [a, r2(effectivePref(c, a))])),
+       controlFilters: (res.rows ?? []).filter(r => r.u === key).map(r => ({ entry: r.i, floor: r.floor, priority: r.priority, weight: r.w, grant: r.grant })), controlGrant: r2(ctx.derive.administration.controlGrant(key)),
+       rights: Object.keys(ctx.ruleset.rights ?? {}).map(id => [id, ctx.derive.polity.right(key, id)]).filter(([, v]) => v !== undefined && v !== false && v !== 0), duties: Object.keys(ctx.ruleset.duties ?? {}).map(id => [id, ctx.derive.polity.duty(key, id)]).filter(([, v]) => v !== undefined && v !== null),
+-      labour: Object.fromEntries(Object.entries(c.labour).map(([p, v]) => [p, Math.round(v)]).filter(([, v]) => v > 0)), flags: c.flags ?? {}, escalation: Object.entries(ctx.state.polity.rung ?? {}).filter(([k]) => k.startsWith(key + '|') && Number(k.split('|')[3] !== undefined) && ctx.state.polity.rung[k] > 0).map(([k, v]) => ({ need: k.split('|')[3], rung: v })), hasLaw: !!law } },
++      labour: Object.fromEntries(Object.entries(c.labour).map(([p, v]) => [p, Math.round(v)]).filter(([, v]) => v > 0)), flags: c.flags ?? {}, escalation: Object.entries(ctx.state.polity.rung ?? {}).filter(([k]) => k.startsWith(key + '|') && Number(k.split('|')[3] !== undefined) && ctx.state.polity.rung[k] > 0).map(([k, v]) => { const need = k.split('|')[3], o = ctx.derive.administration?.observedEscalation?.(country, { cell: key, need, key: `${key}|${need}` }); return { need, rung: o ? o.rung : v, stamp: o?.stamp ?? 'live' } }).filter(e => e.rung !== 0), hasLaw: !!law } },
+   /** Lens data per land province at its native resolution (cells are Region-resolution: spread over the Region's provinces, never smoothed). */
+   lens(client, ctx, { lens, param, country }) {
+     const P = ctx.state.world.provinces, W = ctx.state.economy.warehouses, asg = ctx.state.world.regionSnapshot.assignment, byRegion = {}
+diff --git a/src/modules/administration/actions.js b/src/modules/administration/actions.js
+index a2eb6bc..a9df04f 100644
+--- a/src/modules/administration/actions.js
++++ b/src/modules/administration/actions.js
+@@ -6,12 +6,14 @@ import { opinionModDecay } from '../polity/transfer.js'
+ import { extensions, isListed, addressed, factionOf, countryOf } from './step.js'
+ import { NOT_ANSWERS } from './decision.js'
+ import { registerEmergencyActions } from './emergency.js'
++import { registerObservationActions } from './observation.js'
+ const no = m => ({ ok: false, reasons: [m] })
+ const liveQuestion = (ctx, key) => ctx.derive.polity.questions().find(x => x.key === key)
+ /** What Question-time Persuasion costs the Ledger: persuade.costK × amount × the population of the faction that raised the Question / persuade.popUnit. */
+ export function persuasionCost(ctx, q, amount) {
+   return ctx.T('persuade.costK') * amount * factionOf(ctx, q).cells.reduce((s, k) => s + (ctx.state.polity.cells[k]?.population ?? 0), 0) / ctx.T('persuade.popUnit') }
+ export function registerAdministrationActions(reg) {
++  registerObservationActions(reg)
+   reg.register({ id: 'extendDebates', module: 'administration', class: 'commitment', gateDomain: () => null, defaultVisibility: 'public', costs: () => [], axisLoads: {},
+     validate: (ctx, a) => {
+       const key = a.params?.questionKey, q = liveQuestion(ctx, key)
+diff --git a/src/modules/administration/module.js b/src/modules/administration/module.js
+index b021f95..7611591 100644
+--- a/src/modules/administration/module.js
++++ b/src/modules/administration/module.js
+@@ -3,6 +3,7 @@ import { resolveAllocation, grantFor } from '../../kernel/allocation.js'
+ import { parseCellKey } from '../../kernel/ids.js'
+ import { covers } from '../../kernel/scope.js'
+ import { step6, questionPriority, addressed, extensionShare, questionScope, countryOf } from './step.js'
++import { recordObservations, observedEscalation, liveThreshold, auditDraw } from './observation.js'
+ import { openDebates, agendaOf, parseAssembly, regionOf } from './queue.js'
+ import { decideDebates, onAct as concede } from './decision.js'
+ import { emergencyFactors, applyEmergencyCosts, emergencyReadout } from './emergency.js'
+@@ -25,15 +26,16 @@ export function slateReadout(ctx, country) {
+   const asms = [...new Set([...questions.map(q => (q.scope === 'region' ? `region:${regionOf(q)}` : `empire:${country}`)), ...Object.values(D).map(d => d.assembly).filter(a => a && a.endsWith(`:${country}`))])].sort()
+   return { attention: g.attention ?? [], standing: g.standing ?? [], questions, unaddressed: questions.filter(q => q.status === 'unaddressed').map(q => q.key), waiting: questions.filter(q => q.status === 'waiting').map(q => q.key),
+     assemblies: asms.map(asm => { const a = agendaOf(ctx, parseAssembly(asm)); return { assembly: asm, cap: a.cap, slots: a.slots, open: Object.values(D).filter(d => d.assembly === asm && !d.expired && !d.decided).length } }) } }
+-export const administrationModule = { id: 'administration', steps: { 6: ctx => { applyEmergencyCosts(ctx); step6(ctx); decideDebates(ctx); openDebates(ctx) } },      // Emergency Powers' legitimacy cost, then the slate, then the votes of open debates (a decided debate frees its slot), then the queue
++export const administrationModule = { id: 'administration', steps: { 6: ctx => { applyEmergencyCosts(ctx); step6(ctx); recordObservations(ctx); decideDebates(ctx); openDebates(ctx) } },      // Emergency Powers' legitimacy cost, then the slate, then the votes of open debates (a decided debate frees its slot), then the queue
+   onAct: (ctx, a, t) => concede(ctx, a, t),                                                                                          // engine hook before an action applies: a Right granted during a debate is a concession
+   derive: {
++  observedEscalation, liveThreshold,
+   controlSupply: (ctx, country) => Math.max(0, (gov(ctx, country).controlSupply ?? ctx.derive.economics.produceCCO(country).control) + (gov(ctx, country).controlBonus ?? 0) - (ctx.derive.war?.martialCost?.(country) ?? 0)) * (1 - extensionShare(ctx, country)) * emergencyFactors(ctx, country).control,   // minus the martial-law Control cost of held cells; controlBonus: coercion gains (Demotion Duty); the share held by debate extensions is taken off; Emergency Powers boost it
+   controlResult: (ctx, country) => resolveAllocation(gov(ctx, country).controlDial ?? { entries: [] }, ctx.derive.administration.controlSupply(country), scopeCtx(ctx, country)),
+   controlGrant: (ctx, key) => { const c = ctx.derive.worldmap.regionOwner(parseCellKey(key).region)
+     return grantFor(ctx.derive.administration.controlResult(c), key) },
+   coordinationSupply: (ctx, country) => Math.max(0, gov(ctx, country).coordinationSupply ?? ctx.derive.economics.produceCCO(country).coordination) * (1 - extensionShare(ctx, country)) * emergencyFactors(ctx, country).coordination,   // the slate's budget; the share held by debate extensions is taken off; Emergency Powers cost Coordination
+-  observationSupply: (ctx, country) => Math.max(0, gov(ctx, country).observationSupply ?? ctx.derive.economics.produceCCO(country).observation) * emergencyFactors(ctx, country).observation,   // produced Observation, less what Emergency Powers cost (the Observation dial is not built yet)
++  observationSupply: (ctx, country) => Math.max(0, (gov(ctx, country).observationSupply ?? ctx.derive.economics.produceCCO(country).observation) * emergencyFactors(ctx, country).observation - auditDraw(ctx, country)),   // produced Observation, less what Emergency Powers cost (the Observation dial is not built yet)
+   extensionShare: (ctx, country) => extensionShare(ctx, country),
+   emergency: emergencyReadout,
+   slate: slateReadout,
+diff --git a/src/modules/administration/observation.js b/src/modules/administration/observation.js
+new file mode 100644
+index 0000000..f59befc
+--- /dev/null
++++ b/src/modules/administration/observation.js
+@@ -0,0 +1,41 @@
++// administration/observation.js — what the Government knows of its own off-slate escalation, and audits (kb administration__kb.md, Rule 8 and Informational actions).
++// A stamp is presentation only: nothing in the simulation reads `gov.observationCache`.
++import { isListed } from './step.js'
++
++const turnOf = ctx => ctx.state.meta.turn
++/** Observation the Government needs on a Region to see it live: `observe.liveThresholdPerPop` × population. An audit of the Region costs exactly this, for one turn. */
++export const liveThreshold = (ctx, region) => ctx.T('observe.liveThresholdPerPop') * ctx.derive.worldmap.regionProvinces(region).reduce((s, p) => s + ctx.state.world.provinces[p].population, 0)
++const auditsNow = (ctx, country) => (ctx.state.admin.governments[country]?.audits ?? []).filter(a => a.turn === turnOf(ctx))
++export const auditDraw = (ctx, country) => auditsNow(ctx, country).reduce((s, a) => s + a.cost, 0)
++
++const seenAt = (ctx, country, region) => ctx.derive.diplomacy?.observationAt ? ctx.derive.diplomacy.observationAt(country, region) : Infinity
++const regionOf = (ctx, cell) => ctx.state.polity.cells[cell]?.region
++
++/** Step 6, after the slate: remember the escalation of every live Question the Government sees live this turn (by its Observation or by an audit). */
++export function recordObservations(ctx) {
++  const P = ctx.state.polity
++  for (const q of ctx.derive.polity.questions()) {
++    const region = regionOf(ctx, q.cell), country = ctx.derive.worldmap.regionOwner(region), g = ctx.state.admin.governments[country]; if (!g) continue
++    const audited = auditsNow(ctx, country).some(a => a.region === region), k = `${q.cell}|${q.need}`
++    if (isListed(q, g) || audited || seenAt(ctx, country, region) >= liveThreshold(ctx, region)) (g.observationCache ??= {})[k] = { turn: turnOf(ctx), audited, rung: P.rung[k] ?? 0, momentum: P.momentum[k] ?? 0 } } }
++
++/** {stamp: 'live'|'estimated'|'stale'|'unknown', rung, momentum, asOfTurn} of one Question. 'estimated' knows the rung only; 'stale' repeats what was last seen. */
++export function observedEscalation(ctx, country, q) {
++  const k = `${q.cell}|${q.need}`, g = ctx.state.admin.governments[country], region = regionOf(ctx, q.cell), seen = g?.observationCache?.[k]
++  const rung = ctx.state.polity.rung[k] ?? 0, momentum = ctx.state.polity.momentum[k] ?? 0, need = liveThreshold(ctx, region), now = seenAt(ctx, country, region)
++  if (!g || isListed(q, g) || now >= need || (seen?.audited && seen.turn >= turnOf(ctx) - 1)) return { stamp: 'live', rung, momentum, asOfTurn: turnOf(ctx) }
++  if (now >= ctx.T('observe.estimateFraction') * need) return { stamp: 'estimated', rung, momentum: null, asOfTurn: turnOf(ctx) }
++  return seen ? { stamp: 'stale', rung: seen.rung, momentum: seen.momentum, asOfTurn: seen.turn } : { stamp: 'unknown', rung: null, momentum: null, asOfTurn: null } }
++
++export function registerObservationActions(reg) {
++  const no = m => ({ ok: false, reasons: [m] })
++  reg.register({ id: 'commissionAudit', module: 'administration', class: 'event', gateDomain: () => null, defaultVisibility: 'covert', costs: () => [], axisLoads: {}, affectedCells: () => [],
++    validate: (ctx, a) => {
++      const country = a.actor.country, region = a.params?.region
++      if (a.actor.kind !== 'government' || !ctx.state.admin.governments[country]) return no('a Government order is required')
++      if (!region || ctx.derive.worldmap.regionOwner(region) !== country) return no('not a Region of your Country')
++      if (auditsNow(ctx, country).some(x => x.region === region)) return no('this Region is already being audited')
++      return liveThreshold(ctx, region) <= ctx.derive.administration.observationSupply(country) ? { ok: true } : no('not enough free Observation') },
++    apply: (ctx, a) => { const g = ctx.state.admin.governments[a.actor.country], region = a.params.region
++      g.audits = [...auditsNow(ctx, a.actor.country), { region, turn: turnOf(ctx), cost: liveThreshold(ctx, region) }]; ctx.bump() } })
++}
+diff --git a/src/ui/forms.js b/src/ui/forms.js
+index df902a5..e229fa6 100644
+--- a/src/ui/forms.js
++++ b/src/ui/forms.js
+@@ -99,6 +99,7 @@ export const FORMS = {
+   governmentBuy: { group: 'Government', title: 'Buy goods for the inventory', fields: o => [{ name: 'good', label: 'Good', type: 'text', default: 'Grain' }, num('qty', 'Quantity', 10), { name: 'province', label: 'Province', type: 'text', default: o.selectedProvince ?? '' }], build: v => (v.province && v.good ? { params: { good: v.good, qty: Number(v.qty), province: v.province } } : { error: 'name a good and a province' }) },
+   setTitularNations: { group: 'Government', title: 'Declare the titular Nations', fields: () => [{ name: 'nations', label: 'Nation ids, comma-separated', type: 'text', default: '' }], build: v => { const nations = String(v.nations ?? '').split(',').map(s => s.trim()).filter(Boolean); return nations.length ? { params: { nations } } : { error: 'name at least one Nation' } } },
+   forceTitularNations: { group: 'Diplomacy', title: 'Impose titular Nations on a dependency', help: 'Only where the Dependency ceded culture and language to you. The dependency\u2019s Veto holders cannot refuse; its cells react as to their own Government\u2019s act.', fields: o => [sel('subject', 'Dependency', o.countries), { name: 'nations', label: 'Nation ids, comma-separated', type: 'text', default: '' }], build: v => { const nations = String(v.nations ?? '').split(',').map(s => s.trim()).filter(Boolean); return v.subject && nations.length ? { params: { subject: v.subject, nations } } : { error: 'a dependency and at least one Nation' } } },
++  commissionAudit: { group: 'Government', title: 'Commission an audit', help: 'Spends Observation for one turn to see the escalation of a Region\u2019s Questions as it is.', fields: o => [sel('region', 'Region', o.regions)], build: v => (v.region ? { params: { region: v.region } } : { error: 'no Region' }) },
+   setGarrisonPriority: { group: 'War', title: 'Set a Region\u2019s garrison priority', fields: o => [sel('region', 'Region', o.regions), num('value', 'Priority (0 = field units first, 1 = garrisons first)', 0.5)], build: v => (v.region ? { params: { region: v.region, value: Number(v.value) } } : { error: 'no Region' }) },
+   sally: { group: 'War', title: 'Sally from a besieged province', fields: o => [{ name: 'province', label: 'Besieged province', type: 'text', default: o.selectedProvince ?? '' }], build: v => (v.province ? { params: { province: v.province } } : { error: 'no province' }) },
+   assault: { group: 'War', title: 'Assault with Siege Corps', fields: o => [sel('armyId', 'Army', o.armies)], build: v => (v.armyId ? { params: { armyId: v.armyId } } : { error: 'no army' }) },
+diff --git a/src/ui/views/dock.js b/src/ui/views/dock.js
+index 78de0f2..043e5d2 100644
+--- a/src/ui/views/dock.js
++++ b/src/ui/views/dock.js
+@@ -16,7 +16,7 @@ export async function dockContent(app, sel) {
+       h('h4', null, 'Needs (satisfaction · grievance)'), h('table', { class: 'grid mini' }, NEEDS.filter(n => c.satisfaction[n] !== undefined || c.grievance[n] !== undefined).map(n => h('tr', null, h('td', null, n), h('td', null, c.satisfaction[n] !== undefined ? bar(c.satisfaction[n], { tone: 'ok' }) : '—'), h('td', null, bar(c.grievance[n] ?? 0, { tone: 'bad' }))))),
+       h('h4', null, 'Opinion of Government'), bar(c.opinion, { min: -1, max: 1, signed: true, tone: c.opinion < 0 ? 'bad' : 'ok' }),
+       h('h4', null, 'Compliance'), kv({ voluntary: bar(c.compliance.voluntary), involuntary: bar(c.compliance.involuntary), total: bar(c.compliance.total) }),
+-      c.escalation.length ? [h('h4', null, 'Escalation'), c.escalation.map(e => badge(`${e.need}: rung ${e.rung}`, e.rung >= 3 ? 'bad' : 'warn'))] : null,
++      c.escalation.length ? [h('h4', null, 'Escalation'), c.escalation.map(e => badge(`${e.need}: rung ${e.rung ?? '?'}${e.stamp && e.stamp !== 'live' ? ` (${e.stamp})` : ''}`, e.rung >= 3 ? 'bad' : 'warn'))] : null,
+       h('h4', null, 'Preference (Portrait axes)'), radar(c.pref),
+       h('h4', null, 'Control allocation here'), c.controlFilters.length ? h('table', { class: 'grid mini' }, c.controlFilters.map(f => h('tr', null, h('td', null, `filter ${f.entry}`), h('td', { class: 'num' }, `floor ${f.floor}`), h('td', { class: 'num' }, `prio ${f.priority}`), h('td', { class: 'num' }, `grant ${fmt(f.grant)}`)))) : h('p', { class: 'muted' }, 'No filter reaches this cell.'),
+       h('h4', null, 'Rights & Duties in force'), h('div', { class: 'chips' }, [...c.rights.map(([id, v]) => h('span', { class: 'chip' }, `${id}${v === true ? '' : '=' + JSON.stringify(v)}`)), ...c.duties.map(([id, v]) => h('span', { class: 'chip duty' }, `${id} ${JSON.stringify(v)}`))]),
+diff --git a/src/ui/views/polity.js b/src/ui/views/polity.js
+index 2455123..86e97f1 100644
+--- a/src/ui/views/polity.js
++++ b/src/ui/views/polity.js
+@@ -8,7 +8,7 @@ export async function render(app, { ests }) {
+   const head = h('div', { class: 'row toolbar' }, tabs(TABS, tab, async t => { u.tab.Polity = t; await renderAll() }))
+   if (tab === 'Questions') { const q = await app.q('questions', { country: me }), vis = q.questions.filter(x => matchesFilter({ ...parse(x.cell) }, u.filter))
+     return h('div', null, head, card(`Questions (${vis.length} in scope${q.routine ? `, ${q.routine} routine` : ''})`, vis.length ? table([{ key: 'tier', label: 'tier', render: r => badge(r.tier, tierTone(r.tier)), sort: r => ['existential', 'structural', 'routine'].indexOf(r.tier) }, { key: 'need', label: 'need' }, { key: 'cell', label: 'cell' }, { key: 'gap', label: 'gap', num: true, render: r => bar(r.gap, { tone: 'bad' }), sort: r => r.gap },
+-      { key: 'momentum', label: 'momentum', num: true }, { key: 'rung', label: 'rung', num: true }, { key: 'population', label: 'pop', num: true }], vis, { onRow: async r => { await select('cell', r.cell); await renderAll() }, empty: 'No live Questions.' }) : h('p', { class: 'muted' }, 'No live Questions: every cell\'s grievance is below its compliance.'), h('p', { class: 'muted' }, q.note)),
++      { key: 'momentum', label: 'momentum', num: true, render: r => r.momentum ?? '\u2014' }, { key: 'rung', label: 'rung', num: true, render: r => r.rung ?? '\u2014' }, { key: 'stamp', label: 'seen', render: r => (r.stamp === 'stale' ? `stale (turn ${r.asOfTurn})` : r.stamp ?? 'live') }, { key: 'population', label: 'pop', num: true }], vis, { onRow: async r => { await select('cell', r.cell); await renderAll() }, empty: 'No live Questions.' }) : h('p', { class: 'muted' }, 'No live Questions: every cell\'s grievance is below its compliance.'), h('p', { class: 'muted' }, q.note)),
+       q.blocs.length ? card('Blocs & factions', h('pre', { class: 'small' }, JSON.stringify(q.blocs, null, 1).slice(0, 1800))) : null) }
+   if (tab === 'Estates') return h('div', null, head, card(`Estates · ${scopeLabel(app.scope().scope ?? { kind: 'empire' })} (${rows.length} cells)`, table([{ key: 'nation', label: 'Nation' }, { key: 'estate', label: 'Estate' }, { key: 'region', label: 'Region' }, { key: 'population', label: 'pop', num: true }, { key: 'weight', label: 'Weight', num: true }, { key: 'prestige', label: 'Prestige', num: true },
+     { key: 'opinion', label: 'Opinion', render: r => bar(r.opinion, { min: -1, max: 1, signed: true, tone: r.opinion < 0 ? 'bad' : 'ok' }), sort: r => r.opinion }, { key: 'sub', label: 'Subsistence', render: r => bar(r.satisfaction.subsistence ?? 0, { tone: 'ok' }), sort: r => r.satisfaction.subsistence ?? 0 },
+diff --git a/tests/observation.test.js b/tests/observation.test.js
+new file mode 100644
+index 0000000..fe2035e
+--- /dev/null
++++ b/tests/observation.test.js
+@@ -0,0 +1,33 @@
++// Observation stamps on off-slate escalation, and audits (administration/observation.js).
++import test from 'node:test'
++import assert from 'node:assert/strict'
++import { readFileSync } from 'node:fs'
++import { readPackage } from '../src/data/loaders/readPackage.js'
++import { EngineClient } from '../src/client/engineClient.js'
++const readJson = async path => JSON.parse(readFileSync(new URL('../' + path, import.meta.url)))
++const V = { kind: 'government', country: 'vantiria' }
++const boot = async () => { const c = new EngineClient(); await c.init(await readPackage(readJson, 'scenarios/demo'), await readJson('data/ruleset.json')); return c }
++const setup = async () => { const c = await boot(), cell = Object.values(c.state.polity.cells).find(x => c.ctx().derive.worldmap.regionOwner(x.region) === 'vantiria')
++  c.state.admin.governments.vantiria.attention = []; c.state.admin.governments.vantiria.standing = []
++  c.state.polity.rung[`${cell.key}|fairness`] = 2; c.state.polity.momentum[`${cell.key}|fairness`] = 1
++  return { c, q: { cell: cell.key, need: 'fairness', key: `${cell.key}|fairness` }, region: cell.region } }
++const see = (c, q, supply) => { c.state.admin.governments.vantiria.observationSupply = supply; c.ctx().bump(); return c.ctx().derive.administration.observedEscalation('vantiria', q) }
++
++test('escalation off the slate is live, estimated, stale or unknown by the Observation on the Region', async () => {
++  const { c, q, region } = await setup(), share = x => see(c, q, x)
++  assert.equal(share(0).stamp, 'unknown'); assert.equal(share(0).rung, null)
++  assert.equal(share(1e9).stamp, 'live'); assert.equal(share(1e9).rung, 2)
++  const need = c.ctx().derive.administration.liveThreshold(region); c.ctx().bump()
++  let x = need * 1000; while (share(x).stamp === 'live') x *= 0.9
++  assert.equal(share(x).stamp, 'estimated'); assert.equal(share(x).momentum, null)
++  c.state.admin.governments.vantiria.observationCache = { [q.key]: { turn: 0, rung: 1, momentum: 0.5 } }
++  assert.deepEqual([share(0).stamp, share(0).rung], ['stale', 1])
++})
++test('an audit needs free Observation, spends it for the turn and shows the Region live', async () => {
++  const { c, q, region } = await setup(), need = c.ctx().derive.administration.liveThreshold(region)
++  const reg = c.registry.get('commissionAudit'), ask = () => reg.validate(c.ctx(), { actor: V, type: 'commissionAudit', params: { region } }).ok
++  see(c, q, 0); assert.equal(ask(), false)
++  see(c, q, need * 1.5); assert.equal(ask(), true)
++  const x = c.ctx(); reg.apply(x, { actor: V, params: { region } })                       // ctx() is a copy of the state: apply and read on the same one
++  assert.equal(reg.validate(x, { actor: V, type: 'commissionAudit', params: { region } }).ok, false); assert.ok(x.derive.administration.observationSupply('vantiria') < need)
++})
+-- 
+2.43.0
