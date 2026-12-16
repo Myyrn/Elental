@@ -2600,6 +2600,14 @@
    "value": 0.3,
    "status": "placeholder"
   },
+  "dep.strain": {
+   "value": 0.5,
+   "status": "placeholder"
+  },
+  "recog.unaddressed": {
+   "value": 3,
+   "status": "placeholder"
+  },
   "ai.peace.cooldown": {
    "value": 3,
    "status": "placeholder"
@@ -2810,6 +2818,74 @@
   },
   "flow.infraFriction": {
    "value": 1,
+   "status": "placeholder"
+  },
+  "gift.opinion": {
+   "value": 0.2,
+   "status": "placeholder"
+  },
+  "forgive.opinion": {
+   "value": 0.3,
+   "status": "placeholder"
+  },
+  "reform.grievance": {
+   "value": 0.5,
+   "status": "placeholder"
+  },
+  "reform.costPerHead": {
+   "value": 1,
+   "status": "placeholder"
+  },
+  "reform.maxShift": {
+   "value": 0.1,
+   "status": "placeholder"
+  },
+  "aware.print": {
+   "value": 0.1,
+   "status": "placeholder"
+  },
+  "persuade.standingPop": {
+   "value": 10,
+   "status": "placeholder"
+  },
+  "ai.persuade.amount": {
+   "value": 0.05,
+   "status": "placeholder"
+  },
+  "ai.persuade.reserve": {
+   "value": 4,
+   "status": "placeholder"
+  },
+  "ai.emergency.magnitude": {
+   "value": 0.5,
+   "status": "placeholder"
+  },
+  "relations.costPerPoint": {
+   "value": 500,
+   "status": "placeholder"
+  },
+  "relations.cap": {
+   "value": 0.3,
+   "status": "placeholder"
+  },
+  "relations.decay": {
+   "value": 0.1,
+   "status": "placeholder"
+  },
+  "tariffAsym.margin": {
+   "value": 0.05,
+   "status": "placeholder"
+  },
+  "tariffAsym.opinion": {
+   "value": 0.01,
+   "status": "placeholder"
+  },
+  "kin.grievance": {
+   "value": 0.3,
+   "status": "placeholder"
+  },
+  "rep.coalitionReject": {
+   "value": 0.1,
    "status": "placeholder"
   },
   "planning.waste": {
