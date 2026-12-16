@@ -1,0 +1,655 @@
+From 77ac12acaba77fbf4e5823e78b7ae3a36312372d Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 16 Dec 2026 08:43:14 +0000
+Subject: [PATCH] war: internal conflicts on the Peace Conference (Concession
+ and Secession terms)
+
+---
+ .outline/diplomacy__spec.md.json     | 22 +++++++-------
+ .outline/war__kb.md.json             | 18 ++++++------
+ .outline/war__spec.md.json           | 18 ++++++------
+ changelog/2026-12-10.md              |  7 +++++
+ kb/diplomacy__kb.md                  |  4 +--
+ kb/war__kb.md                        | 11 +++----
+ package.json                         |  2 +-
+ spec/diplomacy__spec.md              |  9 +++---
+ spec/war__spec.md                    | 17 +++++++----
+ src/modules/diplomacy/negotiation.js | 37 +++++++++++++++++-------
+ src/modules/polity/remaining.js      | 10 +++++--
+ src/modules/war/actions.js           |  5 +++-
+ src/modules/war/internal.js          | 42 +++++++++++++++++++++++++--
+ src/modules/war/module.js            |  4 +--
+ src/ui/app.js                        |  2 +-
+ src/ui/forms.js                      |  9 ++++--
+ src/ui/views/world.js                |  3 +-
+ tests/internal_peace.test.js         | 43 ++++++++++++++++++++++++++++
+ 18 files changed, 192 insertions(+), 71 deletions(-)
+ create mode 100644 tests/internal_peace.test.js
+
+diff --git a/.outline/diplomacy__spec.md.json b/.outline/diplomacy__spec.md.json
+index b203a10..ba74684 100644
+--- a/.outline/diplomacy__spec.md.json
++++ b/.outline/diplomacy__spec.md.json
+@@ -1,19 +1,19 @@
+ {"file":"spec/diplomacy__spec.md","headings":[
+-  {"l":1,"t":"Diplomacy — Specification","s":1,"e":336},
+-  {"l":2,"t":"Data Structures","s":5,"e":265},
++  {"l":1,"t":"Diplomacy — Specification","s":1,"e":337},
++  {"l":2,"t":"Data Structures","s":5,"e":266},
+   {"l":3,"t":"Casus Belli (CB)","s":18,"e":45},
+   {"l":3,"t":"Reputational Leverage","s":46,"e":56},
+   {"l":3,"t":"Great-power backing (derived — replaces \"Concert\", 2026-11-03)","s":57,"e":64},
+   {"l":3,"t":"Government-to-Government standing (settled 2026-11-03)","s":65,"e":71},
+   {"l":3,"t":"Leverage (general)","s":72,"e":75},
+   {"l":3,"t":"Leverage Categories (readouts settled 2026-11-02; weights by AI-Diplomacy from the Portrait, settled 2026-11-03)","s":76,"e":90},
+-  {"l":3,"t":"Negotiation Session (2026-11-10)","s":91,"e":158},
+-  {"l":3,"t":"Axis Bundle (shared substrate — Sanctions/Dependency/Alliance)","s":159,"e":186},
+-  {"l":3,"t":"Sanction / Dependency / Alliance","s":187,"e":204},
+-  {"l":3,"t":"Cooperation / Facilitation Grant","s":205,"e":213},
+-  {"l":3,"t":"Diplomacy/Espionage Action Threshold (settled 2026-11-02)","s":214,"e":225},
+-  {"l":3,"t":"Action Catalogue (2026-11-10)","s":226,"e":247},
+-  {"l":3,"t":"Covert Faction Influence & Foreign Propaganda (settled shape 2026-11-01)","s":248,"e":265},
+-  {"l":2,"t":"Rules","s":266,"e":304},
+-  {"l":2,"t":"Status","s":305,"e":336}
++  {"l":3,"t":"Negotiation Session (2026-11-10)","s":91,"e":159},
++  {"l":3,"t":"Axis Bundle (shared substrate — Sanctions/Dependency/Alliance)","s":160,"e":187},
++  {"l":3,"t":"Sanction / Dependency / Alliance","s":188,"e":205},
++  {"l":3,"t":"Cooperation / Facilitation Grant","s":206,"e":214},
++  {"l":3,"t":"Diplomacy/Espionage Action Threshold (settled 2026-11-02)","s":215,"e":226},
++  {"l":3,"t":"Action Catalogue (2026-11-10)","s":227,"e":248},
++  {"l":3,"t":"Covert Faction Influence & Foreign Propaganda (settled shape 2026-11-01)","s":249,"e":266},
++  {"l":2,"t":"Rules","s":267,"e":305},
++  {"l":2,"t":"Status","s":306,"e":337}
+ ]}
+diff --git a/.outline/war__kb.md.json b/.outline/war__kb.md.json
+index 74200b7..06ab027 100644
+--- a/.outline/war__kb.md.json
++++ b/.outline/war__kb.md.json
+@@ -1,6 +1,6 @@
+ {"file":"kb/war__kb.md","headings":[
+-  {"l":1,"t":"War — Knowledge Base","s":1,"e":693},
+-  {"l":2,"t":"Data Structures","s":55,"e":572},
++  {"l":1,"t":"War — Knowledge Base","s":1,"e":694},
++  {"l":2,"t":"Data Structures","s":55,"e":573},
+   {"l":3,"t":"Technology Tier","s":57,"e":68},
+   {"l":3,"t":"Army Roster","s":69,"e":74},
+   {"l":3,"t":"Fielded Unit (Standing Commitment)","s":75,"e":93},
+@@ -30,11 +30,11 @@
+   {"l":3,"t":"Occupation and siege readouts (2026-11-10, confirmed — no rule change)","s":481,"e":493},
+   {"l":3,"t":"Civil-war martial law (settled 2026-11-02)","s":494,"e":496},
+   {"l":3,"t":"Naval scope (alpha — settled 2026-11-02)","s":497,"e":499},
+-  {"l":3,"t":"Internal armed conflict — sizing and resolution (settled 2026-11-02)","s":500,"e":503},
+-  {"l":3,"t":"War Score (computed ledger, not spendable — revised 2026-11-01)","s":504,"e":523},
+-  {"l":3,"t":"War Exhaustion (derived, per-cell — revised 2026-11-01)","s":524,"e":539},
+-  {"l":3,"t":"Peace Conference (capability assessment, not War Score arithmetic)","s":540,"e":572},
+-  {"l":2,"t":"Rules","s":573,"e":620},
+-  {"l":2,"t":"Cross-references","s":621,"e":632},
+-  {"l":2,"t":"Status","s":633,"e":693}
++  {"l":3,"t":"Internal armed conflict — sizing and resolution (settled 2026-11-02)","s":500,"e":504},
++  {"l":3,"t":"War Score (computed ledger, not spendable — revised 2026-11-01)","s":505,"e":524},
++  {"l":3,"t":"War Exhaustion (derived, per-cell — revised 2026-11-01)","s":525,"e":540},
++  {"l":3,"t":"Peace Conference (capability assessment, not War Score arithmetic)","s":541,"e":573},
++  {"l":2,"t":"Rules","s":574,"e":621},
++  {"l":2,"t":"Cross-references","s":622,"e":633},
++  {"l":2,"t":"Status","s":634,"e":694}
+ ]}
+diff --git a/.outline/war__spec.md.json b/.outline/war__spec.md.json
+index 2255caa..8ee14b6 100644
+--- a/.outline/war__spec.md.json
++++ b/.outline/war__spec.md.json
+@@ -1,6 +1,6 @@
+ {"file":"spec/war__spec.md","headings":[
+-  {"l":1,"t":"War — Specification","s":1,"e":462},
+-  {"l":2,"t":"Data Structures","s":5,"e":354},
++  {"l":1,"t":"War — Specification","s":1,"e":469},
++  {"l":2,"t":"Data Structures","s":5,"e":361},
+   {"l":3,"t":"Technology Tier","s":17,"e":20},
+   {"l":3,"t":"Army Roster","s":21,"e":25},
+   {"l":3,"t":"Fielded Unit (Standing Commitment)","s":26,"e":42},
+@@ -30,11 +30,11 @@
+   {"l":3,"t":"Occupation and siege readouts (2026-11-10, confirmed — no rule change)","s":285,"e":293},
+   {"l":3,"t":"Civil-war martial law (settled 2026-11-02)","s":294,"e":298},
+   {"l":3,"t":"Naval scope (alpha — settled 2026-11-02)","s":299,"e":302},
+-  {"l":3,"t":"Internal armed conflict — sizing and resolution (settled 2026-11-02)","s":303,"e":307},
+-  {"l":3,"t":"War Score (computed ledger, not spendable — revised 2026-11-01)","s":308,"e":315},
+-  {"l":3,"t":"War Exhaustion (derived, per-cell — revised 2026-11-01)","s":316,"e":320},
+-  {"l":3,"t":"Peace Conference (capability assessment, not War Score arithmetic)","s":321,"e":354},
+-  {"l":2,"t":"Rules","s":355,"e":414},
+-  {"l":3,"t":"Gap closing (2026-12-13)","s":404,"e":414},
+-  {"l":2,"t":"Status","s":415,"e":462}
++  {"l":3,"t":"Internal armed conflict — sizing and resolution (settled 2026-11-02)","s":303,"e":314},
++  {"l":3,"t":"War Score (computed ledger, not spendable — revised 2026-11-01)","s":315,"e":322},
++  {"l":3,"t":"War Exhaustion (derived, per-cell — revised 2026-11-01)","s":323,"e":327},
++  {"l":3,"t":"Peace Conference (capability assessment, not War Score arithmetic)","s":328,"e":361},
++  {"l":2,"t":"Rules","s":362,"e":421},
++  {"l":3,"t":"Gap closing (2026-12-13)","s":411,"e":421},
++  {"l":2,"t":"Status","s":422,"e":469}
+ ]}
+diff --git a/changelog/2026-12-10.md b/changelog/2026-12-10.md
+index c189889..7909fb7 100644
+--- a/changelog/2026-12-10.md
++++ b/changelog/2026-12-10.md
+@@ -184,3 +184,10 @@
+ 
+ - kb: designer confirmed the 2026-12-15 proposals (Demand and Sanction peace terms, AI treaty talks, coalition goal).
+ - diplomacy: Oppression CB from a `suppress` policy, Sovereignty for kin and Rights for others; the militaristic CB also needs a Ruthless Portrait (both proposed).
++
++## Internal wars on the Peace Conference — 2026-12-16
++
++- designer: continue (internal conflicts).
++- war, diplomacy: an internal war can open a Peace Conference; the Government drafts Concession and Secession terms (proposed). UI form and card.
++- war: the `war` Veto now judges the conceded law and seceding land, on the one-shot proposal too. polity: `lawImpact` shared with the reform action.
++- Tests: `tests/internal_peace.test.js` (3, added to `npm test`; passed in a scratch run). Full suite **not run**. No new tuning keys.
+diff --git a/kb/diplomacy__kb.md b/kb/diplomacy__kb.md
+index 8243675..dcd5c95 100644
+--- a/kb/diplomacy__kb.md
++++ b/kb/diplomacy__kb.md
+@@ -176,7 +176,7 @@ Negotiation(A, B) = { terms (each side's proposals; the Peace Conference's are s
+   - **White Peace (2026-12-03).** No obligatory term and no accepted optional term at conclusion: the war ends, nothing changes hands, no treaty is made, the Occupation of both sides is removed. Shown in the UI as **White Peace** with an explanation, never as a lack of terms; derived, never stored.
+   - **Conclusion** installs the obligatory terms and the accepted optional terms **without the treaty Veto ratification**, removes Occupation and ends the war; the conference then closes. A Cede whose province no longer belongs to the ceding side is struck (2026-12-03, built on the designer's order, to be confirmed; proposed 2026-12-04: the same check guards the one-shot Propose Peace, `war__kb.md`). A conference whose war ends by another path closes without a mark.
+   - **AI Countries (2026-12-04, proposed)** open a conference and put their demands with the player's own acts (`openPeaceConference`, `putTerm`; the rules are `ai_war__kb.md`); their sign-off, optional-term choices and walk-out are this file's automatic step above. A treaty session has no AI proposer yet.
+-  - **Not in this shape**: internal conflicts (they keep the one-shot Rights/Duties path), a Merger or Sanction as a peace term, an AI proposing in a treaty session.
++  - **Internal wars** open the same session with Concession and Secession terms (`war__kb.md`, Internal armed conflict — sizing and resolution; proposed 2026-12-16). **Not in this shape**: a Merger or Sanction as a peace term, an AI proposing in a treaty session.
+ 
+ ### Axis Bundle (shared substrate — Sanctions/Dependency/Alliance)
+ ```
+@@ -421,7 +421,7 @@ deniability cost.
+   - Data Structures > Government-to-Government standing (settled 2026-11-03) = 1
+   - Data Structures > Leverage (general) = 1
+   - Data Structures > Leverage Categories (readouts settled 2026-11-02; weights by AI-Diplomacy from the Portrait, settled 2026-11-03) = 2
+-  - Data Structures > Negotiation Session (2026-11-10) = 7
++  - Data Structures > Negotiation Session (2026-11-10) = 8
+   - Data Structures > Axis Bundle (shared substrate — Sanctions/Dependency/Alliance) = 2
+   - Data Structures > Sanction / Dependency / Alliance = 3
+   - Data Structures > Cooperation / Facilitation Grant = 1
+diff --git a/kb/war__kb.md b/kb/war__kb.md
+index 91e5136..c566eec 100644
+--- a/kb/war__kb.md
++++ b/kb/war__kb.md
+@@ -500,6 +500,7 @@ Sea lanes carry **transport and supply only**: movement along a sea lane is limi
+ ### Internal armed conflict — sizing and resolution (settled 2026-11-02)
+ - **Retinue Right is a scalar** per cell (like Estate Mobility): the maximum fraction of the cell's **own** armed pools that can serve as retinue. Cells without the Right cannot take the armed rung; their labour inside Government pools can still defect under Administration's leaderless defection rule.
+ - **Rebel Peace Conference**: internal conflicts resolve through the **same capability-assessment Peace Conference**. Terms use Internal Politics' vocabulary — concessions are Rights/Duties Events, secession is Formation (Countries). Rebels facing the Government alone get only terms the parent accepts or that they win militarily; **recognized** rebels (Countries, international-recognition route) can have terms backed by recognizers (e.g. Guarantee tier).
++- **Rebel Peace Conference on the Negotiation Session (proposed 2026-12-16)**: either a one-shot proposal or a conference (one per internal war), opened by the parent Government. Only the Government drafts; the rebels put no demands. Terms are **Concession** (one Rights/Duties entry with its scope, which must improve the rebels' position; one per entry and scope) and **Secession** (needs a province the rebels hold), all obligatory. The rebels' satisfaction is their evaluation of the table; they sign by themselves at the approval level and walk out below the walk-out level, leaving no mark. The Government's satisfaction weighs what it gives away (concessions, secession) against relative strength and war exhaustion. The `war` Veto gates the Government's sign-off (the one-shot proposal likewise), and Veto holders judge the law conceded and the land that leaves with the deal; no other Veto domain is asked. On conclusion the concessions become law, then the bloc secedes or stands down; a Secession of rebels who hold no province any more is struck. An empty table is a White Peace (the rebels stand down).
+ 
+ ### War Score (computed ledger, not spendable — revised 2026-11-01)
+ ```
+@@ -568,7 +569,7 @@ Stack(side) = list of Proposals defined by that side; no size limit
+ - **White Peace (2026-12-03, designer).** A conference that concludes with no obligatory term and no accepted optional term is a **White Peace**: the war ends, no province changes owner, no treaty is made, and the Occupation of both sides is removed so that control of occupied provinces returns to their owners. It can be signed on an empty table. The UI names it **White Peace** with this explanation (`ui__kb.md`); it is never shown as a lack of terms. `white_peace` is a derived readout, never stored.
+ - **Conclusion.** When both sides have signed off, every obligatory term and every accepted optional term is installed (cessions change the province owner, treaty terms become treaties), the **Occupation of the two sides is removed and the war ends**. The session then closes. Peace terms are not put to the treaty Veto holders again (the `war` Veto at sign-off took their place). **Cession re-check (2026-12-03, built on the designer's order):** at conclusion a Cede term whose province no longer belongs to the ceding side is struck with its reason and the other terms are installed, as a failed term is in a treaty session. **(Proposed 2026-12-04)** the same check is made wherever a cession is carried out, so the one-shot Propose Peace carries out a cession only if the province still belongs to the ceding side too.
+ - If the war ends otherwise (the other one-shot path, annexation), the open conference closes without a mark.
+-- **Not in the alpha shape**: internal conflicts (a rebel bloc is not a Country; they stay on the one-shot Rights/Duties path), concessions in the Rights/Duties vocabulary, a Merger as a peace term, bloc-pair scoping, AI Countries opening or proposing in a **treaty** session. **AI Countries open and fill a Peace Conference** through AI — War (`ai_war__kb.md`, proposed 2026-12-04): they use the same two acts as a player, and sign off, accept optional terms and walk out through Diplomacy's automatic step.
++- **Internal conflicts** have their own terms on the same session (Internal armed conflict — sizing and resolution, above; proposed 2026-12-16). **Not in the alpha shape**: a Merger as a peace term, bloc-pair scoping, AI Countries opening or proposing in a **treaty** session. **AI Countries open and fill a Peace Conference** through AI — War (`ai_war__kb.md`, proposed 2026-12-04): they use the same two acts as a player, and sign off, accept optional terms and walk out through Diplomacy's automatic step.
+ 
+ ## Rules
+ 1. Army roster = six pools + Meteomancy/Theurgy-drawn Mages; variants are Estate/culture/tech modifiers, never new pools.
+@@ -616,7 +617,7 @@ Stack(side) = list of Proposals defined by that side; no size limit
+ 43. Stance is set automatically per Contingent and is Balanced for now; AI — War will change it for AI armies; tactic is set per detachment (2026-11-11).
+ 44. Vanguard, Center and Rearguard are strategic roles (scouting/screening/foraging; fighting and sieges; supply-line protection); the Rearguard intercepts Vanguard raids on supply routes (same `screening_strength` contest as Compel), prevents encirclement and keeps broken main forces in order, and can be scattered and caught away from the main body under the same spread gate as the Vanguard (2026-11-10, revised 2026-11-11).
+ 45. **(proposed)** Reinforcement: while a Contingent's supply path is unbroken, it regains lost strength up to `mustered_count` each turn at the cost of its origin cell's Army pool, staying in the same detachment (2026-11-11).
+-46. **(2026-12-03, confirmed with changes; 2026-12-04 proposed addition marked)** A Peace Conference on the Negotiation Session: one per active war between two Countries, opened ungated by either party; terms Cede, treaty terms, Demand and Sanction (no Merger; Demand and Sanction confirmed 2026-12-15), each obligatory (default) or optional; a side's satisfaction is its `peace_evaluation` of the obligatory terms on the table; optional terms are accepted one by one by their recipient; the `war` Veto domain gates signing off the deal (not opening, not editing), editing does not sign the editor off, and every edit clears both sign-offs; a conference with no obligatory and no accepted optional term concludes as a White Peace (shown as such in the UI); on conclusion the accepted terms are installed (a Cede whose province no longer belongs to the ceding side is struck), Occupation is removed and the war ends; internal conflicts keep the one-shot path. **(Proposed 2026-12-04)** a cession is carried out only if the province still belongs to the ceding side, on the one-shot path as well; AI Countries open and propose in a Peace Conference through the player's own acts (`ai_war__kb.md`).
++46. **(2026-12-03, confirmed with changes; 2026-12-04 proposed addition marked)** A Peace Conference on the Negotiation Session: one per active war between two Countries, opened ungated by either party; terms Cede, treaty terms, Demand and Sanction (no Merger; Demand and Sanction confirmed 2026-12-15), each obligatory (default) or optional; a side's satisfaction is its `peace_evaluation` of the obligatory terms on the table; optional terms are accepted one by one by their recipient; the `war` Veto domain gates signing off the deal (not opening, not editing), editing does not sign the editor off, and every edit clears both sign-offs; a conference with no obligatory and no accepted optional term concludes as a White Peace (shown as such in the UI); on conclusion the accepted terms are installed (a Cede whose province no longer belongs to the ceding side is struck), Occupation is removed and the war ends; internal conflicts use the same session with Concession and Secession terms drafted by the Government alone (proposed 2026-12-16). **(Proposed 2026-12-04)** a cession is carried out only if the province still belongs to the ceding side, on the one-shot path as well; AI Countries open and propose in a Peace Conference through the player's own acts (`ai_war__kb.md`).
+ 
+ ## Cross-references
+ - **Economics** — Army pool/envelope ground truth; Heavy Industry goods consumed at fielding; Warehousing backs Supply and equipment purchase.
+@@ -685,8 +686,8 @@ Stack(side) = list of Proposals defined by that side; no size limit
+   - Data Structures > Occupation and siege readouts (2026-11-10, confirmed — no rule change) = 1
+   - Data Structures > Civil-war martial law (settled 2026-11-02) = 1
+   - Data Structures > Naval scope (alpha — settled 2026-11-02) = 1
+-  - Data Structures > Internal armed conflict — sizing and resolution (settled 2026-11-02) = 1
++  - Data Structures > Internal armed conflict — sizing and resolution (settled 2026-11-02) = 2
+   - Data Structures > War Score (computed ledger, not spendable — revised 2026-11-01) = 1
+   - Data Structures > War Exhaustion (derived, per-cell — revised 2026-11-01) = 1
+-  - Data Structures > Peace Conference (capability assessment, not War Score arithmetic) = 5
+-  - Rules = 5
++  - Data Structures > Peace Conference (capability assessment, not War Score arithmetic) = 6
++  - Rules = 6
+diff --git a/package.json b/package.json
+index 407d900..beab043 100644
+--- a/package.json
++++ b/package.json
+@@ -3,7 +3,7 @@
+   "private": true,
+   "type": "module",
+   "scripts": {
+-    "test": "node --test tests/kernel.test.js tests/worldmap.test.js tests/engine.test.js tests/econ_polity.test.js tests/client.test.js tests/behaviour.test.js tests/war.test.js tests/editor.test.js tests/politics_remaining.test.js tests/internal_conflict.test.js tests/diplomacy.test.js tests/population.test.js tests/ui.test.js tests/espionage.test.js tests/ai_diplomacy.test.js tests/economics_upkeep.test.js tests/economics_zones.test.js tests/polity_queue.test.js tests/portrait.test.js tests/administration.test.js tests/worldmap_reorg.test.js tests/worldmap_migration.test.js tests/slate_colonize.test.js tests/debate.test.js tests/queue.test.js tests/handling.test.js tests/decision.test.js tests/worldgen_terrain.test.js tests/worldmap_sea.test.js tests/alpha_world.test.js tests/alpha_estates.test.js tests/emergency.test.js tests/countries.test.js tests/emergency_ui.test.js tests/merger.test.js tests/economics_gov.test.js tests/merger_debts.test.js tests/forms_gov.test.js tests/negotiation.test.js tests/negotiation_ui.test.js tests/peace_conference.test.js tests/ai_peace.test.js tests/enact_peace.test.js tests/default_debt.test.js tests/default_cb.test.js tests/govcard_debts.test.js tests/nations.test.js tests/nations_needs.test.js tests/nations_standing.test.js tests/war_showofforce.test.js tests/war_readouts.test.js tests/ai_answer.test.js tests/war_mobilize.test.js tests/war_reinforce.test.js tests/war_armor.test.js tests/war_retinue.test.js tests/war_templates.test.js tests/war_standing.test.js tests/war_generation.test.js tests/war_formation.test.js tests/war_depths.test.js tests/war_tactics.test.js tests/ai_war.test.js tests/war_supply_report.test.js tests/war_gaps.test.js tests/economics_gaps.test.js tests/economics_planning.test.js tests/economics_treasury.test.js tests/economics_ritual.test.js tests/economics_cells.test.js tests/politics_reforms.test.js tests/politics_more.test.js tests/diplomacy_relations.test.js tests/diplomacy_demands.test.js tests/ai_talks.test.js tests/casus_belli.test.js",
++    "test": "node --test tests/kernel.test.js tests/worldmap.test.js tests/engine.test.js tests/econ_polity.test.js tests/client.test.js tests/behaviour.test.js tests/war.test.js tests/editor.test.js tests/politics_remaining.test.js tests/internal_conflict.test.js tests/internal_peace.test.js tests/diplomacy.test.js tests/population.test.js tests/ui.test.js tests/espionage.test.js tests/ai_diplomacy.test.js tests/economics_upkeep.test.js tests/economics_zones.test.js tests/polity_queue.test.js tests/portrait.test.js tests/administration.test.js tests/worldmap_reorg.test.js tests/worldmap_migration.test.js tests/slate_colonize.test.js tests/debate.test.js tests/queue.test.js tests/handling.test.js tests/decision.test.js tests/worldgen_terrain.test.js tests/worldmap_sea.test.js tests/alpha_world.test.js tests/alpha_estates.test.js tests/emergency.test.js tests/countries.test.js tests/emergency_ui.test.js tests/merger.test.js tests/economics_gov.test.js tests/merger_debts.test.js tests/forms_gov.test.js tests/negotiation.test.js tests/negotiation_ui.test.js tests/peace_conference.test.js tests/ai_peace.test.js tests/enact_peace.test.js tests/default_debt.test.js tests/default_cb.test.js tests/govcard_debts.test.js tests/nations.test.js tests/nations_needs.test.js tests/nations_standing.test.js tests/war_showofforce.test.js tests/war_readouts.test.js tests/ai_answer.test.js tests/war_mobilize.test.js tests/war_reinforce.test.js tests/war_armor.test.js tests/war_retinue.test.js tests/war_templates.test.js tests/war_standing.test.js tests/war_generation.test.js tests/war_formation.test.js tests/war_depths.test.js tests/war_tactics.test.js tests/ai_war.test.js tests/war_supply_report.test.js tests/war_gaps.test.js tests/economics_gaps.test.js tests/economics_planning.test.js tests/economics_treasury.test.js tests/economics_ritual.test.js tests/economics_cells.test.js tests/politics_reforms.test.js tests/politics_more.test.js tests/diplomacy_relations.test.js tests/diplomacy_demands.test.js tests/ai_talks.test.js tests/casus_belli.test.js",
+     "serve": "python3 serve.py",
+     "headless": "node tools/headless.mjs demo 20",
+     "build:data": "node tools/buildRuleset.mjs && node tools/makeDemo.mjs && node tools/makeAlpha.mjs",
+diff --git a/spec/diplomacy__spec.md b/spec/diplomacy__spec.md
+index ff5c147..1862cbe 100644
+--- a/spec/diplomacy__spec.md
++++ b/spec/diplomacy__spec.md
+@@ -144,7 +144,8 @@ negotiationsOf(ctx, country) = every session naming the country, as readouts;  c
+ - **(spec decisions, Peace Conference, confirmed by the designer 2026-12-03 with the kb's rev 3)**: a separate action `openPeaceConference` instead of a parameter of `openNegotiation`; the session fields `kind`, `war`, `optIn`; Cede as `{province, recipient}`; a white peace allowed on an empty table and shown by the derived `whitePeace`; satisfaction on obligatory terms only; the AI's per-term test; peace terms not ratified by the treaty Veto holders; a conference closes without a mark when its war ends or a party is merged away; **the `war` Veto gates signing off (`acceptTerms`), not opening; editing a Peace Conference signs nobody off and clears both sign-offs (the designer's change)**; **the cession re-check at conclusion (built on the designer's order)**.
+ - **(spec decisions, 2026-12-04, to confirm)**: the Veto `impact` of signing off a peace deal — `relief = neg.peace.relief` (0.2, as the one-shot `proposePeace`) and `cost = min(1, neg.peace.cede × s)` with `neg.peace.cede` = 0.3 and `s` the ceded share of the Region's provinces (placeholders; **in `tuning.defaults.json` since 2026-12-07**, the code defaults remain as a fallback); the other side's optional terms count in the signer's deal only if the signer names them (all when none are named); an AI side's sign-off is checked by the engine's own `gate` at step 7 through `hooks.vetoed` because it is an automatic act, not an order; a stale Cede is struck with `STALE_CEDE` and the rest installed, the war ending even when every cession is struck; `acceptTerms` by a player goes through the ordinary step-2 gate (force-through allowed, as for any domestic refusal); **the step-2 guard in the two open actions** (validity is judged against the start-of-turn state, so two opens planned in one turn must make one session); **the AI side: `ai/aiPeace.js` opens and fills a Peace Conference with `openPeaceConference` and `putTerm` (`ai_war__spec.md`; proposed)**.
+ - A Merger in a concluded treaty session is ratified like a proposed one: `ratify` is called for the term in both directions (the second with `from`/`to` swapped), so the cells of each Country go through `ratifyTreaty.impact` and the lesser's carry `merger.cellLoss`, as on the proposal path.
+-- The old paths stay: `proposeTreaty` / `answerProposal` with `treaty.proposalTTL` is the one-shot treaty proposal, `proposePeace` the one-shot peace proposal (`war__spec.md`; its proposing is its sign-off, gated by `war`; **its cessions are re-checked by `enactPeace` since 2026-12-04, proposed**); the session is the multi-term alternative. **Not in code**: bloc-pair scoping, AI Countries opening or proposing in a **treaty** session, fog-of-war estimate; for the Peace Conference: internal conflicts, concessions in the Rights/Duties vocabulary, a Merger or Sanction as a peace term.
++- **Internal wars (proposed 2026-12-16)**: `openPeaceConference` also accepts the parent's active internal war; the session has `internal: true`, `b` = the bloc id (never a player, no Veto check, no walk-out mark). Only side `a` may `putTerm`; terms Concession | Secession, obligatory only; checks, satisfaction, impact and enactment are War's (`war__spec.md`). No optional step; an empty table may be signed.
++- The old paths stay: `proposeTreaty` / `answerProposal` with `treaty.proposalTTL` is the one-shot treaty proposal, `proposePeace` the one-shot peace proposal (`war__spec.md`; its proposing is its sign-off, gated by `war`; **its cessions are re-checked by `enactPeace` since 2026-12-04, proposed**); the session is the multi-term alternative. **Not in code**: bloc-pair scoping, AI Countries opening or proposing in a **treaty** session, fog-of-war estimate; for the Peace Conference: a Merger or Sanction as a peace term.
+ - **UI (written 2026-12-01, the Peace Conference part 2026-12-02, White Peace and Sign off 2026-12-04, tests not run; the full list is in `ui__spec.md`, which describes the Peace Conference part since 2026-12-04)**:
+ ```js
+ query negotiations {country} → readouts of every session naming the country (negotiationsOf), open ones first, newest first; satisfaction and walkout rounded to 2 decimals; meter {other, satisfaction, walkout, accepted, stamp: 'live'}; peace sessions carry kind 'peace', war, optIn and whitePeace
+@@ -313,11 +314,11 @@ Code: per-rule notes
+ - **Written 2026-12-07, tests written the same day and not run** (`tests/default_cb.test.js`, 4 tests on a fake ctx with a spy for `grantCB`; in `npm test`): the Restitution CB (Casus Belli above; the call is in `polity/step.js`, no Diplomacy code changed; `grantCB` exists since the first Diplomacy slice and `module.js` exports it as a service). **Risks to look at first**: `ctx.services.diplomacy.grantCB` is assumed bound without `ctx` in the real ctx (`worldmap/migration.js` calls it that way: `ctx.services.diplomacy?.grantCB?.(holder, target, tier, reason, mag)`; `makeCtx` itself was not re-read); the test uses a spy, so `grantCB` with the real `D(ctx).cbs` and the `cb.decay.Rights` key is exercised by no new test; `cb.mag.default` is in the tuning file only after `npm run build:data`.
+ - **2026-12-15** (`tests/ai_talks.test.js`): `inCoalitionAgainst` (`common.js`); `against` is stored on Coalition proposals, terms and treaties and is required; `imposeSanction` grants `coalition-action` to each member imposer of a backed Sanction; `PEACE_KINDS` adds Demand and Sanction; `proposeTreaty` refuses an Alliance already in force; a TradeAccess `embargo` naming either side of a grant binds that pair.
+ - **2026-12-16** (`tests/casus_belli.test.js`): `militaristic`, `oppressedNations` and the `oppression` CB in `readouts.js`.
+-- **Not in code**: bloc-pair scoping, Merger as a peace term, Show of Force term in Military Leverage, per-observer detection, Fortification and LaborMigrationBan consumers; for the Peace Conference: internal conflicts, concessions in the Rights/Duties vocabulary, a Merger or Sanction as a peace term; for Merger: the lesser's Reputational Leverage and recognition entries, entitlement loss, the AI proposing Mergers, a CB for a creditor of the lesser from a debt the senior inherits. (The Rights-tier CB from a cross-Country credit default is **in code since 2026-12-07**, not run.)
++- **Not in code**: bloc-pair scoping, Merger as a peace term, Show of Force term in Military Leverage, per-observer detection, Fortification and LaborMigrationBan consumers; for the Peace Conference: a Merger or Sanction as a peace term; for Merger: the lesser's Reputational Leverage and recognition entries, entitlement loss, the AI proposing Mergers, a CB for a creditor of the lesser from a debt the senior inherits. (The Rights-tier CB from a cross-Country credit default is **in code since 2026-12-07**, not run.)
+ - **(code-led)**: `step7` order and the scheduler/War handlers; `power` stand-in for great-power ranking; foreign vetoes by reputation threshold; `militaristic-disposition` from war count; `ratify` flow (ForeignPolicy → AI stance → Veto holders); `grantFacilitation` covert by default; `espionage` TYPE ids; detection per defender; Existential CBs only via `grantCB`; `ownerTradeFactor` duplicating `tradeFactor`'s matching; `resolveNegotiations` duplicating the term-to-treaty enactment of `resolveProposals` (fold both onto one `enact` the next time `treaties.js` is edited); **the AI's Peace Conference sign-off calling the engine's `gate` itself (an automatic act of step 7, not an order)**.
+ - **Confirmed 2026-11-15 (was a spec decision)**: `borderOpenness` as the mean of per-good trade factors over the ruleset goods. **Confirmed 2026-11-29**: the Merger alpha forms (category-count rule for Leverage, three strategic readouts, `ForeignPolicy` as the sovereignty-forbidding axis, the two Governments' stance values, the cell cost, the second check at ratification; `countries__spec.md`). **Confirmed 2026-12-01**: the treaty Negotiation Session alpha shape and every spec decision listed under it (the editor signs off, the AI signs off at the approval level, the walk-out threshold stored at opening, the mean satisfaction, struck terms, one open session per pair), the mark's sign and holder, and the Peace Conference scope. **Confirmed 2026-12-03**: the Peace Conference alpha shape (terms, satisfaction, optional terms, the one-shot path, the forms and card, the docs and tests) with the `war` Veto at sign-off and the White Peace display. **Confirmed 2026-12-07 (designer)**: the Restitution CB (Rights tier, event-based, from the automatic default too, no reputation penalty; kb Casus Belli rev 2, Rule 32).
+ - **(spec decision)**: opinion mod storage `opinionMods`; `diplomacyKind`; `tariffAsymmetry` formula and `tariff.asym.min`; `neg.withdrawMark` (1) and `neg.walkoutGap` (2) (in `tuning.defaults.json` since 2026-12-01, placeholders; `NEG_DEFAULTS` is the code fallback); the Negotiations card layout and the `removeTerm` select value `<session>|<term>`; **the 2026-12-04 decisions listed under the Negotiation Session (Veto impact weights, optional terms in the deal's cost, the AI gate at step 7, the stale-Cede handling, the step-2 guard, the AI side; to confirm)**; **2026-12-07, to confirm: the CB's reason string `restitution`, its flat magnitude `cb.mag.default` (not scaled by the loss), that a cell debtor of another Country opens it like a Government debtor, and that the CB is granted at polity step 5 of the turn the default happens**; catalogue mapping table; tuning keys (placeholders): `leverage.decay`, `leverage.exhaustion`, `eps.cb`, `cb.decay.*`, `cb.mag.*` (including `cb.mag.default`, 2026-12-07), `rep.*`, `gp.share`, `gp.milWeight`, `cb.nationalism.share`, `cb.militaristic.wars`, `closeness.*`, `overreach.k`, `overreach.tradeNorm`, `treaty.*`, `veto.repMin`, `recog.standing`, `espionage.popUnit`, `thresholds.*`, `conceal.*`, `fprop.magnitude`, `infl.*`, `opinion.modDecay`, and since 2026-11-29 the thirteen `merger.*` keys (in `tuning.defaults.json` and, as code defaults, in `merger.js`); `zone.openFloor` is Economics' (`economics__spec.md`).
+-- **Open (kb)**: overreach curve; Improve Relations target-scale; hostile counterpart (Denounce/Insult); satisfaction function values and walk-out gap (numbers pass); the Peace Conference's concessions and internal conflicts on the session, a Merger or Sanction as a peace term, an AI proposer in a treaty session, the Veto impact weights of a cession; every threshold and parameter (numbers pass); `narrative` texts; the place of Merger in the UI Treaties tab; the Restitution CB's magnitude (numbers pass).
++- **Open (kb)**: overreach curve; Improve Relations target-scale; hostile counterpart (Denounce/Insult); satisfaction function values and walk-out gap (numbers pass); a Merger or Sanction as a peace term, an AI proposer in a treaty session, the Veto impact weights of a cession; every threshold and parameter (numbers pass); `narrative` texts; the place of Merger in the UI Treaties tab; the Restitution CB's magnitude (numbers pass).
+ - **Sync:** (`<section> = <kb rev> / <code rev>`; `-` = no or insufficient code+tests)
+   - Data Structures > Casus Belli (CB) = 3 / 2
+   - Data Structures > Reputational Leverage = 1 / 1
+@@ -325,7 +326,7 @@ Code: per-rule notes
+   - Data Structures > Government-to-Government standing (settled 2026-11-03) = 1 / -
+   - Data Structures > Leverage (general) = 1 / -
+   - Data Structures > Leverage Categories (readouts settled 2026-11-02; weights by AI-Diplomacy from the Portrait, settled 2026-11-03) = 2 / 1
+-  - Data Structures > Negotiation Session (2026-11-10) = 6 / -
++  - Data Structures > Negotiation Session (2026-11-10) = 8 / -
+   - Data Structures > Axis Bundle (shared substrate — Sanctions/Dependency/Alliance) = 2 / 2
+   - Data Structures > Sanction / Dependency / Alliance = 3 / 3
+   - Data Structures > Cooperation / Facilitation Grant = 1 / 1
+diff --git a/spec/war__spec.md b/spec/war__spec.md
+index 84b659c..ae6675f 100644
+--- a/spec/war__spec.md
++++ b/spec/war__spec.md
+@@ -303,7 +303,14 @@ Code: none for sea lanes in `graph.js` (not checked beyond `stepAllowed`)
+ ### Internal armed conflict — sizing and resolution (settled 2026-11-02)
+ Code: `internal.js` (`retinueScalar`, `internalPeaceEvaluation`, `resolveInternalPeace`, `concessionValue`)
+ - Retinue is a scalar per cell: max fraction of the cell's own armed pools; no Right → no armed rung (tested). Cells without it can still defect under Administration's leaderless defection.
+-- Rebel Peace Conference = the same conference: `proposePeace {war, terms:{concessions: [{kind:'rights'|'duties', id, scope, value}], secede?}}` → `war.peaceResolve` → `resolveInternalPeace`; `internalPeaceEvaluation` = stance with `selfInterest = (0.5 − own/(own+foe)) + war.peace.exh × harm + civil.concession × concessionValue + (independence ? (secede ? civil.secedeValue : −civil.independenceHold) : 0) − recog.hold × #recognizers`, `modifier = 1`; accepted concessions go through `applyLawEntries` (Rights/Duties Events; gating of the accepted entries is an open note); `secede` forms the Country (`formCountry`); recognised rebels' terms are backed by recognizers via `diplomacy.recognizersOf`. **Internal conflicts stay on this one-shot path in alpha (2026-12-02, confirmed 2026-12-03): a rebel bloc is not a Country, so there is no session for it.**
++- Rebel Peace Conference = the same conference: `proposePeace {war, terms:{concessions: [{kind:'rights'|'duties', id, scope, value}], secede?}}` → `war.peaceResolve` → `resolveInternalPeace`; `internalPeaceEvaluation` = stance with `selfInterest = (0.5 − own/(own+foe)) + war.peace.exh × harm + civil.concession × concessionValue + (independence ? (secede ? civil.secedeValue : −civil.independenceHold) : 0) − recog.hold × #recognizers`, `modifier = 1`; accepted concessions go through `applyLawEntries` (Rights/Duties Events; gating of the accepted entries is an open note); `secede` forms the Country (`formCountry`); recognised rebels' terms are backed by recognizers via `diplomacy.recognizersOf`. **Conference (proposed 2026-12-16)**: a peace session with `internal: true`, `a` = parent, `b` = bloc (`diplomacy__spec.md`). War supplies:
++```js
++derive.war.checkInternalTerm(warId, spec, tableSpecs) -> {ok, reasons?}   // {kind:'Concession', entry:{kind,id,scope,value}} (known id, improves the rebels, unique per entry+scope) | {kind:'Secession'} (bloc holds a province; only one)
++derive.war.internalSatisfaction(warId, side, {concessions, secede})       // side = bloc -> internalPeaceEvaluation; else parentPeaceEvaluation = (0.5 − own/(own+foe)) + war.peace.exh × countryExhaustion − civil.concession × concessionValue − (secede ? civil.secedeValue : 0)
++derive.war.internalPeaceImpact(warId, terms, key, cedeWeight) -> {cost, relief}   // lawImpact of the entries (polity/remaining.js) + cedeWeight × share of the cell's Region provinces the rebels hold, if seceding; used by acceptTerms and proposePeace (base relief added by the caller)
++services.war.enactInternalPeace(war, terms) -> {struck}                    // applyLawEntries, then endBloc 'seceded' | 'conceded'; a secession with no held province is struck
++```
++Tests: `tests/internal_peace.test.js`.
+ 
+ ### War Score (computed ledger, not spendable — revised 2026-11-01)
+ Code: `step.js` (`logScore`), `module.js` (`warScore`)
+@@ -349,7 +356,7 @@ whitePeace (readout, derived, never stored) = no obligatory term and no accepted
+ - **Gating (designer, 2026-12-03; code 2026-12-04, tests written, not run)**: the `war` Veto gates **signing off** the deal, not opening a conference, not editing; a player's sign-off is an ordinary `acceptTerms` order through step 2's gate (a refusal can be forced through Control with entitlement loss, like any domestic refusal), an AI side's is checked at step 7. The cession re-check is in `enactPeace` (both paths) and, with reasons, in `concludePeace`.
+ - **AI Countries (2026-12-04, proposed; `ai_war__spec.md`)**: `aiPeaceOrders` opens a conference (`openPeaceConference`) for a weary AI or one holding enemy provinces the enemy would give up, and puts its demands (`putTerm`, obligatory Cede of occupied enemy provinces, the largest set the enemy would sign); the AI emits no `acceptTerms` or `withdrawNegotiation`.
+ - **Placeholders (spec decision, 2026-12-04, to confirm)**: `neg.peace.relief` 0.2 and `neg.peace.cede` 0.3 (**in `tuning.defaults.json` since 2026-12-07**; the code defaults in `negotiation.js` remain as a fallback); the other side's optional terms count in the signer's deal only if named; the war ends even when every cession was struck.
+-- **Not in the alpha shape**: internal conflicts (they keep the one-shot path), concessions in the Rights/Duties vocabulary, a Merger or Sanction as a peace term, bloc-pair scoping, AI Countries in a **treaty** session.
++- **Not in the alpha shape**: a Merger or Sanction as a peace term, bloc-pair scoping, AI Countries in a **treaty** session.
+ - Veto-to-declare and Veto-to-continue share one stance function: `declareWar.impact` uses `warHarm`; same `stanceFns` for `declareWar` and continue.
+ 
+ ## Rules
+@@ -454,8 +461,8 @@ Code for the kb alpha forms of 2026-12-13; numbers are `war__kb.md`'s, fallbacks
+   - Data Structures > Occupation and siege readouts (2026-11-10, confirmed — no rule change) = 1 / 1
+   - Data Structures > Civil-war martial law (settled 2026-11-02) = 1 / 1
+   - Data Structures > Naval scope (alpha — settled 2026-11-02) = 1 / -
+-  - Data Structures > Internal armed conflict — sizing and resolution (settled 2026-11-02) = 1 / 1
++  - Data Structures > Internal armed conflict — sizing and resolution (settled 2026-11-02) = 2 / 2
+   - Data Structures > War Score (computed ledger, not spendable — revised 2026-11-01) = 1 / 1
+   - Data Structures > War Exhaustion (derived, per-cell — revised 2026-11-01) = 1 / 1
+-  - Data Structures > Peace Conference (capability assessment, not War Score arithmetic) = 5 / -
+-  - Rules = 5 / -
++  - Data Structures > Peace Conference (capability assessment, not War Score arithmetic) = 6 / 6
++  - Rules = 6 / -
+diff --git a/src/modules/diplomacy/negotiation.js b/src/modules/diplomacy/negotiation.js
+index 702d59c..2df4299 100644
+--- a/src/modules/diplomacy/negotiation.js
++++ b/src/modules/diplomacy/negotiation.js
+@@ -23,6 +23,9 @@ export const PEACE_KINDS = ['Cede', 'Dependency', 'Alliance', 'Confederation', '
+ const CATS = ['economic', 'diplomatic', 'military', 'cultural'], KEEP_CLOSED = 20
+ const NEG = ctx => (D(ctx).negotiations ??= {})
+ export const isPeace = n => n.kind === 'peace'
++// A conference of an internal war: side `a` is the parent Country, side `b` the rebel bloc (not a Country, never a player). Terms are Concession and Secession.
++export const isInternal = n => !!n.internal
++export const internalTerms = terms => ({ concessions: terms.filter(t => t.spec.kind === 'Concession').map(t => t.spec.entry), secede: terms.some(t => t.spec.kind === 'Secession') })
+ export const otherOf = (n, c) => (n.a === c ? n.b : n.a)
+ export const sideOf = (n, c) => (n.a === c ? 'a' : n.b === c ? 'b' : null)
+ export const tableOf = n => [...n.terms.a, ...n.terms.b]
+@@ -30,10 +33,11 @@ export const chainIndex = s => (s.kind === 'Alliance' ? CHAIN.indexOf(s.tier) :
+ export const classOf = t => t.spec.class ?? 'obligatory'
+ /** The Proposal view of a term: what `treatyValue`, `ratify` and `executeMerger` read (a Cede term keeps its own `recipient`). */
+ export const asProposal = (n, t) => ({ id: t.id, ...t.spec, axes: t.spec.axes ?? [], from: t.by, to: otherOf(n, t.by), subject: t.spec.overlord ? (t.spec.overlord === t.by ? otherOf(n, t.by) : t.by) : undefined, turn: t.turn })
+-const pickSpec = (s, by, peace) => { const o = { kind: s?.kind, axes: s?.axes ?? [] }; for (const k of ['tier', 'cooperation', 'guarantor', 'overlord', 'senior', 'against']) if (s?.[k] !== undefined) o[k] = s[k]
++const pickSpec = (s, by, peace) => { const o = { kind: s?.kind, axes: s?.axes ?? [] }; if (s?.entry !== undefined) o.entry = structuredClone(s.entry)
++  if (s?.kind === 'Concession' || s?.kind === 'Secession') { o.class = s.class ?? 'obligatory'; return o }; for (const k of ['tier', 'cooperation', 'guarantor', 'overlord', 'senior', 'against']) if (s?.[k] !== undefined) o[k] = s[k]
+   if (o.kind === 'Alliance' && o.tier === 'Guarantee') o.guarantor ??= by
+   if (peace) { o.class = s?.class ?? 'obligatory'; if (o.kind === 'Cede') { o.province = s.province; o.recipient = s.recipient } }; return o }
+-const termKey = x => JSON.stringify([x.kind, x.tier, x.axes ?? [], x.cooperation, x.guarantor, x.overlord, x.senior, x.province, x.recipient, x.against])   // a missing `axes` is an empty list (the stored spec is normalised)
++const termKey = x => JSON.stringify([x.kind, x.tier, x.axes ?? [], x.cooperation, x.guarantor, x.overlord, x.senior, x.province, x.recipient, x.against, x.entry && [x.entry.kind, x.entry.id, x.entry.scope ?? null]])   // a missing `axes` is an empty list (the stored spec is normalised)
+ const sameTerm = (x, y) => termKey(x) === termKey(y)
+ const fail = reason => ({ ok: false, reasons: [reason] })
+ const warOf = (ctx, n) => ctx.state.war.wars.find(w => w.id === n.war)
+@@ -43,6 +47,9 @@ const canSign = n => isPeace(n) || tableOf(n).length > 0                       /
+ export function checkTerm(ctx, n, by, spec) {
+   const other = otherOf(n, by), s = spec, peace = isPeace(n)
+   if (!s) return fail('no term given')
++  if (isInternal(n)) { if (by !== n.a) return fail('only the Government drafts the terms of an internal conflict')
++    if ((s.class ?? 'obligatory') !== 'obligatory') return fail('a term offered to rebels is obligatory')
++    return ctx.derive.war.checkInternalTerm(n.war, s, tableOf(n).map(t => t.spec)) }
+   if (peace) { if (!PEACE_KINDS.includes(s.kind)) return fail('a peace term is a Cede, Dependency, Alliance, Confederation, Cooperation, Demand or Sanction')
+     if (!['obligatory', 'optional'].includes(s.class ?? 'obligatory')) return fail('a term is obligatory or optional') }
+   else if (!KINDS.includes(s.kind) || s.kind === 'Sanction') return fail('a term is a Dependency, Alliance, Confederation, Cooperation or Merger (a Sanction is imposed, not negotiated)')
+@@ -77,6 +84,7 @@ const dealOf = (n, me, named) => tableOf(n).filter(t => classOf(t) === 'obligato
+  *  Peace session: the side's `peace_evaluation` of the OBLIGATORY terms of both stacks (optional terms are accepted one by one and do not move it). */
+ export function satisfaction(ctx, n, country) {
+   const other = otherOf(n, country)
++  if (isInternal(n)) return ctx.derive.war.internalSatisfaction(n.war, country, internalTerms(tableOf(n)))
+   if (isPeace(n)) return ctx.derive.war.peaceEvaluation(country, other, peaceTerms(n, obligatory(n)))
+   const ps = tableOf(n).map(t => asProposal(n, t)); if (!ps.length) return 0
+   const modifier = party => 1 + ctx.T('treaty.rep') * reputation(ctx, party, other)
+@@ -96,7 +104,7 @@ export const hooks = { stronger: (ctx, x, y) => strongerParty(ctx, x, y), vetoed
+ export function withdraw(ctx, n, by, reason) {
+   const other = otherOf(n, by), turn = ctx.state.meta.turn
+   n.state = 'withdrawn'; n.closedBy = by; n.closed = turn; n.reason = reason; n.mark = 0
+-  if (hooks.stronger(ctx, n.a, n.b) === by) { n.mark = negKey(ctx, 'neg.withdrawMark'); addReputation(ctx, other, by, -n.mark, 'withdrawal') } }      // the other side's belief about the withdrawer falls; it decays with the stack
++  if (!isInternal(n) && hooks.stronger(ctx, n.a, n.b) === by) { n.mark = negKey(ctx, 'neg.withdrawMark'); addReputation(ctx, other, by, -n.mark, 'withdrawal') } }      // the other side's belief about the withdrawer falls; it decays with the stack
+ 
+ function enact(ctx, p) {
+   if (p.kind === 'Merger') return executeMerger(ctx, { senior: p.senior, lesser: lesserOf(p) })
+@@ -121,6 +129,11 @@ function concludePeace(ctx, n) {
+   for (const t of taken) if (t.spec.kind !== 'Cede') enact(ctx, asProposal(n, t))
+   ctx.services.war.enactPeace(w, { cede: peaceTerms(n, taken).cede, treaties: [] })
+   n.state = 'concluded'; n.closed = ctx.state.meta.turn; n.result = result }
++/** A concluded conference of an internal war: the Concessions become law and the bloc stands down, or secedes. */
++function concludeInternal(ctx, n) {
++  const { struck } = ctx.services.war.enactInternalPeace(warOf(ctx, n), internalTerms(tableOf(n)))
++  n.result = tableOf(n).map(t => (struck.includes(t.spec.kind) ? { term: t.id, installed: false, reason: 'the rebels hold no province to secede with' } : { term: t.id, installed: true }))
++  n.state = 'concluded'; n.closed = ctx.state.meta.turn }
+ /** AI recipients decide each optional term on its own: accepted when their `peace_evaluation` of the obligatory terms plus that term still approves. */
+ function aiOptIn(ctx, n) {
+   n.optIn ??= {}
+@@ -133,15 +146,16 @@ function aiOptIn(ctx, n) {
+ export function resolveNegotiations(ctx) {
+   const all = NEG(ctx), turn = ctx.state.meta.turn
+   for (const n of Object.values(all).filter(x => x.state === 'open')) {
+-    if (![n.a, n.b].every(c => isCountry(ctx, c) && !ctx.state.countries[c].mergedInto)) { n.state = 'withdrawn'; n.closedBy = null; n.closed = turn; n.reason = 'a party no longer exists (merged)'; n.mark = 0; continue }
++    const sides = isInternal(n) ? [n.a] : [n.a, n.b]                                                  // a rebel bloc ends with its war (checked below)
++    if (!sides.every(c => isCountry(ctx, c) && !ctx.state.countries[c].mergedInto)) { n.state = 'withdrawn'; n.closedBy = null; n.closed = turn; n.reason = 'a party no longer exists (merged)'; n.mark = 0; continue }
+     if (isPeace(n)) { const w = warOf(ctx, n); if (!w || w.ended || !w.active) { n.state = 'withdrawn'; n.closedBy = null; n.closed = turn; n.reason = 'the war has ended'; n.mark = 0; continue } }
+     const sat = { a: satisfaction(ctx, n, n.a), b: satisfaction(ctx, n, n.b) }, low = ['a', 'b'].find(s => sat[s] < n.walkout[s])
+     if (low) { withdraw(ctx, n, n[low], 'walkout'); continue }
+-    if (isPeace(n)) aiOptIn(ctx, n)
+-    for (const s of ['a', 'b']) { const c = n[s]; if (ctx.state.countries[c].isPlayer || !canSign(n) || sat[s] < ctx.T('stance.approve')) continue
+-      if (isPeace(n) && hooks.vetoed(ctx, n, c, tableOf(n).filter(t => t.by !== c && classOf(t) === 'optional' && n.optIn?.[t.id]).map(t => t.id))) continue          // the war Veto holders refuse: no sign-off this turn
++    if (isPeace(n) && !isInternal(n)) aiOptIn(ctx, n)
++    for (const s of ['a', 'b']) { const c = n[s]; if (ctx.state.countries[c]?.isPlayer || !canSign(n) || sat[s] < ctx.T('stance.approve')) continue
++      if (isPeace(n) && ctx.state.countries[c] && hooks.vetoed(ctx, n, c, tableOf(n).filter(t => t.by !== c && classOf(t) === 'optional' && n.optIn?.[t.id]).map(t => t.id))) continue          // the war Veto holders refuse: no sign-off this turn
+       n.accepted[s] = true }
+-    if (n.accepted.a && n.accepted.b && canSign(n)) (isPeace(n) ? concludePeace : conclude)(ctx, n) }
++    if (n.accepted.a && n.accepted.b && canSign(n)) (isInternal(n) ? concludeInternal : isPeace(n) ? concludePeace : conclude)(ctx, n) }
+   const closed = Object.values(all).filter(x => x.state !== 'open')
+   for (const n of closed.slice(0, Math.max(0, closed.length - KEEP_CLOSED))) delete all[n.id] }                                  // insertion order = id order: the oldest go first
+ 
+@@ -151,7 +165,7 @@ export function negotiationReadout(ctx, id, viewer) {
+   const n = NEG(ctx)[id]; if (!n) return null
+   const open = n.state === 'open', sat = open ? { a: satisfaction(ctx, n, n.a), b: satisfaction(ctx, n, n.b) } : null, me = viewer ? sideOf(n, viewer) : null, them = me === 'a' ? 'b' : 'a'
+   const taken = !isPeace(n) ? null : open ? tableOf(n).filter(t => classOf(t) === 'obligatory' || n.optIn?.[t.id]).length : (n.result ?? []).filter(r => r.installed).length
+-  return { id: n.id, kind: n.kind ?? 'treaty', war: n.war ?? null, a: n.a, b: n.b, state: n.state, opened: n.opened, closed: n.closed, closedBy: n.closedBy, mark: n.mark, result: n.result, optIn: n.optIn ?? {},
++  return { id: n.id, kind: n.kind ?? 'treaty', war: n.war ?? null, internal: isInternal(n), a: n.a, b: n.b, state: n.state, opened: n.opened, closed: n.closed, closedBy: n.closedBy, mark: n.mark, result: n.result, optIn: n.optIn ?? {},
+     whitePeace: isPeace(n) && n.state !== 'withdrawn' && taken === 0,
+     terms: tableOf(n).map(t => ({ id: t.id, by: t.by, spec: t.spec })), accepted: n.accepted, satisfaction: sat, walkout: n.walkout,
+     meter: open && me ? { other: n[them], satisfaction: sat[them], walkout: n.walkout[them], accepted: n.accepted[them], stamp: 'live' } : null } }
+@@ -176,11 +190,11 @@ export function registerNegotiationActions(reg) {
+   // The Peace Conference: a session opened for an active war. Opening only sets a table and decides nothing, so it is NOT gated (2026-12-03); the `war` Veto gates signing off (`acceptTerms`).
+   reg.register({ ...base, id: 'openPeaceConference',
+     validate: (ctx, a) => { const w = ctx.state.war.wars.find(x => x.id === a.params?.war), me = a.actor.country
+-      if (!w || !w.active || w.ended || w.internal || ![w.a, w.b].includes(me) || !isCountry(ctx, w.a) || !isCountry(ctx, w.b)) return fail('no such active war between two Countries')
++      if (!w || !w.active || w.ended || ![w.a, w.b].includes(me) || !isCountry(ctx, w.a) || !(w.internal ? ctx.state.war.blocs?.[w.b]?.status === 'active' : isCountry(ctx, w.b))) return fail('no such active war of yours')
+       if (openPeaceOf(ctx, w.id)) return fail('a Peace Conference for this war is already open')
+       return { ok: true } },
+     apply: (ctx, a) => { const w = ctx.state.war.wars.find(x => x.id === a.params.war); if (openPeaceOf(ctx, w.id)) return                            // step-2 guard (two opens planned in one turn make one session)
+-      const n = fresh(ctx, a, w.a === a.actor.country ? w.b : w.a, { kind: 'peace', war: w.id, optIn: {} }); NEG(ctx)[n.id] = n } })
++      const n = fresh(ctx, a, w.a === a.actor.country ? w.b : w.a, { kind: 'peace', war: w.id, optIn: {}, ...(w.internal ? { internal: true } : {}) }); NEG(ctx)[n.id] = n } })
+   reg.register({ ...base, id: 'putTerm',
+     validate: (ctx, a) => { const n = mine(ctx, a); return n ? checkTerm(ctx, n, a.actor.country, pickSpec(a.params.term, a.actor.country, isPeace(n))) : fail('no such open negotiation of yours') },
+     apply: (ctx, a) => { const n = mine(ctx, a), me = a.actor.country, spec = pickSpec(a.params.term, me, isPeace(n)), i = chainIndex(spec)
+@@ -196,6 +210,7 @@ export function registerNegotiationActions(reg) {
+     gateDomain: (ctx, a) => (peaceOf(ctx, a) ? 'war' : null),
+     impact: (ctx, a, key) => { const n = peaceOf(ctx, a), c = ctx.state.polity?.cells?.[key]; if (!n || !c) return { cost: 0, relief: 0 }
+       const me = a.actor.country, named = Array.isArray(a.params.terms) ? new Set(a.params.terms) : null
++      if (isInternal(n)) { const i = ctx.derive.war.internalPeaceImpact(n.war, internalTerms(tableOf(n)), key, negKey(ctx, 'neg.peace.cede')); return { cost: i.cost, relief: Math.min(1, negKey(ctx, 'neg.peace.relief') + i.relief) } }
+       const given = new Set(peaceTerms(n, dealOf(n, me, named)).cede.filter(x => x.from === me).map(x => x.province)), provs = ctx.derive.worldmap.regionProvinces(c.region)
+       const share = provs.length ? provs.filter(p => given.has(p)).length / provs.length : 0
+       return { cost: Math.min(1, negKey(ctx, 'neg.peace.cede') * share), relief: negKey(ctx, 'neg.peace.relief') } },
+diff --git a/src/modules/polity/remaining.js b/src/modules/polity/remaining.js
+index 26c5a21..90bb61f 100644
+--- a/src/modules/polity/remaining.js
++++ b/src/modules/polity/remaining.js
+@@ -27,6 +27,12 @@ export function applyLawEntries(ctx, country, entries) {
+   for (const e of entries) { const scope = e.scope ?? { kind: 'empire' }, k = JSON.stringify(scope), list = ((law[e.kind] ??= {})[e.id] ??= []).filter(x => JSON.stringify(x.scope) !== k)
+     if (e.value !== null) list.push({ scope, value: e.value, declaredTurn: ctx.state.meta.turn, seq: ctx.state.meta.seq }); law[e.kind][e.id] = list } }
+ 
++/** What a bundle of Rights/Duties entries does to one cell, as a Veto impact. Shared by the reform action and rebel-peace concessions. */
++export function lawImpact(ctx, country, entries, key) {
++  let l = 0; const sc = scopeCtx(ctx, country)
++  for (const e of entries) if (covers(e.scope ?? { kind: 'empire' }, key, sc)) { const cur = e.kind === 'rights' ? ctx.derive.polity.right(key, e.id) : ctx.derive.polity.duty(key, e.id, 0); l += e.kind === 'rights' ? -loss(cur, e.value) : loss(cur, e.value) }
++  return { cost: l > 0 ? clamp01(0.3 * l) : 0, relief: l < 0 ? clamp01(-0.3 * l) : 0 } }
++
+ export function registerRemainingActions(reg) {
+   // Generic Rights/Duties reform bundle: sets scoped entries (most specific scope wins at read). value === null removes the entry for that scope.
+   reg.register({ id: 'reformRightsDuties', module: 'polity', class: 'event', defaultVisibility: 'public', costs: () => [], axisLoads: { conservatism_reformism: -1 },
+@@ -34,9 +40,7 @@ export function registerRemainingActions(reg) {
+     validate: (ctx, a) => { const es = a.params?.entries; if (!Array.isArray(es) || !es.length) return { ok: false, reasons: ['entries required'] }
+       for (const e of es) if (!['rights', 'duties'].includes(e.kind) || !ctx.ruleset[e.kind]?.[e.id]) return { ok: false, reasons: [`unknown ${e.kind}.${e.id}`] }
+       return { ok: true } },
+-    impact: (ctx, a, key) => { let l = 0; const sc = scopeCtx(ctx, a.actor.country)
+-      for (const e of a.params.entries) if (covers(e.scope ?? { kind: 'empire' }, key, sc)) { const cur = e.kind === 'rights' ? ctx.derive.polity.right(key, e.id) : ctx.derive.polity.duty(key, e.id, 0); l += e.kind === 'rights' ? -loss(cur, e.value) : loss(cur, e.value) }
+-      return { cost: l > 0 ? clamp01(0.3 * l) : 0, relief: l < 0 ? clamp01(-0.3 * l) : 0 } },
++    impact: (ctx, a, key) => lawImpact(ctx, a.actor.country, a.params.entries, key),
+     apply: (ctx, a) => applyLawEntries(ctx, a.actor.country, a.params.entries) })
+   reg.register({ id: 'setMobilityGap', module: 'polity', class: 'event', defaultVisibility: 'public', gateDomain: () => 'administration', costs: () => [], axisLoads: { homogenizing_pluralist: -1 },
+     validate: (ctx, a) => typeof a.params?.gap === 'number' && a.params.from && a.params.to && a.params.from !== a.params.to ? { ok: true } : { ok: false, reasons: ['gap, from, to required'] },
+diff --git a/src/modules/war/actions.js b/src/modules/war/actions.js
+index 51e3cde..bfbbb30 100644
+--- a/src/modules/war/actions.js
++++ b/src/modules/war/actions.js
+@@ -58,7 +58,10 @@ export function registerWarActions(reg) {
+     impact: (ctx, a, key) => ({ cost: 0.3 * Math.min(1, (cell(ctx, key).warHarm ?? 0) + 0.3), relief: 0 }),     // war is costly; exhaustion makes it costlier (same stance function as continuing)
+     apply: (ctx, a) => { const id = ctx.nextId('w'); ctx.state.war.wars.push({ id, a: a.actor.country, b: a.params.target, active: false, startedTurn: ctx.state.meta.turn, goals: a.params.goals ?? [] })
+       ctx.schedule({ dueTurnOffset: 0, dueStep: 7, kind: 'war.declared', payload: { war: id } }); ctx.schedule({ dueTurnOffset: 0, dueStep: 7, kind: 'diplomacy.warDeclared', payload: { war: id } }); ctx.schedule({ dueTurnOffset: 1, dueStep: 4, kind: 'war.hostilitiesBegin', payload: { war: id } }) } })
+-  reg.register({ id: 'proposePeace', module: 'war', class: 'event', gateDomain: () => 'war', defaultVisibility: 'public', costs: () => [], impact: () => ({ cost: 0, relief: 0.2 }),
++  reg.register({ id: 'proposePeace', module: 'war', class: 'event', gateDomain: () => 'war', defaultVisibility: 'public', costs: () => [],
++    // Ending a war relieves the cells; in an internal war the Veto holders also judge the law conceded and the land that leaves.
++    impact: (ctx, a, key) => { const w = ctx.state.war.wars.find(x => x.id === a.params?.war), base = { cost: 0, relief: 0.2 }; if (!w?.internal) return base
++      const i = ctx.derive.war.internalPeaceImpact(w.id, a.params.terms ?? {}, key, ctx.ruleset.tuning?.['neg.peace.cede']?.value ?? 0.3); return { cost: i.cost, relief: Math.min(1, base.relief + i.relief) } },
+     validate: (ctx, a) => (ctx.state.war.wars.some(w => w.id === a.params?.war && w.active && !w.ended && [w.a, w.b].includes(a.actor.country)) ? { ok: true } : { ok: false, reasons: ['no such active war'] }),
+     apply: (ctx, a) => ctx.schedule({ dueTurnOffset: 0, dueStep: 7, kind: 'war.peaceResolve', payload: { war: a.params.war, proposer: a.actor.country, terms: a.params.terms ?? { cede: [] } } }) })
+ }
+diff --git a/src/modules/war/internal.js b/src/modules/war/internal.js
+index 72c7564..0804f95 100644
+--- a/src/modules/war/internal.js
++++ b/src/modules/war/internal.js
+@@ -8,7 +8,7 @@
+ // member cells, reusing occupation's Control cost), secession (Countries Formation). No Occupation Grievance applies to a bloc's own people.
+ import { regionStock, takeRegionStock } from './stock.js'
+ import { stance, approves } from '../../kernel/stance.js'
+-import { applyLawEntries } from '../polity/remaining.js'
++import { applyLawEntries, lawImpact } from '../polity/remaining.js'
+ const sum = a => a.reduce((s, x) => s + x, 0), clamp01 = x => Math.min(1, Math.max(0, x))
+ const W = ctx => ctx.state.war, cells = ctx => ctx.state.polity.cells
+ 
+@@ -115,11 +115,47 @@ export function internalPeaceEvaluation(ctx, bloc, terms) {
+   const own = strength(ctx, bloc.id), foe = strength(ctx, bloc.country), ms = members(ctx, bloc), harm = sum(ms.map(c => c.warHarm ?? 0)) / (ms.length || 1), T = ctx.T
+   return stance(bloc.id, terms, ctx, { selfInterest: () => (0.5 - own / (own + foe + 1e-9)) + T('war.peace.exh') * harm + T('civil.concession') * concessionValue(ctx, bloc, terms.concessions ?? [])
+       + (bloc.goal === 'independence' ? (terms.secede ? T('civil.secedeValue') : -T('civil.independenceHold')) : 0) - T('recog.hold') * (ctx.derive.diplomacy?.recognizersOf(bloc.id).length ?? 0), modifier: () => 1 }) }
++/** The Government's side of the same conference: what it gives away (concessions, a secession) weighed against how the war stands. */
++export function parentPeaceEvaluation(ctx, bloc, terms) {
++  const own = strength(ctx, bloc.country), foe = strength(ctx, bloc.id), T = ctx.T
++  return stance(bloc.country, terms, ctx, { selfInterest: () => (0.5 - own / (own + foe + 1e-9)) + T('war.peace.exh') * ctx.derive.war.countryExhaustion(bloc.country)
++      - T('civil.concession') * concessionValue(ctx, bloc, terms.concessions ?? []) - (terms.secede ? T('civil.secedeValue') : 0), modifier: () => 1 }) }
++export function internalSatisfaction(ctx, warId, side, terms) {
++  const w = W(ctx).wars.find(x => x.id === warId), bloc = w && W(ctx).blocs?.[w.b]; if (!bloc) return 0
++  return side === bloc.id ? internalPeaceEvaluation(ctx, bloc, terms) : parentPeaceEvaluation(ctx, bloc, terms) }
++
++const heldBy = (ctx, id) => Object.keys(W(ctx).occupations).filter(p => W(ctx).occupations[p].occupier === id)
++/** May this Concession or Secession term go on the table? `table` = the specs already on it. */
++export function checkInternalTerm(ctx, warId, spec, table = []) {
++  const no = reason => ({ ok: false, reasons: [reason] }), w = W(ctx).wars.find(x => x.id === warId), bloc = w && W(ctx).blocs?.[w.b]
++  if (!bloc || bloc.status !== 'active') return no('no active rebel bloc in this war')
++  if (spec.kind === 'Secession') { if (table.some(s => s.kind === 'Secession')) return no('a Secession is already on the table')
++    return heldBy(ctx, bloc.id).length ? { ok: true } : no('the rebels hold no province to secede with') }
++  if (spec.kind !== 'Concession') return no('a term of an internal conflict is a Concession or a Secession')
++  const e = spec.entry
++  if (!e || !['rights', 'duties'].includes(e.kind) || !ctx.ruleset[e.kind]?.[e.id] || e.value === undefined) return no('a Concession needs an entry {kind, id, value} of a known Right or Duty')
++  const k = x => JSON.stringify([x.kind, x.id, x.scope ?? { kind: 'empire' }])
++  if (table.some(s => s.kind === 'Concession' && k(s.entry) === k(e))) return no('an entry for this Right or Duty and scope is already on the table')
++  return concessionValue(ctx, bloc, [e]) > 0 ? { ok: true } : no('a Concession must improve the position of the rebels') }
++
++/** Veto impact on one cell of settling on these terms (without the relief of ending the war): the law it changes, and the share of its Region that leaves with a secession. */
++export function internalPeaceImpact(ctx, warId, terms, key, cedeWeight) {
++  const w = W(ctx).wars.find(x => x.id === warId), bloc = w && W(ctx).blocs?.[w.b], c = cells(ctx)[key]; if (!bloc || !c) return { cost: 0, relief: 0 }
++  const law = lawImpact(ctx, bloc.country, terms.concessions ?? [], key), provs = ctx.derive.worldmap.regionProvinces(c.region), held = new Set(heldBy(ctx, bloc.id))
++  const share = terms.secede && provs.length ? provs.filter(p => held.has(p)).length / provs.length : 0
++  return { cost: Math.min(1, law.cost + cedeWeight * share), relief: law.relief } }
++
++/** Carry out an agreed settlement: concessions become law, then the bloc secedes or stands down. A secession of a bloc that holds no province any more is struck. */
++export function enactInternalPeace(ctx, w, terms) {
++  const bloc = W(ctx).blocs?.[w.b]; if (!bloc || bloc.status !== 'active') return { struck: [] }
++  const secede = !!terms.secede && heldBy(ctx, bloc.id).length > 0
++  if (terms.concessions?.length) applyLawEntries(ctx, bloc.country, terms.concessions)                              // Rights/Duties Events
++  endBloc(ctx, bloc, secede ? 'seceded' : 'conceded'); return { struck: terms.secede && !secede ? ['Secession'] : [] } }
++
+ export function resolveInternalPeace(ctx, w, terms) {
+   const bloc = W(ctx).blocs[w.b]; if (!bloc || bloc.status !== 'active') return
+   const ok = approves(internalPeaceEvaluation(ctx, bloc, terms), ctx); w.lastProposal = { turn: ctx.state.meta.turn, accepted: ok }; if (!ok) return
+-  if (terms.concessions?.length) applyLawEntries(ctx, bloc.country, terms.concessions)                              // Rights/Duties Events (accepted at the table; see Status for gating)
+-  endBloc(ctx, bloc, terms.secede ? 'seceded' : 'conceded') }
++  enactInternalPeace(ctx, w, terms) }
+ 
+ // ---- the armed rung as a cell action
+ export function registerInternalActions(reg) {
+diff --git a/src/modules/war/module.js b/src/modules/war/module.js
+index 810477e..0f2a846 100644
+--- a/src/modules/war/module.js
++++ b/src/modules/war/module.js
+@@ -7,7 +7,7 @@ import { retinueBoost } from './retinue.js'
+ import { controlState, siegeReadout, occupationReadout, occupationControlCost } from './readouts.js'
+ import { step4, atWar, armyStrength, cellsIn, logScore } from './step.js'
+ import { stance, approves } from '../../kernel/stance.js'
+-import { isBloc, martialCost, resolveInternalPeace, activeBlocs } from './internal.js'
++import { isBloc, martialCost, resolveInternalPeace, activeBlocs, internalSatisfaction, checkInternalTerm, internalPeaceImpact, enactInternalPeace } from './internal.js'
+ const sum = a => a.reduce((s, x) => s + x, 0)
+ const W = ctx => ctx.state.war
+ const cellsOfCountry = (ctx, c) => Object.values(ctx.state.polity.cells).filter(x => ctx.derive.worldmap.regionOwner(x.region) === c)
+@@ -46,4 +46,4 @@ const handlers = {
+ export function upkeepBySource(ctx) { const out = []
+   for (const a of Object.values(W(ctx).armies)) for (const id of a.units) { const u = W(ctx).units[id]; for (const [g, q] of Object.entries(ctx.ruleset.pools[u.pool].combat.upkeep)) out.push({ province: a.src ?? a.position, good: g, qty: q * u.n * upkeepMult(ctx, u) }) }
+   return out }
+-export const warModule = { id: 'war', steps: { 4: ctx => { step4(ctx); stepShowOfForce(ctx); stepStandingCost(ctx) } }, handlers, derive: { martialCost: (ctx, c) => martialCost(ctx, c) + occupationControlCost(ctx, c), blocs: ctx => activeBlocs(ctx), upkeepBySource, occupiedShare, exhaustion, countryExhaustion, warScore, peaceEvaluation, atWar: (ctx, a, b) => atWar(ctx, a, b), showOfForce, retinueBoost, armyPosition, standingBurden, standingPetitions, controlState, siegeReadout, occupationReadout }, services: { enactPeace } }
++export const warModule = { id: 'war', steps: { 4: ctx => { step4(ctx); stepShowOfForce(ctx); stepStandingCost(ctx) } }, handlers, derive: { martialCost: (ctx, c) => martialCost(ctx, c) + occupationControlCost(ctx, c), blocs: ctx => activeBlocs(ctx), upkeepBySource, occupiedShare, exhaustion, countryExhaustion, warScore, peaceEvaluation, atWar: (ctx, a, b) => atWar(ctx, a, b), showOfForce, retinueBoost, armyPosition, standingBurden, standingPetitions, controlState, siegeReadout, occupationReadout, internalSatisfaction, checkInternalTerm, internalPeaceImpact }, services: { enactPeace, enactInternalPeace } }
+diff --git a/src/ui/app.js b/src/ui/app.js
+index 66cf7d3..7fed5e9 100644
+--- a/src/ui/app.js
++++ b/src/ui/app.js
+@@ -112,7 +112,7 @@ async function draftOptions() {
+     estates: [...new Set(est.flatMap(e => e.estate.split('+')))].sort(), myCells: est.map(e => e.key), armies: mil.mine.map(a => a.id), wars: mil.wars.filter(w => w.active && !w.ended).map(w => ({ v: w.id, l: `${w.a} vs ${w.b}${w.internal ? ' (internal)' : ''}` })),
+     countries: world.others.map(o => ({ v: o.id, l: o.name })), counterparts: world.others.map(o => ({ v: o.id, l: o.name })), granteeIds: [...world.others.map(o => ({ v: o.id, l: o.name })), ...mil.blocs.filter(b => b.status === 'active').map(b => ({ v: b.id, l: `bloc ${b.id}` }))],
+     treaties: tre.active.map(t => ({ v: t.id, l: `${t.kind}${t.tier ? ' ' + t.tier : ''} ${t.id}` })), proposals: tre.proposals.filter(p => p.incoming).map(p => ({ v: p.id, l: `${p.kind} ${p.tier ?? ''} from ${p.from}` })), blocs: mil.blocs.filter(b => b.status === 'active' && b.country !== me).map(b => ({ v: b.id, l: `${b.id} (vs ${b.country})` })),
+-    negotiations: openNeg.map(n => ({ v: n.id, l: `${n.id}${n.kind === 'peace' ? ` (peace, ${n.war})` : ''} with ${otherOf(n)}` })), negoWith: Object.fromEntries(openNeg.map(n => [n.id, otherOf(n)])), negoKind: Object.fromEntries(openNeg.map(n => [n.id, n.kind ?? 'treaty'])),
++    negotiations: openNeg.map(n => ({ v: n.id, l: `${n.id}${n.kind === 'peace' ? ` (peace, ${n.war})` : ''} with ${otherOf(n)}` })), negoWith: Object.fromEntries(openNeg.map(n => [n.id, otherOf(n)])), negoKind: Object.fromEntries(openNeg.map(n => [n.id, n.internal ? 'internal' : n.kind ?? 'treaty'])),
+     negoTerms: openNeg.flatMap(n => n.terms.filter(t => t.by === me).map(t => ({ v: `${n.id}|${t.id}`, l: `${n.id}: ${t.spec.kind}${t.spec.tier ? ' ' + t.spec.tier : ''}${t.spec.kind === 'Cede' ? ' ' + t.spec.province : ''}` }))),
+     propaganda: gov.propaganda.map(p => ({ v: p.id, l: `${p.id} (${p.amount})` })),
+     govDebts: (gov.debts ?? []).map(d => ({ v: d.creditor, l: `${d.creditor} · owed ${d.principal}${d.arrears ? ` (arrears ${d.arrears})` : ''}${d.foreign ? ' · foreign: gives its Country a Restitution CB' : ''}` })),
+diff --git a/src/ui/forms.js b/src/ui/forms.js
+index 4c44f77..2fbb98a 100644
+--- a/src/ui/forms.js
++++ b/src/ui/forms.js
+@@ -10,8 +10,8 @@ const PROVINCE = o => ({ name: 'province', label: 'Target province', type: 'text
+ const MEORTHEM = [opt('me', 'me'), opt('them', 'counterpart')]
+ // The treaty body shared by `proposeTreaty` and the negotiation `putTerm`: kind, tier, overlord, senior, axes, terms, cooperation. `to` = the counterpart Country (the "them" of the me/them selects).
+ // `putTerm` adds the Cede kind and the peace fields (a Cede term, and the obligatory / optional class that only a Peace Conference reads).
+-const treatyFields = (o, peace = false) => [sel('kind', 'Kind', ['Alliance', 'Dependency', 'Confederation', 'Cooperation', 'Merger', ...(peace ? ['Cede', 'Sanction'] : ['MilitaryAccess']), 'Demand']), sel('grantor', 'Who grants access (Military Access)', MEORTHEM), sel('tier', 'Alliance tier', ['Guarantee', 'BenevolentNeutrality', 'Defensive', 'Coalition', 'StandingOffensive']), { name: 'against', label: 'Against (Coalition goal: a third Country)', type: 'text', default: '' }, sel('overlord', 'Overlord (Dependency)', MEORTHEM), sel('senior', 'Senior (Merger)', MEORTHEM), AXES(o), TERMS, { name: 'cooperation', label: 'Cooperation fields (comma list)', type: 'text', default: 'Trade' },
+-  ...(peace ? [{ name: 'province', label: 'Province (Cede)', type: 'text', default: o.selectedProvince ?? '' }, sel('recipient', 'Receives the province (Cede)', MEORTHEM), sel('class', 'Class (Peace Conference)', ['obligatory', 'optional'])] : [])]
++const treatyFields = (o, peace = false) => [sel('kind', 'Kind', ['Alliance', 'Dependency', 'Confederation', 'Cooperation', 'Merger', ...(peace ? ['Cede', 'Sanction', 'Concession', 'Secession'] : ['MilitaryAccess']), 'Demand']), sel('grantor', 'Who grants access (Military Access)', MEORTHEM), sel('tier', 'Alliance tier', ['Guarantee', 'BenevolentNeutrality', 'Defensive', 'Coalition', 'StandingOffensive']), { name: 'against', label: 'Against (Coalition goal: a third Country)', type: 'text', default: '' }, sel('overlord', 'Overlord (Dependency)', MEORTHEM), sel('senior', 'Senior (Merger)', MEORTHEM), AXES(o), TERMS, { name: 'cooperation', label: 'Cooperation fields (comma list)', type: 'text', default: 'Trade' },
++  ...(peace ? [sel('entry', 'Right or Duty (Concession)', [...(o.rights ?? []).map(r => opt(`rights:${r}`, `Right · ${r}`)), ...(o.duties ?? []).map(d => opt(`duties:${d}`, `Duty · ${d}`))]), { name: 'value', label: 'Value (Concession)', type: 'text', default: 'true' }, { name: 'province', label: 'Province (Cede)', type: 'text', default: o.selectedProvince ?? '' }, sel('recipient', 'Receives the province (Cede)', MEORTHEM), sel('class', 'Class (Peace Conference)', ['obligatory', 'optional'])] : [])]
+ const treatyBody = (v, o, to) => { const a = axesFrom(v.axes, v.terms); if (a.error) return a; const p = { kind: v.kind, axes: v.kind === 'Merger' ? [] : a.axes }
+   if (v.kind === 'Alliance') { p.tier = v.tier; if (v.tier === 'Guarantee') p.guarantor = o.me; if (v.tier === 'Coalition') p.against = v.against }; if (v.kind === 'MilitaryAccess') p.grantor = v.grantor === 'me' ? o.me : to
+   if (v.kind === 'Dependency') p.overlord = v.overlord === 'me' ? o.me : to
+@@ -109,7 +109,7 @@ export const FORMS = {
+     build: (v, o) => { const c = parseJson(v.concessions, []), t = parseJson(v.treaties, []); if (c.error || t.error) return { error: c.error ?? t.error }
+       const terms = { cede: v.cede && o.selectedProvince ? [{ province: o.selectedProvince, from: o.provinceOwner, to: o.me }] : [] }; if (v.secede) terms.secede = true; if (c.value.length) terms.concessions = c.value; if (t.value.length) terms.treaties = t.value
+       return v.war ? { params: { war: v.war, terms } } : { error: 'no active war' } } },
+-  openPeaceConference: { group: 'War', title: 'Open a Peace Conference', help: 'A Negotiation Session for an active war between two Countries (one per war): both sides put peace terms on a table — Cede a province or a treaty term, each obligatory or optional — and sign off. Satisfaction is each side\'s peace evaluation of the obligatory terms; optional terms are accepted one by one. When both have signed off the accepted terms are installed, Occupation is removed and the war ends. Opening it only sets the table; signing off the deal is the war-Veto decision, like proposing peace. An internal war has no conference (use the one-shot proposal).',
++  openPeaceConference: { group: 'War', title: 'Open a Peace Conference', help: 'A Negotiation Session for an active war between two Countries (one per war): both sides put peace terms on a table — Cede a province or a treaty term, each obligatory or optional — and sign off. Satisfaction is each side\'s peace evaluation of the obligatory terms; optional terms are accepted one by one. When both have signed off the accepted terms are installed, Occupation is removed and the war ends. Opening it only sets the table; signing off the deal is the war-Veto decision, like proposing peace. In an internal war the other side is the rebel bloc: the Government alone drafts Concessions (Rights and Duties entries) and a Secession, and the rebels sign when the terms satisfy them.',
+     fields: o => [sel('war', 'War', o.wars)], build: v => (v.war ? { params: { war: v.war } } : { error: 'no active war' }) },
+   proposeTreaty: { group: 'Diplomacy', title: 'Propose a treaty', help: 'Ratified by the counterpart Government and any cells holding the treaty Veto. A Merger carries no axes: the senior absorbs the lesser Country (it needs the senior\'s Leverage over the lesser and the strategic benefits the lesser gives; Preview shows what is missing).',
+     fields: o => [sel('to', 'Counterpart', o.counterparts), ...treatyFields(o)],
+@@ -120,6 +120,9 @@ export const FORMS = {
+   putTerm: { group: 'Diplomacy', title: 'Put a term on the table', help: 'A term is a treaty of the usual kinds (a Sanction is a term only in a Peace Conference). A higher alliance link replaces the lower ones already on the table; an identical term is refused. Putting a term signs you off on the table as it stands and clears the other side\'s sign-off. In a Peace Conference the terms are Cede (a province of the other party goes to the named recipient) and the treaty kinds except Merger (a Sanction falls on the other party), each obligatory or optional.',
+     fields: o => [sel('id', 'Negotiation', o.negotiations), ...treatyFields(o, true)],
+     build: (v, o) => { const to = o.negoWith?.[v.id]; if (!v.id || !to) return { error: 'no open negotiation' }; const peace = o.negoKind?.[v.id] === 'peace'
++      if (v.kind === 'Concession' || v.kind === 'Secession') { if (o.negoKind?.[v.id] !== 'internal') return { error: 'a Concession or Secession belongs to a conference of an internal war' }
++        if (v.kind === 'Secession') return { params: { id: v.id, term: { kind: 'Secession' } } }
++        const [kind, id] = String(v.entry).split(':'); return { params: { id: v.id, term: { kind: 'Concession', entry: { kind, id, scope: o.scope, value: parseValue(v.value) } } } } }
+       if (v.kind === 'Cede') { if (!peace) return { error: 'a Cede term belongs to a Peace Conference' }; return v.province ? { params: { id: v.id, term: { kind: 'Cede', province: v.province, recipient: v.recipient === 'me' ? o.me : to, class: v.class ?? 'obligatory' } } } : { error: 'a province is required' } }
+       const t = treatyBody(v, o, to); if (t.error) return t; return { params: { id: v.id, term: peace ? { ...t.body, class: v.class ?? 'obligatory' } : t.body } } } },
+   removeTerm: { group: 'Diplomacy', title: 'Remove one of your terms', help: 'Only a term you put can be removed. Removing signs you off on the table as it then stands and clears the other side\'s sign-off.',
+diff --git a/src/ui/views/world.js b/src/ui/views/world.js
+index 7c61bd0..ce97d76 100644
+--- a/src/ui/views/world.js
++++ b/src/ui/views/world.js
+@@ -2,7 +2,8 @@
+ import { h, svg, card, tabs, table, fmt, bar, badge, kv, tierTone, rawView } from '../dom.js'
+ import { select, openDraft, renderAll } from '../app.js'
+ const TABS = ['Relations', 'Treaties', 'Mirror', 'Military'], KIND_COLOR = { Alliance: '#2e8b57', Confederation: '#1e6fb5', Dependency: '#b5651e', Sanction: '#c0392b', Cooperation: '#7a7a2e' }
+-const termText = t => (t.spec.kind === 'Cede' ? `Cede ${t.spec.province} \u2192 ${t.spec.recipient}` : `${t.spec.kind}${t.spec.tier ? ' ' + t.spec.tier : ''}${t.spec.overlord ? ' (overlord ' + t.spec.overlord + ')' : ''}${t.spec.senior ? ' (senior ' + t.spec.senior + ')' : ''}${(t.spec.axes ?? []).length ? ' [' + t.spec.axes.map(a => a.axis).join(', ') + ']' : ''}`) + (t.spec.class === 'optional' ? ' (optional)' : '')
++const entryText = e => `${e.id} \u2192 ${e.value === null ? 'removed' : JSON.stringify(e.value)}${e.scope && e.scope.kind !== 'empire' ? ` (${e.scope.kind})` : ''}`
++const termText = t => (t.spec.kind === 'Concession' ? `Concession: ${entryText(t.spec.entry)}` : t.spec.kind === 'Cede' ? `Cede ${t.spec.province} \u2192 ${t.spec.recipient}` : `${t.spec.kind}${t.spec.tier ? ' ' + t.spec.tier : ''}${t.spec.overlord ? ' (overlord ' + t.spec.overlord + ')' : ''}${t.spec.senior ? ' (senior ' + t.spec.senior + ')' : ''}${(t.spec.axes ?? []).length ? ' [' + t.spec.axes.map(a => a.axis).join(', ') + ']' : ''}`) + (t.spec.class === 'optional' ? ' (optional)' : '')
+ // A Peace Conference that would conclude with no obligatory and no accepted optional term is a White Peace (ui__kb, Analysis Widgets, Rule 29): it is named and explained, never shown as an empty list. Working draft of the wording.
+ const WHITE_PEACE = 'Both sides end the war with no terms: no province changes owner, no treaty is made, and every occupation ends so that occupied provinces return to the control of their owners.'
+ const whitePeaceNote = n => h('div', { class: 'white-peace', title: WHITE_PEACE }, badge('White Peace', 'ok'), h('span', { class: 'muted' }, ` ${n.state === 'open' && n.terms.length ? 'unless an optional term is accepted. ' : ''}${WHITE_PEACE}`))
+diff --git a/tests/internal_peace.test.js b/tests/internal_peace.test.js
+new file mode 100644
+index 0000000..787be7a
+--- /dev/null
++++ b/tests/internal_peace.test.js
+@@ -0,0 +1,43 @@
++// Internal wars on the Peace Conference: the Government drafts Concession and Secession terms, the rebels sign by their own evaluation.
++import test from 'node:test'
++import assert from 'node:assert/strict'
++import { readFileSync } from 'node:fs'
++import { readPackage } from '../src/data/loaders/readPackage.js'
++import { EngineClient } from '../src/client/engineClient.js'
++const readJson = async path => JSON.parse(readFileSync(new URL('../' + path, import.meta.url)))
++const V = { kind: 'government', country: 'vantiria' }
++const tune = (c, k, v) => { c.ruleset.tuning[k] = { value: v, status: 'placeholder' } }
++const COUNCIL = { kind: 'rights', id: 'Council', scope: { kind: 'estate', estate: 'peasants' }, value: true }
++async function uprising() {
++  const c = new EngineClient(); await c.init(await readPackage(readJson, 'scenarios/demo'), await readJson('data/ruleset.json'))
++  const r = c.state.world.regionSnapshot.assignment['p:5,5']
++  const cell = Object.values(c.state.polity.cells).find(x => x.region === r && x.estate === 'peasants' && x.nation === 'vantir'), need = 'identity_autonomy'
++  ;(c.state.polity.law.vantiria.rights.Retinue ??= []).push({ scope: { kind: 'cell', nation: cell.nation, estate: cell.estate, region: cell.region }, value: 0.5, declaredTurn: 0 })
++  cell.grievance[need] = 0.95; c.state.polity.rung[`${cell.key}|${need}`] = 4; c.state.polity.momentum[`${cell.key}|${need}`] = 3; c.state.admin.governments.vantiria.controlSupply = 0
++  tune(c, 'civil.secede.turns', 99); tune(c, 'civil.calm.turns', 99); await c.endTurn()
++  return { c, bloc: Object.values(c.state.war.blocs)[0], war: c.state.war.wars.find(w => w.internal) } }
++const sessions = c => Object.values(c.state.diplomacy.negotiations)
++async function open(c, war) { await c.submit({ actor: V, type: 'openPeaceConference', params: { war: war.id } }); tune(c, 'neg.walkoutGap', 99); tune(c, 'stance.approve', 50); await c.endTurn(); return sessions(c).find(n => n.war === war.id) }
++const put = (c, n, term) => c.submit({ actor: V, type: 'putTerm', params: { id: n.id, term } })
++
++test('an internal war opens a conference; only Concession and Secession terms go on its table', async () => {
++  const { c, war, bloc } = await uprising(), n = await open(c, war)
++  assert.ok(n && n.internal && n.a === 'vantiria' && n.b === bloc.id)
++  await put(c, n, { kind: 'Alliance', tier: 'Defensive' }); await put(c, n, { kind: 'Concession', entry: COUNCIL }); await c.endTurn()
++  assert.deepEqual(sessions(c)[0].terms.a.map(t => t.spec.kind), ['Concession'])
++})
++test('both sides sign: the concession becomes law and the bloc stands down', async () => {
++  const { c, war } = await uprising(), n = await open(c, war)
++  await put(c, n, { kind: 'Concession', entry: COUNCIL }); await c.endTurn()
++  tune(c, 'stance.approve', -50)
++  await c.submit({ actor: V, type: 'acceptTerms', params: { id: n.id } }); await c.endTurn()
++  assert.equal(sessions(c)[0].state, 'concluded'); assert.equal(Object.values(c.state.war.blocs)[0].status, 'conceded')
++  assert.ok((c.state.polity.law.vantiria.rights.Council ?? []).some(e => e.value === true))
++})
++test('a Secession term forms the new Country', async () => {
++  const { c, war } = await uprising(), n = await open(c, war)
++  await put(c, n, { kind: 'Secession' }); await c.endTurn()
++  tune(c, 'stance.approve', -50)
++  await c.submit({ actor: V, type: 'acceptTerms', params: { id: n.id } }); await c.endTurn()
++  const b = Object.values(c.state.war.blocs)[0]; assert.equal(b.status, 'seceded'); assert.ok(c.state.countries[b.country2])
++})
+-- 
+2.43.0
