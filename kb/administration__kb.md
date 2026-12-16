@@ -104,6 +104,8 @@ covert action there**, alongside counter-intelligence Espionage (two ways of
 noticing: official observation vs. counterintelligence). Tiers, sender
 attribution and false flags: `diplomacy__kb.md`.
 
+**Stamps and audits (proposed 2026-12-16)**: a Question the Government is attending to is always known. Off the slate, its escalation (rung, momentum) is **live** when the Observation on its Region reaches `observe.liveThresholdPerPop` × population, **estimated** (rung only) from `observe.estimateFraction` of that, otherwise **stale** (what was last seen live) or **unknown**. The Question and its cell's need stay listed. An **audit** of one of the Country's Regions (covert, ungated) spends that threshold of Observation for one turn and shows the Region live. Investigating a rumor is not built (there are no rumors). Stamps are presentation: nothing in the simulation reads them.
+
 ### Question Active Slate (attention commitment — revised 2026-11-02)
 ```
 Question.severity ∈ { existential, structural, routine }   // roughly:
@@ -292,9 +294,10 @@ The cost lands as the usual decaying Opinion/Fairness modifier. When crisis seve
 - **2026-11-25 — designer confirmed (settled as answered)**: the decision object — the answer (`proposeAnswer {questionKey, act}`, one per debate, replaceable), who votes (cells with a Council seat, Petition Right or a covering Veto), support = the stance skeleton on the act's impact, the check at step 6, execution of the adopted act at the next step 2, `decision.majority` 2/3 — and the size shape of a Right as a concession (`concession.rightK` × the mean gain over the faction's cells, no subtraction of loss). Built the same day (`administration/decision.js`; tests written, not run). **Proposed while building (awaiting OK)**: the check runs before the queue opens new debates; the adopted act is gated once more at execution; a proposal that is invalid or gated stays until the debate's end; routine Questions in standing administration are not decided (no assembly). **Open**: standing Persuasion; the Government answering a Question that has no debate yet (alone, outside a debate: the ordinary gate).
 - **2026-12-09 — built, awaiting OK (proposed)**: the slate's consumer 6 in its alpha shape: an AI Government attaches one answer to each debated Question of its Country (a tax cut for a material need, none otherwise), voted like a player's. Opt-in. Spec: administration__spec.md.
 - **2026-12-12 — built, awaiting OK (proposed)**: leaderless defection in its alpha shape: above the unmet threshold a pool returns the matching share of its labour to its origin cells (proportional, none at the threshold). Joining the rebels is not built.
+- **2026-12-16 — proposed (awaiting the designer's OK)**: observation stamps on off-slate escalation and Region audits (Observation Allocation). With the current placeholder keys the demo's Observation is far above the threshold, so everything reads live until the numbers pass.
 - **Rev:** (tracked = every `###` under Data Structures; `Rules` as one section while it has no `###`; bootstrap 2026-11-12)
   - Data Structures > Control Allocation (settled; Allocation Dial semantics settled 2026-11-03) = 1
-  - Data Structures > Observation Allocation (settled 2026-11-01; detection settled 2026-11-02) = 1
+  - Data Structures > Observation Allocation (settled 2026-11-01; detection settled 2026-11-02) = 2
   - Data Structures > Question Active Slate (attention commitment — revised 2026-11-02) = 5
   - Data Structures > Assembly Queue and Question Resolution Time (2026-11-10) = 6
   - Data Structures > Government upkeep (execution side — settled 2026-11-02) = 1

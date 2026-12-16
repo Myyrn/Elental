@@ -48,15 +48,14 @@ detectionStrength(ctx, c, region) = observationAt + counterIntel(ctx, c, region)
 ```
 - **(code-led)** the code lives in the Diplomacy folder because detection reads it; the module id of the types is `administration`. The action `setObservationAllocation {entries}` is registered as class `event` (kb: dial, free to change): needs a fix in code, not in the kb. `gateDomain` null, public.
 - **Emergency Powers (2026-11-28; wired into detection 2026-12-11, not run)**: the Observation expense of the powers is applied in `derive.administration.observationSupply`, which `covert.js` `observationSupply` reads, so it lowers `observationAt` (dialled or default spread) and `detectionStrength`.
-- Off-slate escalation visibility: the visibility stamp is derived from `observationAt` (**target**):
+- **Stamps and audits (proposed 2026-12-16)**, `administration/observation.js`:
 ```js
-stampFor(ctx, viewer, kind, target) =
-  domestic: obs = observationAt(viewer, target); full = T('observe.liveThresholdPerPop') × population(target)
-            obs ≥ full → 'live';  obs ≥ T('observe.estimateFraction') × full → 'estimated';  lastSeen(kind, target) → 'stale';  else 'unknown'
-  foreign:  by Diplomacy detection / Cooperation; 'unknown' is never guessed
-// every 'live' read refreshes gov.observationCache (presentation only; never read by simulation)
+liveThreshold(region) = T('observe.liveThresholdPerPop') × population(region)
+recordObservations(ctx)          // step 6 after the slate: gov.observationCache[`${cell}|${need}`] = {turn, audited, rung, momentum} for every Question seen live (listed, audited, or observationAt ≥ threshold)
+derive.administration.observedEscalation(country, q) -> {stamp: 'live'|'estimated'|'stale'|'unknown', rung, momentum, asOfTurn}
+commissionAudit {region}         // event, covert, ungated: needs observationSupply ≥ liveThreshold; gov.audits[] = {region, turn, cost}; this turn's costs come off observationSupply
 ```
-- Stamp wire format and `EngineClient.query` stamps: `actions__spec.md` (not in code).
+  Read by the `questions` and cell queries (presentation only; the cache is never read by simulation). Stamps on other query results are **not in code** (`actions__spec.md`). Tests: `tests/observation.test.js`.
 
 ### Question Active Slate (attention commitment — revised 2026-11-02)
 Code: `src/modules/administration/step.js` (`step6`, `questionPriority`, `isListed`, `addressed`, `factionOf`, `questionScope`, `durationOf`, `assemblyOf`, `extensions`, `extensionTurns`, `extensionShare`, `extendedNow`, `debateLength`), `queue.js` (`openDebates`), `decision.js` (`decideDebates`, `onAct`; step 6 runs `applyEmergencyCosts` (`emergency.js`), then the slate, then `decideDebates`, then `openDebates`), `module.js` (`steps: {6}`, `onAct`, derives `coordinationSupply`, `observationSupply`, `slate`, `extensionShare`, `emergency`), `actions.js` (`extendDebates`, `liftExtendDebates`, `persuade`, `proposeAnswer`, and `registerEmergencyActions`), `src/modules/polity/step.js` (`updateMomentum`); tests `tests/administration.test.js` (written 2026-11-17, **green since 2026-11-18**), `tests/slate_colonize.test.js` (2026-11-19, **green in the run of 2026-11-20**; its debate-record assertion was adapted on 2026-11-21), `tests/debate.test.js` (2026-11-20), `tests/queue.test.js` (2026-11-21), `tests/handling.test.js` (2026-11-22) and `tests/decision.test.js` (2026-11-25), **not yet run**
@@ -218,7 +217,7 @@ Code: `polity/actions.js` (`setControlAllocation`, `placeRequisition`), `diploma
 | `setPlanningPosture {value 0..1}` | dial | — | target: Economics reads `gov.planningPosture` |
 | `setBorderPolicy {scope, policy}` | dial | market | target: Economics `frictionOf` / `zoneEdgeGate` read it |
 | `placeRequisition`, `liftRequisition` | event | market / skilled-labour | `placeRequisition` in code (polity, enforcement via Control grant); `liftRequisition` not seen (`placeRequisition` with amount 0 lifts) |
-| `commissionAudit {region \| cell \| rumor}` | event, covert | — | target: consumes Observation; surfaces hidden Grievance/compliance state: sets `observationCache` (stamp `live`) for the target for the turn **(spec decision)** |
+| `commissionAudit {region}` | event, covert | — | in code (`observation.js`, proposed): spends Observation for one turn; `cell` / `rumor` targets not built |
 - Informational actions never mutate simulation state beyond the Decision Log and `observationCache`.
 
 ## Rules
@@ -230,7 +229,7 @@ Code: per-rule notes
 5. Questions are polity state, independent of `attention` (step 6 writes only `attention` and `standing`); an addressed Question (debated, or routine in `standing`, or extended) has the rise of its momentum frozen only while it is discussed (`updateMomentum`, `slate.addressedRise`); a Question on the slate that the queue gave no slot waits and rises; the rise resumes when the debate ends while it is still pressing, and an unresolved ending leaves the expiry modifier once on the faction's cells (2026-11-19/22).
 6. Requisition scope is enforced through `controlGrant` additively per covered cell (target: `requisitionEnforcementShare`).
 7. Government propaganda draws on Coordination (step 6 subtracts the draw of its commitments before the slate).
-8. Routine Questions cost `admin.routineOverhead` each of Coordination (in code); Observation controls the stamp of off-slate escalation (target).
+8. Routine Questions cost `admin.routineOverhead` each of Coordination (in code); Observation controls the stamp of off-slate escalation (in code, proposed).
 9. `detectionStrength = observationAt + counterIntel` (in code; Diplomacy owns the thresholds).
 10. Default unit of a dial is the cell (`cellsCovered`).
 11. Surplus auto-fill costs nothing: no claim, no order (in `resolveAllocation`).
@@ -256,13 +255,13 @@ Code: per-rule notes
 - **Written 2026-11-28/29, tests written and not yet run** (`tests/emergency.test.js` 5 tests, `tests/emergency_ui.test.js` 2 tests, both in `npm test`): Emergency Powers (`emergency.js`; supplies in `module.js`; `applyEmergencyCosts` in step 6 before the slate), the forms `declareEmergencyPowers` / `liftEmergencyPowers`, the Apparatus card and the `emergency` field of the `slate` query. **Risks to look at first**: `renew: true` on the commitment (the engine's commitment renewal/lapse path was not re-read: if renewal drops it after one turn, `tests/emergency_ui.test.js` fails on the `active` assertion after `endTurn`); `ctx.derive.polity.crisisSeverity` returning a number (the card prints `—` otherwise).
 - **Written and green 2026-12-09** (`tests/ai_answer.test.js`, 3 tests; **(spec decision)**, awaiting OK): the slate's consumer 6, `ai/aiAnswer.js` (wired in `ai/index.js`), opt-in by `ruleset.aiPolity.enabled === true`. For each open debate of a non-player Country with no proposal, one ordinary `proposeAnswer` order: for a material need a `setTaxLaw` cutting both current rates by `ai.answer.cut` (0.25), scoped to the cell that raised the Question; other needs, and cases with nothing to cut, get no answer. Vote, gate and adoption are `decision.js`, unchanged.
 - **Written 2026-12-12, no test**: leaderless defection of a deeply unmet pool (`economics/defection.js`), proportional above `defect.threshold`; awaiting OK.
-- **Not in code**: standing Persuasion, defection to the rebels, audits, stamps, Observation stamp wiring, AI Governments' use of Persuasion, Emergency Powers and `extendDebates`, and AI answers to non-material Questions; the slate card does not show the proposed answer or the vote.
+- **Not in code**: rumor investigation, stamps outside the Question and cell queries; the slate card does not show the proposed answer or the vote.
 - **(code-led)**: `controlSupply` override and martial-law subtraction; `coordinationSupply` override (same role; a Region assembly gets it split by population); Observation default spread by population with `obs.defaultSpread`; `setObservationAllocation` registered as an event; routine Questions have no slate threshold (kb), `slate.routine` unused; the debate lives in `polity.debate` (no stored Question object); **Emergency Powers is a commitment, not a `gov.emergency` field, and goes through the generic `entitlementLoss` and acceptance function (no `acceptanceOfEmergency` export)**.
 - **(spec decision)**: group targets allocation-local; audit as an `observationCache` refresh; the slate details above (overhead first, then propaganda draw, cut routine by lowest priority, `gov.standing`, `questionPriority` = gap × Weight × Petition multiplier); tuning keys (placeholders; values in `tuning.defaults.json`, the three `emergency.*` keys included since 2026-11-30). **2026-11-19/22**: the status vocabulary of the readout (`slate | standing | debate | waiting | unaddressed`) and the handling vocabulary; the expiry modifier as a Fairness-type modifier; the extension as a share multiplying both supplies rather than a claim; routine Questions not queued and with the Region length; the petition refusal clock, the expiry multiplier, the comparable concession and `persuade` (cost formula, Opinion modifier) — **the Country's assembly and the whole Petition/Persuasion shape were confirmed 2026-11-24; the decision object and the concession shape of a Right were confirmed 2026-11-25**. **2026-11-25, awaiting OK (the kb lists them)**: the check before the queue, the adopted act gated again at execution, a proposal that stays when invalid or gated, routine Questions never voted, the `onAct` hook as the home of the Right-as-concession, `NOT_ANSWERS`. **2026-11-28, awaiting OK**: the Emergency Powers forms listed in that section (relative magnitude, `coordK`, `obsK`, one declaration per Country, cost on every cell, ungated).
 - **Open (kb)**: existential Questions bypassing the cap; `g(Coordination)` shape; Weight × right-strength split; degradation curve beyond proportional; numbers pass (sizes of `s0`, the expiry modifier, `assembly.k`, the petition, persuasion and concession keys, and the three Emergency Powers keys among them); standing Persuasion.
 - **Sync:** (`<section> = <kb rev> / <code rev>`; `-` = no or insufficient code+tests; revs set on tests written but not yet run are provisional)
   - Data Structures > Control Allocation (settled; Allocation Dial semantics settled 2026-11-03) = 1 / -
-  - Data Structures > Observation Allocation (settled 2026-11-01; detection settled 2026-11-02) = 1 / 1
+  - Data Structures > Observation Allocation (settled 2026-11-01; detection settled 2026-11-02) = 2 / 2
   - Data Structures > Question Active Slate (attention commitment — revised 2026-11-02) = 5 / 5
   - Data Structures > Assembly Queue and Question Resolution Time (2026-11-10) = 6 / 6
   - Data Structures > Government upkeep (execution side — settled 2026-11-02) = 1 / -

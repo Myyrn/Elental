@@ -6,12 +6,14 @@ import { opinionModDecay } from '../polity/transfer.js'
 import { extensions, isListed, addressed, factionOf, countryOf } from './step.js'
 import { NOT_ANSWERS } from './decision.js'
 import { registerEmergencyActions } from './emergency.js'
+import { registerObservationActions } from './observation.js'
 const no = m => ({ ok: false, reasons: [m] })
 const liveQuestion = (ctx, key) => ctx.derive.polity.questions().find(x => x.key === key)
 /** What Question-time Persuasion costs the Ledger: persuade.costK × amount × the population of the faction that raised the Question / persuade.popUnit. */
 export function persuasionCost(ctx, q, amount) {
   return ctx.T('persuade.costK') * amount * factionOf(ctx, q).cells.reduce((s, k) => s + (ctx.state.polity.cells[k]?.population ?? 0), 0) / ctx.T('persuade.popUnit') }
 export function registerAdministrationActions(reg) {
+  registerObservationActions(reg)
   reg.register({ id: 'extendDebates', module: 'administration', class: 'commitment', gateDomain: () => null, defaultVisibility: 'public', costs: () => [], axisLoads: {},
     validate: (ctx, a) => {
       const key = a.params?.questionKey, q = liveQuestion(ctx, key)
