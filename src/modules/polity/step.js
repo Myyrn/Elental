@@ -19,6 +19,7 @@ export function updateGrievance(ctx, key) {
     if (id === 'identity_autonomy') shortfall += ctx.derive.nations?.suppressionCost?.(key) ?? 0        // the mandatory cost of suppressing the cell's Nation (nations/policy.js)
     if (id === 'identity_autonomy') shortfall -= ctx.derive.nations?.titularIdentityEase?.(key) ?? 0      // Identity+ of a titular Nation, only while its cultural need is delivered (nations/needs.js; 0 while titular.identity is 0)
     if (id === 'identity_autonomy') shortfall -= ctx.derive.nations?.accommodationEase?.(key) ?? 0      // accommodation eases it (clamped at 0 below)
+    if (id === 'identity_autonomy') { const country = ctx.derive.worldmap?.regionOwner(c.region); if (country) shortfall += ctx.derive.countries?.dependencyStrain?.(country) ?? 0 }      // a dependency its subject is unhappy with (countries/standing.js)
     if (id === 'security') shortfall += clamp01(c.warHarm ?? 0) + (ctx.derive.war?.occupiedShare?.(key) ?? 0)          // war-attributable grievance (also read back as the Exhaustion readout)
     c.grievance[id] = clamp01((c.grievance[id] ?? 0) * (1 - n.decay) + n.accum * clamp01(shortfall))      // leaky accumulator
   } }

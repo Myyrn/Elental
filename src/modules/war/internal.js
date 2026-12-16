@@ -87,6 +87,13 @@ export function endBloc(ctx, bloc, how) {
     c.opinionGovMods.push({ id: `suppress.${ctx.state.meta.turn}`, value: -ctx.T('civil.suppress.opinion'), decay: { kind: 'exp', rateKey: 'demo.opinionDecay' }, turn: ctx.state.meta.turn }) }
   ctx.bump() }
 
+/** A Country without land: its armies go home, its rebels stand down, its wars end. */
+export function dissolveCountry(ctx, country) {
+  for (const bloc of activeBlocs(ctx).filter(b => b.country === country)) endBloc(ctx, bloc, 'dissolved')
+  disbandArmies(ctx, country); releaseHeld(ctx, country)
+  for (const w of W(ctx).wars) if (!w.ended && (w.a === country || w.b === country)) { w.active = false; w.ended = ctx.state.meta.turn; w.result = 'dissolved' }
+  ctx.bump() }
+
 /** Control the Government spends holding suppressed cells (read by Administration.controlSupply). */
 export const martialCost = (ctx, country) => ctx.T('war.martialLaw.control') * sum(Object.values(cells(ctx)).filter(c => c.flags?.martialLaw && countryOfCell(ctx, c) === country).map(c => c.population))
 

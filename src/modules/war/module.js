@@ -7,7 +7,7 @@ import { retinueBoost } from './retinue.js'
 import { controlState, siegeReadout, occupationReadout, occupationControlCost } from './readouts.js'
 import { step4, atWar, armyStrength, cellsIn, logScore } from './step.js'
 import { stance, approves } from '../../kernel/stance.js'
-import { isBloc, martialCost, resolveInternalPeace, activeBlocs, internalSatisfaction, checkInternalTerm, internalPeaceImpact, enactInternalPeace } from './internal.js'
+import { isBloc, martialCost, resolveInternalPeace, activeBlocs, internalSatisfaction, checkInternalTerm, internalPeaceImpact, enactInternalPeace, dissolveCountry } from './internal.js'
 const sum = a => a.reduce((s, x) => s + x, 0)
 const W = ctx => ctx.state.war
 const cellsOfCountry = (ctx, c) => Object.values(ctx.state.polity.cells).filter(x => ctx.derive.worldmap.regionOwner(x.region) === c)
@@ -46,4 +46,4 @@ const handlers = {
 export function upkeepBySource(ctx) { const out = []
   for (const a of Object.values(W(ctx).armies)) for (const id of a.units) { const u = W(ctx).units[id]; for (const [g, q] of Object.entries(ctx.ruleset.pools[u.pool].combat.upkeep)) out.push({ province: a.src ?? a.position, good: g, qty: q * u.n * upkeepMult(ctx, u) }) }
   return out }
-export const warModule = { id: 'war', steps: { 4: ctx => { step4(ctx); stepShowOfForce(ctx); stepStandingCost(ctx) } }, handlers, derive: { martialCost: (ctx, c) => martialCost(ctx, c) + occupationControlCost(ctx, c), blocs: ctx => activeBlocs(ctx), upkeepBySource, occupiedShare, exhaustion, countryExhaustion, warScore, peaceEvaluation, atWar: (ctx, a, b) => atWar(ctx, a, b), showOfForce, retinueBoost, armyPosition, standingBurden, standingPetitions, controlState, siegeReadout, occupationReadout, internalSatisfaction, checkInternalTerm, internalPeaceImpact }, services: { enactPeace, enactInternalPeace } }
+export const warModule = { id: 'war', steps: { 4: ctx => { step4(ctx); stepShowOfForce(ctx); stepStandingCost(ctx) } }, handlers, derive: { martialCost: (ctx, c) => martialCost(ctx, c) + occupationControlCost(ctx, c), blocs: ctx => activeBlocs(ctx), upkeepBySource, occupiedShare, exhaustion, countryExhaustion, warScore, peaceEvaluation, atWar: (ctx, a, b) => atWar(ctx, a, b), showOfForce, retinueBoost, armyPosition, standingBurden, standingPetitions, controlState, siegeReadout, occupationReadout, internalSatisfaction, checkInternalTerm, internalPeaceImpact }, services: { enactPeace, enactInternalPeace, dissolveCountry } }

@@ -52,7 +52,10 @@ export const readouts = {
       controlDial: structuredClone(g.controlDial ?? { entries: [] }), observationDial: structuredClone(g.observationDial ?? { entries: [] }), spendingDial: structuredClone(g.spendingDial ?? { entries: [] }),
       tax: structuredClone(law.duties?.Taxation ?? []), requisitions: structuredClone(law.requisitions ?? []), amalgam: Object.fromEntries(Object.entries(amalgam(ctx, country)).map(([k, v]) => [k, r2(v)])),
       propaganda: ctx.state.commitments.filter(c => c.type === 'propaganda' && c.actor.kind === 'government' && c.actor.country === country).map(c => ({ id: c.id, amount: c.params.amount, ideal: c.params.ideal ?? null, targets: c.params.targets })), propagandaDraw: ctx.derive.polity.propagandaDraw(country),
-      debts: governmentDebts(ctx, country) } },
+      debts: governmentDebts(ctx, country),
+      form: ctx.derive.countries ? Object.fromEntries(Object.entries(ctx.derive.countries.governmentReadout(country)).map(([k, v]) => [k, r2(v)])) : null,           // display only: nothing reads it back (countries Rule 5)
+      dependencies: (ctx.state.diplomacy?.treaties ?? []).filter(t => t.kind === 'Dependency' && t.status === 'active' && (t.subject === country || t.overlord === country)).map(t => { const s = ctx.derive.countries?.satisfaction(t.subject, t.overlord)
+        return s ? { subject: t.subject, overlord: t.overlord, standing: r2(s.standing), material: r2(s.material), rival: r2(s.rival), value: r2(s.value) } : null }).filter(Boolean) } },
   economy(client, ctx, { country }) {
     const cells = cellsOf(ctx, country), ps = provincesOf(ctx, country), W = ctx.state.economy.warehouses, lvl = ctx.derive.economics.priceLevel(), M = ctx.state.economy.lastMarket ?? {}
     const pools = Object.entries(ctx.ruleset.pools).map(([id, d]) => { const total = sum(cells.map(c => c.labour[id] ?? 0)), com = sum(cells.map(c => c.labourCommitted?.[id] ?? 0)); return { id, kind: d.kind, total: Math.round(total), committed: Math.round(com), free: Math.round(total - com) } })
@@ -65,7 +68,7 @@ export const readouts = {
       ledger: r2(ctx.state.admin.governments[country].ledger), lastOutput: Math.round(sum(ps.map(p => ctx.state.economy.lastOutput?.[p] ?? 0))), note: 'price = base x scarcity x price_level (cached at the last resolution)' } },
   /** Ego-centred relations: one row per other Country with the pair sheet inputs. */
   world(client, ctx, { country }) {
-    const ids = Object.keys(ctx.state.countries).filter(c => c !== country)
+    const ids = Object.keys(ctx.state.countries).filter(c => c !== country && ctx.state.countries[c].dissolved === undefined)
     return { me: country, others: ids.map(o => ({ id: o, name: ctx.state.countries[o].name, color: ctx.state.countries[o].color, tier: treatyTier(ctx, country, o), reputationOfThem: r2(reputation(ctx, country, o)), reputationOfMe: r2(reputation(ctx, o, country)), power: r2(power(ctx, o)) })), myPower: r2(power(ctx, country)),
       treaties: ctx.state.diplomacy.treaties.filter(t => t.status === 'active').map(t => structuredClone(t)), edges: ctx.state.diplomacy.treaties.filter(t => t.status === 'active').map(t => ({ id: t.id, kind: t.kind, tier: t.tier, parties: t.kind === 'Dependency' ? [t.overlord, t.subject] : t.kind === 'Sanction' ? [...t.imposers, t.target] : t.parties })) } },
   pair(client, ctx, { a, b }) {

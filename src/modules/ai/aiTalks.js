@@ -28,7 +28,7 @@ export function aiTalkOrders(ctx) {
   const talks = all.filter(n => n.kind !== 'peace')
   for (const n of talks) if (n.state === 'open') { busy.add(n.a); busy.add(n.b) }
   for (const me of Object.keys(C).sort()) {
-    if (C[me].isPlayer || C[me].mergedInto) continue
+    if (C[me].isPlayer || C[me].mergedInto || C[me].dissolved !== undefined) continue
     const mine = talks.find(n => n.state === 'open' && n.a === me)
     if (mine) {
       if (tableOf(mine).length) continue
@@ -39,7 +39,7 @@ export function aiTalkOrders(ctx) {
       out.push(order); continue }
     if (busy.has(me)) continue
     const rested = other => !talks.some(n => [n.a, n.b].includes(me) && [n.a, n.b].includes(other) && turn - (n.closed ?? -Infinity) < key(ctx, 'ai.talk.cooldown'))
-    const partner = Object.keys(C).sort().find(o => o !== me && !C[o].mergedInto && !busy.has(o) && rested(o) && offerFor(ctx, me, o))
+    const partner = Object.keys(C).sort().find(o => o !== me && !C[o].mergedInto && C[o].dissolved === undefined && !busy.has(o) && rested(o) && offerFor(ctx, me, o))
     if (!partner) continue
     busy.add(me); busy.add(partner)
     out.push({ id: `ai.${me}.talk.open.${turn}`, actor: gov(me), type: 'openNegotiation', params: { with: partner } }) }

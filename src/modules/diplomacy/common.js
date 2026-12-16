@@ -11,7 +11,7 @@ export const pairKey = (observer, subject) => `${observer}>${subject}`
 /** A coalition action is an action by a member of a Coalition treaty that falls under its goal (`against`). */
 export const inCoalitionAgainst = (ctx, actor, target) => treatiesOf(ctx).some(t => t.kind === 'Alliance' && t.tier === 'Coalition' && t.against === target && t.parties.includes(actor))
 export const partiesOf = t => (t.kind === 'Sanction' ? [...t.imposers, t.target] : t.kind === 'Dependency' ? [t.overlord, t.subject] : t.parties)
-export const isCountry = (ctx, id) => !!ctx.state.countries[id]
+export const isCountry = (ctx, id) => !!ctx.state.countries[id] && ctx.state.countries[id].dissolved === undefined      // a dissolved Country is nobody's counterpart
 export const sum = a => a.reduce((s, x) => s + x, 0)
 export const clamp01 = x => Math.min(1, Math.max(0, x))
 export function makeDiplomacyState(relations = {}) {

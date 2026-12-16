@@ -16,7 +16,7 @@ export function aiGovernOrders(ctx) {
       const persuade = { id: `ai.${country}.persuade.${q.key}.${turn}`, actor: me(country), type: 'persuade', params: { questionKey: q.key, amount: key(ctx, 'ai.persuade.amount') } }
       if (valid({ ...persuade, params: { questionKey: q.key, amount: key(ctx, 'ai.persuade.amount') * key(ctx, 'ai.persuade.reserve') } })) out.push(persuade) } }
   const blocs = Object.values(ctx.state.war?.blocs ?? {}).filter(b => b.status === 'active')
-  for (const country of Object.keys(ctx.state.countries).sort()) { if (ctx.state.countries[country].isPlayer) continue
+  for (const country of Object.keys(ctx.state.countries).sort()) { const co = ctx.state.countries[country]; if (co.isPlayer || co.mergedInto || co.dissolved !== undefined) continue
     const revolt = blocs.some(b => (ctx.state.war.wars ?? []).some(w => w.active && ((w.a === country && w.b === b.id) || (w.b === country && w.a === b.id))))
     const held = (ctx.state.commitments ?? []).find(c => c.type === EMERGENCY && c.actor.country === country)
     const order = revolt && !held ? { id: `ai.${country}.emergency.${turn}`, actor: me(country), type: EMERGENCY, params: { magnitude: key(ctx, 'ai.emergency.magnitude') } }

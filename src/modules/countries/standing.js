@@ -5,7 +5,7 @@
 import { parseCellKey } from '../../kernel/ids.js'
 import { value as stackValue } from '../../kernel/modifiers.js'
 import { amalgam as polityAmalgam } from '../polity/propaganda.js'
-export const COUNTRIES_DEFAULTS = { 'standing.titular': 1, 'standing.kin': 0.5, 'standing.align': 0.5, 'standing.portrait': 0.5, 'standing.need': 1 }
+export const COUNTRIES_DEFAULTS = { 'standing.titular': 1, 'standing.kin': 0.5, 'standing.align': 0.5, 'standing.portrait': 0.5, 'standing.need': 1, 'dep.strain': 0.5 }
 const TK = (ctx, k) => ctx.ruleset?.tuning?.[k]?.value ?? COUNTRIES_DEFAULTS[k]
 const clamp = (x, lo, hi) => Math.min(hi, Math.max(lo, x))
 const sat = x => x / (1 + Math.abs(x))                       // as polity/portrait.js: one fresh act's worth of record = half saturation
@@ -49,8 +49,13 @@ export function opinion(ctx, a, b) {
   const pub = publicPortrait(ctx, b), am = ctx.derive.polity.amalgam?.(a) ?? polityAmalgam(ctx, a) ?? {}, prefs = Object.fromEntries(Object.keys(pub).map(ax => [ax, am[ax] ?? 0]))
   return governmentStanding(ctx, a, b) + TK(ctx, 'standing.portrait') * alignment(ctx, prefs, pub) + stackOf(ctx.state.diplomacy?.opinionMods?.[`${a}>${b}`]) }
 /** Dependency satisfaction (kb: derived readout, never an exit trigger): null without an active Dependency treaty of the pair; else the three terms and their sum.
- *  standing = the subject's Foreign Standing toward the overlord; material = the subject's side of Diplomacy's treaty valuation (treaty.depBenefit - treaty.axisBurden per ceded axis); rival offers = 0 (no such concept in Diplomacy yet). */
+ *  standing = the subject's Foreign Standing toward the overlord; material = the subject's side of Diplomacy's treaty valuation (treaty.depBenefit - treaty.axisBurden per ceded axis); rival offers = minus the best offer another Country holds out to the subject. */
 export function satisfaction(ctx, subject, overlord) {
   const t = (ctx.state.diplomacy?.treaties ?? []).find(x => x.kind === 'Dependency' && x.status === 'active' && x.subject === subject && x.overlord === overlord); if (!t) return null
-  const standing = governmentStanding(ctx, subject, overlord), material = ctx.T('treaty.depBenefit') - ctx.T('treaty.axisBurden') * (t.axes ?? []).length, rival = 0
+  const standing = governmentStanding(ctx, subject, overlord), material = ctx.T('treaty.depBenefit') - ctx.T('treaty.axisBurden') * (t.axes ?? []).length, rival = 0 - Math.max(0, ctx.derive.diplomacy?.rivalOffer?.(subject, overlord) ?? 0)
   return { treaty: t.id, standing, material, rival, value: standing + material + rival } }
+/** What a dissatisfied dependency adds to the Identity/Autonomy shortfall of the subject's cells: `dep.strain` × the dissatisfaction (0..1) with the worst of its overlords. Never an exit by itself. */
+export function dependencyStrain(ctx, country) {
+  let worst = 0
+  for (const t of ctx.state.diplomacy?.treaties ?? []) if (t.kind === 'Dependency' && t.status === 'active' && t.subject === country) worst = Math.max(worst, -(satisfaction(ctx, country, t.overlord)?.value ?? 0))
+  return TK(ctx, 'dep.strain') * clamp(worst, 0, 1) }

@@ -5,7 +5,7 @@ const zero = { economic: 0, diplomatic: 0, military: 0, cultural: 0 }, sum = a =
 const dip = ctx => ctx.derive?.diplomacy, partiesOf = t => t.parties ?? [t.overlord, t.subject, t.target, ...(t.imposers ?? [])].filter(Boolean)
 const TIER_RANK = { Grievance: 1, Rights: 2, Sovereignty: 3, Existential: 4 }
 export const reads = {
-  countries: ctx => Object.keys(ctx.state.countries).sort(),
+  countries: ctx => Object.keys(ctx.state.countries).filter(c => !ctx.state.countries[c].mergedInto && ctx.state.countries[c].dissolved === undefined).sort(),
   isPlayer: (ctx, c) => !!ctx.state.countries[c]?.isPlayer,
   turn: ctx => ctx.state.meta.turn,
   opinion: (ctx, a, b) => ctx.derive.countries?.opinion?.(a, b) ?? ctx.ruleset.aiDiplomacy?.initialOpinion?.[`${a}>${b}`] ?? 0,

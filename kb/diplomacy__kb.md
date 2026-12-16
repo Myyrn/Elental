@@ -59,9 +59,9 @@ ELSE (no kin/titular link): tier → Rights at most
 for that kin-state (Sovereignty tier for its kin population) plus optional
 support as Facilitation Grants.
 
-**Oppressed Nation (proposed 2026-12-16)**: a Nation is oppressed in a Country while that Country's policy toward it is `suppress` and it has people there. Every other Country then holds the Oppression CB: Sovereignty if the Nation is one of its titular Nations, else Rights. State-based: it ends with the policy. The kin-state appeal is unchanged.
+**Oppressed Nation (confirmed by the designer 2026-12-16)**: a Nation is oppressed in a Country while that Country's policy toward it is `suppress` and it has people there. Every other Country then holds the Oppression CB: Sovereignty if the Nation is one of its titular Nations, else Rights. State-based: it ends with the policy. The kin-state appeal is unchanged.
 
-**Militaristic disposition (proposed 2026-12-16)**: needs both a war record (`cb.militaristic.wars` wars started) and a Government Portrait Ruthlessness of at least `cb.militaristic.ruthlessness` (0.3, placeholder).
+**Militaristic disposition (confirmed by the designer 2026-12-16)**: needs both a war record (`cb.militaristic.wars` wars started) and a Government Portrait Ruthlessness of at least `cb.militaristic.ruthlessness` (0.3, placeholder).
 
 **Restitution CB (designer 2026-12-07; the default itself is Economics', `economics__kb.md`, Credit)**: when a Government repudiates its obligations (the voluntary `defaultDebt`) or defaults on them after the arrears limit, and a creditor cell belongs to **another Country**, that creditor's Country holds a **Rights-tier CB** against the defaulting Country. A creditor of the Government's own Country opens none. The CB is **event-based** (confirmed 2026-12-07): a decaying modifier whose persistence is that of the Rights tier (the debt record is gone, so no grounding fact remains for a state-based one), and it follows the **automatic default too**. It is a CB like any other (diplomatically resolvable, no war-goal license, Rule 1) and the only consequence the designer attached to a foreign default: no separate Reputational Leverage penalty is defined for it.
 
@@ -176,7 +176,7 @@ Negotiation(A, B) = { terms (each side's proposals; the Peace Conference's are s
   - **White Peace (2026-12-03).** No obligatory term and no accepted optional term at conclusion: the war ends, nothing changes hands, no treaty is made, the Occupation of both sides is removed. Shown in the UI as **White Peace** with an explanation, never as a lack of terms; derived, never stored.
   - **Conclusion** installs the obligatory terms and the accepted optional terms **without the treaty Veto ratification**, removes Occupation and ends the war; the conference then closes. A Cede whose province no longer belongs to the ceding side is struck (2026-12-03, built on the designer's order, to be confirmed; proposed 2026-12-04: the same check guards the one-shot Propose Peace, `war__kb.md`). A conference whose war ends by another path closes without a mark.
   - **AI Countries (2026-12-04, proposed)** open a conference and put their demands with the player's own acts (`openPeaceConference`, `putTerm`; the rules are `ai_war__kb.md`); their sign-off, optional-term choices and walk-out are this file's automatic step above. A treaty session has no AI proposer yet.
-  - **Internal wars** open the same session with Concession and Secession terms (`war__kb.md`, Internal armed conflict — sizing and resolution; proposed 2026-12-16). **Not in this shape**: a Merger or Sanction as a peace term, an AI proposing in a treaty session.
+  - **Internal wars** open the same session with Concession and Secession terms (`war__kb.md`, Internal armed conflict — sizing and resolution; confirmed by the designer 2026-12-16). **Not in this shape**: a Merger or Sanction as a peace term, an AI proposing in a treaty session.
 
 ### Axis Bundle (shared substrate — Sanctions/Dependency/Alliance)
 ```

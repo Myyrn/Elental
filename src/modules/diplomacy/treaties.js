@@ -128,3 +128,31 @@ export function onFormation(ctx, blocId, countryId) {                           
   const R = D(ctx).recognition[blocId]; if (R) { D(ctx).recognition[countryId] = R; delete D(ctx).recognition[blocId] }
   for (const r of R?.recognizers ?? []) addReputation(ctx, r, countryId, ctx.T('recog.standing'), 'recognized-state')
   for (const g of D(ctx).grants) if (g.to === blocId) g.to = countryId }
+
+/** A dissolved Country leaves every agreement (quietly: nobody broke a promise), proposal, claim and CB. */
+export function dissolveCountry(ctx, id) {
+  const d = D(ctx)
+  for (const t of d.treaties) { if (t.status !== 'active') continue
+    if (t.kind === 'Sanction' && t.target !== id && t.imposers.includes(id) && t.imposers.length > 1) t.imposers = t.imposers.filter(x => x !== id)
+    else if (partiesOf(t).includes(id)) t.status = 'ended' }
+  d.proposals = d.proposals.filter(p => p.from !== id && p.to !== id)
+  d.cbs = d.cbs.filter(x => x.holder !== id && x.target !== id); d.claims = d.claims.filter(x => x.holder !== id && x.target !== id)
+  for (const R of Object.values(d.recognition)) R.recognizers = R.recognizers.filter(x => x !== id) }
+
+/** The best offer a Country other than `overlord` currently holds out to `subject`, valued as `subject` values it: pending proposals and terms on open treaty tables. 0 without one. */
+export function rivalOffer(ctx, subject, overlord) {
+  const OFFERS = ['Dependency', 'Alliance', 'Confederation', 'Cooperation'], seen = []
+  for (const p of D(ctx).proposals) if (p.status === 'pending' && p.to === subject && p.from !== overlord) seen.push(p)
+  for (const n of Object.values(D(ctx).negotiations ?? {})) { if (n.state !== 'open' || n.kind === 'peace' || (n.a !== subject && n.b !== subject)) continue
+    const side = n.a === subject ? 'b' : 'a'; if (n[side] === overlord) continue
+    for (const t of n.terms[side]) seen.push({ ...t.spec, from: n[side], to: subject, subject: t.spec.overlord ? (t.spec.overlord === n[side] ? subject : n[side]) : undefined }) }
+  return seen.filter(p => OFFERS.includes(p.kind) && isCountry(ctx, p.from)).reduce((best, p) => Math.max(best, treatyValue(ctx, subject, p)), 0) }
+
+/** Why a foreign Country may recognise a bloc now (kb countries__kb.md, International recognition route): 'independence' | 'refused' | null. Read from live state only. */
+export function recognitionRoute(ctx, blocId) {
+  const b = W(ctx).blocs?.[blocId]; if (!b || b.status !== 'active') return null
+  if (b.goal === 'independence') return 'independence'
+  const w = W(ctx).wars.find(x => x.internal && x.b === blocId)
+  const walked = Object.values(D(ctx).negotiations ?? {}).some(n => n.war === w?.id && n.state === 'withdrawn' && n.closedBy === b.country)
+  const waited = ctx.state.meta.turn - b.formed >= (ctx.ruleset.tuning?.['recog.unaddressed']?.value ?? 3)
+  return w?.lastProposal?.accepted === false || walked || waited ? 'refused' : null }

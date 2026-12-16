@@ -2,7 +2,7 @@
 import { registerRelationActions } from './relations.js'
 import { D, KINDS, ALLIANCE_TIERS, isCountry, treatiesOf, inCoalitionAgainst, sum } from './common.js'
 import { greatPowerBacked, grantCB, addReputation, treatyTier } from './readouts.js'
-import { denounce, recognize, militaryCap } from './treaties.js'
+import { denounce, recognize, militaryCap, recognitionRoute } from './treaties.js'
 import { mergerCheck, mergerCellCost } from './merger.js'
 import { registerCovertActions } from './covert.js'
 import { registerNegotiationActions } from './negotiation.js'
@@ -61,7 +61,7 @@ export function registerDiplomacyActions(reg) {
   reg.register({ id: 'recognizeBloc', module: 'diplomacy', class: 'event', gateDomain: () => 'treaty', defaultVisibility: 'public', costs: () => [], axisLoads: { ruthlessness_restraint: 1 },
     validate: (ctx, a) => { const b = ctx.state.war.blocs?.[a.params?.bloc]; if (!b || b.status !== 'active') return { ok: false, reasons: ['no such active bloc'] }
       if (a.actor.country === b.country) return { ok: false, reasons: ['the parent cannot recognise its own rebels'] }
-      const iw = ctx.state.war.wars.find(w => w.internal && w.b === b.id); if (!(b.goal === 'independence' || iw?.lastProposal?.accepted === false)) return { ok: false, reasons: ['the rebels have not taken the recognition route'] }
+      if (!recognitionRoute(ctx, b.id)) return { ok: false, reasons: ['the rebels have not taken the recognition route'] }
       return D(ctx).recognition[b.id]?.recognizers.includes(a.actor.country) ? { ok: false, reasons: ['already recognised'] } : { ok: true } },
     apply: (ctx, a) => recognize(ctx, a.params.bloc, a.actor.country) })
   // pseudo-type: only used to consult the treaty Veto holders (consent machinery); never submitted
