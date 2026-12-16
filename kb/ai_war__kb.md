@@ -4,6 +4,8 @@ Status: first pass, 2026-11-11. **Minimal alpha interface only** (designer input
 
 **2026-12-04**: the designer asked that the AI open and propose in a Peace Conference (the Peace Conference on the Negotiation Session, `war__kb.md` rev 3 and `diplomacy__kb.md` rev 5, was confirmed 2026-12-03). Rule 8 ("no peace in alpha") is replaced and the section Peace Conference below is new; **its rules were confirmed 2026-12-13**.
 
+**2026-12-04**: the designer asked that the AI open and propose in a Peace Conference (the Peace Conference on the Negotiation Session, `war__kb.md` rev 3 and `diplomacy__kb.md` rev 5, was confirmed 2026-12-03). Rule 8 ("no peace in alpha") is replaced and the section Peace Conference below is new; **its rules are proposed**.
+
 ## Data Structures
 
 ### Principles
