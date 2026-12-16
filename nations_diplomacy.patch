@@ -1,0 +1,742 @@
+From 3cad420db65cccc4d0c9c52caa2fb16d245abaf8 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 16 Dec 2026 23:48:59 +0000
+Subject: [PATCH] nations: language policy, autonomy step, rebel outcomes;
+ diplomacy: bloc-pair, merger side effects
+
+---
+ .outline/countries__kb.md.json       | 14 +++++-----
+ .outline/countries__spec.md.json     | 12 ++++----
+ .outline/diplomacy__spec.md.json     |  4 +--
+ .outline/nations__kb.md.json         | 16 +++++------
+ .outline/nations__spec.md.json       |  4 +--
+ changelog/2026-12-10.md              |  8 ++++++
+ kb/countries__kb.md                  | 11 ++++----
+ kb/diplomacy__kb.md                  |  4 +--
+ kb/nations__kb.md                    | 14 +++++++---
+ package.json                         |  2 +-
+ scenarios/alpha/tuning.defaults.json |  6 ++++
+ spec/countries__spec.md              |  9 +++---
+ spec/diplomacy__spec.md              |  7 +++--
+ spec/nations__spec.md                |  9 +++---
+ src/client/readouts.js               |  1 +
+ src/modules/diplomacy/merger.js      |  7 +++++
+ src/modules/diplomacy/negotiation.js |  7 +++--
+ src/modules/index.js                 |  3 +-
+ src/modules/nations/autonomy.js      | 42 ++++++++++++++++++++++++++++
+ src/modules/nations/module.js        |  4 ++-
+ src/modules/nations/policy.js        | 12 ++++----
+ src/modules/nations/standing.js      |  4 +++
+ src/modules/polity/behaviour.js      |  5 +++-
+ src/modules/polity/module.js         |  2 +-
+ src/modules/polity/remaining.js      |  9 +++++-
+ src/modules/war/internal.js          |  2 ++
+ src/ui/forms.js                      |  2 ++
+ src/ui/views/polity.js               |  1 +
+ tests/nations_autonomy.test.js       | 40 ++++++++++++++++++++++++++
+ 29 files changed, 201 insertions(+), 60 deletions(-)
+ create mode 100644 src/modules/nations/autonomy.js
+ create mode 100644 tests/nations_autonomy.test.js
+
+diff --git a/.outline/countries__kb.md.json b/.outline/countries__kb.md.json
+index d6f7997..71e7f27 100644
+--- a/.outline/countries__kb.md.json
++++ b/.outline/countries__kb.md.json
+@@ -1,13 +1,13 @@
+ {"file":"kb/countries__kb.md","headings":[
+-  {"l":1,"t":"Countries — Knowledge Base","s":1,"e":157},
+-  {"l":2,"t":"Data Structures","s":11,"e":116},
++  {"l":1,"t":"Countries — Knowledge Base","s":1,"e":158},
++  {"l":2,"t":"Data Structures","s":11,"e":117},
+   {"l":3,"t":"Country","s":13,"e":28},
+   {"l":3,"t":"RelationState (per country-pair, bilateral, no global tension metric)","s":29,"e":44},
+   {"l":3,"t":"Sovereignty & Dependency (freeform social-contract model)","s":45,"e":75},
+   {"l":3,"t":"Confederation (settled 2026-11-02)","s":76,"e":82},
+-  {"l":3,"t":"Country Lifecycle","s":83,"e":105},
+-  {"l":3,"t":"Government (Triangle retired; Institutional↔Personalistic derived — 2026-11-01)","s":106,"e":116},
+-  {"l":2,"t":"Rules","s":117,"e":129},
+-  {"l":2,"t":"Cross-references","s":130,"e":138},
+-  {"l":2,"t":"Status","s":139,"e":157}
++  {"l":3,"t":"Country Lifecycle","s":83,"e":106},
++  {"l":3,"t":"Government (Triangle retired; Institutional↔Personalistic derived — 2026-11-01)","s":107,"e":117},
++  {"l":2,"t":"Rules","s":118,"e":130},
++  {"l":2,"t":"Cross-references","s":131,"e":139},
++  {"l":2,"t":"Status","s":140,"e":158}
+ ]}
+diff --git a/.outline/countries__spec.md.json b/.outline/countries__spec.md.json
+index 5b9d89a..32588db 100644
+--- a/.outline/countries__spec.md.json
++++ b/.outline/countries__spec.md.json
+@@ -1,12 +1,12 @@
+ {"file":"spec/countries__spec.md","headings":[
+-  {"l":1,"t":"Countries — Specification","s":1,"e":165},
+-  {"l":2,"t":"Data Structures","s":5,"e":135},
++  {"l":1,"t":"Countries — Specification","s":1,"e":166},
++  {"l":2,"t":"Data Structures","s":5,"e":136},
+   {"l":3,"t":"Country","s":19,"e":32},
+   {"l":3,"t":"RelationState (per country-pair, bilateral, no global tension metric)","s":33,"e":58},
+   {"l":3,"t":"Sovereignty & Dependency (freeform social-contract model)","s":59,"e":73},
+   {"l":3,"t":"Confederation (settled 2026-11-02)","s":74,"e":78},
+-  {"l":3,"t":"Country Lifecycle","s":79,"e":123},
+-  {"l":3,"t":"Government (Triangle retired; Institutional↔Personalistic derived — 2026-11-01)","s":124,"e":135},
+-  {"l":2,"t":"Rules","s":136,"e":149},
+-  {"l":2,"t":"Status","s":150,"e":165}
++  {"l":3,"t":"Country Lifecycle","s":79,"e":124},
++  {"l":3,"t":"Government (Triangle retired; Institutional↔Personalistic derived — 2026-11-01)","s":125,"e":136},
++  {"l":2,"t":"Rules","s":137,"e":150},
++  {"l":2,"t":"Status","s":151,"e":166}
+ ]}
+diff --git a/.outline/diplomacy__spec.md.json b/.outline/diplomacy__spec.md.json
+index ba74684..2f97f95 100644
+--- a/.outline/diplomacy__spec.md.json
++++ b/.outline/diplomacy__spec.md.json
+@@ -1,5 +1,5 @@
+ {"file":"spec/diplomacy__spec.md","headings":[
+-  {"l":1,"t":"Diplomacy — Specification","s":1,"e":337},
++  {"l":1,"t":"Diplomacy — Specification","s":1,"e":338},
+   {"l":2,"t":"Data Structures","s":5,"e":266},
+   {"l":3,"t":"Casus Belli (CB)","s":18,"e":45},
+   {"l":3,"t":"Reputational Leverage","s":46,"e":56},
+@@ -15,5 +15,5 @@
+   {"l":3,"t":"Action Catalogue (2026-11-10)","s":227,"e":248},
+   {"l":3,"t":"Covert Faction Influence & Foreign Propaganda (settled shape 2026-11-01)","s":249,"e":266},
+   {"l":2,"t":"Rules","s":267,"e":305},
+-  {"l":2,"t":"Status","s":306,"e":337}
++  {"l":2,"t":"Status","s":306,"e":338}
+ ]}
+diff --git a/.outline/nations__kb.md.json b/.outline/nations__kb.md.json
+index ad26685..4050d8a 100644
+--- a/.outline/nations__kb.md.json
++++ b/.outline/nations__kb.md.json
+@@ -1,6 +1,6 @@
+ {"file":"kb/nations__kb.md","headings":[
+-  {"l":1,"t":"Nations — Knowledge Base","s":1,"e":157},
+-  {"l":2,"t":"Data Structures","s":8,"e":106},
++  {"l":1,"t":"Nations — Knowledge Base","s":1,"e":163},
++  {"l":2,"t":"Data Structures","s":8,"e":112},
+   {"l":3,"t":"Nation","s":10,"e":13},
+   {"l":3,"t":"Population Presence","s":14,"e":18},
+   {"l":3,"t":"Core (emergent, computed)","s":19,"e":27},
+@@ -8,10 +8,10 @@
+   {"l":3,"t":"Sympathy (computed, not stored)","s":40,"e":47},
+   {"l":3,"t":"Reaction Temperament","s":48,"e":53},
+   {"l":3,"t":"Nation pool affinity (settled 2026-11-02)","s":54,"e":60},
+-  {"l":3,"t":"Assimilation Drift","s":61,"e":82},
+-  {"l":3,"t":"Statehood Pathway","s":83,"e":88},
+-  {"l":3,"t":"Placeholder world (alpha scenario seed — 2026-11-09)","s":89,"e":106},
+-  {"l":2,"t":"Rules","s":107,"e":121},
+-  {"l":2,"t":"Cross-references","s":122,"e":130},
+-  {"l":2,"t":"Status","s":131,"e":157}
++  {"l":3,"t":"Assimilation Drift","s":61,"e":86},
++  {"l":3,"t":"Statehood Pathway","s":87,"e":94},
++  {"l":3,"t":"Placeholder world (alpha scenario seed — 2026-11-09)","s":95,"e":112},
++  {"l":2,"t":"Rules","s":113,"e":127},
++  {"l":2,"t":"Cross-references","s":128,"e":136},
++  {"l":2,"t":"Status","s":137,"e":163}
+ ]}
+diff --git a/.outline/nations__spec.md.json b/.outline/nations__spec.md.json
+index a2d827c..c054504 100644
+--- a/.outline/nations__spec.md.json
++++ b/.outline/nations__spec.md.json
+@@ -1,5 +1,5 @@
+ {"file":"spec/nations__spec.md","headings":[
+-  {"l":1,"t":"Nations — Specification","s":1,"e":185},
++  {"l":1,"t":"Nations — Specification","s":1,"e":186},
+   {"l":2,"t":"Data Structures","s":5,"e":141},
+   {"l":3,"t":"Nation","s":18,"e":23},
+   {"l":3,"t":"Population Presence","s":24,"e":37},
+@@ -12,5 +12,5 @@
+   {"l":3,"t":"Statehood Pathway","s":123,"e":136},
+   {"l":3,"t":"Placeholder world (alpha scenario seed — 2026-11-09)","s":137,"e":141},
+   {"l":2,"t":"Rules","s":142,"e":157},
+-  {"l":2,"t":"Status","s":158,"e":185}
++  {"l":2,"t":"Status","s":158,"e":186}
+ ]}
+diff --git a/changelog/2026-12-10.md b/changelog/2026-12-10.md
+index 0c48930..d64f6bf 100644
+--- a/changelog/2026-12-10.md
++++ b/changelog/2026-12-10.md
+@@ -206,3 +206,11 @@
+ - administration: stamps on off-slate escalation and `commissionAudit` (proposed). Questions table, cell card and a form.
+ - Stale spec notes cleared: standing Persuasion, defection to the rebels and theft of warehouse stock were already in code; pool split was superseded.
+ - Tests: `tests/observation.test.js` (2, added to `npm test`; passed in a scratch run). Full suite **not run**. No new tuning keys.
++
++## Nations leftovers and Diplomacy — 2026-12-17
++
++- designer: confirmed the Countries lifecycle and Nations proposals; continue.
++- nations: `language_policy`, the autonomy step, rebel outcomes as treatment events; forms and a card.
++- diplomacy/countries: bloc-pair scoping of the stronger party; Merger entitlement loss and recognition re-key (proposed).
++- tuning (**run `npm run build:data`**): `assim.language.*`, `autonomy.*`, `treat.rebels.impact`.
++- Tests: `tests/nations_autonomy.test.js` (4, added to `npm test`; passed in a scratch run). Full suite **not run**.
+diff --git a/kb/countries__kb.md b/kb/countries__kb.md
+index 2d41eb7..fa6a6c7 100644
+--- a/kb/countries__kb.md
++++ b/kb/countries__kb.md
+@@ -59,7 +59,7 @@ Country remains a full entity, constrained only on ceded axes.
+ 
+ **Alpha form (2026-11-29, proposed)**: the first term is the Government-level Foreign Standing above (Weight-aggregate of the subject's cells toward the overlord); the material balance reuses Diplomacy's treaty valuation for the subject (`treaty.depBenefit` minus `treaty.axisBurden` per ceded axis); rival offers: see below. The readout reports its three terms separately.
+ 
+-**Rival offers and the dependent's discontent (proposed 2026-12-16)**: a rival offer is a pending proposal to the subject, or a term on an open treaty table with it, from a Country other than the overlord (Dependency, Alliance, Confederation, Cooperation); the term is minus the best such offer as the subject values it. Dissatisfaction (the negative part of `satisfaction`, capped at 1, worst overlord) × `dep.strain` adds to the Identity/Autonomy shortfall of the subject's cells, and so reaches its Questions and factions. It never ends the Dependency by itself.
++**Rival offers and the dependent's discontent (confirmed by the designer 2026-12-17)**: a rival offer is a pending proposal to the subject, or a term on an open treaty table with it, from a Country other than the overlord (Dependency, Alliance, Confederation, Cooperation); the term is minus the best such offer as the subject values it. Dissatisfaction (the negative part of `satisfaction`, capped at 1, worst overlord) × `dep.strain` adds to the Identity/Autonomy shortfall of the subject's cells, and so reaches its Questions and factions. It never ends the Dependency by itself.
+ 
+ **Forced titular change (built 2026-12-16)**: the overlord's act on a subject that ceded culture and language; the subject's Veto holders are not asked, its cells answer as to their own Government's declaration.
+ 
+@@ -89,7 +89,8 @@ Dependency     — enter / renegotiate / exit
+ Confederation  — join / leave
+ ```
+ - **Collapse** has no timer or trigger of its own: it is an outcome of internal armed conflict (War) or a Peace Conference result.
+-- **Dissolution by absorption (proposed 2026-12-16)**: a Country that holds no province at the Countries step of a turn is dissolved. Its record stays as an emptied shell with no titular Nations; its armies disband, its rebels stand down, its wars end, it leaves every treaty (no breach, no CB), its proposals, claims, CBs and recognitions are dropped, and its Government's debts are written off. It is nobody's counterpart afterwards. **Open**: whether a dissolved player Country ends the game.
++- **Merger side effects (proposed 2026-12-17)**: the lesser's cells come under the senior's law, and what that takes from them is an ordinary entitlement loss; recognitions the lesser gave to rebels become the senior's (never of the senior's own rebels). Beliefs about the lesser's conduct lapse with it.
++- **Dissolution by absorption (confirmed by the designer 2026-12-17)**: a Country that holds no province at the Countries step of a turn is dissolved. Its record stays as an emptied shell with no titular Nations; its armies disband, its rebels stand down, its wars end, it leaves every treaty (no breach, no CB), its proposals, claims, CBs and recognitions are dropped, and its Government's debts are written off. It is nobody's counterpart afterwards. **Open**: whether a dissolved player Country ends the game.
+ - **Merger (settled 2026-11-29, designer)**: a **Treaty kind in Diplomacy** (`kind: 'Merger'`; one party is the **senior**, the other the **lesser**; no axes), proposed and answered like any treaty: each Government's act is gated by the `treaty` Veto holders of its own Country (the "Nations present" are those cells and their stance, no new rule). It is not an enduring treaty: it **executes once** on ratification and leaves a record.
+   - **Required**: (1) the senior holds a **high amount of Leverage over the lesser**; (2) the lesser provides the senior **strategic benefits**; (3) no Dependency forbids the lesser its sovereignty.
+   - **Effects**: the senior takes the lesser's provinces, forces, Ledger and inventory; the titular sets unite (several Nations may be titular, no cap); **the lesser's open wars and obligations pass to the senior**; **Dependency treaties of the lesser are ignored** (they end, with no breach and no CB); the lesser remains as an emptied record flagged as merged (an emptied Country is not deleted). The absorbed cells fall under the survivor's law; any worsening is an entitlement loss (existing rule).
+@@ -101,7 +102,7 @@ forbidding Dependency  = an active Dependency whose subject is the lesser and wh
+ obligations            = treaties of the lesser (Alliance incl. Guarantee, Confederation, Cooperation, Sanction roles), claims and CBs it holds or faces, and its wars (internal ones too): re-keyed to the senior; those between the two, or that duplicate a treaty or war the senior already has, end. Debts: cell-level debts follow their cells; the lesser's Government debts (Country-level records owed by the Government since Borrow exists) pass to the senior, and a record the senior already owes the same creditor absorbs the incoming one (2026-12-03)
+ acceptance             = the ordinary treaty stance of each Government: value for the senior = merger.gain × (strategic terms met / 3); for the lesser = −merger.loss + merger.pressure × (Leverage categories met / 4); then the `treaty` Veto holders of the recipient
+ ```
+-- **International recognition route (settled shape 2026-11-02)**: rebels (a faction or bloc) may appeal to foreign Countries for recognition as a polity. They take this route when (a) their goal is independence (Formation-via-secession) — arising as an initial goal when a cultural-identity grievance (Identity/Autonomy bucket) is too large for cultural autonomy alone to settle, or (b) they conclude the Government will not meet their requirements — read from live state (the Question stays unaddressed or refused), never from intent. Foreign Countries decide whether to recognize (Event). **Triggers (proposed 2026-12-16)**: (a) an independence goal; (b) a refusal, read as: the rebels rejected the Government's proposal, the Government withdrew from their conference, or the bloc has stood for `recog.unaddressed` turns. Recognition gives rebels external legitimacy and Foreign Standing among recognizers, enables support (Facilitation Grants, Coalition) and is CB-generating against the parent Country (Rule 8). Unrecognized rebels fight alone. Open: what recognition changes mechanically and the criteria for Formation to complete.
++- **International recognition route (settled shape 2026-11-02)**: rebels (a faction or bloc) may appeal to foreign Countries for recognition as a polity. They take this route when (a) their goal is independence (Formation-via-secession) — arising as an initial goal when a cultural-identity grievance (Identity/Autonomy bucket) is too large for cultural autonomy alone to settle, or (b) they conclude the Government will not meet their requirements — read from live state (the Question stays unaddressed or refused), never from intent. Foreign Countries decide whether to recognize (Event). **Triggers (confirmed by the designer 2026-12-17)**: (a) an independence goal; (b) a refusal, read as: the rebels rejected the Government's proposal, the Government withdrew from their conference, or the bloc has stood for `recog.unaddressed` turns. Recognition gives rebels external legitimacy and Foreign Standing among recognizers, enables support (Facilitation Grants, Coalition) and is CB-generating against the parent Country (Rule 8). Unrecognized rebels fight alone. Open: what recognition changes mechanically and the criteria for Formation to complete.
+ 
+ ### Government (Triangle retired; Institutional↔Personalistic derived — 2026-11-01)
+ The Republic/Feudal/Theocracy Triangle is **retired**: a real-world analogy,
+@@ -145,12 +146,12 @@ for display only.
+ - **2026-11-29 (later) — settled (designer)**: Merger is a Treaty kind in Diplomacy; the senior inherits the lesser's open wars and obligations; Dependency treaties are ignored unless a Dependency forbids the lesser its sovereignty; Merger requires a high amount of the senior's Leverage over the lesser and the strategic benefits the lesser provides the senior (replaces the proposal of the same morning: a proposal/answer pair, three open questions). **Confirmed by the designer the same evening**: the alpha forms listed under Country Lifecycle (category-count rule for Leverage, three strategic readouts, ForeignPolicy as the sovereignty-forbidding axis, the stance values of the two Governments; no minimum-opinion threshold). **Open**: entitlement loss on the change of law; what happens to the lesser's Reputational Leverage stacks; whether a player-controlled lesser Country ends the player's game.
+ - **2026-12-03 — bookkeeping (Country Lifecycle rev 5)**: the Government's debts are no longer an open item of the Merger: they are Country-level records (Borrow) and pass to the senior as part of "the lesser's obligations pass to the senior" (the designer's 2026-11-29 rule); a record the senior already owes the same creditor absorbs the incoming one (principal and arrears add up). This is the code's reading of the confirmed rule, not a new decision; **to confirm** if the designer wants the arrears handled differently.
+ - **2026-12-12 — proposed (awaiting the designer's OK)**: Sympathy gains the delivered-need term (Nations, base term); the other alpha forms of 2026-11-29 are unchanged.
+-- **2026-12-16 — proposed (awaiting the designer's OK)**: dissolution of a landless Country; rival offers; dissatisfaction in Identity/Autonomy; recognition triggers. These close the open items on rival offers above.
++- **2026-12-16 — built; confirmed by the designer 2026-12-17**: dissolution of a landless Country; rival offers; dissatisfaction in Identity/Autonomy; recognition triggers. These close the open items on rival offers above.
+ - **Rev:** (tracked = every `###` under Data Structures; `Rules` as one section while it has no `###`; bootstrap 2026-11-14)
+   - Data Structures > Country = 2
+   - Data Structures > RelationState (per country-pair, bilateral, no global tension metric) = 2
+   - Data Structures > Sovereignty & Dependency (freeform social-contract model) = 3
+   - Data Structures > Confederation (settled 2026-11-02) = 1
+-  - Data Structures > Country Lifecycle = 6
++  - Data Structures > Country Lifecycle = 7
+   - Data Structures > Government (Triangle retired; Institutional↔Personalistic derived — 2026-11-01) = 2
+   - Rules = 3
+diff --git a/kb/diplomacy__kb.md b/kb/diplomacy__kb.md
+index 5476eaf..601e06a 100644
+--- a/kb/diplomacy__kb.md
++++ b/kb/diplomacy__kb.md
+@@ -114,7 +114,7 @@ Leverage(A, B or Bloc) = { Economic, Diplomatic(Reputational), Military, Cultura
+ ```
+ - **Scope**: bilateral per Country-pair, OR per Alliance-bloc-pair (e.g.
+   A vs. B+B's allies combined) — resolved at negotiation/decision time,
+-  not stored continuously.
++  not stored continuously. **In code for the stronger-party read (proposed 2026-12-17)**: a bloc is the Country with its Defensive and Standing Offensive allies and Confederation members.
+ - **Weighting**: per-decision, weights vary by country profile and
+   challenge/situation type — not a fixed global weighting. Weighting is owned by AI-Diplomacy and seeded from the Portrait (e.g. Ruthlessness raises the Military weight); player-run Countries see only the readouts.
+ - **Threshold override**: an existential-threat state can promote a
+@@ -420,7 +420,7 @@ deniability cost.
+   - Data Structures > Great-power backing (derived — replaces "Concert", 2026-11-03) = 1
+   - Data Structures > Government-to-Government standing (settled 2026-11-03) = 1
+   - Data Structures > Leverage (general) = 1
+-  - Data Structures > Leverage Categories (readouts settled 2026-11-02; weights by AI-Diplomacy from the Portrait, settled 2026-11-03) = 2
++  - Data Structures > Leverage Categories (readouts settled 2026-11-02; weights by AI-Diplomacy from the Portrait, settled 2026-11-03) = 3
+   - Data Structures > Negotiation Session (2026-11-10) = 8
+   - Data Structures > Axis Bundle (shared substrate — Sanctions/Dependency/Alliance) = 2
+   - Data Structures > Sanction / Dependency / Alliance = 3
+diff --git a/kb/nations__kb.md b/kb/nations__kb.md
+index 6c28a0a..6280d3d 100644
+--- a/kb/nations__kb.md
++++ b/kb/nations__kb.md
+@@ -78,7 +78,11 @@ Estate in the Region nobody moves.
+ the Nation's Identity/Autonomy shortfall, raises its Sympathy and slows the drift,
+ and holds Coordination for as long as it runs. A Nation is under one policy at a time.
+ 
+-**Funding a culture (confirmed 2026-12-11)**: the Country directs its cultural output toward the Nation. Its cells weigh more in the share-out of cultural output for Identity/Autonomy (Economics, Non-Material Consumption Channel), which takes output from the others, and the drift slows. A Nation under this policy gets a Sympathy gain. `language_policy` is still not built.
++**Funding a culture (confirmed 2026-12-11)**: the Country directs its cultural output toward the Nation. Its cells weigh more in the share-out of cultural output for Identity/Autonomy (Economics, Non-Material Consumption Channel), which takes output from the others, and the drift slows. A Nation under this policy gets a Sympathy gain. 
++
++**Language policy (confirmed by the designer 2026-12-17)**: a policy between suppression and doing nothing: faster drift and a smaller Identity/Autonomy cost than suppression, a smaller Sympathy loss, and no Oppression-of-a-Nation CB.
++
++**Rebel outcomes are treatment events (confirmed 2026-12-17)**: crushing a rebellion lowers the Sympathy of the rebels' Nations toward the Country, settling with them raises it, scaled by Reaction Temperament.
+ 
+ ### Statehood Pathway
+ Stateless Nation + concentrated population + low sympathy + internal
+@@ -86,6 +90,8 @@ pressure → autonomy → independence. Feeds Countries' Formation-via-secession
+ 
+ **Readout (confirmed 2026-12-10)**: internal pressure = any live Identity/Autonomy Question of the Nation's cells in the Country, at any escalation rung. Placeholder thresholds: concentration at least 0.5, Sympathy at most 0.2 (numbers pass). The readout triggers nothing by itself.
+ 
++**The autonomy step (confirmed by the designer 2026-12-17)**: when the pathway's preconditions hold, the Nation demands a say over its own affairs: the titular-autonomy Veto for its cells in the Country. The Government grants it (gated by the titular-autonomy Veto holders; Sympathy rises) or refuses (Sympathy falls). A demand left unanswered for `autonomy.answerTurns` counts as refused. While refused, rebels raised from the Nation's cells seek independence. A demand lapses when the Nation stops being stateless or concentrated, a refusal also when Sympathy recovers; a granted Veto that is taken away can be demanded again.
++
+ ### Placeholder world (alpha scenario seed — 2026-11-09)
+ Five Countries seed the alpha scenario package (`nations.json` / `countries.json` / `polity.json`; see `spec/scenario_editor__spec.md`). All values are **placeholders** (colours included), data on existing quantities, replaceable at the numbers pass. Sign convention: **+ = Pole A** of each Portrait axis (Internal Politics). Axis order: Ruthlessness, Conservatism, Extraction, Homogenizing, Fervor.
+ 
+@@ -148,9 +154,9 @@ The axis values are the Nation/Country Preference baselines (Internal Politics:
+   - Data Structures > Core (emergent, computed) = 1
+   - Data Structures > Titular Nation (set, settled 2026-11-02) = 2
+   - Data Structures > Sympathy (computed, not stored) = 2
+-  - Data Structures > Reaction Temperament = 3
++  - Data Structures > Reaction Temperament = 4
+   - Data Structures > Nation pool affinity (settled 2026-11-02) = 1
+-  - Data Structures > Assimilation Drift = 4
+-  - Data Structures > Statehood Pathway = 2
++  - Data Structures > Assimilation Drift = 5
++  - Data Structures > Statehood Pathway = 3
+   - Data Structures > Placeholder world (alpha scenario seed — 2026-11-09) = 1
+   - Rules = 1
+diff --git a/package.json b/package.json
+index 84e9231..7d1f5d3 100644
+--- a/package.json
++++ b/package.json
+@@ -3,7 +3,7 @@
+   "private": true,
+   "type": "module",
+   "scripts": {
+-    "test": "node --test tests/kernel.test.js tests/worldmap.test.js tests/engine.test.js tests/econ_polity.test.js tests/client.test.js tests/behaviour.test.js tests/war.test.js tests/editor.test.js tests/politics_remaining.test.js tests/internal_conflict.test.js tests/internal_peace.test.js tests/countries_lifecycle.test.js tests/observation.test.js tests/diplomacy.test.js tests/population.test.js tests/ui.test.js tests/espionage.test.js tests/ai_diplomacy.test.js tests/economics_upkeep.test.js tests/economics_zones.test.js tests/polity_queue.test.js tests/portrait.test.js tests/administration.test.js tests/worldmap_reorg.test.js tests/worldmap_migration.test.js tests/slate_colonize.test.js tests/debate.test.js tests/queue.test.js tests/handling.test.js tests/decision.test.js tests/worldgen_terrain.test.js tests/worldmap_sea.test.js tests/alpha_world.test.js tests/alpha_estates.test.js tests/emergency.test.js tests/countries.test.js tests/emergency_ui.test.js tests/merger.test.js tests/economics_gov.test.js tests/merger_debts.test.js tests/forms_gov.test.js tests/negotiation.test.js tests/negotiation_ui.test.js tests/peace_conference.test.js tests/ai_peace.test.js tests/enact_peace.test.js tests/default_debt.test.js tests/default_cb.test.js tests/govcard_debts.test.js tests/nations.test.js tests/nations_needs.test.js tests/nations_standing.test.js tests/war_showofforce.test.js tests/war_readouts.test.js tests/ai_answer.test.js tests/war_mobilize.test.js tests/war_reinforce.test.js tests/war_armor.test.js tests/war_retinue.test.js tests/war_templates.test.js tests/war_standing.test.js tests/war_generation.test.js tests/war_formation.test.js tests/war_depths.test.js tests/war_tactics.test.js tests/ai_war.test.js tests/war_supply_report.test.js tests/war_gaps.test.js tests/economics_gaps.test.js tests/economics_planning.test.js tests/economics_treasury.test.js tests/economics_ritual.test.js tests/economics_cells.test.js tests/politics_reforms.test.js tests/politics_more.test.js tests/diplomacy_relations.test.js tests/diplomacy_demands.test.js tests/ai_talks.test.js tests/casus_belli.test.js",
++    "test": "node --test tests/kernel.test.js tests/worldmap.test.js tests/engine.test.js tests/econ_polity.test.js tests/client.test.js tests/behaviour.test.js tests/war.test.js tests/editor.test.js tests/politics_remaining.test.js tests/internal_conflict.test.js tests/internal_peace.test.js tests/countries_lifecycle.test.js tests/observation.test.js tests/nations_autonomy.test.js tests/diplomacy.test.js tests/population.test.js tests/ui.test.js tests/espionage.test.js tests/ai_diplomacy.test.js tests/economics_upkeep.test.js tests/economics_zones.test.js tests/polity_queue.test.js tests/portrait.test.js tests/administration.test.js tests/worldmap_reorg.test.js tests/worldmap_migration.test.js tests/slate_colonize.test.js tests/debate.test.js tests/queue.test.js tests/handling.test.js tests/decision.test.js tests/worldgen_terrain.test.js tests/worldmap_sea.test.js tests/alpha_world.test.js tests/alpha_estates.test.js tests/emergency.test.js tests/countries.test.js tests/emergency_ui.test.js tests/merger.test.js tests/economics_gov.test.js tests/merger_debts.test.js tests/forms_gov.test.js tests/negotiation.test.js tests/negotiation_ui.test.js tests/peace_conference.test.js tests/ai_peace.test.js tests/enact_peace.test.js tests/default_debt.test.js tests/default_cb.test.js tests/govcard_debts.test.js tests/nations.test.js tests/nations_needs.test.js tests/nations_standing.test.js tests/war_showofforce.test.js tests/war_readouts.test.js tests/ai_answer.test.js tests/war_mobilize.test.js tests/war_reinforce.test.js tests/war_armor.test.js tests/war_retinue.test.js tests/war_templates.test.js tests/war_standing.test.js tests/war_generation.test.js tests/war_formation.test.js tests/war_depths.test.js tests/war_tactics.test.js tests/ai_war.test.js tests/war_supply_report.test.js tests/war_gaps.test.js tests/economics_gaps.test.js tests/economics_planning.test.js tests/economics_treasury.test.js tests/economics_ritual.test.js tests/economics_cells.test.js tests/politics_reforms.test.js tests/politics_more.test.js tests/diplomacy_relations.test.js tests/diplomacy_demands.test.js tests/ai_talks.test.js tests/casus_belli.test.js",
+     "serve": "python3 serve.py",
+     "headless": "node tools/headless.mjs demo 20",
+     "build:data": "node tools/buildRuleset.mjs && node tools/makeDemo.mjs && node tools/makeAlpha.mjs",
+diff --git a/scenarios/alpha/tuning.defaults.json b/scenarios/alpha/tuning.defaults.json
+index 398bb68..543a150 100644
+--- a/scenarios/alpha/tuning.defaults.json
++++ b/scenarios/alpha/tuning.defaults.json
+@@ -267,6 +267,12 @@
+  "neg.peace.relief": {"value": 0.2, "status": "placeholder"},
+  "neg.peace.cede": {"value": 0.3, "status": "placeholder"},
+   "dep.strain": {"value": 0.5, "status": "placeholder"},
++  "assim.language.cost": {"value": 0.2, "status": "placeholder"},
++  "assim.language.boost": {"value": 0.5, "status": "placeholder"},
++  "assim.language.impact": {"value": 0.1, "status": "placeholder"},
++  "autonomy.answerTurns": {"value": 3, "status": "placeholder"},
++  "autonomy.impact": {"value": 0.2, "status": "placeholder"},
++  "treat.rebels.impact": {"value": 0.2, "status": "placeholder"},
+   "recog.unaddressed": {"value": 3, "status": "placeholder"},
+  "ai.peace.cooldown": {"value": 3, "status": "placeholder"},
+  "cb.mag.default": {"value": 1, "status": "placeholder"},
+diff --git a/spec/countries__spec.md b/spec/countries__spec.md
+index cffad36..14571d6 100644
+--- a/spec/countries__spec.md
++++ b/spec/countries__spec.md
+@@ -68,7 +68,7 @@ satisfaction(subject, overlord) = null without an active Dependency treaty of th
+      value: standing + material + rival }
+ ```
+ - Renegotiable any time (proposals), never a fixed tier; the dependent is a full entity, constrained only on ceded axes.
+-- **Dissatisfaction (proposed 2026-12-16)**: `dependencyStrain(c) = T('dep.strain') × clamp(max over active Dependencies of −satisfaction, 0, 1)` (`countries/standing.js`), added to the Identity/Autonomy shortfall in polity `updateGrievance`. Never an exit trigger. **Not in code**: the religion axis (deferred).
++- **Dissatisfaction (confirmed by the designer 2026-12-17)**: `dependencyStrain(c) = T('dep.strain') × clamp(max over active Dependencies of −satisfaction, 0, 1)` (`countries/standing.js`), added to the Identity/Autonomy shortfall in polity `updateGrievance`. Never an exit trigger. **Not in code**: the religion axis (deferred).
+ - **Titular-survives-dependency**: the only outside change is `forceTitularNations {subject, nations}` (`nations/actions.js`, event, no Veto gate), valid for the overlord of an active Dependency whose axes include `CultureLanguageSovereignty`; same effects as `setTitularNations` on the subject.
+ 
+ ### Confederation (settled 2026-11-02)
+@@ -87,8 +87,9 @@ Dependency:  enter/renegotiate/exit = proposeTreaty / answerProposal / denounceT
+ Recognition: recognizeBloc(rebels) by a foreign Country → state.diplomacy.recognition, CB against the parent (cb.mag.recognize), enables Facilitation Grants/Coalition (code); what recognition changes mechanically beyond that is open in kb
+ ```
+ - **(code-led)** an emptied Country (all provinces lost) is not removed, merged or flagged except by a Merger; `countryIds` still lists it; `derive.countries.isEmpty` reads it.
+-- **Triggers (proposed 2026-12-16)**: `derive.diplomacy.recognitionRoute(bloc)` = 'independence' | 'refused' (a rejected proposal, the parent withdrew from the conference, or `turn − formed ≥ recog.unaddressed`) | null; `recognizeBloc` needs non-null.
+-- **Dissolution (proposed 2026-12-16)**: `countries/lifecycle.js`, step 8: no province → `dissolved = turn`, titular set cleared (kept in `titularNationsBefore`), `services.war.dissolveCountry`, `services.diplomacy.dissolveCountry`, its Government commitments and debts removed. `isCountry` is false for it; AI skips it. `derive.countries.isDefunct` = merged or dissolved. Tests: `tests/countries_lifecycle.test.js`.
++- **Triggers (confirmed by the designer 2026-12-17)**: `derive.diplomacy.recognitionRoute(bloc)` = 'independence' | 'refused' (a rejected proposal, the parent withdrew from the conference, or `turn − formed ≥ recog.unaddressed`) | null; `recognizeBloc` needs non-null.
++- **Merger side effects (proposed 2026-12-17)**, `diplomacy/merger.js` before the provinces change owner: `polity/remaining.js lawChangeCost(cell, L, S)` → `polity/behaviour.js imposeLoss`; recognizers L → S, S removed from recognition of its own blocs. Not designed: a CB for a creditor of the lesser.
++- **Dissolution (confirmed by the designer 2026-12-17)**: `countries/lifecycle.js`, step 8: no province → `dissolved = turn`, titular set cleared (kept in `titularNationsBefore`), `services.war.dissolveCountry`, `services.diplomacy.dissolveCountry`, its Government commitments and debts removed. `isCountry` is false for it; AI skips it. `derive.countries.isDefunct` = merged or dissolved. Tests: `tests/countries_lifecycle.test.js`.
+ - **Merger (settled shape; alpha forms confirmed 2026-11-29 evening; code 2026-11-29, tests written, not run)** — the preconditions are checked **twice**: when the proposal is made (`proposeTreaty` validate) and again at ratification (step 7), so a proposal whose conditions lapsed is rejected with its reason:
+ ```js
+ // Alpha forms (spec decision, CONFIRMED by the designer 2026-11-29 evening). Keys read through mergerKey(ctx, k) = ruleset.tuning[k].value ?? MERGER_DEFAULTS[k]; in tuning.defaults.json since 2026-11-30 (placeholders, numbers pass)
+@@ -159,6 +160,6 @@ Code: per-rule notes
+   - Data Structures > RelationState (per country-pair, bilateral, no global tension metric) = 2 / -
+   - Data Structures > Sovereignty & Dependency (freeform social-contract model) = 3 / 3
+   - Data Structures > Confederation (settled 2026-11-02) = 1 / 1
+-  - Data Structures > Country Lifecycle = 6 / 6
++  - Data Structures > Country Lifecycle = 7 / 7
+   - Data Structures > Government (Triangle retired; Institutional↔Personalistic derived — 2026-11-01) = 2 / -
+   - Rules = 3 / -
+diff --git a/spec/diplomacy__spec.md b/spec/diplomacy__spec.md
+index bdf68bd..c7c65de 100644
+--- a/spec/diplomacy__spec.md
++++ b/spec/diplomacy__spec.md
+@@ -145,7 +145,7 @@ negotiationsOf(ctx, country) = every session naming the country, as readouts;  c
+ - **(spec decisions, 2026-12-04, to confirm)**: the Veto `impact` of signing off a peace deal — `relief = neg.peace.relief` (0.2, as the one-shot `proposePeace`) and `cost = min(1, neg.peace.cede × s)` with `neg.peace.cede` = 0.3 and `s` the ceded share of the Region's provinces (placeholders; **in `tuning.defaults.json` since 2026-12-07**, the code defaults remain as a fallback); the other side's optional terms count in the signer's deal only if the signer names them (all when none are named); an AI side's sign-off is checked by the engine's own `gate` at step 7 through `hooks.vetoed` because it is an automatic act, not an order; a stale Cede is struck with `STALE_CEDE` and the rest installed, the war ending even when every cession is struck; `acceptTerms` by a player goes through the ordinary step-2 gate (force-through allowed, as for any domestic refusal); **the step-2 guard in the two open actions** (validity is judged against the start-of-turn state, so two opens planned in one turn must make one session); **the AI side: `ai/aiPeace.js` opens and fills a Peace Conference with `openPeaceConference` and `putTerm` (`ai_war__spec.md`; proposed)**.
+ - A Merger in a concluded treaty session is ratified like a proposed one: `ratify` is called for the term in both directions (the second with `from`/`to` swapped), so the cells of each Country go through `ratifyTreaty.impact` and the lesser's carry `merger.cellLoss`, as on the proposal path.
+ - **Internal wars (confirmed by the designer 2026-12-16)**: `openPeaceConference` also accepts the parent's active internal war; the session has `internal: true`, `b` = the bloc id (never a player, no Veto check, no walk-out mark). Only side `a` may `putTerm`; terms Concession | Secession, obligatory only; checks, satisfaction, impact and enactment are War's (`war__spec.md`). No optional step; an empty table may be signed.
+-- The old paths stay: `proposeTreaty` / `answerProposal` with `treaty.proposalTTL` is the one-shot treaty proposal, `proposePeace` the one-shot peace proposal (`war__spec.md`; its proposing is its sign-off, gated by `war`; **its cessions are re-checked by `enactPeace` since 2026-12-04, proposed**); the session is the multi-term alternative. **Not in code**: bloc-pair scoping, AI Countries opening or proposing in a **treaty** session, fog-of-war estimate; for the Peace Conference: a Merger or Sanction as a peace term.
++- The old paths stay: `proposeTreaty` / `answerProposal` with `treaty.proposalTTL` is the one-shot treaty proposal, `proposePeace` the one-shot peace proposal (`war__spec.md`; its proposing is its sign-off, gated by `war`; **its cessions are re-checked by `enactPeace` since 2026-12-04, proposed**); the session is the multi-term alternative. **Not in code**: AI Countries opening or proposing in a **treaty** session, fog-of-war estimate; for the Peace Conference: a Merger or Sanction as a peace term.
+ - **UI (written 2026-12-01, the Peace Conference part 2026-12-02, White Peace and Sign off 2026-12-04, tests not run; the full list is in `ui__spec.md`, which describes the Peace Conference part since 2026-12-04)**:
+ ```js
+ query negotiations {country} → readouts of every session naming the country (negotiationsOf), open ones first, newest first; satisfaction and walkout rounded to 2 decimals; meter {other, satisfaction, walkout, accepted, stamp: 'live'}; peace sessions carry kind 'peace', war, optIn and whitePeace
+@@ -314,7 +314,8 @@ Code: per-rule notes
+ - **Written 2026-12-07, tests written the same day and not run** (`tests/default_cb.test.js`, 4 tests on a fake ctx with a spy for `grantCB`; in `npm test`): the Restitution CB (Casus Belli above; the call is in `polity/step.js`, no Diplomacy code changed; `grantCB` exists since the first Diplomacy slice and `module.js` exports it as a service). **Risks to look at first**: `ctx.services.diplomacy.grantCB` is assumed bound without `ctx` in the real ctx (`worldmap/migration.js` calls it that way: `ctx.services.diplomacy?.grantCB?.(holder, target, tier, reason, mag)`; `makeCtx` itself was not re-read); the test uses a spy, so `grantCB` with the real `D(ctx).cbs` and the `cb.decay.Rights` key is exercised by no new test; `cb.mag.default` is in the tuning file only after `npm run build:data`.
+ - **2026-12-15** (`tests/ai_talks.test.js`): `inCoalitionAgainst` (`common.js`); `against` is stored on Coalition proposals, terms and treaties and is required; `imposeSanction` grants `coalition-action` to each member imposer of a backed Sanction; `PEACE_KINDS` adds Demand and Sanction; `proposeTreaty` refuses an Alliance already in force; a TradeAccess `embargo` naming either side of a grant binds that pair.
+ - **2026-12-16** (`tests/casus_belli.test.js`): `militaristic`, `oppressedNations` and the `oppression` CB in `readouts.js`.
+-- **Not in code**: bloc-pair scoping, Merger as a peace term, Show of Force term in Military Leverage, per-observer detection, Fortification and LaborMigrationBan consumers; for the Peace Conference: a Merger or Sanction as a peace term; for Merger: the lesser's Reputational Leverage and recognition entries, entitlement loss, the AI proposing Mergers, a CB for a creditor of the lesser from a debt the senior inherits. (The Rights-tier CB from a cross-Country credit default is **in code since 2026-12-07**, not run.)
++- **Bloc-pair scoping (proposed 2026-12-17)**: `negotiation.js blocOf(c, other)`; `strongerParty` compares each side against the other's bloc. Show of Force is already in Military Leverage.
++- **Not in code**: Merger as a peace term (excluded by the designer), per-observer detection (no rule for what a third Country observes), Fortification-construction and LaborMigrationBan consumers (no fortress building or teacher recruitment to gate); for the Peace Conference: a Merger or Sanction as a peace term; for Merger: the AI proposing Mergers, a CB for a creditor of the lesser from a debt the senior inherits. (The Rights-tier CB from a cross-Country credit default is **in code since 2026-12-07**, not run.)
+ - **(code-led)**: `step7` order and the scheduler/War handlers; `power` stand-in for great-power ranking; foreign vetoes by reputation threshold; `militaristic-disposition` from war count; `ratify` flow (ForeignPolicy → AI stance → Veto holders); `grantFacilitation` covert by default; `espionage` TYPE ids; detection per defender; Existential CBs only via `grantCB`; `ownerTradeFactor` duplicating `tradeFactor`'s matching; `resolveNegotiations` duplicating the term-to-treaty enactment of `resolveProposals` (fold both onto one `enact` the next time `treaties.js` is edited); **the AI's Peace Conference sign-off calling the engine's `gate` itself (an automatic act of step 7, not an order)**.
+ - **Confirmed 2026-11-15 (was a spec decision)**: `borderOpenness` as the mean of per-good trade factors over the ruleset goods. **Confirmed 2026-11-29**: the Merger alpha forms (category-count rule for Leverage, three strategic readouts, `ForeignPolicy` as the sovereignty-forbidding axis, the two Governments' stance values, the cell cost, the second check at ratification; `countries__spec.md`). **Confirmed 2026-12-01**: the treaty Negotiation Session alpha shape and every spec decision listed under it (the editor signs off, the AI signs off at the approval level, the walk-out threshold stored at opening, the mean satisfaction, struck terms, one open session per pair), the mark's sign and holder, and the Peace Conference scope. **Confirmed 2026-12-03**: the Peace Conference alpha shape (terms, satisfaction, optional terms, the one-shot path, the forms and card, the docs and tests) with the `war` Veto at sign-off and the White Peace display. **Confirmed 2026-12-07 (designer)**: the Restitution CB (Rights tier, event-based, from the automatic default too, no reputation penalty; kb Casus Belli rev 2, Rule 32).
+ - **(spec decision)**: opinion mod storage `opinionMods`; `diplomacyKind`; `tariffAsymmetry` formula and `tariff.asym.min`; `neg.withdrawMark` (1) and `neg.walkoutGap` (2) (in `tuning.defaults.json` since 2026-12-01, placeholders; `NEG_DEFAULTS` is the code fallback); the Negotiations card layout and the `removeTerm` select value `<session>|<term>`; **the 2026-12-04 decisions listed under the Negotiation Session (Veto impact weights, optional terms in the deal's cost, the AI gate at step 7, the stale-Cede handling, the step-2 guard, the AI side; to confirm)**; **2026-12-07, to confirm: the CB's reason string `restitution`, its flat magnitude `cb.mag.default` (not scaled by the loss), that a cell debtor of another Country opens it like a Government debtor, and that the CB is granted at polity step 5 of the turn the default happens**; catalogue mapping table; tuning keys (placeholders): `leverage.decay`, `leverage.exhaustion`, `eps.cb`, `cb.decay.*`, `cb.mag.*` (including `cb.mag.default`, 2026-12-07), `rep.*`, `gp.share`, `gp.milWeight`, `cb.nationalism.share`, `cb.militaristic.wars`, `closeness.*`, `overreach.k`, `overreach.tradeNorm`, `treaty.*`, `veto.repMin`, `recog.standing`, `espionage.popUnit`, `thresholds.*`, `conceal.*`, `fprop.magnitude`, `infl.*`, `opinion.modDecay`, and since 2026-11-29 the thirteen `merger.*` keys (in `tuning.defaults.json` and, as code defaults, in `merger.js`); `zone.openFloor` is Economics' (`economics__spec.md`).
+@@ -325,7 +326,7 @@ Code: per-rule notes
+   - Data Structures > Great-power backing (derived — replaces "Concert", 2026-11-03) = 1 / 1
+   - Data Structures > Government-to-Government standing (settled 2026-11-03) = 1 / -
+   - Data Structures > Leverage (general) = 1 / -
+-  - Data Structures > Leverage Categories (readouts settled 2026-11-02; weights by AI-Diplomacy from the Portrait, settled 2026-11-03) = 2 / 1
++  - Data Structures > Leverage Categories (readouts settled 2026-11-02; weights by AI-Diplomacy from the Portrait, settled 2026-11-03) = 3 / 3
+   - Data Structures > Negotiation Session (2026-11-10) = 8 / -
+   - Data Structures > Axis Bundle (shared substrate — Sanctions/Dependency/Alliance) = 2 / 2
+   - Data Structures > Sanction / Dependency / Alliance = 3 / 3
+diff --git a/spec/nations__spec.md b/spec/nations__spec.md
+index eb40ea7..7327e69 100644
+--- a/spec/nations__spec.md
++++ b/spec/nations__spec.md
+@@ -165,7 +165,8 @@ Code: per-rule notes
+ - **Written 2026-12-11, no test**: the accommodation policy (`nations/policy.js`, step 6 draw). Awaiting OK.
+ - **Written 2026-12-11, no test**: the `fund_culture` policy (`nations/policy.js`; the share-out is Economics', `economics/nonmaterial.js`). Confirmed the same day.
+ - **Written 2026-12-12, tested the same day (`tests/nations_needs.test.js`, `tests/nations_standing.test.js`)**: Sympathy's delivered-need term and the titular Identity bonus (`nations/needs.js`: `identityMet`, `needSatisfaction`, `titularIdentityEase`). Awaiting OK.
+-- **Not in code**: other treatment events, `language_policy`, the autonomy step, migration/settlement presence changes, the five-Country scenario package, default labour profile bias from affinity.
++- **Confirmed by the designer 2026-12-17**: `language_policy` (`policy.js`; keys `assim.language.{cost,boost,impact}`); the autonomy step (`nations/autonomy.js`, step 8: `countries[c].autonomy[nation] = {status: demanded|refused|granted, since}`, action `answerAutonomy {nation, grant}`, keys `autonomy.answerTurns`, `autonomy.impact`; War sets a bloc's goal to independence for a refused Nation's cell); rebel outcomes as treatment events (`standing.js rebelOutcome`, called by `war/internal.js endBloc`, key `treat.rebels.impact`). Tests: `tests/nations_autonomy.test.js`.
++- **Not in code**: migration/settlement presence changes, the five-Country scenario package, default labour profile bias from affinity.
+ - **(code-led)**: presence is a count and its share is derived; name/colour/`prefTraits` stay in the scenario docs; no Nation entity in state.
+ - **(spec decision)**: core and non-titular formulas and their keys, `standing` stack storage, `setTitularNations` and `setAssimilationPolicy` as new event types, `nations` derive service names, the statehood readout's shape.
+ - **Open (kb)**: core-strength and assimilation coefficients; standing-modifier decay rate; Retlaytiland's Nation; Alatyr's terrain; placeholder values.
+@@ -176,9 +177,9 @@ Code: per-rule notes
+   - Data Structures > Core (emergent, computed) = 1 / 1
+   - Data Structures > Titular Nation (set, settled 2026-11-02) = 2 / 2
+   - Data Structures > Sympathy (computed, not stored) = 2 / 2
+-  - Data Structures > Reaction Temperament = 3 / -
++  - Data Structures > Reaction Temperament = 4 / 4
+   - Data Structures > Nation pool affinity (settled 2026-11-02) = 1 / -
+-  - Data Structures > Assimilation Drift = 4 / -
+-  - Data Structures > Statehood Pathway = 2 / -
++  - Data Structures > Assimilation Drift = 5 / 5
++  - Data Structures > Statehood Pathway = 3 / 3
+   - Data Structures > Placeholder world (alpha scenario seed — 2026-11-09) = 1 / -
+   - Rules = 1 / -
+diff --git a/src/client/readouts.js b/src/client/readouts.js
+index 55b95a0..53ca2de 100644
+--- a/src/client/readouts.js
++++ b/src/client/readouts.js
+@@ -55,6 +55,7 @@ export const readouts = {
+       tax: structuredClone(law.duties?.Taxation ?? []), requisitions: structuredClone(law.requisitions ?? []), amalgam: Object.fromEntries(Object.entries(amalgam(ctx, country)).map(([k, v]) => [k, r2(v)])),
+       propaganda: ctx.state.commitments.filter(c => c.type === 'propaganda' && c.actor.kind === 'government' && c.actor.country === country).map(c => ({ id: c.id, amount: c.params.amount, ideal: c.params.ideal ?? null, targets: c.params.targets })), propagandaDraw: ctx.derive.polity.propagandaDraw(country),
+       debts: governmentDebts(ctx, country),
++      autonomy: Object.entries(ctx.state.countries[country]?.autonomy ?? {}).map(([nation, r]) => ({ nation, status: r.status, since: r.since })),
+       form: ctx.derive.countries ? Object.fromEntries(Object.entries(ctx.derive.countries.governmentReadout(country)).map(([k, v]) => [k, r2(v)])) : null,           // display only: nothing reads it back (countries Rule 5)
+       dependencies: (ctx.state.diplomacy?.treaties ?? []).filter(t => t.kind === 'Dependency' && t.status === 'active' && (t.subject === country || t.overlord === country)).map(t => { const s = ctx.derive.countries?.satisfaction(t.subject, t.overlord)
+         return s ? { subject: t.subject, overlord: t.overlord, standing: r2(s.standing), material: r2(s.material), rival: r2(s.rival), value: r2(s.value) } : null }).filter(Boolean) } },
+diff --git a/src/modules/diplomacy/merger.js b/src/modules/diplomacy/merger.js
+index dea2376..4cc4b84 100644
+--- a/src/modules/diplomacy/merger.js
++++ b/src/modules/diplomacy/merger.js
+@@ -5,6 +5,8 @@
+ // The thirteen `merger.*` keys fall back to MERGER_DEFAULTS until they are in the tuning file.
+ import { D, treatiesOf, partiesOf, isCountry, sum } from './common.js'
+ import { leverage, armyMen } from './readouts.js'
++import { lawChangeCost } from '../polity/remaining.js'
++import { imposeLoss } from '../polity/behaviour.js'
+ export const MERGER_DEFAULTS = { 'merger.lev.economic': 100, 'merger.lev.diplomatic': 0.5, 'merger.lev.military': 20, 'merger.lev.cultural': 0.6, 'merger.lev.categories': 3,
+   'merger.strat.contiguity': 0.3, 'merger.strat.population': 0.2, 'merger.strat.military': 0.2, 'merger.strat.terms': 2,
+   'merger.gain': 1, 'merger.loss': 1, 'merger.pressure': 1.5, 'merger.cellLoss': 0.5 }
+@@ -59,6 +61,11 @@ export function rekeyGovernmentDebts(ctx, senior, lesser) {
+ export function executeMerger(ctx, { senior: S, lesser: L }) {
+   const st = ctx.state, W = st.war, P = st.world.provinces, turn = st.meta.turn, remap = x => (x === L ? S : x)
+   const rec = { id: ctx.nextId('tr'), kind: 'Merger', senior: S, lesser: L, parties: [S, L], status: 'executed', since: turn, axes: [], inherited: { wars: [], treaties: [], ended: [], debts: [] } }
++  // The lesser's cells come under the senior's law: what that takes from them is an ordinary entitlement loss (read before the change of owner).
++  if (ctx.derive.polity) for (const k of Object.keys(st.polity.cells).sort()) if (ctx.derive.worldmap.regionOwner(st.polity.cells[k].region) === L) {
++    const cost = lawChangeCost(ctx, k, L, S); if (cost > 0) imposeLoss(ctx, k, cost, { id: `merger.${turn}.${L}`, params: {} }) }
++  for (const R of Object.values(D(ctx).recognition)) R.recognizers = [...new Set(R.recognizers.map(remap))]                          // recognitions the lesser gave are the senior's
++  for (const b of Object.values(W.blocs ?? {})) if ((b.country === L || b.country === S) && D(ctx).recognition[b.id]) D(ctx).recognition[b.id].recognizers = D(ctx).recognition[b.id].recognizers.filter(x => x !== S)
+   for (const p of provincesOf(ctx, L)) P[p].owner = S                                                                              // Regions re-derive at step 8
+   for (const [p, o] of Object.entries(W.occupations)) { if (o.occupier === L) o.occupier = S; if (o.occupier === S && P[p]?.owner === S) delete W.occupations[p] }
+   for (const a of Object.values(W.armies)) if (a.owner === L) a.owner = S
+diff --git a/src/modules/diplomacy/negotiation.js b/src/modules/diplomacy/negotiation.js
+index 7f6f299..cc23c0d 100644
+--- a/src/modules/diplomacy/negotiation.js
++++ b/src/modules/diplomacy/negotiation.js
+@@ -90,9 +90,12 @@ export function satisfaction(ctx, n, country) {
+   const modifier = party => 1 + ctx.T('treaty.rep') * reputation(ctx, party, other)
+   return ps.reduce((s, p) => s + stance(country, p, ctx, { selfInterest: party => treatyValue(ctx, party, p), modifier }), 0) / ps.length }
+ 
+-/** The stronger of two Countries by the Leverage readouts: the one that wins more of the four categories (each compared one by one, never summed); null on a tie. Bilateral only in alpha. */
++/** `c` with those bound to fight beside it (Defensive or Standing Offensive allies, Confederation members), without `other`. */
++export const blocOf = (ctx, c, other) => [c, ...new Set((ctx.state.diplomacy?.treaties ?? []).filter(t => t.status === 'active' && (t.kind === 'Confederation' || (t.kind === 'Alliance' && ['Defensive', 'StandingOffensive'].includes(t.tier))) && t.parties?.includes(c))
++  .flatMap(t => t.parties).filter(x => x !== c && x !== other))]
++/** The stronger of two Countries by the Leverage readouts, each against the other's whole bloc: the one that wins more of the four categories (each compared one by one, never summed); null on a tie. */
+ export function strongerParty(ctx, x, y) {
+-  const lx = leverage(ctx, x, y), ly = leverage(ctx, y, x), wins = (p, q) => CATS.filter(c => p[c] > q[c]).length, a = wins(lx, ly), b = wins(ly, lx)
++  const lx = leverage(ctx, x, blocOf(ctx, y, x)), ly = leverage(ctx, y, blocOf(ctx, x, y)), wins = (p, q) => CATS.filter(c => p[c] > q[c]).length, a = wins(lx, ly), b = wins(ly, lx)
+   return a > b ? x : b > a ? y : null }
+ /** Would the `war` Veto holders of `country` refuse to let it sign off this Peace Conference as it stands? The same gate the engine applies to the `acceptTerms` order; false where there is no polity module (a test ctx). */
+ export function vetoedByWar(ctx, n, country, terms) {
+diff --git a/src/modules/index.js b/src/modules/index.js
+index 61b0ff4..0757810 100644
+--- a/src/modules/index.js
++++ b/src/modules/index.js
+@@ -8,6 +8,7 @@ import { countriesModule } from './countries/module.js'
+ import { nationsModule } from './nations/module.js'
+ import { registerNationsActions } from './nations/actions.js'
+ import { registerAssimilationActions } from './nations/policy.js'
++import { registerAutonomyActions } from './nations/autonomy.js'
+ import { registerDiplomacyActions } from './diplomacy/actions.js'
+ import { registerWarActions } from './war/actions.js'
+ import { ActionRegistry } from '../engine/engine.js'
+@@ -18,4 +19,4 @@ import { registerAdministrationActions } from './administration/actions.js'
+ import { registerEconomicsActions } from './economics/actions.js'
+ import { registerAiActions } from './ai/actions.js'
+ export const createModules = () => [worldmapModule, administrationModule, economicsModule, polityModule, warModule, diplomacyModule, countriesModule, nationsModule]
+-export function createRegistry() { const r = new ActionRegistry(); registerPolityActions(r); registerRemainingActions(r); registerWorldmapActions(r); registerAdministrationActions(r); registerEconomicsActions(r); registerWarActions(r); registerDiplomacyActions(r); registerAiActions(r); registerNationsActions(r); registerAssimilationActions(r); return r }
++export function createRegistry() { const r = new ActionRegistry(); registerPolityActions(r); registerRemainingActions(r); registerWorldmapActions(r); registerAdministrationActions(r); registerEconomicsActions(r); registerWarActions(r); registerDiplomacyActions(r); registerAiActions(r); registerNationsActions(r); registerAssimilationActions(r); registerAutonomyActions(r); return r }
+diff --git a/src/modules/nations/autonomy.js b/src/modules/nations/autonomy.js
+new file mode 100644
+index 0000000..5c28fbd
+--- /dev/null
++++ b/src/modules/nations/autonomy.js
+@@ -0,0 +1,42 @@
++// nations/autonomy.js — the autonomy step of the Statehood Pathway (kb nations__kb.md). A stateless, concentrated, unsympathetic Nation under pressure demands a say over its own affairs:
++// the titular-autonomy Veto (Right `Veto.autonomyTitular`) on its cells. `countries[c].autonomy[nation] = {status: 'demanded'|'refused'|'granted', since}`.
++import { nationIds } from './core.js'
++import { statehood } from './statehood.js'
++import { pushStanding } from './standing.js'
++import { applyLawEntries } from '../polity/remaining.js'
++
++export const AUTONOMY_DEFAULTS = { 'autonomy.answerTurns': 3, 'autonomy.impact': 0.2 }          // placeholders (numbers pass)
++const TK = (ctx, k) => ctx.ruleset?.tuning?.[k]?.value ?? AUTONOMY_DEFAULTS[k]
++const RIGHT = 'Veto.autonomyTitular'
++const cellsOf = (ctx, nation, country) => Object.entries(ctx.state.polity.cells).filter(([, c]) => c.nation === nation && c.population > 0 && ctx.derive.worldmap.regionOwner(c.region) === country).map(([k]) => k)
++const holds = (ctx, nation, country) => { const ks = cellsOf(ctx, nation, country); return ks.length > 0 && ks.every(k => ctx.derive.polity.right(k, RIGHT) === true) }
++export const autonomyOf = (ctx, country, nation) => ctx.state.countries?.[country]?.autonomy?.[nation] ?? null
++export const autonomyRefused = (ctx, nation, country) => autonomyOf(ctx, country, nation)?.status === 'refused'
++const treat = (ctx, nation, country, value, source) => pushStanding(ctx, nation, country, { id: `auto.${ctx.state.meta.turn}.${nation}`, value, decay: { kind: 'exp', rateKey: 'titular.decay' }, source })
++function refuse(ctx, nation, country, source) {
++  ctx.state.countries[country].autonomy[nation] = { status: 'refused', since: ctx.state.meta.turn }; treat(ctx, nation, country, -TK(ctx, 'autonomy.impact'), source) }
++
++/** Step 8: raise demands, turn unanswered ones into refusals, drop what no longer applies. */
++export function stepAutonomy(ctx) {
++  for (const [country, c] of Object.entries(ctx.state.countries)) { if (c.mergedInto || c.dissolved !== undefined) continue
++    for (const nation of nationIds(ctx)) {
++      const rec = c.autonomy?.[nation], has = holds(ctx, nation, country)
++      if (rec?.status === 'granted') { if (!has) delete c.autonomy[nation]; continue }
++      const s = has ? null : statehood(ctx, nation, country)
++      if (!rec) { if (s?.ready) (c.autonomy ??= {})[nation] = { status: 'demanded', since: ctx.state.meta.turn }; continue }
++      if (!s || !s.conditions.stateless || !s.conditions.concentrated || (rec.status === 'refused' && !s.conditions.lowSympathy)) { delete c.autonomy[nation]; continue }
++      if (rec.status === 'demanded' && ctx.state.meta.turn - rec.since >= TK(ctx, 'autonomy.answerTurns')) refuse(ctx, nation, country, 'autonomy-unanswered') } } }
++
++export function registerAutonomyActions(reg) {
++  const no = r => ({ ok: false, reasons: [r] })
++  reg.register({ id: 'answerAutonomy', module: 'nations', class: 'event', gateDomain: (ctx, a) => (a.params?.grant ? 'autonomyTitular' : null), defaultVisibility: 'public', costs: () => [], axisLoads: {},
++    validate: (ctx, a) => (a.actor.kind === 'government' && autonomyOf(ctx, a.actor.country, a.params?.nation)?.status === 'demanded' ? { ok: true } : no('that Nation has no open demand for autonomy')),
++    impact: (ctx, a, key) => { const c = ctx.state.polity.cells[key]
++      if (!c || c.nation !== a.params.nation || ctx.derive.worldmap.regionOwner(c.region) !== a.actor.country) return { cost: 0, relief: 0 }
++      return a.params.grant ? { cost: 0, relief: TK(ctx, 'autonomy.impact') } : { cost: TK(ctx, 'autonomy.impact'), relief: 0 } },
++    apply: (ctx, a) => { const country = a.actor.country, { nation, grant } = a.params
++      if (!grant) refuse(ctx, nation, country, a.id ?? 'answerAutonomy')
++      else { applyLawEntries(ctx, country, [{ kind: 'rights', id: RIGHT, scope: { kind: 'nation', nation }, value: true }])
++        ctx.state.countries[country].autonomy[nation] = { status: 'granted', since: ctx.state.meta.turn }; treat(ctx, nation, country, TK(ctx, 'autonomy.impact'), a.id ?? 'answerAutonomy') }
++      ctx.bump() } })
++}
+diff --git a/src/modules/nations/module.js b/src/modules/nations/module.js
+index 6d792b4..61e1372 100644
+--- a/src/modules/nations/module.js
++++ b/src/modules/nations/module.js
+@@ -4,5 +4,7 @@ import { statehood } from './statehood.js'
+ import { temperament, tickStanding } from './standing.js'
+ import { dominantNation, assimilationDrift, stepAssimilation } from './assimilation.js'
+ import { identityMet, needSatisfaction, titularIdentityEase } from './needs.js'
++import { stepAutonomy, registerAutonomyActions, autonomyOf, autonomyRefused } from './autonomy.js'
++import { rebelOutcome } from './standing.js'
+ import { policyOf, suppressionCost, accommodationEase, accommodationDraw, fundWeight } from './policy.js'
+-export const nationsModule = { id: 'nations', steps: { 8: ctx => { tickStanding(ctx); stepAssimilation(ctx) } }, derive: { nationIds, share, coreStrength, influence, cores, titularOf, isTitular, sizeAndConcentration, nonTitularCost, statehood, temperament, dominantNation, assimilationDrift, policyOf, suppressionCost, accommodationEase, accommodationDraw, fundWeight, identityMet, needSatisfaction, titularIdentityEase } }
++export const nationsModule = { id: 'nations', steps: { 8: ctx => { tickStanding(ctx); stepAssimilation(ctx); stepAutonomy(ctx) } }, services: { rebelOutcome }, derive: { autonomyOf, autonomyRefused, nationIds, share, coreStrength, influence, cores, titularOf, isTitular, sizeAndConcentration, nonTitularCost, statehood, temperament, dominantNation, assimilationDrift, policyOf, suppressionCost, accommodationEase, accommodationDraw, fundWeight, identityMet, needSatisfaction, titularIdentityEase } }
+diff --git a/src/modules/nations/policy.js b/src/modules/nations/policy.js
+index 663fa2d..e15be95 100644
+--- a/src/modules/nations/policy.js
++++ b/src/modules/nations/policy.js
+@@ -1,17 +1,18 @@
+-// nations/policy.js — active assimilation policies (kb nations__kb.md, Assimilation Drift; spec nations__spec.md). `suppress`, `accommodate` and `fund_culture` are built.
++// nations/policy.js — active assimilation policies (kb nations__kb.md, Assimilation Drift; spec nations__spec.md). `suppress`, `accommodate`, `fund_culture` and `language_policy` are built.
+ // `countries[c].assimilationPolicy[nation]`. Suppression speeds the drift and carries the kb's mandatory Identity/Autonomy cost; accommodation is its
+ // counterpart (proposed, awaiting OK) and holds Coordination while it runs. The numbers are placeholders (numbers pass).
+ import { nationIds } from './core.js'
+ import { pushStanding } from './standing.js'
+ export const POLICY_DEFAULTS = { 'assim.suppress.cost': 0.5, 'assim.suppress.boost': 1, 'assim.suppress.impact': 0.2,
+   'assim.accommodate.ease': 0.25, 'assim.accommodate.slow': 0.5, 'assim.accommodate.impact': 0.2, 'assim.accommodate.coord': 2,
++  'assim.language.cost': 0.2, 'assim.language.boost': 0.5, 'assim.language.impact': 0.1,
+   'assim.fund.weight': 2, 'assim.fund.slow': 0.5, 'assim.fund.impact': 0.2 }
+ export const TKp = (ctx, k) => ctx.ruleset?.tuning?.[k]?.value ?? POLICY_DEFAULTS[k]
+ export const policyOf = (ctx, country, nation) => ctx.state.countries?.[country]?.assimilationPolicy?.[nation] ?? 'none'
+ const cellPolicy = (ctx, key) => { const c = ctx.state.polity.cells[key], country = c && ctx.derive.worldmap.regionOwner(c.region)
+   return country ? policyOf(ctx, country, c.nation) : 'none' }
+-/** Added to the Identity/Autonomy shortfall of a suppressed Nation's cell (polity `updateGrievance`). Derived. */
+-export const suppressionCost = (ctx, key) => (cellPolicy(ctx, key) === 'suppress' ? TKp(ctx, 'assim.suppress.cost') : 0)
++/** Added to the Identity/Autonomy shortfall of a suppressed (or, less, language-policed) Nation's cell (polity `updateGrievance`). Derived. */
++export const suppressionCost = (ctx, key) => (cellPolicy(ctx, key) === 'suppress' ? TKp(ctx, 'assim.suppress.cost') : cellPolicy(ctx, key) === 'language_policy' ? TKp(ctx, 'assim.language.cost') : 0)
+ /** Taken off the Identity/Autonomy shortfall of an accommodated Nation's cell. Derived. */
+ export const accommodationEase = (ctx, key) => (cellPolicy(ctx, key) === 'accommodate' ? TKp(ctx, 'assim.accommodate.ease') : 0)
+ /** Coordination the Country's accommodations hold each turn (Administration, step 6). Derived. */
+@@ -21,9 +22,10 @@ export const accommodationDraw = (ctx, country) =>
+ export const fundWeight = (ctx, key) => (cellPolicy(ctx, key) === 'fund_culture' ? TKp(ctx, 'assim.fund.weight') : 1)
+ /** Factor on the passive drift of a Nation under the policy. */
+ export const driftFactor = (ctx, policy) => policy === 'suppress' ? 1 + TKp(ctx, 'assim.suppress.boost')
++  : policy === 'language_policy' ? 1 + TKp(ctx, 'assim.language.boost')
+   : policy === 'accommodate' ? Math.max(0, 1 - TKp(ctx, 'assim.accommodate.slow'))
+   : policy === 'fund_culture' ? Math.max(0, 1 - TKp(ctx, 'assim.fund.slow')) : 1
+-const level = (ctx, policy) => policy === 'suppress' ? -TKp(ctx, 'assim.suppress.impact') : policy === 'accommodate' ? TKp(ctx, 'assim.accommodate.impact') : policy === 'fund_culture' ? TKp(ctx, 'assim.fund.impact') : 0
++const level = (ctx, policy) => policy === 'suppress' ? -TKp(ctx, 'assim.suppress.impact') : policy === 'language_policy' ? -TKp(ctx, 'assim.language.impact') : policy === 'accommodate' ? TKp(ctx, 'assim.accommodate.impact') : policy === 'fund_culture' ? TKp(ctx, 'assim.fund.impact') : 0
+ const fail = r => ({ ok: false, reasons: [r] })
+ export function registerAssimilationActions(reg) {
+   const change = (ctx, a) => level(ctx, a.params.policy) - level(ctx, policyOf(ctx, a.actor.country, a.params.nation))   // < 0: harsher treatment; read BEFORE apply
+@@ -33,7 +35,7 @@ export function registerAssimilationActions(reg) {
+     validate: (ctx, a) => { const { nation, policy } = a.params ?? {}
+       if (!ctx.state.countries?.[a.actor.country]) return fail('unknown Country')
+       if (!nationIds(ctx).includes(nation)) return fail('unknown Nation')
+-      if (!['suppress', 'accommodate', 'fund_culture', 'none'].includes(policy)) return fail('policy must be suppress, accommodate, fund_culture or none')
++      if (!['suppress', 'accommodate', 'fund_culture', 'language_policy', 'none'].includes(policy)) return fail('policy must be suppress, accommodate, fund_culture, language_policy or none')
+       return policyOf(ctx, a.actor.country, nation) !== policy ? { ok: true } : fail('the policy does not change') },
+     impact: (ctx, a, key) => { const c = ctx.state.polity.cells[key]
+       if (!c || c.nation !== a.params.nation || ctx.derive.worldmap.regionOwner(c.region) !== a.actor.country) return { cost: 0, relief: 0 }
+diff --git a/src/modules/nations/standing.js b/src/modules/nations/standing.js
+index 66a425b..57db344 100644
+--- a/src/modules/nations/standing.js
++++ b/src/modules/nations/standing.js
+@@ -10,3 +10,7 @@ export function pushStanding(ctx, nation, country, { id, value, decay, source })
+ export function tickStanding(ctx) {
+   const all = ctx.state.nations?.standing; if (!all) return
+   for (const [k, s] of Object.entries(all)) { tick(s, ctx); if (!s.mods.length && !s.baseline) delete all[k] } }
++/** Treatment events of an internal war's end: rebels crushed lowers the Sympathy of their Nations toward the Country, a settlement raises it. */
++export function rebelOutcome(ctx, country, nations, how) {
++  const sign = how === 'suppressed' ? -1 : how === 'conceded' ? 1 : 0; if (!sign) return
++  for (const nation of nations) pushStanding(ctx, nation, country, { id: `rebels.${ctx.state.meta.turn}.${nation}`, value: sign * (ctx.ruleset?.tuning?.['treat.rebels.impact']?.value ?? 0.2), decay: { kind: 'exp', rateKey: 'titular.decay' }, source: `rebels-${how}` }) }
+diff --git a/src/modules/polity/behaviour.js b/src/modules/polity/behaviour.js
+index f4e9765..877a37e 100644
+--- a/src/modules/polity/behaviour.js
++++ b/src/modules/polity/behaviour.js
+@@ -29,7 +29,10 @@ export function stanceFns(ctx, type) {
+ export const alignment = (ctx, key, loads) => Math.max(0, 1 + ctx.T('stance.align') * sum(Object.entries(loads ?? {}).map(([ax, sg]) => Math.sign(sg) * effectivePref(cells(ctx)[key], ax))))
+ export function entitlementLoss(ctx, holders, a) {                     // forced through Control: same acceptance function as any loss; no bespoke penalty
+   const t = ctx.registry.get(a.type)
+-  for (const k of holders) { const { cost = 0 } = t.impact?.(ctx, a, k) ?? {}, acc = acceptance(ctx, k, a, cost), c = cells(ctx)[k]
++  for (const k of holders) imposeLoss(ctx, k, t.impact?.(ctx, a, k)?.cost ?? 0, a) }
++/** One cell takes a loss of this size: a decaying Fairness modifier, as large as it is unaccepted. */
++export function imposeLoss(ctx, k, cost, a) {
++  { const acc = acceptance(ctx, k, a, cost), c = cells(ctx)[k]
+     ;(c.fairnessMods ??= []).push({ id: `loss.${a.id}`, value: cost * (1 - acc) + ctx.T('eps.modifier'), decay: { kind: 'ctx', fn: 'lossDecay' }, turn: ctx.state.meta.turn, source: a.id, addresses: a.params?.addresses ?? [] }) } }
+ export const decayFns = { lossDecay: (ctx, mod) => {                   // read from CURRENT state, never from crisis age
+   const live = (mod.addresses ?? []).length && ctx.derive.polity.questions().some(q => mod.addresses.includes(q.need))
+diff --git a/src/modules/polity/module.js b/src/modules/polity/module.js
+index 729418a..baa6eea 100644
+--- a/src/modules/polity/module.js
++++ b/src/modules/polity/module.js
+@@ -2,6 +2,6 @@ import { politySvc } from './derive.js'
+ import { step5 } from './step.js'
+ import { remainingDerive, remainingHandlers } from './remaining.js'
+ import { portraitDerive } from './portrait.js'
+-import { gateHolders, stanceFns, entitlementLoss, decideCellActions, decayFns, acceptance, cellRung, factions, crisisSeverity } from './behaviour.js'
++import { gateHolders, stanceFns, entitlementLoss, imposeLoss, decideCellActions, decayFns, acceptance, cellRung, factions, crisisSeverity } from './behaviour.js'
+ export const polityModule = { id: 'polity', derive: { ...politySvc, ...remainingDerive, ...portraitDerive, acceptance, cellRung, factions, crisisSeverity }, steps: { 5: step5 }, decayFns, handlers: remainingHandlers,
+   gateHolders, stanceFns, entitlementLoss, decideCellActions }
+diff --git a/src/modules/polity/remaining.js b/src/modules/polity/remaining.js
+index 90bb61f..900e089 100644
+--- a/src/modules/polity/remaining.js
++++ b/src/modules/polity/remaining.js
+@@ -4,7 +4,7 @@ import { stepMobility } from './mobility.js'
+ import { stepDemotion, netPosition } from './demotion.js'
+ import { convergenceCandidates, checklistDistance, divergeCell, runConvergence } from './convergence.js'
+ import { scopeCtx } from '../administration/module.js'
+-import { covers } from '../../kernel/scope.js'
++import { covers, resolveState } from '../../kernel/scope.js'
+ import { cellsOf, countryOfKey, effectivePref, prefMods } from './cellstate.js'
+ const clamp01 = x => Math.min(1, Math.max(0, x))
+ 
+@@ -33,6 +33,13 @@ export function lawImpact(ctx, country, entries, key) {
+   for (const e of entries) if (covers(e.scope ?? { kind: 'empire' }, key, sc)) { const cur = e.kind === 'rights' ? ctx.derive.polity.right(key, e.id) : ctx.derive.polity.duty(key, e.id, 0); l += e.kind === 'rights' ? -loss(cur, e.value) : loss(cur, e.value) }
+   return { cost: l > 0 ? clamp01(0.3 * l) : 0, relief: l < 0 ? clamp01(-0.3 * l) : 0 } }
+ 
++/** What each cell of Country `from` loses by coming under the law of `to`: the loss size of swapping every Right and Duty either law writes. Read BEFORE the change of owner. */
++export function lawChangeCost(ctx, key, from, to) {
++  const P = ctx.state.polity.law, sc = scopeCtx(ctx, to), entries = []
++  for (const kind of ['rights', 'duties']) for (const id of new Set([...Object.keys(P[from]?.[kind] ?? {}), ...Object.keys(P[to]?.[kind] ?? {})]))
++    entries.push({ kind, id, value: resolveState(P[to]?.[kind]?.[id] ?? [], key, sc) ?? (kind === 'rights' ? ctx.ruleset.rights?.[id]?.silentDefault : 0) })
++  return lawImpact(ctx, from, entries, key).cost }
++
+ export function registerRemainingActions(reg) {
+   // Generic Rights/Duties reform bundle: sets scoped entries (most specific scope wins at read). value === null removes the entry for that scope.
+   reg.register({ id: 'reformRightsDuties', module: 'polity', class: 'event', defaultVisibility: 'public', costs: () => [], axisLoads: { conservatism_reformism: -1 },
+diff --git a/src/modules/war/internal.js b/src/modules/war/internal.js
+index 8bc169d..3d266a3 100644
+--- a/src/modules/war/internal.js
++++ b/src/modules/war/internal.js
+@@ -49,6 +49,7 @@ export function raiseOrJoin(ctx, c, need) {
+   const country = countryOfCell(ctx, c), B = (W(ctx).blocs ??= {})
+   let bloc = activeBlocs(ctx).find(b => b.country === country && (b.need === need || c.flags?.rebel === b.id))
+   if (!bloc) { const id = ctx.nextId('rb'); bloc = B[id] = { id, country, need, goal: need === 'identity_autonomy' ? 'independence' : 'concession', cells: [], formed: ctx.state.meta.turn, secure: 0, calm: 0, status: 'active' } }
++  if (ctx.derive.nations?.autonomyRefused?.(c.nation, country)) bloc.goal = 'independence'                  // refused autonomy: its rebels want out (nations/autonomy.js)
+   ensureWar(ctx, bloc)
+   const joining = c.flags?.rebel !== bloc.id; (c.flags ??= {}).rebel = bloc.id; c.defiance = { ...(c.defiance ?? {}), tax: 1 }      // open revolt: Duties are simply not delivered
+   if (!joining) return bloc
+@@ -81,6 +82,7 @@ export function endBloc(ctx, bloc, how) {
+   const ms = members(ctx, bloc), w = W(ctx).wars.find(x => x.internal && x.b === bloc.id)
+   if (how === 'seceded') bloc.country2 = formCountry(ctx, bloc)
+   else { disbandArmies(ctx, bloc.id); releaseHeld(ctx, bloc.id); for (const c of ms) { delete c.flags.rebel; c.defiance = {} } }
++  ctx.services.nations?.rebelOutcome(bloc.country, [...new Set(ms.map(c => c.nation))].sort(), how)
+   ctx.services.diplomacy?.onBlocEnded(bloc.id)                                                                                              // chained foreign wars end with their cause
+   bloc.status = how; bloc.ended = ctx.state.meta.turn; if (w) { w.active = false; w.ended = ctx.state.meta.turn; w.result = how }
+   if (how === 'suppressed') for (const c of ms) { (c.flags ??= {}).martialLaw = { since: ctx.state.meta.turn, until: ctx.state.meta.turn + ctx.T('civil.martial.turns') }    // civil-war martial law: same Control cost as occupation
+diff --git a/src/ui/forms.js b/src/ui/forms.js
+index e229fa6..1e7e2a3 100644
+--- a/src/ui/forms.js
++++ b/src/ui/forms.js
+@@ -100,6 +100,8 @@ export const FORMS = {
+   setTitularNations: { group: 'Government', title: 'Declare the titular Nations', fields: () => [{ name: 'nations', label: 'Nation ids, comma-separated', type: 'text', default: '' }], build: v => { const nations = String(v.nations ?? '').split(',').map(s => s.trim()).filter(Boolean); return nations.length ? { params: { nations } } : { error: 'name at least one Nation' } } },
+   forceTitularNations: { group: 'Diplomacy', title: 'Impose titular Nations on a dependency', help: 'Only where the Dependency ceded culture and language to you. The dependency\u2019s Veto holders cannot refuse; its cells react as to their own Government\u2019s act.', fields: o => [sel('subject', 'Dependency', o.countries), { name: 'nations', label: 'Nation ids, comma-separated', type: 'text', default: '' }], build: v => { const nations = String(v.nations ?? '').split(',').map(s => s.trim()).filter(Boolean); return v.subject && nations.length ? { params: { subject: v.subject, nations } } : { error: 'a dependency and at least one Nation' } } },
+   commissionAudit: { group: 'Government', title: 'Commission an audit', help: 'Spends Observation for one turn to see the escalation of a Region\u2019s Questions as it is.', fields: o => [sel('region', 'Region', o.regions)], build: v => (v.region ? { params: { region: v.region } } : { error: 'no Region' }) },
++  answerAutonomy: { group: 'Government', title: 'Answer a demand for autonomy', help: 'Granting gives the Nation\u2019s cells the titular-autonomy Veto. Refusing, or leaving it unanswered, turns its rebels toward independence.', fields: o => [sel('nation', 'Nation', (o.gov.autonomy ?? []).filter(d => d.status === 'demanded').map(d => ({ v: d.nation, l: d.nation }))), { name: 'grant', label: 'Grant', type: 'check' }], build: v => (v.nation ? { params: { nation: v.nation, grant: !!v.grant } } : { error: 'no open demand' }) },
++  setAssimilationPolicy: { group: 'Government', title: 'Policy toward a Nation', fields: () => [{ name: 'nation', label: 'Nation id', type: 'text', default: '' }, sel('policy', 'Policy', ['none', 'suppress', 'accommodate', 'fund_culture', 'language_policy'])], build: v => (v.nation && v.policy ? { params: { nation: v.nation.trim(), policy: v.policy } } : { error: 'a Nation and a policy' }) },
+   setGarrisonPriority: { group: 'War', title: 'Set a Region\u2019s garrison priority', fields: o => [sel('region', 'Region', o.regions), num('value', 'Priority (0 = field units first, 1 = garrisons first)', 0.5)], build: v => (v.region ? { params: { region: v.region, value: Number(v.value) } } : { error: 'no Region' }) },
+   sally: { group: 'War', title: 'Sally from a besieged province', fields: o => [{ name: 'province', label: 'Besieged province', type: 'text', default: o.selectedProvince ?? '' }], build: v => (v.province ? { params: { province: v.province } } : { error: 'no province' }) },
+   assault: { group: 'War', title: 'Assault with Siege Corps', fields: o => [sel('armyId', 'Army', o.armies)], build: v => (v.armyId ? { params: { armyId: v.armyId } } : { error: 'no army' }) },
+diff --git a/src/ui/views/polity.js b/src/ui/views/polity.js
+index 86e97f1..6c753cd 100644
+--- a/src/ui/views/polity.js
++++ b/src/ui/views/polity.js
+@@ -28,6 +28,7 @@ export async function render(app, { ests }) {
+     card('Amalgam (Weight-weighted preference of your cells)', h('div', { class: 'col' }, Object.entries(g.amalgam).map(([a, v]) => h('div', { class: 'row' }, h('span', { class: 'lbl' }, a), bar(v, { min: -1, max: 1, signed: true }), fmt(v))))),
+     g.form ? card('Form of government (a readout; nothing depends on it)', kv({ Institutional: g.form.institutional, Personalistic: g.form.personalistic, 'Council share': g.form.councilShare, 'Veto share': g.form.vetoShare, 'Control reaching your cells': g.form.controlShare })) : null,
+     g.dependencies?.length ? card('Dependencies', h('ul', null, g.dependencies.map(d => h('li', null, `${d.subject} under ${d.overlord}: satisfaction ${d.value} (standing ${d.standing}, benefits \u2212 burden ${d.material}, rival offers ${d.rival})`)))) : null,
++    g.autonomy?.length ? card('Demands for autonomy', h('ul', null, g.autonomy.map(d => h('li', null, `${d.nation}: ${d.status} (since turn ${d.since})`)))) : null,
+     g.requisitions.length ? card('Requisitions', h('ul', null, g.requisitions.map(r => h('li', null, `${r.target?.good ?? r.good} ${r.amount}`)))) : null)
+ }
+ const parse = k => { const [nation, estate, region] = k.split('|'); return { nation, estate, region } }
+diff --git a/tests/nations_autonomy.test.js b/tests/nations_autonomy.test.js
+new file mode 100644
+index 0000000..2d03cb6
+--- /dev/null
++++ b/tests/nations_autonomy.test.js
+@@ -0,0 +1,40 @@
++// Nations: language policy, the autonomy step, rebel treatment events; Diplomacy: bloc-pair scoping, Merger entitlement loss.
++import test from 'node:test'
++import assert from 'node:assert/strict'
++import { readFileSync } from 'node:fs'
++import { readPackage } from '../src/data/loaders/readPackage.js'
++import { EngineClient } from '../src/client/engineClient.js'
++import { blocOf } from '../src/modules/diplomacy/negotiation.js'
++import { rebelOutcome } from '../src/modules/nations/standing.js'
++import { lawChangeCost } from '../src/modules/polity/remaining.js'
++import { suppressionCost } from '../src/modules/nations/policy.js'
++const readJson = async path => JSON.parse(readFileSync(new URL('../' + path, import.meta.url)))
++const boot = async () => { const c = new EngineClient(); await c.init(await readPackage(readJson, 'scenarios/demo'), await readJson('data/ruleset.json')); return c }
++const V = { kind: 'government', country: 'vantiria' }
++const vCell = (c, x) => Object.values(c.state.polity.cells).find(k => x.derive.worldmap.regionOwner(k.region) === 'vantiria')
++
++test('language policy carries a smaller Identity cost than suppression', async () => {
++  const c = await boot(), cell = vCell(c, c.ctx()), cost = p => { c.state.countries.vantiria.assimilationPolicy = { [cell.nation]: p }; return suppressionCost(c.ctx(), cell.key) }
++  assert.ok(cost('language_policy') > 0 && cost('language_policy') < cost('suppress'))
++})
++test('an open demand for autonomy: granting gives the Nation its Veto', async () => {
++  const c = await boot(), cell = vCell(c, c.ctx()), nation = cell.nation
++  const x = c.ctx(); x.state.countries.vantiria.autonomy = { [nation]: { status: 'demanded', since: 0 } }
++  const reg = c.registry.get('answerAutonomy'), a = { actor: V, type: 'answerAutonomy', params: { nation, grant: true } }
++  assert.equal(reg.validate(x, a).ok, true); reg.apply(x, a)
++  assert.equal(x.state.countries.vantiria.autonomy[nation].status, 'granted'); assert.equal(x.derive.polity.right(cell.key, 'Veto.autonomyTitular'), true)
++  assert.equal(reg.validate(x, a).ok, false)
++})
++test('crushing rebels lowers their Nation\'s Sympathy, settling raises it', async () => {
++  const c = await boot(), x = c.ctx(); rebelOutcome(x, 'vantiria', ['vantir'], 'suppressed')
++  assert.ok(x.state.nations.standing['vantir>vantiria'].mods.at(-1).value < 0)
++  rebelOutcome(x, 'vantiria', ['vantir'], 'conceded'); assert.ok(x.state.nations.standing['vantir>vantiria'].mods.at(-1).value > 0)
++})
++test('a bloc is a Country with its defensive allies; losing rights in a Merger is a cost', async () => {
++  const c = await boot(), x = c.ctx()
++  x.state.diplomacy.treaties.push({ id: 't1', kind: 'Alliance', tier: 'Defensive', status: 'active', parties: ['kerinia', 'third'] })
++  assert.deepEqual(blocOf(x, 'kerinia', 'vantiria'), ['kerinia', 'third'])
++  x.state.polity.law.kerinia.rights.Retinue = [{ scope: { kind: 'empire' }, value: 1, declaredTurn: 0 }]; x.state.polity.law.vantiria.rights.Retinue = [{ scope: { kind: 'empire' }, value: 0, declaredTurn: 0 }]
++  const k = Object.values(x.state.polity.cells).find(z => x.derive.worldmap.regionOwner(z.region) === 'kerinia')
++  assert.ok(lawChangeCost(x, k.key, 'kerinia', 'vantiria') > 0)
++})
+-- 
+2.43.0
