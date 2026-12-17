@@ -1,0 +1,295 @@
+diff --git a/.outline/ai_econ_politics__kb.md.json b/.outline/ai_econ_politics__kb.md.json
+new file mode 100644
+index 0000000..83369a7
+--- /dev/null
++++ b/.outline/ai_econ_politics__kb.md.json
+@@ -0,0 +1,8 @@
++{"file":"kb/ai_econ_politics__kb.md","headings":[
++  {"l":1,"t":"AI — Economics / Internal Politics — Knowledge Base","s":1,"e":36},
++  {"l":2,"t":"Data Structures","s":5,"e":15},
++  {"l":3,"t":"Action use","s":7,"e":15},
++  {"l":2,"t":"Rules","s":16,"e":24},
++  {"l":2,"t":"Cross-references","s":25,"e":29},
++  {"l":2,"t":"Status","s":30,"e":36}
++]}
+diff --git a/.outline/ai_econ_politics__spec.md.json b/.outline/ai_econ_politics__spec.md.json
+new file mode 100644
+index 0000000..49eaede
+--- /dev/null
++++ b/.outline/ai_econ_politics__spec.md.json
+@@ -0,0 +1,7 @@
++{"file":"spec/ai_econ_politics__spec.md","headings":[
++  {"l":1,"t":"AI — Economics / Internal Politics — Specification","s":1,"e":19},
++  {"l":2,"t":"Data Structures","s":5,"e":9},
++  {"l":3,"t":"Action use","s":7,"e":9},
++  {"l":2,"t":"Rules","s":10,"e":13},
++  {"l":2,"t":"Status","s":14,"e":19}
++]}
+diff --git a/changelog/2026-12-03.md b/changelog/2026-12-03.md
+index 2a1d8c5..f469b9f 100644
+--- a/changelog/2026-12-03.md
++++ b/changelog/2026-12-03.md
+@@ -1,6 +1,12 @@
+ # Changelog — 2026-12-03
+ 
+-## Engine interface: preview, preflight, action listing, save/load — 2026-12-17 (latest)
++## AI parity 1: AI turned on, AI economy — 2026-12-17 (latest)
++
++- `tools/buildRuleset.mjs` sets `aiDiplomacy.enabled` and `aiPolity.enabled`; before this no shipped setting enabled them.
++- New: `ai/aiEconomy.js` (autonomy answers, claiming, trade infrastructure), `kb/ai_econ_politics__kb.md` + spec (action lists), `tests/ai_economy.test.js`. Ran `npm run build:data`.
++- `language_policy` marked post-alpha and removed from the UI form; preview result bounds confirmed.
++
++## Engine interface: preview, preflight, action listing, save/load — 2026-12-17
+ 
+ - New: `engine/preview.js`, `client/saveGames.js`, `EngineClient` methods (`actions__spec.md` Determinism and preview, `kernel_engine__spec.md` §13), `tests/engine_interface.test.js` (5 tests, pass; added to `npm test`). Full suite not run.
+ - Actions kb: Determinism and preview rev 2 (proposed: preview result bounds, save contents). Sea-lane and epidemic rules marked confirmed.
+diff --git a/data/ruleset.json b/data/ruleset.json
+index 9c299ea..85a00c8 100644
+--- a/data/ruleset.json
++++ b/data/ruleset.json
+@@ -1521,6 +1521,12 @@
+   "hexArea": 100,
+   "densityScale": 200
+  },
++ "aiDiplomacy": {
++  "enabled": true
++ },
++ "aiPolity": {
++  "enabled": true
++ },
+  "tuning": {
+   "eps.modifier": {
+    "value": 0.0001,
+@@ -2684,6 +2690,18 @@
+    "value": 3,
+    "status": "placeholder"
+   },
++  "ai.econ.reserve": {
++   "value": 500,
++   "status": "placeholder"
++  },
++  "ai.econ.infraLevels": {
++   "value": 5,
++   "status": "placeholder"
++  },
++  "ai.autonomy.grantShare": {
++   "value": 0.25,
++   "status": "placeholder"
++  },
+   "cb.mag.default": {
+    "value": 1,
+    "status": "placeholder"
+diff --git a/index.md b/index.md
+index 66b1c7e..cc5ae12 100644
+--- a/index.md
++++ b/index.md
+@@ -150,7 +150,7 @@ Code status as of 2026-11-25: the full suite (`npm test`) was **green on 2026-11
+ | 12 | UI | 🟡 stub doc | ✅ populated (2026-09-13) | ✅ (2026-11-24) | `ui__kb.md` — now includes former World Map (Graphics) lens/rendering content; 2026-11-03 design pass: shell + five workspaces, global Scope, Lens system, Allocation Dial widget, End Turn Preflight; 2026-11-09: Apparatus before Polity, Nations tab, Regions rendering, Message Feed + badges, Laws UI, Trade Zones lens; 2026-11-10: click-to-move, occupation hatch/siege display, map symbols and army markers, Battle Report, mobilization controls, Veto factors panel, negotiation meter; spec `ui__spec.md` (2026-11-24 text; **the UI in code is a debug shell**: five workspaces, global Scope filter with treemap, twelve flat lenses, docked cards, Orders tray with preview verdicts, Event Draft forms, Laws matrix; every code rev is `-`; Message Feed, badges, Preflight, Allocation Dial widget, Battle Report, markers, click-to-move and most of the 2026-11-09/10 design are targets; **29 forms in code (written 2026-11-21/22, not yet run), the query `slate` and the Question slate card in Apparatus are described in the spec; the kb has no section for the card yet (gap noted)**; the `SURFACE` land/sea/lake colouring is pre-Sea-terrain and changes with slice 3c) |
+ | 13 | AI — Diplomacy | — skipped by decision | ✅ populated (2026-11-11; Rules rev 2 on 2026-11-13) | ✅ first code pass (2026-11-11) | `ai_diplomacy__kb.md` (Leverage instrument selection and weighting per `diplomacy__kb.md`; Posture, Campaigns, CB fabrication; self-targeted false flag is post-alpha); spec `ai_diplomacy__spec.md`; code `src/modules/ai/diplomacyAgent.js` + `ai/diplomacy/*`, **opt-in** via `ruleset.aiDiplomacy.enabled`; tests `tests/ai_diplomacy.test.js` (green since 2026-11-17 after a fix in `ai/diplomacy/campaign.js`: `Support`'s "under pressure" check ignores the deciding Country; `candidates.js` has the same unfiltered check, to be fixed with the AI slice) |
+ | 14 | AI — War | — none | 🟡 minimal alpha (2026-11-11) | ✅ first pass (2026-11-11) | `ai_war__kb.md` (border deployment, tactic, reserved stance policy; most rules **proposed**); spec `ai_war__spec.md`; code `src/modules/ai/aiWar.js` (opt-in with AI-Diplomacy); tests not written |
+-| 15 | AI — Economics / Internal Politics | 🟡 stub | ⬜ | ⬜ | `ai_econ_politics__doc.md` — alpha: near-zero focus by decision (2026-11-11) |
++| 15 | AI — Economics / Internal Politics | 🟡 stub | 🟡 `ai_econ_politics__kb.md` | 🟡 `ai_econ_politics__spec.md` | Alpha action list and first economic rules (2026-12-17) |
+ | 16 | Actions | 🟡 stub doc | ✅ populated (2026-11-18) | ✅ (2026-11-24) | `actions__kb.md` — cross-cutting envelope, turn pipeline, Decision Log write path, Ledger priority dial/Borrow/Default; 2026-11-03: Allocation Dial subclass, spending dial with reserve floor, End Turn Preflight; 2026-11-12: Troop Training replaced by Show of Force, War actions aligned; **2026-11-16/18: an action's direction on the Portrait axes (`axisShift`, read before the act applies) and the log entry's `id` and `loads` (Action envelope rev 2, Decision Log write path rev 2, Rule 18), the Region capital dial and the Reorganization Event as World Map actions (Lifecycle classes rev 3, Existing actions rev 3), steps 5 and 8 of the pipeline (rev 2)**; spec `actions__spec.md` (2026-11-24; split out of `kernel_engine__spec.md`; **types table: `settle`, `directResettlement`, `expel`, `freeColonization`, `liftFreeColonization`, `extendDebates`, `liftExtendDebates` and, since 2026-11-24 (from the Administration spec, not re-read in `src/`), `persuade` are code rows; `proposeAnswer` is a target row; the pipeline text covers the scope assemblies in step 6 and the petition/expiry modifiers in step 5**; the **kb's** Existing actions row still lists `freeColonization` under Economics and lacks the three Administration debate types and `persuade`: correct at the next Actions kb edit (Existing actions rev 4); engine-level `preview`/`preflight` not in code, the client has `preview` and `catalog` readouts) |
+ | 99 | Cross-Module Notes | ✅ populated | ✅ populated | n/a (kb only, no spec and no `Rev:` block by decision 2026-11-14) | `cross_module_notes__kb.md` (always in Project knowledge) |
+ 
+diff --git a/kb/actions__kb.md b/kb/actions__kb.md
+index a3a4acb..e093fd8 100644
+--- a/kb/actions__kb.md
++++ b/kb/actions__kb.md
+@@ -156,7 +156,7 @@ Preview is free but limited to state visible to the actor (Observation
+ governs hidden Grievance/compliance state — preview never reveals what audits
+ are meant to surface). Commits are irreversible except dials and releasable commitments.
+ 
+-**Preview result (alpha, proposed 2026-12-17)**: the dry run takes only the
++**Preview result (alpha, confirmed 2026-12-17)**: the dry run takes only the
+ viewer's own orders and adopted answers, with no shocks, AI orders or cell acts,
+ and reports only each own order's verdict, the own Ledger, the own Control and
+ Observation floors and the own covert operations. Figures are estimates.
+diff --git a/kb/nations__kb.md b/kb/nations__kb.md
+index 6280d3d..b1e7007 100644
+--- a/kb/nations__kb.md
++++ b/kb/nations__kb.md
+@@ -80,7 +80,7 @@ and holds Coordination for as long as it runs. A Nation is under one policy at a
+ 
+ **Funding a culture (confirmed 2026-12-11)**: the Country directs its cultural output toward the Nation. Its cells weigh more in the share-out of cultural output for Identity/Autonomy (Economics, Non-Material Consumption Channel), which takes output from the others, and the drift slows. A Nation under this policy gets a Sympathy gain. 
+ 
+-**Language policy (confirmed by the designer 2026-12-17)**: a policy between suppression and doing nothing: faster drift and a smaller Identity/Autonomy cost than suppression, a smaller Sympathy loss, and no Oppression-of-a-Nation CB.
++**Post-alpha (designer, 2026-12-17).** **Language policy (confirmed by the designer 2026-12-17)**: a policy between suppression and doing nothing: faster drift and a smaller Identity/Autonomy cost than suppression, a smaller Sympathy loss, and no Oppression-of-a-Nation CB.
+ 
+ **Rebel outcomes are treatment events (confirmed 2026-12-17)**: crushing a rebellion lowers the Sympathy of the rebels' Nations toward the Country, settling with them raises it, scaled by Reaction Temperament.
+ 
+diff --git a/package.json b/package.json
+index 1d0de29..e91ca9c 100644
+--- a/package.json
++++ b/package.json
+@@ -3,7 +3,7 @@
+   "private": true,
+   "type": "module",
+   "scripts": {
+-    "test": "node --test tests/kernel.test.js tests/worldmap.test.js tests/engine.test.js tests/econ_polity.test.js tests/client.test.js tests/behaviour.test.js tests/war.test.js tests/editor.test.js tests/politics_remaining.test.js tests/internal_conflict.test.js tests/internal_peace.test.js tests/countries_lifecycle.test.js tests/observation.test.js tests/nations_autonomy.test.js tests/naval_epidemic.test.js tests/diplomacy.test.js tests/population.test.js tests/ui.test.js tests/espionage.test.js tests/ai_diplomacy.test.js tests/economics_upkeep.test.js tests/economics_zones.test.js tests/polity_queue.test.js tests/portrait.test.js tests/administration.test.js tests/worldmap_reorg.test.js tests/worldmap_migration.test.js tests/worldmap_claim.test.js tests/slate_colonize.test.js tests/debate.test.js tests/queue.test.js tests/handling.test.js tests/decision.test.js tests/worldgen_terrain.test.js tests/worldmap_sea.test.js tests/alpha_world.test.js tests/alpha_estates.test.js tests/emergency.test.js tests/countries.test.js tests/emergency_ui.test.js tests/merger.test.js tests/economics_gov.test.js tests/merger_debts.test.js tests/forms_gov.test.js tests/negotiation.test.js tests/negotiation_ui.test.js tests/peace_conference.test.js tests/ai_peace.test.js tests/enact_peace.test.js tests/default_debt.test.js tests/default_cb.test.js tests/govcard_debts.test.js tests/nations.test.js tests/nations_needs.test.js tests/nations_standing.test.js tests/war_showofforce.test.js tests/war_readouts.test.js tests/ai_answer.test.js tests/war_mobilize.test.js tests/war_reinforce.test.js tests/war_armor.test.js tests/war_retinue.test.js tests/war_templates.test.js tests/war_standing.test.js tests/war_generation.test.js tests/war_formation.test.js tests/war_depths.test.js tests/war_tactics.test.js tests/ai_war.test.js tests/war_supply_report.test.js tests/war_gaps.test.js tests/economics_gaps.test.js tests/economics_planning.test.js tests/economics_treasury.test.js tests/economics_ritual.test.js tests/economics_cells.test.js tests/politics_reforms.test.js tests/politics_more.test.js tests/diplomacy_relations.test.js tests/diplomacy_demands.test.js tests/ai_talks.test.js tests/casus_belli.test.js tests/engine_interface.test.js",
++    "test": "node --test tests/kernel.test.js tests/worldmap.test.js tests/engine.test.js tests/econ_polity.test.js tests/client.test.js tests/behaviour.test.js tests/war.test.js tests/editor.test.js tests/politics_remaining.test.js tests/internal_conflict.test.js tests/internal_peace.test.js tests/countries_lifecycle.test.js tests/observation.test.js tests/nations_autonomy.test.js tests/naval_epidemic.test.js tests/diplomacy.test.js tests/population.test.js tests/ui.test.js tests/espionage.test.js tests/ai_diplomacy.test.js tests/economics_upkeep.test.js tests/economics_zones.test.js tests/polity_queue.test.js tests/portrait.test.js tests/administration.test.js tests/worldmap_reorg.test.js tests/worldmap_migration.test.js tests/worldmap_claim.test.js tests/slate_colonize.test.js tests/debate.test.js tests/queue.test.js tests/handling.test.js tests/decision.test.js tests/worldgen_terrain.test.js tests/worldmap_sea.test.js tests/alpha_world.test.js tests/alpha_estates.test.js tests/emergency.test.js tests/countries.test.js tests/emergency_ui.test.js tests/merger.test.js tests/economics_gov.test.js tests/merger_debts.test.js tests/forms_gov.test.js tests/negotiation.test.js tests/negotiation_ui.test.js tests/peace_conference.test.js tests/ai_peace.test.js tests/enact_peace.test.js tests/default_debt.test.js tests/default_cb.test.js tests/govcard_debts.test.js tests/nations.test.js tests/nations_needs.test.js tests/nations_standing.test.js tests/war_showofforce.test.js tests/war_readouts.test.js tests/ai_answer.test.js tests/war_mobilize.test.js tests/war_reinforce.test.js tests/war_armor.test.js tests/war_retinue.test.js tests/war_templates.test.js tests/war_standing.test.js tests/war_generation.test.js tests/war_formation.test.js tests/war_depths.test.js tests/war_tactics.test.js tests/ai_war.test.js tests/war_supply_report.test.js tests/war_gaps.test.js tests/economics_gaps.test.js tests/economics_planning.test.js tests/economics_treasury.test.js tests/economics_ritual.test.js tests/economics_cells.test.js tests/politics_reforms.test.js tests/politics_more.test.js tests/diplomacy_relations.test.js tests/diplomacy_demands.test.js tests/ai_talks.test.js tests/casus_belli.test.js tests/engine_interface.test.js tests/ai_economy.test.js",
+     "serve": "python3 serve.py",
+     "headless": "node tools/headless.mjs demo 20",
+     "build:data": "node tools/buildRuleset.mjs && node tools/makeDemo.mjs && node tools/makeAlpha.mjs",
+diff --git a/scenarios/alpha/tuning.defaults.json b/scenarios/alpha/tuning.defaults.json
+index 201f48c..30e76be 100644
+--- a/scenarios/alpha/tuning.defaults.json
++++ b/scenarios/alpha/tuning.defaults.json
+@@ -287,6 +287,9 @@
+   "treat.rebels.impact": {"value": 0.2, "status": "placeholder"},
+   "recog.unaddressed": {"value": 3, "status": "placeholder"},
+  "ai.peace.cooldown": {"value": 3, "status": "placeholder"},
++ "ai.econ.reserve": {"value": 500, "status": "placeholder"},
++ "ai.econ.infraLevels": {"value": 5, "status": "placeholder"},
++ "ai.autonomy.grantShare": {"value": 0.25, "status": "placeholder"},
+  "cb.mag.default": {"value": 1, "status": "placeholder"},
+  "core.shareExp": {"value": 1, "status": "placeholder"},
+  "core.lambda": {"value": 3, "status": "placeholder"},
+diff --git a/spec/ai_econ_politics__spec.md b/spec/ai_econ_politics__spec.md
+new file mode 100644
+index 0000000..124f865
+--- /dev/null
++++ b/spec/ai_econ_politics__spec.md
+@@ -0,0 +1,18 @@
++# AI — Economics / Internal Politics — Specification
++
++KB: `kb/ai_econ_politics__kb.md`.
++
++## Data Structures
++
++### Action use
++Code: `src/modules/ai/index.js` (all AI orders). `data/ruleset.json` turns the diplomacy and politics AI on (`aiDiplomacy.enabled`, `aiPolity.enabled`, set in `tools/buildRuleset.mjs`).
++
++## Rules
++Code: `src/modules/ai/aiEconomy.js` (`aiEconomyOrders`), tests `tests/ai_economy.test.js`.
++Keys: `ai.econ.reserve` 500, `ai.econ.infraLevels` 5, `ai.autonomy.grantShare` 0.25 (placeholders). Claim room = `maxPopulationDensity × maxArea`; infrastructure score = `population × (100 − level)`. Every order is checked by its action's `validate` first. AI answers to Questions: `aiAnswer.js`; standing tools: `aiGovern.js`.
++
++## Status
++- **Implemented**: Rules 1–4 (2026-12-17).
++- **Sync:**
++  - Data Structures > Action use = 1 / 1
++  - Rules = 1 / 1
+diff --git a/spec/nations__spec.md b/spec/nations__spec.md
+index e8662a6..df59397 100644
+--- a/spec/nations__spec.md
++++ b/spec/nations__spec.md
+@@ -116,7 +116,7 @@ setAssimilationPolicy {nation, policy: suppress | accommodate | fund_culture | n
+   level = suppress: −assim.suppress.impact | none: 0 | accommodate: +assim.accommodate.impact | fund_culture: +assim.fund.impact
+   Sympathy event = level(new) − level(old); Veto impact: cost if negative, relief if positive; Portrait: Homogenizing if negative, Pluralist if positive
+ // target, not in code
+-language_policy: built (`policy.js`; keys `assim.language.{cost,boost,impact}`; kb: Language policy, confirmed 2026-12-17)
++language_policy: built (`policy.js`; keys `assim.language.{cost,boost,impact}`; kb: Language policy, confirmed 2026-12-17; **post-alpha** by designer 2026-12-17: not offered in the UI form, not used by the AI, engine code kept)
+ ```
+ - All drifts of a turn are read from the state before any is applied. `assim.k` the `assim.suppress.*` keys (0.5, 1, 0.2) and `assim.accommodate.{ease, slow, impact, coord}` (0.25, 0.5, 0.2, 2) and `assim.fund.{weight, slow, impact}` (2, 0.5, 0.2) are code defaults, not in `tuning.defaults.json`.
+ 
+diff --git a/src/modules/ai/aiEconomy.js b/src/modules/ai/aiEconomy.js
+new file mode 100644
+index 0000000..2e17c8e
+--- /dev/null
++++ b/src/modules/ai/aiEconomy.js
+@@ -0,0 +1,40 @@
++// ai/aiEconomy.js — AI Governments spend their Treasury and answer autonomy demands (kb ai_econ_politics). Opt-in `ruleset.aiPolity.enabled`.
++// Ordinary registered actions only, at most one of each kind per Government per turn. Numbers are placeholders.
++import { neighbors, parseId } from '../worldmap/hex.js'
++export const AI_ECONOMY_DEFAULTS = { 'ai.econ.reserve': 500, 'ai.econ.infraLevels': 5, 'ai.autonomy.grantShare': 0.25 }
++const key = (ctx, k) => ctx.ruleset?.tuning?.[k]?.value ?? AI_ECONOMY_DEFAULTS[k]
++const byId = (a, b) => (a < b ? -1 : 1)
++
++export function aiEconomyOrders(ctx) {
++  if (ctx.ruleset?.aiPolity?.enabled !== true) return []
++  const out = [], turn = ctx.state.meta.turn, P = ctx.state.world.provinces, grid = ctx.state.world.grid
++  const cells = Object.values(ctx.state.polity.cells), owner = c => ctx.derive.worldmap.regionOwner(c.region)
++  for (const country of Object.keys(ctx.state.countries).sort()) {
++    const co = ctx.state.countries[country], g = ctx.state.admin?.governments?.[country]
++    if (co.isPlayer || co.mergedInto || co.dissolved !== undefined || !g) continue
++    const order = (type, params, tag = type) => ({ id: `ai.${country}.${tag}.${turn}`, actor: { kind: 'government', country }, type, params })
++    const valid = o => ctx.registry.get(o.type).validate(ctx, { actor: o.actor, params: o.params }).ok
++    const first = (list, make) => { for (const x of list) { const o = make(x); if (valid(o)) { out.push(o); return true } } return false }
++    const spare = (g.ledger ?? 0) - key(ctx, 'ai.econ.reserve')
++    const mine = Object.keys(P).filter(p => P[p].owner === country).sort(byId)
++
++    // open autonomy demands: a Nation too large to refuse is granted, any other is refused
++    const home = cells.filter(c => owner(c) === country), total = home.reduce((s, c) => s + c.population, 0)
++    for (const [nation, rec] of Object.entries(co.autonomy ?? {}).sort(([a], [b]) => byId(a, b))) {
++      if (rec.status !== 'demanded') continue
++      const share = total > 0 ? home.filter(c => c.nation === nation).reduce((s, c) => s + c.population, 0) / total : 0
++      first([share >= key(ctx, 'ai.autonomy.grantShare'), false], grant => order('answerAutonomy', { nation, grant }, `autonomy.${nation}`))
++    }
++    if (spare <= 0) continue
++
++    // claim the bordering unowned land that can feed the most people
++    const beside = [...new Set(mine.flatMap(p => { const { x, y } = parseId(p); return neighbors(x, y, grid.w, grid.h).map(n => `p:${n.x},${n.y}`) }))].filter(q => P[q] && !P[q].owner)
++    const room = q => (P[q].maxPopulationDensity ?? 0) * (P[q].maxArea ?? 0)
++    if (spare >= ctx.T('claim.cost')) first(beside.sort((a, b) => room(b) - room(a) || byId(a, b)), province => order('claimProvince', { province }))
++
++    // trade infrastructure where the most people are worst connected
++    const infra = ctx.state.economy.tradeInfra ?? {}
++    first(mine.filter(p => P[p].population > 0).sort((a, b) => P[b].population * (100 - (infra[b] ?? 0)) - P[a].population * (100 - (infra[a] ?? 0)) || byId(a, b)),
++      province => order('constructTradeInfra', { province, levels: key(ctx, 'ai.econ.infraLevels') }))
++  }
++  return out }
+diff --git a/src/modules/ai/index.js b/src/modules/ai/index.js
+index 4f318a0..e417f23 100644
+--- a/src/modules/ai/index.js
++++ b/src/modules/ai/index.js
+@@ -8,4 +8,5 @@ import { aiPeaceOrders } from './aiPeace.js'
+ import { aiTalkOrders } from './aiTalks.js'
+ import { aiAnswerOrders } from './aiAnswer.js'
+ import { aiGovernOrders } from './aiGovern.js'
+-export const aiOrders = ctx => [...aiGovernOrders(ctx), ...simpleWarOrders(ctx), ...simpleDiplomacyOrders(ctx), ...(ctx.ruleset.aiDiplomacy?.enabled === true ? [...diplomacyOrders(ctx), ...aiWarOrders(ctx), ...aiPeaceOrders(ctx), ...aiTalkOrders(ctx)] : []), ...aiAnswerOrders(ctx)]
++import { aiEconomyOrders } from './aiEconomy.js'
++export const aiOrders = ctx => [...aiGovernOrders(ctx), ...aiEconomyOrders(ctx), ...simpleWarOrders(ctx), ...simpleDiplomacyOrders(ctx), ...(ctx.ruleset.aiDiplomacy?.enabled === true ? [...diplomacyOrders(ctx), ...aiWarOrders(ctx), ...aiPeaceOrders(ctx), ...aiTalkOrders(ctx)] : []), ...aiAnswerOrders(ctx)]
+diff --git a/src/ui/forms.js b/src/ui/forms.js
+index 1e7e2a3..5a66ac7 100644
+--- a/src/ui/forms.js
++++ b/src/ui/forms.js
+@@ -101,7 +101,7 @@ export const FORMS = {
+   forceTitularNations: { group: 'Diplomacy', title: 'Impose titular Nations on a dependency', help: 'Only where the Dependency ceded culture and language to you. The dependency\u2019s Veto holders cannot refuse; its cells react as to their own Government\u2019s act.', fields: o => [sel('subject', 'Dependency', o.countries), { name: 'nations', label: 'Nation ids, comma-separated', type: 'text', default: '' }], build: v => { const nations = String(v.nations ?? '').split(',').map(s => s.trim()).filter(Boolean); return v.subject && nations.length ? { params: { subject: v.subject, nations } } : { error: 'a dependency and at least one Nation' } } },
+   commissionAudit: { group: 'Government', title: 'Commission an audit', help: 'Spends Observation for one turn to see the escalation of a Region\u2019s Questions as it is.', fields: o => [sel('region', 'Region', o.regions)], build: v => (v.region ? { params: { region: v.region } } : { error: 'no Region' }) },
+   answerAutonomy: { group: 'Government', title: 'Answer a demand for autonomy', help: 'Granting gives the Nation\u2019s cells the titular-autonomy Veto. Refusing, or leaving it unanswered, turns its rebels toward independence.', fields: o => [sel('nation', 'Nation', (o.gov.autonomy ?? []).filter(d => d.status === 'demanded').map(d => ({ v: d.nation, l: d.nation }))), { name: 'grant', label: 'Grant', type: 'check' }], build: v => (v.nation ? { params: { nation: v.nation, grant: !!v.grant } } : { error: 'no open demand' }) },
+-  setAssimilationPolicy: { group: 'Government', title: 'Policy toward a Nation', fields: () => [{ name: 'nation', label: 'Nation id', type: 'text', default: '' }, sel('policy', 'Policy', ['none', 'suppress', 'accommodate', 'fund_culture', 'language_policy'])], build: v => (v.nation && v.policy ? { params: { nation: v.nation.trim(), policy: v.policy } } : { error: 'a Nation and a policy' }) },
++  setAssimilationPolicy: { group: 'Government', title: 'Policy toward a Nation', fields: () => [{ name: 'nation', label: 'Nation id', type: 'text', default: '' }, sel('policy', 'Policy', ['none', 'suppress', 'accommodate', 'fund_culture'])], build: v => (v.nation && v.policy ? { params: { nation: v.nation.trim(), policy: v.policy } } : { error: 'a Nation and a policy' }) },
+   setGarrisonPriority: { group: 'War', title: 'Set a Region\u2019s garrison priority', fields: o => [sel('region', 'Region', o.regions), num('value', 'Priority (0 = field units first, 1 = garrisons first)', 0.5)], build: v => (v.region ? { params: { region: v.region, value: Number(v.value) } } : { error: 'no Region' }) },
+   sally: { group: 'War', title: 'Sally from a besieged province', fields: o => [{ name: 'province', label: 'Besieged province', type: 'text', default: o.selectedProvince ?? '' }], build: v => (v.province ? { params: { province: v.province } } : { error: 'no province' }) },
+   assault: { group: 'War', title: 'Assault with Siege Corps', fields: o => [sel('armyId', 'Army', o.armies)], build: v => (v.armyId ? { params: { armyId: v.armyId } } : { error: 'no army' }) },
+diff --git a/tests/ai_economy.test.js b/tests/ai_economy.test.js
+new file mode 100644
+index 0000000..975b80d
+--- /dev/null
++++ b/tests/ai_economy.test.js
+@@ -0,0 +1,23 @@
++import test from 'node:test'
++import assert from 'node:assert/strict'
++import { readFileSync } from 'node:fs'
++import { readPackage } from '../src/data/loaders/readPackage.js'
++import { EngineClient } from '../src/client/engineClient.js'
++import { makeCtx } from '../src/engine/engine.js'
++import { aiEconomyOrders } from '../src/modules/ai/aiEconomy.js'
++const readJson = async path => JSON.parse(readFileSync(new URL('../' + path, import.meta.url)))
++const setup = async (edit = () => {}) => { const c = new EngineClient(); await c.init(await readPackage(readJson, 'scenarios/demo'), await readJson('data/ruleset.json')); await c.runTurns(2); edit(c)
++  return aiEconomyOrders(makeCtx(c.state, c.ruleset, { modules: c.modules, registry: c.registry, start: c.state })) }
++
++test('AI economy: a rich Government claims land and builds; the player never gets orders', async () => {
++  const orders = await setup()
++  assert.ok(orders.some(o => o.type === 'constructTradeInfra')); assert.ok(orders.every(o => o.actor.country !== 'vantiria'))
++})
++test('AI economy: nothing is spent at or below the reserve, and nothing at all when off', async () => {
++  assert.deepEqual(await setup(c => { c.state.admin.governments.kerinia.ledger = 500 }), [])
++  assert.deepEqual(await setup(c => { c.ruleset.aiPolity = { enabled: false } }), [])
++})
++test('AI economy: an open autonomy demand is answered even with an empty Treasury', async () => {
++  const orders = await setup(c => { c.state.admin.governments.kerinia.ledger = 0; c.state.countries.kerinia.autonomy = { nobody: { status: 'demanded', since: 0 } } })
++  assert.deepEqual(orders.map(o => [o.type, o.params.grant]), [['answerAutonomy', false]])
++})
+diff --git a/tools/buildRuleset.mjs b/tools/buildRuleset.mjs
+index 281a672..cea87c2 100644
+--- a/tools/buildRuleset.mjs
++++ b/tools/buildRuleset.mjs
+@@ -68,6 +68,7 @@ const ruleset = { version: 1, status: 'placeholder numbers (numbers pass pending
+   war,
+   cb: { tiers: ['Grievance', 'Rights', 'Sovereignty', 'Existential'] }, rituals: {},
+   worldgen: { landFraction: 0.45, waterSourcePrecedence: ['river_adjacent', 'coastal'], hexArea, densityScale },
++  aiDiplomacy: { enabled: true }, aiPolity: { enabled: true },      // AI Governments act in alpha (kb ai_econ_politics, ai_diplomacy)
+   tuning }
+ writeFileSync(new URL('../data/ruleset.json', import.meta.url), JSON.stringify(ruleset, null, 1))
+ console.log('goods', Object.keys(goods).length, 'pools', Object.keys(pools).length, 'needs', Object.keys(needs).length, 'rights', Object.keys(rights).length, 'terrain', Object.keys(terrain).length)
