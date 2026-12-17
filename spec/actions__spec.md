@@ -237,19 +237,25 @@ Code: `src/kernel/allocation.js`; `setSpendingDial` (`polity/actions.js`: stores
 - Tests: `tests/kernel.test.js` (spending dial: reserve, mandatory dip, sink keep); `tests/economics_gov.test.js` (the four Events on a fake ctx; not run); `tests/default_debt.test.js` (`defaultDebt` and the default queue; not run).
 
 ### Determinism and preview
-Code: `src/engine/engine.js` (`validate`, `resolveTurn`); `preview`/`preflight`: **not in code**
+Code: `src/engine/engine.js` (`validate`, `resolveTurn`), `src/engine/preview.js` (`preview`, `preflight`, `listActions`), `src/client/saveGames.js`
 ```js
-export const validate    = (ctx, a) => ({ok:true} | {ok:false, reasons[]})      // (code-led) takes a ctx, not (state, ruleset, action)
-export const preview     = (state, ruleset, orders, viewer) => Preview          // pure; bounded by what `viewer` can observe (NOT IMPLEMENTED)
-export const resolveTurn = (state0, ruleset, orders, opts) => ({state, report}) // pure; clone-based; RNG only in step 1
+validate(ctx, a)                                            // {ok:true} | {ok:false, reasons[]}
+resolveTurn(state0, ruleset, orders, {modules, registry, aiOrders, viewer, dryRun})   // pure; clone-based; RNG only in step 1
+preview(state, ruleset, orders, viewer, {modules, registry})     // viewer = Country id
+  -> {viewer, asOfTurn, estimate: true,
+      orders: [{id, type, status: 'ok'|'rejected'|'refused'|'forced', reasons?, holders?}],
+      ledger: {start, inKind, spent, end, upkeepUnmet, unfunded, truncated: [{target, mandatory, floor, grant}]} | null,
+      dials: [{dial: 'control'|'observation', floors, supply}],
+      operations: [{id, region, committed, needed}]}       // the viewer's covert operations against their thresholds
+preflight(state, ruleset, orders, viewer, deps) -> [{kind, ...}]
+  // ledgerShortfall (offer: 'borrow') | floorsAboveOutput | refusedAtGating | invalidOrder | forcedThroughVeto | belowThreshold | emptyTray
+listActions(ctx, actor) -> [{id, module, class, visibility, thresholdBound, gated} | {..., availability, available}]
 ```
-- `resolveTurn` clones its input; tests assert the input is untouched and two runs are deep-equal (`tests/engine.test.js`).
-- Preview is free but bounded by `viewer` state (Observation governs hidden Grievance/compliance state; it never reveals what audits surface). It runs `resolveTurn` over the viewer's own visible state with step 1 skipped. Commits are irreversible except dials and releasable commitments. **(2026-11-19)** the forced-move Events already have their own pure dry run, `planForcedMove(ctx, country, kind, params)` (World Map spec), used by their `validate`; it is the preview a UI form can call.
-- **Preflight** (advisory, never blocks; **not in code**):
-```js
-preflight(state, ruleset, orders, viewer) = [ ...ledgerShortfall(p), ...floorsAboveOutput(p), ...refusedAtGating(p), ...belowThreshold(p), ...(orders.length ? [] : [emptyTray()]) ]
-```
-  `ledgerShortfall`: unfunded amount, truncated entries, unmet upkeep fraction, resulting C/C/O degradation, offers Borrow. `floorsAboveOutput`: Σ floors > produced output for any Allocation Dial. `refusedAtGating`: queued events `gate()` would refuse. `belowThreshold`: Threshold Meters below threshold (would do nothing, no refund). Excludes step-1 shocks and unobserved state; price-dependent figures flagged estimate.
+- `dryRun`: step 1 module steps skipped, no AI orders, no `decideCellActions`, only the viewer's orders and adopted answers. The bound on hidden state is the output whitelist above, not a redacted input state; other Countries' decisions and battle results are never returned. Cells keep last turn's defiance and hoarding.
+- `resolveTurn` reports each Government's Ledger resolution in `report.ledger` (`economics/step.js`).
+- A Government's list is every non-cell type except the internal `ratifyTreaty` and `aiMemo`; validity per target is what `preview` answers. A cell's `available` = rung and, for `granted`, the Right.
+- **Not in code**: a binary-threshold warning for anything but covert operations; visibility stamps.
+- `resolveTurn` clones its input; tests: `tests/engine.test.js`, `tests/engine_interface.test.js`. The forced-move Events also have their own dry run, `planForcedMove` (World Map spec).
 
 ### Existing actions by module (class shown)
 Code: each module's registration, collected by `src/modules/index.js` (`createRegistry`: `registerPolityActions`, `registerRemainingActions`, **`registerWorldmapActions`** (2026-11-17), **`registerAdministrationActions`** (2026-11-20; it also registers the Emergency Powers types from `emergency.js`, 2026-11-28), **`registerEconomicsActions`** (2026-11-29), `registerWarActions` (which calls `registerInternalActions`), `registerDiplomacyActions` (**which, since 2026-12-01, also calls `registerNegotiationActions` from `negotiation.js`**; not re-read), `registerAiActions`). **Types table verified against `src/` on 2026-11-13, World Map rows added 2026-11-17 and refreshed 2026-11-19, Administration rows added 2026-11-21, `persuade` added 2026-11-24 (from the Administration spec and the changelog of 2026-11-22; not re-read in `src/`), `proposeAnswer`, the Emergency Powers types, Merger, the four Economics events and the Apparatus forms refreshed on 2026-11-29/30 from the changelogs and the files written that day, the six Negotiation Session rows added 2026-12-04 from `src/modules/diplomacy/negotiation.js` (re-read), and the `defaultDebt` row changed from `target` to `code` on 2026-12-07 from the changelog of 2026-12-04 (`economics/actions.js` was read that day)**: `code` = a registration with this id exists (file in brackets); `target` = planned, no registration found. `administration/actions.js` holds the Question-time types (`extendDebates`, `liftExtendDebates`, `persuade`, `proposeAnswer`) and registers the Emergency Powers types; the Control dial is registered from `polity/actions.js`; `buildTradeInfra` carries `module: 'economics'` but lives in `polity/actions.js`; `economics/actions.js` (new, 2026-11-29) holds the Government's economic events (five since 2026-12-04).
@@ -378,6 +384,6 @@ Code: `src/engine/engine.js`, `src/kernel/*` (per-rule notes)
   - Data Structures > Shared pools = 1 / -
   - Data Structures > Decision Log write path = 2 / 2
   - Data Structures > Government spending: spending dial, Borrow, Default (settled 2026-11-02; dial revised 2026-11-03) = 1 / -
-  - Data Structures > Determinism and preview = 1 / -
+  - Data Structures > Determinism and preview = 2 / 2
   - Data Structures > Existing actions by module (class shown) = 6 / -
   - Rules = 3 / -

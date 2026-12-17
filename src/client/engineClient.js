@@ -1,5 +1,7 @@
 // client/engineClient.js — async API, main-thread implementation (a Worker can implement the same interface later).
 import { resolveTurn, makeCtx } from '../engine/engine.js'
+import { preview, preflight, listActions } from '../engine/preview.js'
+import { makeSnapshot, readSnapshot } from './saveGames.js'
 import { createModules, createRegistry } from '../modules/index.js'
 import { buildState } from '../data/loaders/buildState.js'
 import { effectiveRuleset } from '../data/loaders/readPackage.js'
@@ -11,17 +13,28 @@ import { diplomacyReadouts } from './readoutsDiplomacy.js'
 const sum = a => a.reduce((s, x) => s + x, 0), READOUTS = { ...readouts, ...adminReadouts, ...diplomacyReadouts }
 export class EngineClient {
   constructor() { this.modules = createModules(); this.registry = createRegistry(); this.orders = []; this.history = [] }
-  async init(pkg, baseRuleset) { this.version = 0; this.ruleset = effectiveRuleset(baseRuleset, pkg.overrides); this.state = buildState(pkg, this.ruleset); this.seq = 0; this.orders = []; return this.snapshotMeta() }
+  async init(pkg, baseRuleset) { this.version = 0; this.ruleset = effectiveRuleset(baseRuleset, pkg.overrides); this.state = buildState(pkg, this.ruleset); this.seq = 0; this.orders = []; this.history = []; this._view = null; return this.snapshotMeta() }
   snapshotMeta() { return { turn: this.state.meta.turn, player: this.state.player } }
   /** A cached read-only ctx: one clone per state version (init / end of turn), so many UI queries in a render share derive memoisation. */
   viewCtx() { if (!this._view || this._viewTurn !== this.version) { this._view = this.ctx(); this._viewTurn = this.version } return this._view }
   ctx() { return makeCtx(structuredClone(this.state), this.ruleset, { modules: this.modules, registry: this.registry, start: this.state }) }
-  async submit(order) { const o = { id: `o${this.state.meta.turn}.${this.seq++}`, visibility: 'public', ...order }; this.orders.push(o); return this.orders.length }
+  orderFrom(order) { return { id: `o${this.state.meta.turn}.${this.seq++}`, visibility: 'public', ...order } }
+  async submit(order) { this.orders.push(this.orderFrom(order)); return this.orders.length }
+  async setOrders(orders) { this.orders = orders.map(o => this.orderFrom(o)); return this.orders.length }
+  async getOrders() { return structuredClone(this.orders) }
   async clearOrders() { this.orders = [] }
   async removeOrder(id) { this.orders = this.orders.filter(o => o.id !== id) }
   async endTurn() { const r = resolveTurn(this.state, this.ruleset, this.orders, { modules: this.modules, registry: this.registry, aiOrders: (s0, rs) => { const c = makeCtx(structuredClone(s0), rs, { modules: this.modules, registry: this.registry, start: s0 }); return aiOrders(c) } }); this.state = r.state; this.orders = []
     this.version++; this.history.push(this.summary()); return { report: r.report, turn: this.state.meta.turn } }
   async runTurns(n) { for (let i = 0; i < n; i++) await this.endTurn(); return this.snapshotMeta() }
+  /** Dry run of the queued (or given) orders for one Country, the player's by default. Nothing is changed. */
+  async preview(orders = this.orders, viewer = this.state.player) { return preview(this.state, this.ruleset, orders, viewer, { modules: this.modules, registry: this.registry }) }
+  async preflight(viewer = this.state.player) { return preflight(this.state, this.ruleset, this.orders, viewer, { modules: this.modules, registry: this.registry }) }
+  async listActions(actor = { kind: 'government', country: this.state.player }) { return listActions(this.viewCtx(), actor) }
+  /** A plain-JSON snapshot; storage is the caller's (client/saveGames.js). */
+  async save() { return makeSnapshot(this) }
+  async load(snapshot) { Object.assign(this, readSnapshot(snapshot)); this.version = (this.version ?? 0) + 1; this._view = null; return this.snapshotMeta() }
+  async rawObject(path = '') { return structuredClone(path.split('.').filter(Boolean).reduce((o, k) => o?.[k], this.state)) }
   summary() { const ctx = this.ctx(), out = { turn: this.state.meta.turn, countries: {} }
     for (const cid of Object.keys(this.state.countries)) { const cs = Object.values(this.state.polity.cells).filter(c => ctx.derive.worldmap.regionOwner(c.region) === cid), pop = sum(cs.map(c => c.population)) || 1
       out.countries[cid] = { population: pop, ledger: this.state.admin.governments[cid].ledger, subsistence: sum(cs.map(c => c.satisfaction.subsistence * c.population)) / pop,

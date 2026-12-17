@@ -22,7 +22,7 @@ export function makeCtx(state, ruleset, {modules, registry, start, viewer}) {
   return ctx
 }
 
-export class TurnReport { constructor() { this.executed = []; this.rejected = []; this.refused = []; this.entitlementLosses = []; this.battles = []; this.disengagements = [] }
+export class TurnReport { constructor() { this.executed = []; this.rejected = []; this.refused = []; this.entitlementLosses = []; this.battles = []; this.disengagements = []; this.ledger = {} }
   reject(a, reasons) { this.rejected.push({id: a.id, type: a.type, reasons}) }
   refuse(a, g) { this.refused.push({id: a.id, type: a.type, holders: g.holders}) } }
 
@@ -62,7 +62,7 @@ export function writeLog(ctx, a, t, loads) {
 
 function step2(ctx, planned) {
   ctx.claims = new ClaimLedger(res => ctx.module(res.module ?? 'economics').produced?.(ctx, res) ?? Infinity)
-  const cellActs = ctx.module('polity')?.decideCellActions?.(ctx) ?? []
+  const cellActs = ctx.dryRun ? [] : ctx.module('polity')?.decideCellActions?.(ctx) ?? []      // a preview never guesses what cells will do
   const all = [...planned, ...cellActs].sort((a, b) => (a.actor.kind + (a.actor.country ?? a.actor.key)).localeCompare(b.actor.kind + (b.actor.country ?? b.actor.key)) || a.id.localeCompare(b.id))
   for (const a of all) {
     const t = ctx.registry.get(a.type)
@@ -78,16 +78,16 @@ function step2(ctx, planned) {
   }
 }
 
-export function resolveTurn(state0, ruleset, orders, {modules, registry, viewer, aiOrders = () => []}) {
+export function resolveTurn(state0, ruleset, orders, {modules, registry, viewer, aiOrders = () => [], dryRun = false}) {
   const state = structuredClone(state0)
   const ctx = makeCtx(state, ruleset, {modules, registry, start: state0, viewer})
-  ctx.report = new TurnReport()
+  ctx.report = new TurnReport(); ctx.dryRun = dryRun
   const answers = state.admin?.answers ?? []; if (state.admin) state.admin.answers = []           // answers adopted by the holders of an assembly last turn (administration/decision.js) run as ordinary Government actions now
-  const planned = [...orders, ...aiOrders(state0, ruleset), ...answers]
+  const planned = dryRun ? [...orders, ...answers.filter(a => a.actor?.country === viewer)] : [...orders, ...aiOrders(state0, ruleset), ...answers]      // dry run (preview): the viewer's own acts only
   for (let n = 1; n <= 8; n++) {
     ctx.bump(); runDue(ctx, n)
     if (n === 2) step2(ctx, planned)
-    else for (const m of modules) m.steps?.[n]?.(ctx)
+    else if (!(dryRun && n === 1)) for (const m of modules) m.steps?.[n]?.(ctx)                    // dry run: no shocks
   }
   state.meta.turn += 1; state.meta.rng = ctx.rng.state()
   return {state, report: ctx.report}

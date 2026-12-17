@@ -156,6 +156,15 @@ Preview is free but limited to state visible to the actor (Observation
 governs hidden Grievance/compliance state — preview never reveals what audits
 are meant to surface). Commits are irreversible except dials and releasable commitments.
 
+**Preview result (alpha, proposed 2026-12-17)**: the dry run takes only the
+viewer's own orders and adopted answers, with no shocks, AI orders or cell acts,
+and reports only each own order's verdict, the own Ledger, the own Control and
+Observation floors and the own covert operations. Figures are estimates.
+
+**Save (alpha, proposed 2026-12-17)**: a save is the whole game state with its
+ruleset, the queued orders and the turn history; a loaded game continues exactly
+as the saved one would, and keeps the numbers it was started with.
+
 **Preflight (settled 2026-11-03)**: before End Turn, `preview(resolve_turn)` over the actor's own visible state yields **advisory warnings**, never a block: projected Ledger shortfall (planned spending exceeds the balance — the Ledger itself never goes negative, so the warning gives the unfunded amount, which entries are truncated, the unmet upkeep fraction and the resulting C/C/O degradation, and offers Borrow); Σ floors exceeding produced output for any Allocation Dial; queued events that would be refused at gating; Threshold Meters below threshold (the action would do nothing, no refund); an empty Orders tray. It excludes step-1 shocks and unobserved state, and price-dependent figures are estimates.
 
 ### Existing actions by module (class shown)
@@ -225,6 +234,6 @@ are meant to surface). Commits are irreversible except dials and releasable comm
   - Data Structures > Shared pools = 1
   - Data Structures > Decision Log write path = 2
   - Data Structures > Government spending: spending dial, Borrow, Default (settled 2026-11-02; dial revised 2026-11-03) = 1
-  - Data Structures > Determinism and preview = 1
+  - Data Structures > Determinism and preview = 2
   - Data Structures > Existing actions by module (class shown) = 6
   - Rules = 3

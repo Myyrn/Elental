@@ -121,7 +121,8 @@ class EngineClient {                                  // identical API for Worke
 // query names map 1:1 to module `derive` exports: 'polity.cellCard', 'economy.price', 'world.lens', ...
 // visibility stamp computed by engine from committed Observation (inside the Country) or detection (abroad); unknown is never guessed.
 ```
-Code today (`src/client/engineClient.js`, main-thread only): `init(pkg, baseRuleset)`, `submit(order)`, `clearOrders()`, `removeOrder(id)`, `endTurn()`, `runTurns(n)`, `query(name, args)` (plain JSON, no `stamp`). Missing: `setOrders/getOrders` (replaced by `submit/...`), `preview`, `preflight`, `listActions`, `save/load`, `rawObject`, the stamp.
+Code today (`src/client/engineClient.js`, main-thread only): `init(pkg, baseRuleset)`, `submit(order)`, `setOrders`, `getOrders`, `clearOrders()`, `removeOrder(id)`, `preview(orders?, viewer?)`, `preflight(viewer?)`, `listActions(actor?)`, `endTurn()`, `runTurns(n)`, `query(name, args)` (plain JSON, no `stamp`), `save()`, `load(snapshot | JSON text)`, `rawObject('a.b.c')`. Preview and listing: `actions__spec.md` Determinism and preview. Missing: the stamp; the worker.
+Save (`client/saveGames.js`): `{format: 'elental.save', version: 1, turn, ruleset, state, orders, seq, history}`, plain JSON; another format or version is refused. `saveSlots(backend)` gives `save/load/remove/list` by name over `idbBackend()` (IndexedDB, not exercised by tests) or `memoryBackend()`.
 
 ## Rules
 

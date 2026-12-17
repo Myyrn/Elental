@@ -497,7 +497,7 @@ Suppression of rebelling cells uses the **same martial-law Control cost** as occ
 ### Naval scope (alpha — settled 2026-11-02)
 Sea lanes carry **transport and supply only**: movement along a sea lane is limited by the Ships good (Economics, ordinary production and market rules). There is **no fleet combat and no naval pool** in alpha; fleet battles are post-alpha.
 
-**Alpha shape (proposed 2026-12-17)**: an army moves over a sea lane in one hop when its Country holds at least one Ships per `war.sea.menPerShip` men (Government inventory plus stock in its provinces); each crossing wears out `war.sea.wear` of the Ships used. Supply crosses a lane under the same Ships condition, without wear. Armies without a Country (rebels) cannot sail; open sea is not traversable.
+**Alpha shape (confirmed 2026-12-17)**: an army moves over a sea lane in one hop when its Country holds at least one Ships per `war.sea.menPerShip` men (Government inventory plus stock in its provinces); each crossing wears out `war.sea.wear` of the Ships used. Supply crosses a lane under the same Ships condition, without wear. Armies without a Country (rebels) cannot sail; open sea is not traversable.
 
 ### Internal armed conflict — sizing and resolution (settled 2026-11-02)
 - **Retinue Right is a scalar** per cell (like Estate Mobility): the maximum fraction of the cell's **own** armed pools that can serve as retinue. Cells without the Right cannot take the armed rung; their labour inside Government pools can still defect under Administration's leaderless defection rule.

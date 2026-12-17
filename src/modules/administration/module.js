@@ -35,6 +35,7 @@ export const administrationModule = { id: 'administration', steps: { 6: ctx => {
   controlGrant: (ctx, key) => { const c = ctx.derive.worldmap.regionOwner(parseCellKey(key).region)
     return grantFor(ctx.derive.administration.controlResult(c), key) },
   coordinationSupply: (ctx, country) => Math.max(0, gov(ctx, country).coordinationSupply ?? ctx.derive.economics.produceCCO(country).coordination) * (1 - extensionShare(ctx, country)) * emergencyFactors(ctx, country).coordination,   // the slate's budget; the share held by debate extensions is taken off; Emergency Powers cost Coordination
+  observationResult: (ctx, country) => resolveAllocation(gov(ctx, country).observationDial ?? { entries: [] }, ctx.derive.administration.observationSupply(country), scopeCtx(ctx, country)),
   observationSupply: (ctx, country) => Math.max(0, (gov(ctx, country).observationSupply ?? ctx.derive.economics.produceCCO(country).observation) * emergencyFactors(ctx, country).observation - auditDraw(ctx, country)),   // produced Observation, less what Emergency Powers cost (the Observation dial is not built yet)
   extensionShare: (ctx, country) => extensionShare(ctx, country),
   emergency: emergencyReadout,

@@ -9,6 +9,7 @@ import { zones, zoneEdges, throughputCap } from '../modules/economics/derive.js'
 import { activeCBs, reputation, leverage, greatPowerBacked, treatyTier, power } from '../modules/diplomacy/readouts.js'
 import { convergenceCandidates } from '../modules/polity/convergence.js'
 import { amalgam } from '../modules/polity/propaganda.js'
+import { governmentTypes } from '../engine/preview.js'
 const sum = a => a.reduce((s, x) => s + x, 0), r2 = x => Math.round(x * 100) / 100
 const owner = (ctx, c) => ctx.derive.worldmap.regionOwner(c.region)
 const cellsOf = (ctx, country) => Object.values(ctx.state.polity.cells).filter(c => !country || owner(ctx, c) === country).sort((a, b) => (a.key < b.key ? -1 : 1))
@@ -143,7 +144,7 @@ export const readouts = {
   rules(client) { const r = client.ruleset; return { rights: Object.keys(r.rights ?? {}), duties: Object.keys(r.duties ?? {}), goods: Object.keys(r.goods ?? {}), armyPools: Object.entries(r.pools).filter(([, v]) => v.kind === 'army').map(([k]) => k),
     axes: Object.entries(r.axes ?? {}).map(([id, d]) => ({ id, doc: d.doc, postAlpha: !!d.postAlpha })), axisNames: PORTRAIT_AXES, needs: Object.keys(r.needs ?? {}), terrain: Object.keys(r.terrain ?? {}) } },
   orders(client) { return structuredClone(client.orders) },
-  catalog(client) { return [...client.registry.types.values()].filter(t => t.id !== 'ratifyTreaty' && !t.cellAvailability).map(t => ({ id: t.id, module: t.module, class: t.class, gated: !!t.gateDomain })) },
+  catalog(client) { return governmentTypes(client.registry).map(t => ({ id: t.id, module: t.module, class: t.class, gated: !!t.gateDomain })) },
   /** Event Draft preview: validation, class, gating verdict (who refuses) — nothing is executed. */
   preview(client, ctx, { order }) {
     const a = { id: 'preview', visibility: 'public', ...order }; let t; try { t = ctx.registry.get(a.type) } catch (e) { return { valid: false, reasons: [e.message] } }
