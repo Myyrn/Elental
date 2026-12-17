@@ -48,7 +48,7 @@ detectionStrength(ctx, c, region) = observationAt + counterIntel(ctx, c, region)
 ```
 - **(code-led)** the code lives in the Diplomacy folder because detection reads it; the module id of the types is `administration`. The action `setObservationAllocation {entries}` is registered as class `event` (kb: dial, free to change): needs a fix in code, not in the kb. `gateDomain` null, public.
 - **Emergency Powers (2026-11-28; wired into detection 2026-12-11, not run)**: the Observation expense of the powers is applied in `derive.administration.observationSupply`, which `covert.js` `observationSupply` reads, so it lowers `observationAt` (dialled or default spread) and `detectionStrength`.
-- **Stamps and audits (proposed 2026-12-16)**, `administration/observation.js`:
+- **Stamps and audits (confirmed by the designer 2026-12-17)**, `administration/observation.js`:
 ```js
 liveThreshold(region) = T('observe.liveThresholdPerPop') × population(region)
 recordObservations(ctx)          // step 6 after the slate: gov.observationCache[`${cell}|${need}`] = {turn, audited, rung, momentum} for every Question seen live (listed, audited, or observationAt ≥ threshold)
@@ -217,7 +217,7 @@ Code: `polity/actions.js` (`setControlAllocation`, `placeRequisition`), `diploma
 | `setPlanningPosture {value 0..1}` | dial | — | target: Economics reads `gov.planningPosture` |
 | `setBorderPolicy {scope, policy}` | dial | market | target: Economics `frictionOf` / `zoneEdgeGate` read it |
 | `placeRequisition`, `liftRequisition` | event | market / skilled-labour | `placeRequisition` in code (polity, enforcement via Control grant); `liftRequisition` not seen (`placeRequisition` with amount 0 lifts) |
-| `commissionAudit {region}` | event, covert | — | in code (`observation.js`, proposed): spends Observation for one turn; `cell` / `rumor` targets not built |
+| `commissionAudit {region}` | event, covert | — | in code (`observation.js`, confirmed): spends Observation for one turn; `cell` / `rumor` targets not built |
 - Informational actions never mutate simulation state beyond the Decision Log and `observationCache`.
 
 ## Rules
@@ -229,7 +229,7 @@ Code: per-rule notes
 5. Questions are polity state, independent of `attention` (step 6 writes only `attention` and `standing`); an addressed Question (debated, or routine in `standing`, or extended) has the rise of its momentum frozen only while it is discussed (`updateMomentum`, `slate.addressedRise`); a Question on the slate that the queue gave no slot waits and rises; the rise resumes when the debate ends while it is still pressing, and an unresolved ending leaves the expiry modifier once on the faction's cells (2026-11-19/22).
 6. Requisition scope is enforced through `controlGrant` additively per covered cell (target: `requisitionEnforcementShare`).
 7. Government propaganda draws on Coordination (step 6 subtracts the draw of its commitments before the slate).
-8. Routine Questions cost `admin.routineOverhead` each of Coordination (in code); Observation controls the stamp of off-slate escalation (in code, proposed).
+8. Routine Questions cost `admin.routineOverhead` each of Coordination (in code); Observation controls the stamp of off-slate escalation (in code, confirmed).
 9. `detectionStrength = observationAt + counterIntel` (in code; Diplomacy owns the thresholds).
 10. Default unit of a dial is the cell (`cellsCovered`).
 11. Surplus auto-fill costs nothing: no claim, no order (in `resolveAllocation`).

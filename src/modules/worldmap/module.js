@@ -4,6 +4,7 @@ import { neighbors, parseId } from './hex.js'
 import { deriveRegions, splitCell, mergeCells } from './regions.js'
 import { applyReorg, retargetLaws, regionCapitalOf } from './reorg.js'
 import { stepPopulation } from './population.js'
+import { stepEpidemics } from './epidemic.js'
 import { stepMigration, applyPendingMoves } from './migration.js'
 const sum = a => a.reduce((s, x) => s + x, 0)
 /** Re-key every polity cell when the province -> Region assignment changes (World Map Rule 7): per-cell stocks split/sum by the Nation's presence share over the old Region's provinces. */
@@ -46,7 +47,7 @@ export function step8(ctx) {
   rekeyCells(ctx, prev.assignment, next.assignment)
   w.regionSnapshot = { assignment: next.assignment, next: next.next, owners: Object.fromEntries(Object.entries(next.regions).map(([r, v]) => [r, v.owner])) }
 }
-export const worldmapModule = { id: 'worldmap', steps: { 8: step8 }, derive: {
+export const worldmapModule = { id: 'worldmap', steps: { 1: stepEpidemics, 8: step8 }, derive: {
   regionProvinces: (ctx, region) => Object.entries(ctx.state.world.regionSnapshot.assignment).filter(([, r]) => r === region).map(([p]) => p).sort(),
   regionOwner: (ctx, region) => { const o = ctx.state.world.regionSnapshot.owners?.[region]; if (o !== undefined) return o; const p = ctx.derive.worldmap.regionProvinces(region)[0]; return p ? ctx.state.world.provinces[p].owner : null },
   regionCapital: (ctx, region) => regionCapitalOf(ctx.state.world, region),

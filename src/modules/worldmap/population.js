@@ -2,9 +2,10 @@
 //   delta(cell) = population x pop.growth (constant, 0.01) x f(cell)        f in [-1, +1]
 //   f = shortage of subsistence  (subsistence satisfaction - 1, in [-1, 0])      while subsistence is not fully met
 //     = abundance of comfort     (comfort satisfaction, in [0, +1])              once it is
-// (spec decision: the kb gives the shape — growth from subsistence/comfort satisfaction — not the formula; epidemic burden joins here when Exogenous shocks exist.)
+// Less the epidemic burden: population x epidemic.mortality x the Region's epidemic intensity (epidemic.js). (spec decision: the kb gives the shape, not the formula.)
 // The change is mirrored into the province stock and Nation presence of the cell's Region (spread by the Nation's presence share, capped by each province's density
 // ceiling when growing), so Region splits (World Map Rule 7) and the presence/population invariants keep holding. Runs at step 8, BEFORE the Region pass.
+import { epidemicKey, intensityOver } from './epidemic.js'
 const sum = a => a.reduce((s, x) => s + x, 0)
 export const growthFactor = c => { const s = c.satisfaction ?? {}, sub = s.subsistence ?? 1; return sub < 1 ? sub - 1 : (s.comfort ?? 0) }
 const ceiling = p => (p.maxPopulationDensity !== undefined && p.maxArea !== undefined ? p.maxPopulationDensity * p.maxArea : Infinity)
@@ -21,8 +22,9 @@ export function stepPopulation(ctx) {
   const g = ctx.T('pop.growth'); if (!g) return
   const W = ctx.state.world, P = W.provinces, pres = (ctx.state.nations.presence ??= {})
   for (const key of Object.keys(ctx.state.polity.cells).sort()) {
-    const c = ctx.state.polity.cells[key], f = growthFactor(c); if (!f || !(c.population > 0)) continue
-    const delta = c.population * g * f, ps = (ctx.derive.worldmap.regionProvinces?.(c.region) ?? []).filter(p => P[p] && P[p].habitability !== 'Wasteland')
+    const c = ctx.state.polity.cells[key], f = growthFactor(c); if (!(c.population > 0)) continue
+    const ps = (ctx.derive.worldmap.regionProvinces?.(c.region) ?? []).filter(p => P[p] && P[p].habitability !== 'Wasteland')
+    const delta = c.population * (g * f - epidemicKey(ctx, 'epidemic.mortality') * intensityOver(P, ps)); if (!delta) continue
     const pr = p => pres[p]?.[c.nation] ?? 0; let applied
     if (!ps.length) applied = delta                                                         // no province data (bare test worlds): the cell alone
     else if (delta > 0) {

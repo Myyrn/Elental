@@ -13,9 +13,13 @@ export function right(ctx, key, id) {                              // silence = 
 export function duty(ctx, key, id, dflt) { const country = countryOf(ctx, key); return resolveState(ctx.state.polity.law[country]?.duties?.[id] ?? [], key, scopeCtx(ctx, country)) ?? dflt }
 export const marketAccess = (ctx, key) => right(ctx, key, 'MarketAccess') !== false
 export const canLend = (ctx, key) => right(ctx, key, 'Lending') !== false
+/** Population-weighted urbanization of a Region's provinces (an awareness input, kb internal_politics__kb.md). */
+const urbanizationOf = (ctx, region) => { const P = ctx.state.world?.provinces; if (!P || !ctx.derive.worldmap?.regionProvinces) return 0
+  const ps = ctx.derive.worldmap.regionProvinces(region).filter(p => P[p]), pop = sum(ps.map(p => P[p].population))
+  return pop > 0 ? sum(ps.map(p => (P[p].urbanization ?? 0) * P[p].population)) / pop : 0 }
 export const awareness = (ctx, key) => { const c = cell(ctx, key), tot = sum(Object.values(c.labour)) || 1
   const share = sum(['Teaching', 'Culture', 'Bureaucrats', 'Diplomacy', 'Trade/Commerce'].map(p => (c.labour[p] ?? 0) / tot))
-  return clamp01(ctx.T('aware.base') + ctx.T('aware.k') * share + (ctx.ruleset.tuning?.['aware.print']?.value ?? 0.1) * (c.satisfaction?.luxury ?? 0)) }   // printed goods are a luxury-tier good
+  return clamp01(ctx.T('aware.base') + ctx.T('aware.k') * share + (ctx.ruleset.tuning?.['aware.print']?.value ?? 0.1) * (c.satisfaction?.luxury ?? 0) + (ctx.ruleset.tuning?.['aware.urban']?.value ?? 0) * urbanizationOf(ctx, c.region)) }   // printed goods are a luxury-tier good
 export const prestige = (ctx, key) => { const c = cell(ctx, key), R = ctx.ruleset.rights ?? {}, Du = ctx.ruleset.duties ?? {}
   let p = 0; for (const id of Object.keys(R)) { const v = right(ctx, key, id); p += (R[id].prestigeWeight ?? 0) * (typeof v === 'number' ? v : v ? 1 : 0) }
   const country = countryOf(ctx, key)

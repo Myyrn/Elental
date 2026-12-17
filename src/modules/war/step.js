@@ -9,6 +9,7 @@ import { edgePassable } from '../worldmap/hex.js'
 import { fight, battleReport, casualties } from './combat.js'
 import { enterProvince, advanceDepths, unitSpeed, tacticOf, detachmentOf } from './positions.js'
 import { stepReinforcement } from './reinforce.js'
+import { isLane, lanesFrom, canSail, wearShips } from './naval.js'
 import { controller, isBloc, stepInternal } from './internal.js'
 const sum = a => a.reduce((s, x) => s + x, 0), clamp01 = x => Math.min(1, Math.max(0, x))
 const W = ctx => ctx.state.war, P = ctx => ctx.state.world.provinces
@@ -25,7 +26,8 @@ function moveArmies(ctx) {
     const infra = P(ctx)[army.position].infrastructureLevel ?? 30
     let steps = Math.max(1, Math.floor(speedOf(ctx, army) * (0.5 + infra / 100)))                    // speed = slowest of the formation; edge quality gates progress
     while (steps > 0 && army.path.length) { const next = army.path[0], s = stepAllowed(ctx, army.position, next, army); if (!s) { army.path = findPath(ctx, army.position, army.destination, army) ?? []; break }
-      steps -= s.cost; army.prev = army.position; army.position = next; army.path.shift(); army.arrived = true; enterProvince(ctx, army, army.prev)
+      steps -= s.cost; if (isLane(ctx, army.position, next)) wearShips(ctx, army)
+      army.prev = army.position; army.position = next; army.path.shift(); army.arrived = true; enterProvince(ctx, army, army.prev)
       if (enemyArmies(ctx, army, army.position).length || (controller(ctx, army.position) !== army.owner && atWar(ctx, army.owner, controller(ctx, army.position)))) break } }   // stop to fight / besiege
 }
 function formations(ctx) { for (const army of Object.values(W(ctx).armies)) advanceDepths(ctx, army) }          // march stretches, halt regroups
@@ -41,10 +43,11 @@ export function supplyNetwork(ctx, army) {
 function supply(ctx) {
   for (const army of Object.values(W(ctx).armies)) {
     const { friendly, source } = supplyNetwork(ctx, army), terrain = p => P(ctx)[p].terrain
-    const canEnter = (p, from) => (friendly(p) || p === army.position) && edgePassable(from, p, ctx.state.world.edges, terrain)     // Rule 28: supply obeys the Mountain edge rule
+    const sail = canSail(ctx, army), over = p => (sail ? [...ctx.derive.worldmap.neighbors(p), ...lanesFrom(ctx, p)] : ctx.derive.worldmap.neighbors(p))      // supply crosses a sea lane in the same Ships
+    const canEnter = (p, from) => (friendly(p) || p === army.position) && (isLane(ctx, from, p) || edgePassable(from, p, ctx.state.world.edges, terrain))     // Rule 28: supply obeys the Mountain edge rule
       && !supplyInterdicted(ctx, army, from, p, friendly)                                              // and a soft Fortress interdicts it unless blockaded
     const units = army.units.map(id => W(ctx).units[id]), need = needOf(ctx, units)
-    const src = bfsDistance(ctx, army.position, p => source(p) && stocked(ctx, p, need), canEnter) ?? bfsDistance(ctx, army.position, source, canEnter)     // a sufficient warehouse first
+    const src = bfsDistance(ctx, army.position, p => source(p) && stocked(ctx, p, need), canEnter, over) ?? bfsDistance(ctx, army.position, source, canEnter, over)     // a sufficient warehouse first
     const d = src?.distance ?? 99
     const infra = P(ctx)[army.position].infrastructureLevel ?? 30, base = d >= 99 ? 0 : clamp01(1 - ctx.T('war.supply.decay') * d * (1 - ctx.T('war.supply.infraRelief') * infra / 100))
     army.pathSevered = d >= 99                                                                          // no friendly source reachable: Reinforcement is gated on it (war/reinforce.js)

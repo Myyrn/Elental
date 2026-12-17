@@ -114,7 +114,7 @@ Leverage(A, B or Bloc) = { Economic, Diplomatic(Reputational), Military, Cultura
 ```
 - **Scope**: bilateral per Country-pair, OR per Alliance-bloc-pair (e.g.
   A vs. B+B's allies combined) — resolved at negotiation/decision time,
-  not stored continuously. **In code for the stronger-party read (proposed 2026-12-17)**: a bloc is the Country with its Defensive and Standing Offensive allies and Confederation members.
+  not stored continuously. **In code for the stronger-party read (confirmed by the designer 2026-12-17)**: a bloc is the Country with its Defensive and Standing Offensive allies and Confederation members.
 - **Weighting**: per-decision, weights vary by country profile and
   challenge/situation type — not a fixed global weighting. Weighting is owned by AI-Diplomacy and seeded from the Portrait (e.g. Ruthlessness raises the Military weight); player-run Countries see only the readouts.
 - **Threshold override**: an existential-threat state can promote a

@@ -112,7 +112,7 @@ bodies = connected components of Sea provinces ; body.kind = 'lake' if (size <= 
 ```
 A lake is the same terrain as a sea (`Sea`) with `waterBody: 'lake'`; the difference lives in the water source (below), the traversal ruleset (`ruleset.traversal.Sea|Lake`, World Map spec, 3c) and the settlement capability. Placeholders: `lakeMaxHexes` 3, `lakes` {count 6, maxSize 3}.
 
-**5. Hydrology** → `edges[type='river']` — **not in code**
+**5. Hydrology** → `edges[type='river']` — in `assemble.js`
 ```js
 flow = D8 flow direction on `height` (water cells are sinks); acc = flow accumulation
 river = acc > T_river  (headwater at highlands); trace each river path as raw-cell polyline to a Sea/lake body
@@ -121,10 +121,10 @@ dedupe; drop rivers shorter than `minRiverEdges`; optionally bridge: none at gen
 ```
 **6. Forestation** → `province.forestation` — **in code** (uniform draw inside the ceiling; the spec's moisture-and-warmth smoothstep is not used yet): always inside the terrain ceiling from the ruleset table (Desert 0–10, Arctic 0–15, Steppe 0–40, Mountain 0–40, Taiga 50–90, Wetland 20–70, Hill 10–70, Grassland 10–70*, Jungle 60–100, Sea 0); Grassland ceiling still **open** in kb — uses the placeholder.
 
-**7. Mountain passes** → `edges[type='mountain_pass']` — **not in code**
+**7. Mountain passes** → `edges[type='mountain_pass']` — in `assemble.js`
 For every connected Mountain component of size ≥ `minRangeSize`: collect the lowland/Hill hexes on its boundary, group by side (BFS of lowland neighbours), and for each pair of boundary groups on different sides run a min-cost path through the range (cost = raw height along the path); mark the entry/exit and interior edges of the best `passesPerRange` paths as `mountain_pass` (kb: "only interactive route through a Mountain Region's interior"). ASSUME: whether non-pass mountain edges are movement-blocked is War's rule; the generator only guarantees every range has ≥ 1 pass joining each pair of sides it separates.
 
-**8. Coasts and sea lanes** → `edges[type='sea_lane']` — **not in code; to be revisited with the 3c data slice**: with Sea provinces on the grid, a coast is simply a land province adjacent to a `sea`-kind Sea province, and ships travel through the Sea provinces themselves, so most of the old `sea_lane` edges (which connected coastal land hexes across raw water) become redundant. Whether `sea_lane` edges survive at all (for example between two coastal provinces that are not adjacent through Sea) is for the World Map kb/spec to decide; **this stage stays a placeholder until then**.
+**8. Coasts and sea lanes** → `edges[type='sea_lane']` — in `assemble.js`: lanes join coastal provinces of one sea whose land route is much longer than the hop.
 ```js
 coastal(hex) = land province with a neighbour that is a Sea province of kind 'sea'        // (replaces the old boundary-fraction test T_coast)
 ```
@@ -137,13 +137,13 @@ resource variance: for each favored resource, multiplier ~ logNormal(0, sigma) c
 ```
 Sea provinces yield by the kb's Sea row (Fish; no ordinary land capacities): they have no `maxArableArea` and no population density ceiling.
 
-**10. Nation cores and presence** → `nations.json`, `PopulationPresence` — **not in code**
+**10. Nation cores and presence** → `nations.json`, `PopulationPresence` — in `assemble.js`
 ```js
 cores = farthestPointSampling(N nations, weight = arableScore(hex), minSpacing)               // N from params (placeholder 14, > #Countries so stateless Nations exist); land provinces only
 for each nation: BFS growth with terrain-cost (Sea provinces are not crossed); presence share(p) = exp(-d/λ) * arableScore ; overlap zones keep BOTH Nations (minority/diaspora identical to majority at lower share)
 temperament, poolAffinity, prefTraits drawn from ruleset templates + rng (e.g. steppe-biased affinity toward Cavalry from terrain of core)
 ```
-**11. Country partition** → `countries.json`, `province.owner` — **not in code**
+**11. Country partition** → `countries.json`, `province.owner` — in `assemble.js`
 ```js
 capitals = K highest-score core hexes (K=10 at alpha), spread by minSpacing
 owner = multi-source Dijkstra over LAND provinces, cost(p→q) = terrainCost * (river edge ? riverFriction : 1) * (pass ? passFriction : 1) / sizeBalanceWeight(country)
@@ -158,9 +158,9 @@ population(p) = Settled ? anchor(terrain) * (1 ± noise) * maturity(p) : Wastela
 ```
 In code the generator writes the `anchor` of every province and leaves `habitability: 'Wasteland'` and `population: 0` (they depend on Countries, stage 11). The numeric density ceilings used to interpolate the anchors are stand-ins for the kb's qualitative scale (Desert 0.5, Arctic 0.5, Steppe 3, Mountain 2, Taiga 2, Wetland 5, Hill 4, Grassland 8, Jungle 3): **(spec decision)**, flagged below.
 
-**13. Fortresses** → `edges[].fortress=true` on chokepoint edges only (mountain_pass, river crossings between different owners), probability `p_fort` scaled by proximity to a border; never on non-edge locations. **Not in code.**
+**13. Fortresses** → `edges[].fortress=true` on chokepoint edges only (mountain_pass, river crossings between different owners), probability `p_fort` scaled by proximity to a border; never on non-edge locations. In `assemble.js`.
 
-**14. Cell seeding** → `polity.json`: calls the `seedCells` generator (editor spec) with the new ownership/presence, so population sums hold by construction (`Σ_estate = Σ_nation` per Region; Regions come from the engine's `deriveRegions`). **Not in code.**
+**14. Cell seeding** → `polity.json`: calls the `seedCells` generator (editor spec) with the new ownership/presence, so population sums hold by construction (`Σ_estate = Σ_nation` per Region; Regions come from the engine's `deriveRegions`). In `assemble.js`.
 
 **15. Balance report + rejection loop** — **the terrain subset is in code (`terrainReport`)**
 ```js
@@ -170,7 +170,7 @@ metrics = { landFraction, terrainShare[10], landmasses[], lakes, seas, isolatedL
 constraints = ruleset.worldgen.targets   // ranges, placeholders
 for (i = 0; i < maxAttempts; i++) { run(seed + i); if (report.pass) return {seedUsed: seed + i, report} } return {best, report, failed: true}
 ```
-The report is shown in the Editor and written into `manifest.json` (`worldgenSeed`, `attempt`), never into game State. The rejection loop is not in code (the 3c test only pins structural bounds on the default seed).
+The report is shown in the Editor and written into `manifest.json` (`worldgenSeed`, `attempt`), never into game State. The rejection loop is `assembleAlphaChecked`.
 
 ### 3. Hand edits survive re-generation (provenance)
 
@@ -215,7 +215,7 @@ The report is shown in the Editor and written into `manifest.json` (`worldgenSee
 ## Status
 - **Settled in kb, encoded**: ten terrains (Sea added 2026-11-09, with Sea provinces on every water hex), forestation ceilings, resource favor (applied as a table, per-province variance is a spec addition), edge types, grid and sampling method, habitability states, starting-population anchors, presence/cores as emergent data.
 - **Implemented 2026-11-25 (slice 3c, first part; the 8 tests of `tests/worldgen_terrain.test.js` pass in the sandbox where I wrote them, with a local copy of `src/modules/worldmap/hex.js` — not yet run in the repository, and `npm run build:data` is not needed for it)**: stages 1–4 at hex resolution of the ten-terrain model, 4b (lake carving, water bodies), 6 (forestation inside the ceilings), 9 (`waterSource` only), 12 (`anchor` only), 15 (terrain metrics). For the default seed 20261125 the sandbox run gave 238 land hexes (47.6%), 262 Sea provinces, 4 landmasses (139, 40, 32, 27 hexes), 6 lakes, 1 sea body, and every terrain except none missing (Mountain 8, Hill 38, Desert 6, Steppe 13, Grassland 63, Wetland 6, Jungle 11, Arctic 44, Taiga 49); other seeds tried (1, 2, 3, 7) gave 4–5 landmasses and 4–7 lakes. **Balance is a first guess**: few Mountains and Deserts and a large Arctic and Taiga share on this seed; nothing in the tests pins it.
-- **Not in code**: stages 5, 7, 8, 10, 11, 13, 14 and the rejection loop; the `Stage`/`WorldgenCtx`/provenance framework and patches; the Editor Generator wiring; the hand-off to the engine: **`generateTerrain` returns provinces keyed `p:x,y` with `terrain`, `waterBody`, `forestation`, `waterSource`, `habitability`, `population`, `anchor`, `provenance`, but no package writer, no `world.json` schema change, no `ruleset.terrain.Sea`, no `traversal`/capability rows and no loader change exist yet, so the engine cannot load this world** (the data-model slice of 3c, listed in `world_map__spec.md`, comes next).
+- **In code**: stages 5, 7, 8, 10–14 with starting-population anchors and the rejection loop (`worldgen/assemble.js`), written to `scenarios/alpha` by `tools/makeAlpha.mjs` and loaded by the engine. **Not in code**: the `Stage`/`WorldgenCtx`/provenance framework and patches; the Editor Generator wiring.
 - **(spec decision)**: all stage algorithms and parameter names; provenance locking; rejection-sampling loop; per-province resource variance; **2026-11-25: the nearest-centre vote, the stratified continent blobs, lake carving (count, size, distance from the sea), the lake rule (≤ `lakeMaxHexes` and not touching the edge), lake shores as river-adjacent until rivers exist, the uniform forestation draw, the numeric stand-ins for the kb's density ceilings, the linear anchor interpolation with a floor of 250**.
 - **Resolved by the kb since the first pass**: (1) Sea — hexes can be sea or lake (kb 2026-11-09/10, ten terrains); (2) water-source precedence — river-adjacent first (kb 2026-11-04). 
 - **Open (needs your call)**:
