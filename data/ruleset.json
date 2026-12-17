@@ -2702,6 +2702,18 @@
    "value": 0.25,
    "status": "placeholder"
   },
+  "ai.siege.assaultRatio": {
+   "value": 2,
+   "status": "placeholder"
+  },
+  "ai.siege.sallyRatio": {
+   "value": 1,
+   "status": "placeholder"
+  },
+  "ai.econ.counterShare": {
+   "value": 0.3,
+   "status": "placeholder"
+  },
   "cb.mag.default": {
    "value": 1,
    "status": "placeholder"
