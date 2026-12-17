@@ -1,0 +1,263 @@
+diff --git a/.outline/ai_econ_politics__kb.md.json b/.outline/ai_econ_politics__kb.md.json
+index 83369a7..ae09356 100644
+--- a/.outline/ai_econ_politics__kb.md.json
++++ b/.outline/ai_econ_politics__kb.md.json
+@@ -1,8 +1,8 @@
+ {"file":"kb/ai_econ_politics__kb.md","headings":[
+-  {"l":1,"t":"AI — Economics / Internal Politics — Knowledge Base","s":1,"e":36},
++  {"l":1,"t":"AI — Economics / Internal Politics — Knowledge Base","s":1,"e":40},
+   {"l":2,"t":"Data Structures","s":5,"e":15},
+   {"l":3,"t":"Action use","s":7,"e":15},
+-  {"l":2,"t":"Rules","s":16,"e":24},
+-  {"l":2,"t":"Cross-references","s":25,"e":29},
+-  {"l":2,"t":"Status","s":30,"e":36}
++  {"l":2,"t":"Rules","s":16,"e":28},
++  {"l":2,"t":"Cross-references","s":29,"e":33},
++  {"l":2,"t":"Status","s":34,"e":40}
+ ]}
+diff --git a/.outline/ai_econ_politics__spec.md.json b/.outline/ai_econ_politics__spec.md.json
+index 49eaede..67ba955 100644
+--- a/.outline/ai_econ_politics__spec.md.json
++++ b/.outline/ai_econ_politics__spec.md.json
+@@ -1,7 +1,7 @@
+ {"file":"spec/ai_econ_politics__spec.md","headings":[
+-  {"l":1,"t":"AI — Economics / Internal Politics — Specification","s":1,"e":19},
++  {"l":1,"t":"AI — Economics / Internal Politics — Specification","s":1,"e":21},
+   {"l":2,"t":"Data Structures","s":5,"e":9},
+   {"l":3,"t":"Action use","s":7,"e":9},
+-  {"l":2,"t":"Rules","s":10,"e":13},
+-  {"l":2,"t":"Status","s":14,"e":19}
++  {"l":2,"t":"Rules","s":10,"e":15},
++  {"l":2,"t":"Status","s":16,"e":21}
+ ]}
+diff --git a/changelog/2026-12-03.md b/changelog/2026-12-03.md
+index f469b9f..4b695c4 100644
+--- a/changelog/2026-12-03.md
++++ b/changelog/2026-12-03.md
+@@ -1,6 +1,11 @@
+ # Changelog — 2026-12-03
+ 
+-## AI parity 1: AI turned on, AI economy — 2026-12-17 (latest)
++## AI parity 2: war and security — 2026-12-17 (latest)
++
++- New: `ai/aiSecurity.js` (assault, sally, front garrison priority, Observation default, counter-intelligence), `tests/ai_security.test.js`; `ai_econ_politics` kb rev 2 (Rules 5–8, proposed). Ran `npm run build:data`.
++- Not done: army splitting and refit, standing forces, internal-war peace.
++
++## AI parity 1: AI turned on, AI economy — 2026-12-17
+ 
+ - `tools/buildRuleset.mjs` sets `aiDiplomacy.enabled` and `aiPolity.enabled`; before this no shipped setting enabled them.
+ - New: `ai/aiEconomy.js` (autonomy answers, claiming, trade infrastructure), `kb/ai_econ_politics__kb.md` + spec (action lists), `tests/ai_economy.test.js`. Ran `npm run build:data`.
+diff --git a/data/ruleset.json b/data/ruleset.json
+index 85a00c8..48c18a6 100644
+--- a/data/ruleset.json
++++ b/data/ruleset.json
+@@ -2702,6 +2702,18 @@
+    "value": 0.25,
+    "status": "placeholder"
+   },
++  "ai.siege.assaultRatio": {
++   "value": 2,
++   "status": "placeholder"
++  },
++  "ai.siege.sallyRatio": {
++   "value": 1,
++   "status": "placeholder"
++  },
++  "ai.econ.counterShare": {
++   "value": 0.3,
++   "status": "placeholder"
++  },
+   "cb.mag.default": {
+    "value": 1,
+    "status": "placeholder"
+diff --git a/kb/ai_econ_politics__kb.md b/kb/ai_econ_politics__kb.md
+index f8451a9..2806e34 100644
+--- a/kb/ai_econ_politics__kb.md
++++ b/kb/ai_econ_politics__kb.md
+@@ -1,14 +1,14 @@
+ # AI — Economics / Internal Politics — Knowledge Base
+ 
+-Which actions AI Governments use in alpha, and how they choose the economic ones.
++Which actions AI Governments use in alpha, and how they choose the economic and security ones.
+ 
+ ## Data Structures
+ 
+ ### Action use
+ AI Governments use the player's registered actions, with the same validation.
+ 
+-- **In use**: `answerAutonomy`, `claimProvince`, `constructTradeInfra`, `proposeAnswer`, `setTaxLaw` (as an answer), `persuade`, `extendDebates`, emergency powers, `fieldUnits`, `orderMove`, `mobilize`, `demobilize`, `mergeArmies`, `setStance`, `setTactic`, `declareWar`, the Peace Conference and Negotiation Session acts, `proposeTreaty`, `recognizeBloc`, `propaganda`, `foreignPropaganda`, `covertInfluence`.
+-- **Next: war and security**: `splitArmy`, `assault`, `sally`, `setStandingShare`, `setGarrisonPriority`, `reassignContingent`, `refitArmor`, `resortArmy`, `proposePeace`, `counterIntelligence`, `liftCovert`, `setObservationAllocation`, `setControlAllocation`.
++- **In use**: `answerAutonomy`, `claimProvince`, `constructTradeInfra`, `proposeAnswer`, `setTaxLaw` (as an answer), `persuade`, `extendDebates`, emergency powers, `fieldUnits`, `orderMove`, `mobilize`, `demobilize`, `mergeArmies`, `setStance`, `setTactic`, `declareWar`, the Peace Conference and Negotiation Session acts, `proposeTreaty`, `recognizeBloc`, `propaganda`, `foreignPropaganda`, `covertInfluence`, `assault`, `sally`, `setGarrisonPriority`, `setObservationAllocation`, `counterIntelligence`.
++- **Next: war and security**: `splitArmy`, `setStandingShare`, `reassignContingent`, `refitArmor`, `resortArmy`, `proposePeace` (internal wars), `liftCovert`, `setControlAllocation`.
+ - **Next: relations and treaties**: `improveRelations`, `acceptTerms`, `removeTerm`, `denounceTreaty`, `imposeSanction`, `grantFacilitation`.
+ - **Next: economy and internal politics**: `borrow`, `setSpendingDial`, `buildWarehouse`, `governmentBuy`, `governmentGrant`, `governmentSell`, `setBorderPolicy`, `setAssimilationPolicy`, `setTitularNations`, `fundIncentive`, `grantWealth`, `forgiveDebts`, `directResettlement`, `freeColonization`, `liftFreeColonization`, `liftPropaganda`, `liftExtendDebates`.
+ - **Not used by the AI in alpha**: `mint`, `defaultDebt`, `performRitual`, `setPlanningPosture`, `setTariff`, `placeRequisition`, `reformRightsDuties`, `structuralReform`, `setMobilityGap`, `setStandingPersuasion`, `declareConvergence`, `commissionAudit`, `forceTitularNations`, `expel`, `reorganizeRegions`, `setRegionCapital`.
+@@ -21,6 +21,10 @@ Alpha (proposed 2026-12-17). Each AI Government, once per turn:
+ 2. **Reserve**: it spends on Rules 3 and 4 only while its Ledger is above a reserve.
+ 3. **Claiming**: claims one bordering unowned province, the one that can feed the most people.
+ 4. **Trade infrastructure**: builds in one province, the one where the most people are worst connected.
++5. **Sieges**: storms a garrison it outnumbers at least two to one; sallies when the garrison is at least as large as the besiegers.
++6. **Front**: at war, gives full garrison priority to Regions bordering the enemy.
++7. **Observation**: a Government with no allocation spreads it over the whole Country.
++8. **Counter-intelligence**: keeps one standing guard on its most populous Region, with part of its free Espionage labour.
+ 
+ ## Cross-references
+ 
+@@ -29,7 +33,7 @@ Alpha (proposed 2026-12-17). Each AI Government, once per turn:
+ 
+ ## Status
+ - **Settled (designer, 2026-12-17)**: AI Governments are to use far more actions than before.
+-- **Proposed (awaiting OK)**: the action lists and Rules 1–4.
++- **Proposed (awaiting OK)**: the action lists and Rules 1–8.
+ - **Rev:**
+-  - Data Structures > Action use = 1
+-  - Rules = 1
++  - Data Structures > Action use = 2
++  - Rules = 2
+diff --git a/package.json b/package.json
+index e91ca9c..c9ba625 100644
+--- a/package.json
++++ b/package.json
+@@ -3,7 +3,7 @@
+   "private": true,
+   "type": "module",
+   "scripts": {
+-    "test": "node --test tests/kernel.test.js tests/worldmap.test.js tests/engine.test.js tests/econ_polity.test.js tests/client.test.js tests/behaviour.test.js tests/war.test.js tests/editor.test.js tests/politics_remaining.test.js tests/internal_conflict.test.js tests/internal_peace.test.js tests/countries_lifecycle.test.js tests/observation.test.js tests/nations_autonomy.test.js tests/naval_epidemic.test.js tests/diplomacy.test.js tests/population.test.js tests/ui.test.js tests/espionage.test.js tests/ai_diplomacy.test.js tests/economics_upkeep.test.js tests/economics_zones.test.js tests/polity_queue.test.js tests/portrait.test.js tests/administration.test.js tests/worldmap_reorg.test.js tests/worldmap_migration.test.js tests/worldmap_claim.test.js tests/slate_colonize.test.js tests/debate.test.js tests/queue.test.js tests/handling.test.js tests/decision.test.js tests/worldgen_terrain.test.js tests/worldmap_sea.test.js tests/alpha_world.test.js tests/alpha_estates.test.js tests/emergency.test.js tests/countries.test.js tests/emergency_ui.test.js tests/merger.test.js tests/economics_gov.test.js tests/merger_debts.test.js tests/forms_gov.test.js tests/negotiation.test.js tests/negotiation_ui.test.js tests/peace_conference.test.js tests/ai_peace.test.js tests/enact_peace.test.js tests/default_debt.test.js tests/default_cb.test.js tests/govcard_debts.test.js tests/nations.test.js tests/nations_needs.test.js tests/nations_standing.test.js tests/war_showofforce.test.js tests/war_readouts.test.js tests/ai_answer.test.js tests/war_mobilize.test.js tests/war_reinforce.test.js tests/war_armor.test.js tests/war_retinue.test.js tests/war_templates.test.js tests/war_standing.test.js tests/war_generation.test.js tests/war_formation.test.js tests/war_depths.test.js tests/war_tactics.test.js tests/ai_war.test.js tests/war_supply_report.test.js tests/war_gaps.test.js tests/economics_gaps.test.js tests/economics_planning.test.js tests/economics_treasury.test.js tests/economics_ritual.test.js tests/economics_cells.test.js tests/politics_reforms.test.js tests/politics_more.test.js tests/diplomacy_relations.test.js tests/diplomacy_demands.test.js tests/ai_talks.test.js tests/casus_belli.test.js tests/engine_interface.test.js tests/ai_economy.test.js",
++    "test": "node --test tests/kernel.test.js tests/worldmap.test.js tests/engine.test.js tests/econ_polity.test.js tests/client.test.js tests/behaviour.test.js tests/war.test.js tests/editor.test.js tests/politics_remaining.test.js tests/internal_conflict.test.js tests/internal_peace.test.js tests/countries_lifecycle.test.js tests/observation.test.js tests/nations_autonomy.test.js tests/naval_epidemic.test.js tests/diplomacy.test.js tests/population.test.js tests/ui.test.js tests/espionage.test.js tests/ai_diplomacy.test.js tests/economics_upkeep.test.js tests/economics_zones.test.js tests/polity_queue.test.js tests/portrait.test.js tests/administration.test.js tests/worldmap_reorg.test.js tests/worldmap_migration.test.js tests/worldmap_claim.test.js tests/slate_colonize.test.js tests/debate.test.js tests/queue.test.js tests/handling.test.js tests/decision.test.js tests/worldgen_terrain.test.js tests/worldmap_sea.test.js tests/alpha_world.test.js tests/alpha_estates.test.js tests/emergency.test.js tests/countries.test.js tests/emergency_ui.test.js tests/merger.test.js tests/economics_gov.test.js tests/merger_debts.test.js tests/forms_gov.test.js tests/negotiation.test.js tests/negotiation_ui.test.js tests/peace_conference.test.js tests/ai_peace.test.js tests/enact_peace.test.js tests/default_debt.test.js tests/default_cb.test.js tests/govcard_debts.test.js tests/nations.test.js tests/nations_needs.test.js tests/nations_standing.test.js tests/war_showofforce.test.js tests/war_readouts.test.js tests/ai_answer.test.js tests/war_mobilize.test.js tests/war_reinforce.test.js tests/war_armor.test.js tests/war_retinue.test.js tests/war_templates.test.js tests/war_standing.test.js tests/war_generation.test.js tests/war_formation.test.js tests/war_depths.test.js tests/war_tactics.test.js tests/ai_war.test.js tests/war_supply_report.test.js tests/war_gaps.test.js tests/economics_gaps.test.js tests/economics_planning.test.js tests/economics_treasury.test.js tests/economics_ritual.test.js tests/economics_cells.test.js tests/politics_reforms.test.js tests/politics_more.test.js tests/diplomacy_relations.test.js tests/diplomacy_demands.test.js tests/ai_talks.test.js tests/casus_belli.test.js tests/engine_interface.test.js tests/ai_economy.test.js tests/ai_security.test.js",
+     "serve": "python3 serve.py",
+     "headless": "node tools/headless.mjs demo 20",
+     "build:data": "node tools/buildRuleset.mjs && node tools/makeDemo.mjs && node tools/makeAlpha.mjs",
+diff --git a/scenarios/alpha/tuning.defaults.json b/scenarios/alpha/tuning.defaults.json
+index 30e76be..0936a98 100644
+--- a/scenarios/alpha/tuning.defaults.json
++++ b/scenarios/alpha/tuning.defaults.json
+@@ -290,6 +290,9 @@
+  "ai.econ.reserve": {"value": 500, "status": "placeholder"},
+  "ai.econ.infraLevels": {"value": 5, "status": "placeholder"},
+  "ai.autonomy.grantShare": {"value": 0.25, "status": "placeholder"},
++ "ai.siege.assaultRatio": {"value": 2, "status": "placeholder"},
++ "ai.siege.sallyRatio": {"value": 1, "status": "placeholder"},
++ "ai.econ.counterShare": {"value": 0.3, "status": "placeholder"},
+  "cb.mag.default": {"value": 1, "status": "placeholder"},
+  "core.shareExp": {"value": 1, "status": "placeholder"},
+  "core.lambda": {"value": 3, "status": "placeholder"},
+diff --git a/spec/ai_econ_politics__spec.md b/spec/ai_econ_politics__spec.md
+index 124f865..1dc6544 100644
+--- a/spec/ai_econ_politics__spec.md
++++ b/spec/ai_econ_politics__spec.md
+@@ -11,8 +11,10 @@ Code: `src/modules/ai/index.js` (all AI orders). `data/ruleset.json` turns the d
+ Code: `src/modules/ai/aiEconomy.js` (`aiEconomyOrders`), tests `tests/ai_economy.test.js`.
+ Keys: `ai.econ.reserve` 500, `ai.econ.infraLevels` 5, `ai.autonomy.grantShare` 0.25 (placeholders). Claim room = `maxPopulationDensity × maxArea`; infrastructure score = `population × (100 − level)`. Every order is checked by its action's `validate` first. AI answers to Questions: `aiAnswer.js`; standing tools: `aiGovern.js`.
+ 
++Rules 5–8: `src/modules/ai/aiSecurity.js` (`aiSecurityOrders`), opt-in with `aiDiplomacy.enabled`, tests `tests/ai_security.test.js`. Keys: `ai.siege.assaultRatio` 2, `ai.siege.sallyRatio` 1, `ai.econ.counterShare` 0.3 (placeholders). Sizes are head counts: army = sum of its units' `n`, garrison = `garrisonStrength × war.garrison.men`.
++
+ ## Status
+-- **Implemented**: Rules 1–4 (2026-12-17).
++- **Implemented**: Rules 1–8 (2026-12-17).
+ - **Sync:**
+-  - Data Structures > Action use = 1 / 1
+-  - Rules = 1 / 1
++  - Data Structures > Action use = 2 / 2
++  - Rules = 2 / 2
+diff --git a/src/modules/ai/aiSecurity.js b/src/modules/ai/aiSecurity.js
+new file mode 100644
+index 0000000..8b1c19f
+--- /dev/null
++++ b/src/modules/ai/aiSecurity.js
+@@ -0,0 +1,49 @@
++// ai/aiSecurity.js — AI Governments' siege acts, garrison priority, counter-intelligence and Observation (kb ai_econ_politics Rules 5–8).
++// Opt-in with the war AI (`ruleset.aiDiplomacy.enabled`). Ordinary registered actions; numbers are placeholders.
++import { neighbors, parseId } from '../worldmap/hex.js'
++import { garrisonStrength } from '../war/forts.js'
++import { tk } from '../war/modifiers.js'
++export const AI_SECURITY_DEFAULTS = { 'ai.siege.assaultRatio': 2, 'ai.siege.sallyRatio': 1, 'ai.econ.counterShare': 0.3 }
++const key = (ctx, k) => ctx.ruleset?.tuning?.[k]?.value ?? AI_SECURITY_DEFAULTS[k]
++const byId = (a, b) => (a < b ? -1 : 1), sum = a => a.reduce((s, x) => s + x, 0)
++
++export function aiSecurityOrders(ctx) {
++  if (ctx.ruleset?.aiDiplomacy?.enabled !== true) return []
++  const out = [], turn = ctx.state.meta.turn, W = ctx.state.war, P = ctx.state.world.provinces, grid = ctx.state.world.grid
++  const asg = ctx.state.world.regionSnapshot.assignment
++  const men = army => sum(army.units.map(id => W.units[id]?.n ?? 0))
++  const garrison = p => garrisonStrength(ctx, p) * tk(ctx, 'war.garrison.men')
++  for (const country of Object.keys(ctx.state.countries).sort()) {
++    const co = ctx.state.countries[country], g = ctx.state.admin?.governments?.[country]
++    if (co.isPlayer || co.mergedInto || co.dissolved !== undefined || !g) continue
++    const order = (type, params, tag = type) => ({ id: `ai.${country}.${tag}.${turn}`, actor: { kind: 'government', country }, type, params })
++    const add = o => { if (ctx.registry.get(o.type).validate(ctx, { actor: o.actor, params: o.params }).ok) out.push(o) }
++
++    // sieges: storm a much weaker garrison; break out when the garrison matches the besiegers
++    for (const [p, siege] of Object.entries(W.sieges ?? {}).sort(([a], [b]) => byId(a, b))) {
++      const camp = Object.values(W.armies).filter(a => a.owner === siege.besieger && a.position === p).sort((a, b) => byId(a.id, b.id))
++      if (siege.besieger === country) { const a = camp.find(x => men(x) >= key(ctx, 'ai.siege.assaultRatio') * garrison(p)); if (a) add(order('assault', { armyId: a.id }, `assault.${p}`)) }
++      else if (P[p]?.owner === country && camp.length && garrison(p) >= key(ctx, 'ai.siege.sallyRatio') * sum(camp.map(men))) add(order('sally', { province: p }, `sally.${p}`))
++    }
++
++    // garrisons: full priority for Regions that touch an enemy
++    const foes = new Set((W.wars ?? []).filter(w => w.active && !w.ended && [w.a, w.b].includes(country)).map(w => (w.a === country ? w.b : w.a)))
++    if (foes.size) {
++      const front = Object.keys(P).filter(p => P[p].owner === country && asg[p]).filter(p => { const { x, y } = parseId(p); return neighbors(x, y, grid.w, grid.h).some(n => foes.has(P[`p:${n.x},${n.y}`]?.owner)) })
++      for (const region of [...new Set(front.map(p => asg[p]))].sort(byId)) if (W.garrisonPriority?.[region] !== 1) add(order('setGarrisonPriority', { region, value: 1 }, `garrison.${region}`))
++    }
++
++    // Observation: a Government with no allocation spreads it over the whole Country
++    if (!g.observationDial?.entries?.length) add(order('setObservationAllocation', { entries: [{ target: { kind: 'empire' }, floor: 0, priority: 1, surplusWeight: 1 }] }))
++
++    // counter-intelligence: one standing guard on the most populous Region
++    if (!ctx.state.commitments.some(c => c.type === 'counterIntel' && c.actor.country === country)) {
++      const free = ctx.derive.diplomacy.espionageFree?.(country) ?? 0, labour = Math.floor(free * key(ctx, 'ai.econ.counterShare'))
++      if (labour >= 1) {
++        const pop = {}; for (const [p, r] of Object.entries(asg)) if (P[p]?.owner === country) pop[r] = (pop[r] ?? 0) + P[p].population
++        const region = Object.keys(pop).sort((a, b) => pop[b] - pop[a] || byId(a, b))[0]
++        if (region) add(order('counterIntelligence', { region, labour }))
++      }
++    }
++  }
++  return out }
+diff --git a/src/modules/ai/index.js b/src/modules/ai/index.js
+index e417f23..9e9cd90 100644
+--- a/src/modules/ai/index.js
++++ b/src/modules/ai/index.js
+@@ -9,4 +9,5 @@ import { aiTalkOrders } from './aiTalks.js'
+ import { aiAnswerOrders } from './aiAnswer.js'
+ import { aiGovernOrders } from './aiGovern.js'
+ import { aiEconomyOrders } from './aiEconomy.js'
+-export const aiOrders = ctx => [...aiGovernOrders(ctx), ...aiEconomyOrders(ctx), ...simpleWarOrders(ctx), ...simpleDiplomacyOrders(ctx), ...(ctx.ruleset.aiDiplomacy?.enabled === true ? [...diplomacyOrders(ctx), ...aiWarOrders(ctx), ...aiPeaceOrders(ctx), ...aiTalkOrders(ctx)] : []), ...aiAnswerOrders(ctx)]
++import { aiSecurityOrders } from './aiSecurity.js'
++export const aiOrders = ctx => [...aiGovernOrders(ctx), ...aiEconomyOrders(ctx), ...aiSecurityOrders(ctx), ...simpleWarOrders(ctx), ...simpleDiplomacyOrders(ctx), ...(ctx.ruleset.aiDiplomacy?.enabled === true ? [...diplomacyOrders(ctx), ...aiWarOrders(ctx), ...aiPeaceOrders(ctx), ...aiTalkOrders(ctx)] : []), ...aiAnswerOrders(ctx)]
+diff --git a/tests/ai_security.test.js b/tests/ai_security.test.js
+new file mode 100644
+index 0000000..515a292
+--- /dev/null
++++ b/tests/ai_security.test.js
+@@ -0,0 +1,30 @@
++import test from 'node:test'
++import assert from 'node:assert/strict'
++import { aiSecurityOrders } from '../src/modules/ai/aiSecurity.js'
++
++const mk = ({ besieger = 'A', attackers = 100, guard = 10, enabled = true } = {}) => ({
++  ruleset: { tuning: { 'war.garrison.men': { value: 1 }, 'war.garrison.perPop': { value: 1 } }, aiDiplomacy: { enabled } },
++  T: k => ({ 'war.garrison.perPop': 1 })[k],
++  registry: { get: () => ({ validate: () => ({ ok: true }) }) },
++  derive: { diplomacy: { espionageFree: () => 10 } },
++  state: { meta: { turn: 3 }, countries: { A: {}, B: { isPlayer: true } }, commitments: [], admin: { governments: { A: { observationDial: { entries: [] } } } },
++    polity: { cells: {} },
++    world: { grid: { w: 3, h: 1 }, provinces: { 'p:0,0': { owner: 'A', population: 100 }, 'p:1,0': { owner: besieger === 'A' ? 'B' : 'A', population: 1000 }, 'p:2,0': { owner: 'B', population: 100 } }, regionSnapshot: { assignment: { 'p:0,0': 'r1', 'p:1,0': 'r2' } } },
++    war: { wars: [{ a: 'A', b: 'B', active: true }], sieges: { 'p:1,0': { besieger } }, garrisons: { 'p:1,0': { men: guard } }, armies: { x: { id: 'x', owner: besieger, position: 'p:1,0', units: ['u'] } }, units: { u: { n: attackers } } } } })
++const types = c => aiSecurityOrders(c).map(o => o.type)
++
++test('AI security: assaults a much weaker garrison, not a comparable one', () => {
++  assert.ok(types(mk({ attackers: 100, guard: 10 })).includes('assault'))
++  assert.ok(!types(mk({ attackers: 100, guard: 80 })).includes('assault'))
++})
++test('AI security: sallies when the garrison matches the besiegers', () => {
++  assert.ok(types(mk({ besieger: 'B', attackers: 10, guard: 20 })).includes('sally'))
++  assert.ok(!types(mk({ besieger: 'B', attackers: 100, guard: 20 })).includes('sally'))
++})
++test('AI security: guards the front, observes, keeps counter-intelligence; silent when off and for the player', () => {
++  const o = aiSecurityOrders(mk())
++  assert.ok(o.every(x => x.actor.country === 'A'))
++  assert.deepEqual(o.filter(x => x.type === 'counterIntelligence').map(x => x.params.labour), [3])
++  assert.ok(o.some(x => x.type === 'setObservationAllocation')); assert.ok(o.some(x => x.type === 'setGarrisonPriority'))
++  assert.deepEqual(aiSecurityOrders(mk({ enabled: false })), [])
++})
