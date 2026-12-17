@@ -68,6 +68,7 @@ const ruleset = { version: 1, status: 'placeholder numbers (numbers pass pending
   war,
   cb: { tiers: ['Grievance', 'Rights', 'Sovereignty', 'Existential'] }, rituals: {},
   worldgen: { landFraction: 0.45, waterSourcePrecedence: ['river_adjacent', 'coastal'], hexArea, densityScale },
+  aiDiplomacy: { enabled: true }, aiPolity: { enabled: true },      // AI Governments act in alpha (kb ai_econ_politics, ai_diplomacy)
   tuning }
 writeFileSync(new URL('../data/ruleset.json', import.meta.url), JSON.stringify(ruleset, null, 1))
 console.log('goods', Object.keys(goods).length, 'pools', Object.keys(pools).length, 'needs', Object.keys(needs).length, 'rights', Object.keys(rights).length, 'terrain', Object.keys(terrain).length)

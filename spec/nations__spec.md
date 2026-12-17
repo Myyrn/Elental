@@ -116,7 +116,7 @@ setAssimilationPolicy {nation, policy: suppress | accommodate | fund_culture | n
   level = suppress: −assim.suppress.impact | none: 0 | accommodate: +assim.accommodate.impact | fund_culture: +assim.fund.impact
   Sympathy event = level(new) − level(old); Veto impact: cost if negative, relief if positive; Portrait: Homogenizing if negative, Pluralist if positive
 // target, not in code
-language_policy: built (`policy.js`; keys `assim.language.{cost,boost,impact}`; kb: Language policy, confirmed 2026-12-17)
+language_policy: built (`policy.js`; keys `assim.language.{cost,boost,impact}`; kb: Language policy, confirmed 2026-12-17; **post-alpha** by designer 2026-12-17: not offered in the UI form, not used by the AI, engine code kept)
 ```
 - All drifts of a turn are read from the state before any is applied. `assim.k` the `assim.suppress.*` keys (0.5, 1, 0.2) and `assim.accommodate.{ease, slow, impact, coord}` (0.25, 0.5, 0.2, 2) and `assim.fund.{weight, slow, impact}` (2, 0.5, 0.2) are code defaults, not in `tuning.defaults.json`.
 

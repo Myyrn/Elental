@@ -1521,6 +1521,12 @@
   "hexArea": 100,
   "densityScale": 200
  },
+ "aiDiplomacy": {
+  "enabled": true
+ },
+ "aiPolity": {
+  "enabled": true
+ },
  "tuning": {
   "eps.modifier": {
    "value": 0.0001,
@@ -2682,6 +2688,18 @@
   },
   "ai.peace.cooldown": {
    "value": 3,
+   "status": "placeholder"
+  },
+  "ai.econ.reserve": {
+   "value": 500,
+   "status": "placeholder"
+  },
+  "ai.econ.infraLevels": {
+   "value": 5,
+   "status": "placeholder"
+  },
+  "ai.autonomy.grantShare": {
+   "value": 0.25,
    "status": "placeholder"
   },
   "cb.mag.default": {

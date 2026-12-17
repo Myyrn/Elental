@@ -156,7 +156,7 @@ Preview is free but limited to state visible to the actor (Observation
 governs hidden Grievance/compliance state — preview never reveals what audits
 are meant to surface). Commits are irreversible except dials and releasable commitments.
 
-**Preview result (alpha, proposed 2026-12-17)**: the dry run takes only the
+**Preview result (alpha, confirmed 2026-12-17)**: the dry run takes only the
 viewer's own orders and adopted answers, with no shocks, AI orders or cell acts,
 and reports only each own order's verdict, the own Ledger, the own Control and
 Observation floors and the own covert operations. Figures are estimates.

@@ -80,7 +80,7 @@ and holds Coordination for as long as it runs. A Nation is under one policy at a
 
 **Funding a culture (confirmed 2026-12-11)**: the Country directs its cultural output toward the Nation. Its cells weigh more in the share-out of cultural output for Identity/Autonomy (Economics, Non-Material Consumption Channel), which takes output from the others, and the drift slows. A Nation under this policy gets a Sympathy gain. 
 
-**Language policy (confirmed by the designer 2026-12-17)**: a policy between suppression and doing nothing: faster drift and a smaller Identity/Autonomy cost than suppression, a smaller Sympathy loss, and no Oppression-of-a-Nation CB.
+**Post-alpha (designer, 2026-12-17).** **Language policy (confirmed by the designer 2026-12-17)**: a policy between suppression and doing nothing: faster drift and a smaller Identity/Autonomy cost than suppression, a smaller Sympathy loss, and no Oppression-of-a-Nation CB.
 
 **Rebel outcomes are treatment events (confirmed 2026-12-17)**: crushing a rebellion lowers the Sympathy of the rebels' Nations toward the Country, settling with them raises it, scaled by Reaction Temperament.
 
