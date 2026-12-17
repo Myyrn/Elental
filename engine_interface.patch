@@ -1,0 +1,564 @@
+diff --git a/.outline/actions__kb.md.json b/.outline/actions__kb.md.json
+index 931035b..4388e69 100644
+--- a/.outline/actions__kb.md.json
++++ b/.outline/actions__kb.md.json
+@@ -1,6 +1,6 @@
+ {"file":"kb/actions__kb.md","headings":[
+-  {"l":1,"t":"Actions — Knowledge Base","s":1,"e":231},
+-  {"l":2,"t":"Data Structures","s":11,"e":172},
++  {"l":1,"t":"Actions — Knowledge Base","s":1,"e":240},
++  {"l":2,"t":"Data Structures","s":11,"e":181},
+   {"l":3,"t":"Action envelope","s":13,"e":26},
+   {"l":3,"t":"Lifecycle classes","s":27,"e":43},
+   {"l":3,"t":"Allocation Dial (dial subclass — settled 2026-11-03)","s":44,"e":65},
+@@ -11,9 +11,9 @@
+   {"l":3,"t":"Shared pools","s":132,"e":134},
+   {"l":3,"t":"Decision Log write path","s":135,"e":143},
+   {"l":3,"t":"Government spending: spending dial, Borrow, Default (settled 2026-11-02; dial revised 2026-11-03)","s":144,"e":148},
+-  {"l":3,"t":"Determinism and preview","s":149,"e":160},
+-  {"l":3,"t":"Existing actions by module (class shown)","s":161,"e":172},
+-  {"l":2,"t":"Rules","s":173,"e":193},
+-  {"l":2,"t":"Cross-references","s":194,"e":203},
+-  {"l":2,"t":"Status","s":204,"e":231}
++  {"l":3,"t":"Determinism and preview","s":149,"e":169},
++  {"l":3,"t":"Existing actions by module (class shown)","s":170,"e":181},
++  {"l":2,"t":"Rules","s":182,"e":202},
++  {"l":2,"t":"Cross-references","s":203,"e":212},
++  {"l":2,"t":"Status","s":213,"e":240}
+ ]}
+diff --git a/.outline/actions__spec.md.json b/.outline/actions__spec.md.json
+index 8d4f985..cdcf997 100644
+--- a/.outline/actions__spec.md.json
++++ b/.outline/actions__spec.md.json
+@@ -1,6 +1,6 @@
+ {"file":"spec/actions__spec.md","headings":[
+-  {"l":1,"t":"Actions — Specification","s":1,"e":384},
+-  {"l":2,"t":"Data Structures","s":5,"e":322},
++  {"l":1,"t":"Actions — Specification","s":1,"e":390},
++  {"l":2,"t":"Data Structures","s":5,"e":328},
+   {"l":3,"t":"Action envelope","s":7,"e":43},
+   {"l":3,"t":"Lifecycle classes","s":44,"e":55},
+   {"l":3,"t":"Allocation Dial (dial subclass — settled 2026-11-03)","s":56,"e":75},
+@@ -11,8 +11,8 @@
+   {"l":3,"t":"Shared pools","s":210,"e":215},
+   {"l":3,"t":"Decision Log write path","s":216,"e":230},
+   {"l":3,"t":"Government spending: spending dial, Borrow, Default (settled 2026-11-02; dial revised 2026-11-03)","s":231,"e":238},
+-  {"l":3,"t":"Determinism and preview","s":239,"e":253},
+-  {"l":3,"t":"Existing actions by module (class shown)","s":254,"e":322},
+-  {"l":2,"t":"Rules","s":323,"e":344},
+-  {"l":2,"t":"Status","s":345,"e":384}
++  {"l":3,"t":"Determinism and preview","s":239,"e":259},
++  {"l":3,"t":"Existing actions by module (class shown)","s":260,"e":328},
++  {"l":2,"t":"Rules","s":329,"e":350},
++  {"l":2,"t":"Status","s":351,"e":390}
+ ]}
+diff --git a/.outline/kernel_engine__spec.md.json b/.outline/kernel_engine__spec.md.json
+index ae18090..9f51ff3 100644
+--- a/.outline/kernel_engine__spec.md.json
++++ b/.outline/kernel_engine__spec.md.json
+@@ -1,6 +1,6 @@
+ {"file":"spec/kernel_engine__spec.md","headings":[
+-  {"l":1,"t":"Kernel & Engine — Specification","s":1,"e":145},
+-  {"l":2,"t":"Data Structures","s":5,"e":125},
++  {"l":1,"t":"Kernel & Engine — Specification","s":1,"e":146},
++  {"l":2,"t":"Data Structures","s":5,"e":126},
+   {"l":3,"t":"1. Keys and Scope (`kernel/ids.js`, `kernel/scope.js`)","s":7,"e":37},
+   {"l":3,"t":"2. ModifierStack (`kernel/modifiers.js`) — the one shape behind Prestige, Opinion, Preference, Sympathy, Portrait, Cell Preference, entitlement-loss, Reputational Leverage","s":38,"e":51},
+   {"l":3,"t":"3. AllocationDial — moved to `actions__spec.md` (Allocation Dial).","s":52,"e":53},
+@@ -9,8 +9,8 @@
+   {"l":3,"t":"6. Stance skeleton (`kernel/stance.js`) — the shared \"skin/skeleton\" mechanic","s":66,"e":74},
+   {"l":3,"t":"7. GameState root","s":75,"e":104},
+   {"l":3,"t":"8–12. Action system, Gating, Decision Log, Scheduler, Engine API and turn pipeline — moved to `actions__spec.md`.","s":105,"e":106},
+-  {"l":3,"t":"13. EngineClient protocol (`client/engineClient.js`)","s":107,"e":125},
+-  {"l":2,"t":"Rules","s":126,"e":133},
+-  {"l":2,"t":"Cross-references","s":134,"e":139},
+-  {"l":2,"t":"Status","s":140,"e":145}
++  {"l":3,"t":"13. EngineClient protocol (`client/engineClient.js`)","s":107,"e":126},
++  {"l":2,"t":"Rules","s":127,"e":134},
++  {"l":2,"t":"Cross-references","s":135,"e":140},
++  {"l":2,"t":"Status","s":141,"e":146}
+ ]}
+diff --git a/changelog/2026-12-03.md b/changelog/2026-12-03.md
+index 6a7253e..2a1d8c5 100644
+--- a/changelog/2026-12-03.md
++++ b/changelog/2026-12-03.md
+@@ -1,6 +1,13 @@
+ # Changelog — 2026-12-03
+ 
+-## 2026-12-07 (latest) — voluntary Default settled: no Veto domain, Rights-tier Restitution CB for a foreign creditor (Economics kb Credit rev 3)
++## Engine interface: preview, preflight, action listing, save/load — 2026-12-17 (latest)
++
++- New: `engine/preview.js`, `client/saveGames.js`, `EngineClient` methods (`actions__spec.md` Determinism and preview, `kernel_engine__spec.md` §13), `tests/engine_interface.test.js` (5 tests, pass; added to `npm test`). Full suite not run.
++- Actions kb: Determinism and preview rev 2 (proposed: preview result bounds, save contents). Sea-lane and epidemic rules marked confirmed.
++- Smoke check, alpha: a loaded save continues identically; one preview takes about 1.5 s; a save is about 960 KB.
++- Open: `language_policy` is built and was confirmed, while the latest instruction leaves it out of alpha; nothing changed yet.
++
++## 2026-12-07 — voluntary Default settled: no Veto domain, Rights-tier Restitution CB for a foreign creditor (Economics kb Credit rev 3)
+ 
+ **Status: kb written; spec, code and tests of the CB not done; nothing run.** One commit on `indev` (`economics: …`). Designer answers to the two open questions of the entry below: **no Veto domain should cover a voluntary Default; it should carry a Rights-tier / Restitution consequence for a foreign creditor.** Order followed: kb only (the commit chain stops after its first link; the work list shows it: kb Credit rev 3 > spec Sync).
+ 
+diff --git a/kb/actions__kb.md b/kb/actions__kb.md
+index 7cf38ea..a3a4acb 100644
+--- a/kb/actions__kb.md
++++ b/kb/actions__kb.md
+@@ -156,6 +156,15 @@ Preview is free but limited to state visible to the actor (Observation
+ governs hidden Grievance/compliance state — preview never reveals what audits
+ are meant to surface). Commits are irreversible except dials and releasable commitments.
+ 
++**Preview result (alpha, proposed 2026-12-17)**: the dry run takes only the
++viewer's own orders and adopted answers, with no shocks, AI orders or cell acts,
++and reports only each own order's verdict, the own Ledger, the own Control and
++Observation floors and the own covert operations. Figures are estimates.
++
++**Save (alpha, proposed 2026-12-17)**: a save is the whole game state with its
++ruleset, the queued orders and the turn history; a loaded game continues exactly
++as the saved one would, and keeps the numbers it was started with.
++
+ **Preflight (settled 2026-11-03)**: before End Turn, `preview(resolve_turn)` over the actor's own visible state yields **advisory warnings**, never a block: projected Ledger shortfall (planned spending exceeds the balance — the Ledger itself never goes negative, so the warning gives the unfunded amount, which entries are truncated, the unmet upkeep fraction and the resulting C/C/O degradation, and offers Borrow); Σ floors exceeding produced output for any Allocation Dial; queued events that would be refused at gating; Threshold Meters below threshold (the action would do nothing, no refund); an empty Orders tray. It excludes step-1 shocks and unobserved state, and price-dependent figures are estimates.
+ 
+ ### Existing actions by module (class shown)
+@@ -225,6 +234,6 @@ are meant to surface). Commits are irreversible except dials and releasable comm
+   - Data Structures > Shared pools = 1
+   - Data Structures > Decision Log write path = 2
+   - Data Structures > Government spending: spending dial, Borrow, Default (settled 2026-11-02; dial revised 2026-11-03) = 1
+-  - Data Structures > Determinism and preview = 1
++  - Data Structures > Determinism and preview = 2
+   - Data Structures > Existing actions by module (class shown) = 6
+   - Rules = 3
+diff --git a/kb/war__kb.md b/kb/war__kb.md
+index c72444c..5980a26 100644
+--- a/kb/war__kb.md
++++ b/kb/war__kb.md
+@@ -497,7 +497,7 @@ Suppression of rebelling cells uses the **same martial-law Control cost** as occ
+ ### Naval scope (alpha — settled 2026-11-02)
+ Sea lanes carry **transport and supply only**: movement along a sea lane is limited by the Ships good (Economics, ordinary production and market rules). There is **no fleet combat and no naval pool** in alpha; fleet battles are post-alpha.
+ 
+-**Alpha shape (proposed 2026-12-17)**: an army moves over a sea lane in one hop when its Country holds at least one Ships per `war.sea.menPerShip` men (Government inventory plus stock in its provinces); each crossing wears out `war.sea.wear` of the Ships used. Supply crosses a lane under the same Ships condition, without wear. Armies without a Country (rebels) cannot sail; open sea is not traversable.
++**Alpha shape (confirmed 2026-12-17)**: an army moves over a sea lane in one hop when its Country holds at least one Ships per `war.sea.menPerShip` men (Government inventory plus stock in its provinces); each crossing wears out `war.sea.wear` of the Ships used. Supply crosses a lane under the same Ships condition, without wear. Armies without a Country (rebels) cannot sail; open sea is not traversable.
+ 
+ ### Internal armed conflict — sizing and resolution (settled 2026-11-02)
+ - **Retinue Right is a scalar** per cell (like Estate Mobility): the maximum fraction of the cell's **own** armed pools that can serve as retinue. Cells without the Right cannot take the armed rung; their labour inside Government pools can still defect under Administration's leaderless defection rule.
+diff --git a/kb/world_map__kb.md b/kb/world_map__kb.md
+index 745b4e9..45b5691 100644
+--- a/kb/world_map__kb.md
++++ b/kb/world_map__kb.md
+@@ -90,7 +90,7 @@ edge = { hex_A, hex_B, type: river | mountain_pass | sea_lane, fortress: bool }
+ ### Population dynamics (settled shape 2026-11-02)
+ World Map owns the province population stock; nothing here is a stored rate. **Rev 2 (2026-11-19)**: migration and settlement details settled as implemented.
+ - **Growth** is derived from the cell's need satisfaction in the consumption cascade (subsistence/comfort), minus epidemic burden, bounded by `max_population_density`. The **birth-rate formula** (derived from various parameters) is designed at the numbers pass.
+-- **Epidemics (proposed 2026-12-17)**: at step 1 a province may suffer an outbreak with probability `epidemic.rate` × urbanization × (1 − sanitation) × (1 − Medicine cover of its Region); intensity decays each turn and removes `epidemic.mortality` × intensity of the population in the growth step. Urbanization is also an awareness input (`aware.urban`). Urbanization and sanitation are worldgen/scenario values; nothing changes them yet. Both rate and awareness weight are 0 (off) until the numbers pass.
++- **Epidemics (confirmed 2026-12-17)**: at step 1 a province may suffer an outbreak with probability `epidemic.rate` × urbanization × (1 − sanitation) × (1 − Medicine cover of its Region); intensity decays each turn and removes `epidemic.mortality` × intensity of the population in the growth step. Urbanization is also an awareness input (`aware.urban`). Urbanization and sanitation are worldgen/scenario values; nothing changes them yet. Both rate and awareness weight are 0 (off) until the numbers pass.
+ - **Gradual migration** is derived: pull between adjacent provinces along existing edges = the difference in need satisfaction, scaled by movement permissions (Movement autonomy Right and laws). Cross-Country movement is gated by Diplomacy's LaborMigrationBan axis. Migrants join the same Estate cell in the destination Region, carrying pro-rata stocks (as in the Region-split rule), and keep their Nation identity. **(2026-11-19)** Need satisfaction is read at **Region level** (the Nation's cells in the Region, population-weighted), since cells are per Region: migration is therefore a Region-to-Region effect, plus a **frontier pull** toward unsettled provinces (which also acts inside one Region); a Movement autonomy Right that is false blocks gradual migration (forcing is the resettlement Event); a province receives people only up to its density ceiling, and only if it belongs to a Region (unowned land has no cell to hold them).
+ - **Settlement** (Wasteland → Frontier → Settled) has three routes: (1) **gradual migration** into the province; (2) **cell action** — cells are actors, so a cell may settle frontier out of necessity or opportunity, paid from its own Wealth and labour, permitted unless a law forbids it ("undecided" means allowed; Rights checklist: Settlement; a forbidding law bites through `involuntary_compliance`); (3) **Government action**, in two forms: (a) a **free-colonization policy** — lifted restrictions plus incentive spend (Wealth) that raises the pull, compelling no one; **a standing commitment (2026-11-19)**, paid per arrival and lifted by an Event; (b) **direct resettlement** (2026-11-09): an Event that moves the population of **cells, Nations or Estates** (any scope filter) into a target province, carrying pro-rata stocks; overriding Movement autonomy is entitlement loss (forced through Control). A province moves Wasteland → Frontier → Settled as its population grows past two thresholds (numbers pass); a cell's own settling is spent from its Wealth, not paid to anyone. Settlement is of **owned** provinces only; unowned land is first claimed (below).
+ - **Claiming unowned land (settled 2026-12-17)**: an unowned land province that borders the claimant joins that neighbouring Region as **frontier**, paid in Wealth and Builders labour (the Builders hired receive the money). (a) **Government action**: claims a province bordering its territory, paying from its Ledger. (b) **Cell action**, autonomous: where the Government allows Settlement to the cell (Estate or Nation-Estate scope), the cell may claim a province bordering its own Region, pay from its own Wealth and move a cohort there, when grievance is high enough or the move looks profitable (land scarcity at home; a low standing in the Region adds to either, as colonizing can be better than staying lowest). Numbers are placeholders.
+diff --git a/package.json b/package.json
+index 449b62c..1d0de29 100644
+--- a/package.json
++++ b/package.json
+@@ -3,7 +3,7 @@
+   "private": true,
+   "type": "module",
+   "scripts": {
+-    "test": "node --test tests/kernel.test.js tests/worldmap.test.js tests/engine.test.js tests/econ_polity.test.js tests/client.test.js tests/behaviour.test.js tests/war.test.js tests/editor.test.js tests/politics_remaining.test.js tests/internal_conflict.test.js tests/internal_peace.test.js tests/countries_lifecycle.test.js tests/observation.test.js tests/nations_autonomy.test.js tests/naval_epidemic.test.js tests/diplomacy.test.js tests/population.test.js tests/ui.test.js tests/espionage.test.js tests/ai_diplomacy.test.js tests/economics_upkeep.test.js tests/economics_zones.test.js tests/polity_queue.test.js tests/portrait.test.js tests/administration.test.js tests/worldmap_reorg.test.js tests/worldmap_migration.test.js tests/worldmap_claim.test.js tests/slate_colonize.test.js tests/debate.test.js tests/queue.test.js tests/handling.test.js tests/decision.test.js tests/worldgen_terrain.test.js tests/worldmap_sea.test.js tests/alpha_world.test.js tests/alpha_estates.test.js tests/emergency.test.js tests/countries.test.js tests/emergency_ui.test.js tests/merger.test.js tests/economics_gov.test.js tests/merger_debts.test.js tests/forms_gov.test.js tests/negotiation.test.js tests/negotiation_ui.test.js tests/peace_conference.test.js tests/ai_peace.test.js tests/enact_peace.test.js tests/default_debt.test.js tests/default_cb.test.js tests/govcard_debts.test.js tests/nations.test.js tests/nations_needs.test.js tests/nations_standing.test.js tests/war_showofforce.test.js tests/war_readouts.test.js tests/ai_answer.test.js tests/war_mobilize.test.js tests/war_reinforce.test.js tests/war_armor.test.js tests/war_retinue.test.js tests/war_templates.test.js tests/war_standing.test.js tests/war_generation.test.js tests/war_formation.test.js tests/war_depths.test.js tests/war_tactics.test.js tests/ai_war.test.js tests/war_supply_report.test.js tests/war_gaps.test.js tests/economics_gaps.test.js tests/economics_planning.test.js tests/economics_treasury.test.js tests/economics_ritual.test.js tests/economics_cells.test.js tests/politics_reforms.test.js tests/politics_more.test.js tests/diplomacy_relations.test.js tests/diplomacy_demands.test.js tests/ai_talks.test.js tests/casus_belli.test.js",
++    "test": "node --test tests/kernel.test.js tests/worldmap.test.js tests/engine.test.js tests/econ_polity.test.js tests/client.test.js tests/behaviour.test.js tests/war.test.js tests/editor.test.js tests/politics_remaining.test.js tests/internal_conflict.test.js tests/internal_peace.test.js tests/countries_lifecycle.test.js tests/observation.test.js tests/nations_autonomy.test.js tests/naval_epidemic.test.js tests/diplomacy.test.js tests/population.test.js tests/ui.test.js tests/espionage.test.js tests/ai_diplomacy.test.js tests/economics_upkeep.test.js tests/economics_zones.test.js tests/polity_queue.test.js tests/portrait.test.js tests/administration.test.js tests/worldmap_reorg.test.js tests/worldmap_migration.test.js tests/worldmap_claim.test.js tests/slate_colonize.test.js tests/debate.test.js tests/queue.test.js tests/handling.test.js tests/decision.test.js tests/worldgen_terrain.test.js tests/worldmap_sea.test.js tests/alpha_world.test.js tests/alpha_estates.test.js tests/emergency.test.js tests/countries.test.js tests/emergency_ui.test.js tests/merger.test.js tests/economics_gov.test.js tests/merger_debts.test.js tests/forms_gov.test.js tests/negotiation.test.js tests/negotiation_ui.test.js tests/peace_conference.test.js tests/ai_peace.test.js tests/enact_peace.test.js tests/default_debt.test.js tests/default_cb.test.js tests/govcard_debts.test.js tests/nations.test.js tests/nations_needs.test.js tests/nations_standing.test.js tests/war_showofforce.test.js tests/war_readouts.test.js tests/ai_answer.test.js tests/war_mobilize.test.js tests/war_reinforce.test.js tests/war_armor.test.js tests/war_retinue.test.js tests/war_templates.test.js tests/war_standing.test.js tests/war_generation.test.js tests/war_formation.test.js tests/war_depths.test.js tests/war_tactics.test.js tests/ai_war.test.js tests/war_supply_report.test.js tests/war_gaps.test.js tests/economics_gaps.test.js tests/economics_planning.test.js tests/economics_treasury.test.js tests/economics_ritual.test.js tests/economics_cells.test.js tests/politics_reforms.test.js tests/politics_more.test.js tests/diplomacy_relations.test.js tests/diplomacy_demands.test.js tests/ai_talks.test.js tests/casus_belli.test.js tests/engine_interface.test.js",
+     "serve": "python3 serve.py",
+     "headless": "node tools/headless.mjs demo 20",
+     "build:data": "node tools/buildRuleset.mjs && node tools/makeDemo.mjs && node tools/makeAlpha.mjs",
+diff --git a/spec/actions__spec.md b/spec/actions__spec.md
+index f7d7d61..308e9fb 100644
+--- a/spec/actions__spec.md
++++ b/spec/actions__spec.md
+@@ -237,19 +237,25 @@ Code: `src/kernel/allocation.js`; `setSpendingDial` (`polity/actions.js`: stores
+ - Tests: `tests/kernel.test.js` (spending dial: reserve, mandatory dip, sink keep); `tests/economics_gov.test.js` (the four Events on a fake ctx; not run); `tests/default_debt.test.js` (`defaultDebt` and the default queue; not run).
+ 
+ ### Determinism and preview
+-Code: `src/engine/engine.js` (`validate`, `resolveTurn`); `preview`/`preflight`: **not in code**
++Code: `src/engine/engine.js` (`validate`, `resolveTurn`), `src/engine/preview.js` (`preview`, `preflight`, `listActions`), `src/client/saveGames.js`
+ ```js
+-export const validate    = (ctx, a) => ({ok:true} | {ok:false, reasons[]})      // (code-led) takes a ctx, not (state, ruleset, action)
+-export const preview     = (state, ruleset, orders, viewer) => Preview          // pure; bounded by what `viewer` can observe (NOT IMPLEMENTED)
+-export const resolveTurn = (state0, ruleset, orders, opts) => ({state, report}) // pure; clone-based; RNG only in step 1
++validate(ctx, a)                                            // {ok:true} | {ok:false, reasons[]}
++resolveTurn(state0, ruleset, orders, {modules, registry, aiOrders, viewer, dryRun})   // pure; clone-based; RNG only in step 1
++preview(state, ruleset, orders, viewer, {modules, registry})     // viewer = Country id
++  -> {viewer, asOfTurn, estimate: true,
++      orders: [{id, type, status: 'ok'|'rejected'|'refused'|'forced', reasons?, holders?}],
++      ledger: {start, inKind, spent, end, upkeepUnmet, unfunded, truncated: [{target, mandatory, floor, grant}]} | null,
++      dials: [{dial: 'control'|'observation', floors, supply}],
++      operations: [{id, region, committed, needed}]}       // the viewer's covert operations against their thresholds
++preflight(state, ruleset, orders, viewer, deps) -> [{kind, ...}]
++  // ledgerShortfall (offer: 'borrow') | floorsAboveOutput | refusedAtGating | invalidOrder | forcedThroughVeto | belowThreshold | emptyTray
++listActions(ctx, actor) -> [{id, module, class, visibility, thresholdBound, gated} | {..., availability, available}]
+ ```
+-- `resolveTurn` clones its input; tests assert the input is untouched and two runs are deep-equal (`tests/engine.test.js`).
+-- Preview is free but bounded by `viewer` state (Observation governs hidden Grievance/compliance state; it never reveals what audits surface). It runs `resolveTurn` over the viewer's own visible state with step 1 skipped. Commits are irreversible except dials and releasable commitments. **(2026-11-19)** the forced-move Events already have their own pure dry run, `planForcedMove(ctx, country, kind, params)` (World Map spec), used by their `validate`; it is the preview a UI form can call.
+-- **Preflight** (advisory, never blocks; **not in code**):
+-```js
+-preflight(state, ruleset, orders, viewer) = [ ...ledgerShortfall(p), ...floorsAboveOutput(p), ...refusedAtGating(p), ...belowThreshold(p), ...(orders.length ? [] : [emptyTray()]) ]
+-```
+-  `ledgerShortfall`: unfunded amount, truncated entries, unmet upkeep fraction, resulting C/C/O degradation, offers Borrow. `floorsAboveOutput`: Σ floors > produced output for any Allocation Dial. `refusedAtGating`: queued events `gate()` would refuse. `belowThreshold`: Threshold Meters below threshold (would do nothing, no refund). Excludes step-1 shocks and unobserved state; price-dependent figures flagged estimate.
++- `dryRun`: step 1 module steps skipped, no AI orders, no `decideCellActions`, only the viewer's orders and adopted answers. The bound on hidden state is the output whitelist above, not a redacted input state; other Countries' decisions and battle results are never returned. Cells keep last turn's defiance and hoarding.
++- `resolveTurn` reports each Government's Ledger resolution in `report.ledger` (`economics/step.js`).
++- A Government's list is every non-cell type except the internal `ratifyTreaty` and `aiMemo`; validity per target is what `preview` answers. A cell's `available` = rung and, for `granted`, the Right.
++- **Not in code**: a binary-threshold warning for anything but covert operations; visibility stamps.
++- `resolveTurn` clones its input; tests: `tests/engine.test.js`, `tests/engine_interface.test.js`. The forced-move Events also have their own dry run, `planForcedMove` (World Map spec).
+ 
+ ### Existing actions by module (class shown)
+ Code: each module's registration, collected by `src/modules/index.js` (`createRegistry`: `registerPolityActions`, `registerRemainingActions`, **`registerWorldmapActions`** (2026-11-17), **`registerAdministrationActions`** (2026-11-20; it also registers the Emergency Powers types from `emergency.js`, 2026-11-28), **`registerEconomicsActions`** (2026-11-29), `registerWarActions` (which calls `registerInternalActions`), `registerDiplomacyActions` (**which, since 2026-12-01, also calls `registerNegotiationActions` from `negotiation.js`**; not re-read), `registerAiActions`). **Types table verified against `src/` on 2026-11-13, World Map rows added 2026-11-17 and refreshed 2026-11-19, Administration rows added 2026-11-21, `persuade` added 2026-11-24 (from the Administration spec and the changelog of 2026-11-22; not re-read in `src/`), `proposeAnswer`, the Emergency Powers types, Merger, the four Economics events and the Apparatus forms refreshed on 2026-11-29/30 from the changelogs and the files written that day, the six Negotiation Session rows added 2026-12-04 from `src/modules/diplomacy/negotiation.js` (re-read), and the `defaultDebt` row changed from `target` to `code` on 2026-12-07 from the changelog of 2026-12-04 (`economics/actions.js` was read that day)**: `code` = a registration with this id exists (file in brackets); `target` = planned, no registration found. `administration/actions.js` holds the Question-time types (`extendDebates`, `liftExtendDebates`, `persuade`, `proposeAnswer`) and registers the Emergency Powers types; the Control dial is registered from `polity/actions.js`; `buildTradeInfra` carries `module: 'economics'` but lives in `polity/actions.js`; `economics/actions.js` (new, 2026-11-29) holds the Government's economic events (five since 2026-12-04).
+@@ -378,6 +384,6 @@ Code: `src/engine/engine.js`, `src/kernel/*` (per-rule notes)
+   - Data Structures > Shared pools = 1 / -
+   - Data Structures > Decision Log write path = 2 / 2
+   - Data Structures > Government spending: spending dial, Borrow, Default (settled 2026-11-02; dial revised 2026-11-03) = 1 / -
+-  - Data Structures > Determinism and preview = 1 / -
++  - Data Structures > Determinism and preview = 2 / 2
+   - Data Structures > Existing actions by module (class shown) = 6 / -
+   - Rules = 3 / -
+diff --git a/spec/kernel_engine__spec.md b/spec/kernel_engine__spec.md
+index eb1b52f..d50e69d 100644
+--- a/spec/kernel_engine__spec.md
++++ b/spec/kernel_engine__spec.md
+@@ -121,7 +121,8 @@ class EngineClient {                                  // identical API for Worke
+ // query names map 1:1 to module `derive` exports: 'polity.cellCard', 'economy.price', 'world.lens', ...
+ // visibility stamp computed by engine from committed Observation (inside the Country) or detection (abroad); unknown is never guessed.
+ ```
+-Code today (`src/client/engineClient.js`, main-thread only): `init(pkg, baseRuleset)`, `submit(order)`, `clearOrders()`, `removeOrder(id)`, `endTurn()`, `runTurns(n)`, `query(name, args)` (plain JSON, no `stamp`). Missing: `setOrders/getOrders` (replaced by `submit/...`), `preview`, `preflight`, `listActions`, `save/load`, `rawObject`, the stamp.
++Code today (`src/client/engineClient.js`, main-thread only): `init(pkg, baseRuleset)`, `submit(order)`, `setOrders`, `getOrders`, `clearOrders()`, `removeOrder(id)`, `preview(orders?, viewer?)`, `preflight(viewer?)`, `listActions(actor?)`, `endTurn()`, `runTurns(n)`, `query(name, args)` (plain JSON, no `stamp`), `save()`, `load(snapshot | JSON text)`, `rawObject('a.b.c')`. Preview and listing: `actions__spec.md` Determinism and preview. Missing: the stamp; the worker.
++Save (`client/saveGames.js`): `{format: 'elental.save', version: 1, turn, ruleset, state, orders, seq, history}`, plain JSON; another format or version is refused. `saveSlots(backend)` gives `save/load/remove/list` by name over `idbBackend()` (IndexedDB, not exercised by tests) or `memoryBackend()`.
+ 
+ ## Rules
+ 
+diff --git a/spec/nations__spec.md b/spec/nations__spec.md
+index 7327e69..e8662a6 100644
+--- a/spec/nations__spec.md
++++ b/spec/nations__spec.md
+@@ -116,7 +116,7 @@ setAssimilationPolicy {nation, policy: suppress | accommodate | fund_culture | n
+   level = suppress: −assim.suppress.impact | none: 0 | accommodate: +assim.accommodate.impact | fund_culture: +assim.fund.impact
+   Sympathy event = level(new) − level(old); Veto impact: cost if negative, relief if positive; Portrait: Homogenizing if negative, Pluralist if positive
+ // target, not in code
+-language_policy (kb: not defined yet)
++language_policy: built (`policy.js`; keys `assim.language.{cost,boost,impact}`; kb: Language policy, confirmed 2026-12-17)
+ ```
+ - All drifts of a turn are read from the state before any is applied. `assim.k` the `assim.suppress.*` keys (0.5, 1, 0.2) and `assim.accommodate.{ease, slow, impact, coord}` (0.25, 0.5, 0.2, 2) and `assim.fund.{weight, slow, impact}` (2, 0.5, 0.2) are code defaults, not in `tuning.defaults.json`.
+ 
+diff --git a/spec/war__spec.md b/spec/war__spec.md
+index 5d5640e..f38cd83 100644
+--- a/spec/war__spec.md
++++ b/spec/war__spec.md
+@@ -297,7 +297,7 @@ Code: `internal.js` (`endBloc 'suppressed'`, `martialCost`), `stepInternal`
+ - Tests: `tests/internal_conflict.test.js` (suppression).
+ 
+ ### Naval scope (alpha — settled 2026-11-02)
+-Code (proposed 2026-12-17): `war/naval.js` (`lanesFrom`, `shipsHeld`, `shipsNeeded`, `canSail`, `wearShips`); `graph.js` `stepAllowed`/`findPath` use lanes; `step.js` wears Ships on a crossing and lets Supply use lanes. Tests: `tests/naval_epidemic.test.js`. AI orders still plan by land.
++Code (confirmed 2026-12-17): `war/naval.js` (`lanesFrom`, `shipsHeld`, `shipsNeeded`, `canSail`, `wearShips`); `graph.js` `stepAllowed`/`findPath` use lanes; `step.js` wears Ships on a crossing and lets Supply use lanes. Tests: `tests/naval_epidemic.test.js`. AI orders still plan by land.
+ - Sea lanes carry transport and supply only; capacity limited by the Ships good (Economics). No fleet combat, no naval pool; fleet battles post-alpha.
+ 
+ ### Internal armed conflict — sizing and resolution (settled 2026-11-02)
+diff --git a/spec/world_map__spec.md b/spec/world_map__spec.md
+index a3bd157..d27e0b6 100644
+--- a/spec/world_map__spec.md
++++ b/spec/world_map__spec.md
+@@ -98,7 +98,7 @@ delta(cell) = cell.population × T('pop.growth') × f;  f = subsistence < 1 ? su
+ growth: placed over the Region's habitable provinces by the Nation's presence (water-filled), capped by each province's density ceiling (maxPopulationDensity × maxArea); decrease removes pro rata to presence
+ the change is mirrored into province.population and state.nations.presence; the cell's free labour scales by the same factor (committed labour neither breeds nor starves)
+ ```
+-- Epidemics (proposed 2026-12-17): `worldmap/epidemic.js`, step 1, `province.epidemic` in state; `population.js` subtracts `epidemic.mortality` × Region intensity; `polity/derive.js awareness` adds `aware.urban` × urbanization. Keys `epidemic.*`, `aware.urban` (`rate`, `aware.urban` = 0).
++- Epidemics (confirmed 2026-12-17): `worldmap/epidemic.js`, step 1, `province.epidemic` in state; `population.js` subtracts `epidemic.mortality` × Region intensity; `polity/derive.js awareness` adds `aware.urban` × urbanization. Keys `epidemic.*`, `aware.urban` (`rate`, `aware.urban` = 0).
+ - **The one move primitive** `moveCohort(ctx, cell, amount, q, {take?, confiscate?, gov?})` (**confirmed 2026-11-19**): moves up to `amount` people of the cell's Nation into province `q`. `amount` is capped by the cell's population and by the room at `q` (density ceiling; `Infinity` without `maxArea`/`maxPopulationDensity`); they are taken from the provinces named in `take` (`{prov: weight}`) or, by default, from the cell's Region by the Nation's presence (never from `q`), each capped by its presence. `q` must belong to a Region and pass `canSettle` (so never a water province: no Region, and the capability flags are false). The Nation's `presence` and the province `population` are mirrored; when `q` lies in another Region the cell hands over `frac = moved / cell.population` through `polity/transfer.js` `transferCohort` (population, wealth, `labour`/`labourCommitted`/`hoard` pro rata, grievance blended population-weighted, debts follow the cohort) into the cell `nation|estate|region(q)`, **created if missing** (zero stocks, `pref` and `laborProfile` copied from the source, so migrants keep their Nation and Estate). Within one Region only presence and province stock move. `confiscate` (Expulsion) first takes that share of the moving cohort's `wealth` into `gov.ledger` and of its `hoard` goods into `gov.inventory`. Afterwards `promote(q)` runs.
+ - **Settlement states** (**confirmed 2026-11-19**, thresholds are placeholders): a province with `habitability: 'Wasteland'` that reaches `population ≥ T('settle.frontierMin')` becomes `'Claimed/Frontier'`; a Frontier province reaching `T('settle.settledMin')` becomes `'Settled'` (absolute people; no reverse step yet). Frontier provinces grow (`stepPopulation` skips only Wasteland). Only **owned** provinces of a Region can be settled: a province without owner has no Region, so no cell could hold the migrants until it is claimed (below).
+ - **Gradual migration** (`stepMigration`, derived, nothing stored; the pull formula **confirmed 2026-11-14**, the readings below **confirmed 2026-11-19**):
+diff --git a/src/client/engineClient.js b/src/client/engineClient.js
+index 75c3e85..38a562e 100644
+--- a/src/client/engineClient.js
++++ b/src/client/engineClient.js
+@@ -1,5 +1,7 @@
+ // client/engineClient.js — async API, main-thread implementation (a Worker can implement the same interface later).
+ import { resolveTurn, makeCtx } from '../engine/engine.js'
++import { preview, preflight, listActions } from '../engine/preview.js'
++import { makeSnapshot, readSnapshot } from './saveGames.js'
+ import { createModules, createRegistry } from '../modules/index.js'
+ import { buildState } from '../data/loaders/buildState.js'
+ import { effectiveRuleset } from '../data/loaders/readPackage.js'
+@@ -11,17 +13,28 @@ import { diplomacyReadouts } from './readoutsDiplomacy.js'
+ const sum = a => a.reduce((s, x) => s + x, 0), READOUTS = { ...readouts, ...adminReadouts, ...diplomacyReadouts }
+ export class EngineClient {
+   constructor() { this.modules = createModules(); this.registry = createRegistry(); this.orders = []; this.history = [] }
+-  async init(pkg, baseRuleset) { this.version = 0; this.ruleset = effectiveRuleset(baseRuleset, pkg.overrides); this.state = buildState(pkg, this.ruleset); this.seq = 0; this.orders = []; return this.snapshotMeta() }
++  async init(pkg, baseRuleset) { this.version = 0; this.ruleset = effectiveRuleset(baseRuleset, pkg.overrides); this.state = buildState(pkg, this.ruleset); this.seq = 0; this.orders = []; this.history = []; this._view = null; return this.snapshotMeta() }
+   snapshotMeta() { return { turn: this.state.meta.turn, player: this.state.player } }
+   /** A cached read-only ctx: one clone per state version (init / end of turn), so many UI queries in a render share derive memoisation. */
+   viewCtx() { if (!this._view || this._viewTurn !== this.version) { this._view = this.ctx(); this._viewTurn = this.version } return this._view }
+   ctx() { return makeCtx(structuredClone(this.state), this.ruleset, { modules: this.modules, registry: this.registry, start: this.state }) }
+-  async submit(order) { const o = { id: `o${this.state.meta.turn}.${this.seq++}`, visibility: 'public', ...order }; this.orders.push(o); return this.orders.length }
++  orderFrom(order) { return { id: `o${this.state.meta.turn}.${this.seq++}`, visibility: 'public', ...order } }
++  async submit(order) { this.orders.push(this.orderFrom(order)); return this.orders.length }
++  async setOrders(orders) { this.orders = orders.map(o => this.orderFrom(o)); return this.orders.length }
++  async getOrders() { return structuredClone(this.orders) }
+   async clearOrders() { this.orders = [] }
+   async removeOrder(id) { this.orders = this.orders.filter(o => o.id !== id) }
+   async endTurn() { const r = resolveTurn(this.state, this.ruleset, this.orders, { modules: this.modules, registry: this.registry, aiOrders: (s0, rs) => { const c = makeCtx(structuredClone(s0), rs, { modules: this.modules, registry: this.registry, start: s0 }); return aiOrders(c) } }); this.state = r.state; this.orders = []
+     this.version++; this.history.push(this.summary()); return { report: r.report, turn: this.state.meta.turn } }
+   async runTurns(n) { for (let i = 0; i < n; i++) await this.endTurn(); return this.snapshotMeta() }
++  /** Dry run of the queued (or given) orders for one Country, the player's by default. Nothing is changed. */
++  async preview(orders = this.orders, viewer = this.state.player) { return preview(this.state, this.ruleset, orders, viewer, { modules: this.modules, registry: this.registry }) }
++  async preflight(viewer = this.state.player) { return preflight(this.state, this.ruleset, this.orders, viewer, { modules: this.modules, registry: this.registry }) }
++  async listActions(actor = { kind: 'government', country: this.state.player }) { return listActions(this.viewCtx(), actor) }
++  /** A plain-JSON snapshot; storage is the caller's (client/saveGames.js). */
++  async save() { return makeSnapshot(this) }
++  async load(snapshot) { Object.assign(this, readSnapshot(snapshot)); this.version = (this.version ?? 0) + 1; this._view = null; return this.snapshotMeta() }
++  async rawObject(path = '') { return structuredClone(path.split('.').filter(Boolean).reduce((o, k) => o?.[k], this.state)) }
+   summary() { const ctx = this.ctx(), out = { turn: this.state.meta.turn, countries: {} }
+     for (const cid of Object.keys(this.state.countries)) { const cs = Object.values(this.state.polity.cells).filter(c => ctx.derive.worldmap.regionOwner(c.region) === cid), pop = sum(cs.map(c => c.population)) || 1
+       out.countries[cid] = { population: pop, ledger: this.state.admin.governments[cid].ledger, subsistence: sum(cs.map(c => c.satisfaction.subsistence * c.population)) / pop,
+diff --git a/src/client/readouts.js b/src/client/readouts.js
+index 53ca2de..1d4ede0 100644
+--- a/src/client/readouts.js
++++ b/src/client/readouts.js
+@@ -9,6 +9,7 @@ import { zones, zoneEdges, throughputCap } from '../modules/economics/derive.js'
+ import { activeCBs, reputation, leverage, greatPowerBacked, treatyTier, power } from '../modules/diplomacy/readouts.js'
+ import { convergenceCandidates } from '../modules/polity/convergence.js'
+ import { amalgam } from '../modules/polity/propaganda.js'
++import { governmentTypes } from '../engine/preview.js'
+ const sum = a => a.reduce((s, x) => s + x, 0), r2 = x => Math.round(x * 100) / 100
+ const owner = (ctx, c) => ctx.derive.worldmap.regionOwner(c.region)
+ const cellsOf = (ctx, country) => Object.values(ctx.state.polity.cells).filter(c => !country || owner(ctx, c) === country).sort((a, b) => (a.key < b.key ? -1 : 1))
+@@ -143,7 +144,7 @@ export const readouts = {
+   rules(client) { const r = client.ruleset; return { rights: Object.keys(r.rights ?? {}), duties: Object.keys(r.duties ?? {}), goods: Object.keys(r.goods ?? {}), armyPools: Object.entries(r.pools).filter(([, v]) => v.kind === 'army').map(([k]) => k),
+     axes: Object.entries(r.axes ?? {}).map(([id, d]) => ({ id, doc: d.doc, postAlpha: !!d.postAlpha })), axisNames: PORTRAIT_AXES, needs: Object.keys(r.needs ?? {}), terrain: Object.keys(r.terrain ?? {}) } },
+   orders(client) { return structuredClone(client.orders) },
+-  catalog(client) { return [...client.registry.types.values()].filter(t => t.id !== 'ratifyTreaty' && !t.cellAvailability).map(t => ({ id: t.id, module: t.module, class: t.class, gated: !!t.gateDomain })) },
++  catalog(client) { return governmentTypes(client.registry).map(t => ({ id: t.id, module: t.module, class: t.class, gated: !!t.gateDomain })) },
+   /** Event Draft preview: validation, class, gating verdict (who refuses) — nothing is executed. */
+   preview(client, ctx, { order }) {
+     const a = { id: 'preview', visibility: 'public', ...order }; let t; try { t = ctx.registry.get(a.type) } catch (e) { return { valid: false, reasons: [e.message] } }
+diff --git a/src/client/saveGames.js b/src/client/saveGames.js
+new file mode 100644
+index 0000000..3ff660e
+--- /dev/null
++++ b/src/client/saveGames.js
+@@ -0,0 +1,30 @@
++// client/saveGames.js — save snapshot format and storage. A snapshot is plain JSON and carries its own ruleset,
++// so a game keeps the numbers it was started with. Spec: kernel_engine__spec.md §13.
++export const SAVE_FORMAT = 'elental.save', SAVE_VERSION = 1
++
++export const makeSnapshot = client => structuredClone({ format: SAVE_FORMAT, version: SAVE_VERSION, turn: client.state.meta.turn,
++  ruleset: client.ruleset, state: client.state, orders: client.orders, seq: client.seq, history: client.history })
++
++/** Snapshot (object or JSON text) → the EngineClient fields it restores. Throws on anything that is not a save of this version. */
++export function readSnapshot(snapshot) {
++  const s = typeof snapshot === 'string' ? JSON.parse(snapshot) : snapshot
++  if (s?.format !== SAVE_FORMAT) throw new Error('not an Elental save')
++  if (s.version !== SAVE_VERSION) throw new Error(`save version ${s.version} is not supported (expected ${SAVE_VERSION})`)
++  if (!s.state?.meta || !s.ruleset?.tuning) throw new Error('the save is incomplete')
++  return structuredClone({ ruleset: s.ruleset, state: s.state, orders: s.orders ?? [], seq: s.seq ?? 0, history: s.history ?? [] })
++}
++
++/** Named slots. `backend` = {get, set, delete, keys}, all async or sync; IndexedDB in the browser. */
++export const saveSlots = (backend = idbBackend()) => ({
++  save: async (name, client) => { await backend.set(name, await client.save()) },
++  load: async (name, client) => { const s = await backend.get(name); if (!s) throw new Error(`no save named ${name}`); return client.load(s) },
++  remove: async name => { await backend.delete(name) },
++  list: async () => [...await backend.keys()].sort(),
++})
++export const memoryBackend = (m = new Map()) => ({ get: k => m.get(k), set: (k, v) => { m.set(k, structuredClone(v)) }, delete: k => { m.delete(k) }, keys: () => m.keys() })
++export function idbBackend(factory = globalThis.indexedDB, db = 'elental', store = 'saves') {
++  let opened
++  const open = () => opened ??= new Promise((ok, no) => { const r = factory.open(db, 1); r.onupgradeneeded = () => r.result.createObjectStore(store); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error) })
++  const run = async (mode, op) => { const d = await open(); return new Promise((ok, no) => { const t = d.transaction(store, mode), r = op(t.objectStore(store)); t.oncomplete = () => ok(r.result); t.onerror = () => no(t.error); t.onabort = () => no(t.error) }) }
++  return { get: k => run('readonly', s => s.get(k)), set: (k, v) => run('readwrite', s => s.put(v, k)), delete: k => run('readwrite', s => s.delete(k)), keys: () => run('readonly', s => s.getAllKeys()) }
++}
+diff --git a/src/engine/engine.js b/src/engine/engine.js
+index 29a63fe..2964274 100644
+--- a/src/engine/engine.js
++++ b/src/engine/engine.js
+@@ -22,7 +22,7 @@ export function makeCtx(state, ruleset, {modules, registry, start, viewer}) {
+   return ctx
+ }
+ 
+-export class TurnReport { constructor() { this.executed = []; this.rejected = []; this.refused = []; this.entitlementLosses = []; this.battles = []; this.disengagements = [] }
++export class TurnReport { constructor() { this.executed = []; this.rejected = []; this.refused = []; this.entitlementLosses = []; this.battles = []; this.disengagements = []; this.ledger = {} }
+   reject(a, reasons) { this.rejected.push({id: a.id, type: a.type, reasons}) }
+   refuse(a, g) { this.refused.push({id: a.id, type: a.type, holders: g.holders}) } }
+ 
+@@ -62,7 +62,7 @@ export function writeLog(ctx, a, t, loads) {
+ 
+ function step2(ctx, planned) {
+   ctx.claims = new ClaimLedger(res => ctx.module(res.module ?? 'economics').produced?.(ctx, res) ?? Infinity)
+-  const cellActs = ctx.module('polity')?.decideCellActions?.(ctx) ?? []
++  const cellActs = ctx.dryRun ? [] : ctx.module('polity')?.decideCellActions?.(ctx) ?? []      // a preview never guesses what cells will do
+   const all = [...planned, ...cellActs].sort((a, b) => (a.actor.kind + (a.actor.country ?? a.actor.key)).localeCompare(b.actor.kind + (b.actor.country ?? b.actor.key)) || a.id.localeCompare(b.id))
+   for (const a of all) {
+     const t = ctx.registry.get(a.type)
+@@ -78,16 +78,16 @@ function step2(ctx, planned) {
+   }
+ }
+ 
+-export function resolveTurn(state0, ruleset, orders, {modules, registry, viewer, aiOrders = () => []}) {
++export function resolveTurn(state0, ruleset, orders, {modules, registry, viewer, aiOrders = () => [], dryRun = false}) {
+   const state = structuredClone(state0)
+   const ctx = makeCtx(state, ruleset, {modules, registry, start: state0, viewer})
+-  ctx.report = new TurnReport()
++  ctx.report = new TurnReport(); ctx.dryRun = dryRun
+   const answers = state.admin?.answers ?? []; if (state.admin) state.admin.answers = []           // answers adopted by the holders of an assembly last turn (administration/decision.js) run as ordinary Government actions now
+-  const planned = [...orders, ...aiOrders(state0, ruleset), ...answers]
++  const planned = dryRun ? [...orders, ...answers.filter(a => a.actor?.country === viewer)] : [...orders, ...aiOrders(state0, ruleset), ...answers]      // dry run (preview): the viewer's own acts only
+   for (let n = 1; n <= 8; n++) {
+     ctx.bump(); runDue(ctx, n)
+     if (n === 2) step2(ctx, planned)
+-    else for (const m of modules) m.steps?.[n]?.(ctx)
++    else if (!(dryRun && n === 1)) for (const m of modules) m.steps?.[n]?.(ctx)                    // dry run: no shocks
+   }
+   state.meta.turn += 1; state.meta.rng = ctx.rng.state()
+   return {state, report: ctx.report}
+diff --git a/src/engine/preview.js b/src/engine/preview.js
+new file mode 100644
+index 0000000..a16dd47
+--- /dev/null
++++ b/src/engine/preview.js
+@@ -0,0 +1,63 @@
++// engine/preview.js — preview, End Turn Preflight and action listing. Pure: every run works on a clone.
++// Spec: actions__spec.md "Determinism and preview".
++import { resolveTurn, makeCtx } from './engine.js'
++
++const sum = a => a.reduce((s, x) => s + x, 0), EPS = 1e-6
++const INTERNAL = new Set(['ratifyTreaty', 'aiMemo'])                    // queued by the engine or the AI, never by a player
++const DIALS = [['control', 'controlResult', 'controlSupply'], ['observation', 'observationResult', 'observationSupply']]
++
++export const governmentTypes = registry => [...registry.types.values()].filter(t => !t.cellAvailability && !INTERNAL.has(t.id))
++
++/** Action types open to an actor. A Government gets every Government type (per-target validity is what preview answers);
++ *  a cell gets the cell types with `available` from its rung and granted Rights. */
++export function listActions(ctx, actor) {
++  const base = t => ({ id: t.id, module: t.module, class: t.class, visibility: t.defaultVisibility ?? 'public', thresholdBound: !!t.thresholdBound })
++  if (actor?.kind !== 'cell') return governmentTypes(ctx.registry).map(t => ({ ...base(t), gated: !!t.gateDomain }))
++  if (!ctx.state.polity.cells[actor.key]) return []
++  const rung = ctx.derive.polity.cellRung(actor.key)
++  return ctx.registry.cellTypes().map(t => ({ ...base(t), availability: t.cellAvailability,
++    available: (t.minRung ?? 0) <= rung && (t.cellAvailability !== 'granted' || ctx.derive.polity.right(actor.key, t.requiresRight) === true) }))
++}
++
++function dryRun(state, ruleset, orders, viewer, {modules, registry}) {
++  if (!state.countries[viewer]) throw new Error(`preview needs a viewer Country, got ${viewer}`)
++  const all = orders.map((o, i) => ({ id: `preview.${i}`, visibility: 'public', ...o }))
++  const own = all.filter(o => o.actor?.country === viewer)
++  const r = resolveTurn(state, ruleset, own, { modules, registry, viewer, dryRun: true })
++  return { all, own, ...r, ctx: makeCtx(structuredClone(r.state), ruleset, { modules, registry, start: r.state }) }
++}
++
++/** Only facts about the viewer's own orders, purse and pools leave this function: never other Countries, other actors'
++ *  decisions or battle results. Figures are estimates (no shocks, no AI or cell acts). */
++function summarise({ all, report, ctx }, viewer) {
++  const orderStatus = o => {
++    const base = { id: o.id, type: o.type }
++    if (o.actor?.country !== viewer) return { ...base, status: 'rejected', reasons: ['not an act of this Country'] }
++    const rej = report.rejected.find(x => x.id === o.id); if (rej) return { ...base, status: 'rejected', reasons: rej.reasons }
++    const ref = report.refused.find(x => x.id === o.id); if (ref) return { ...base, status: 'refused', holders: ref.holders }
++    const forced = report.entitlementLosses.find(x => x.id === o.id)
++    return forced ? { ...base, status: 'forced', holders: forced.holders } : { ...base, status: 'ok' }
++  }
++  const l = report.ledger[viewer]
++  const truncated = (l?.entries ?? []).filter(e => e.floor - e.grant > EPS)
++  const dials = DIALS.map(([dial, result, supply]) => ({ dial, floors: sum(ctx.derive.administration[result](viewer).rows.map(x => x.floor)), supply: ctx.derive.administration[supply](viewer) }))
++  const operations = ctx.state.commitments.filter(c => c.type === 'covert' && c.actor.country === viewer).map(c => ({
++    id: c.id, region: c.params.region, committed: c.params.labour, needed: ctx.derive.diplomacy.opThreshold(c.params) }))
++  return { viewer, asOfTurn: ctx.state.meta.turn - 1, estimate: true, orders: all.map(orderStatus),
++    ledger: l ? { start: l.start, inKind: l.inKind, spent: l.spent, end: l.end, upkeepUnmet: l.upkeepUnmet,
++      unfunded: sum(truncated.map(e => e.floor - e.grant)), truncated } : null,
++    dials, operations }
++}
++
++export const preview = (state, ruleset, orders, viewer, deps) => summarise(dryRun(state, ruleset, orders, viewer, deps), viewer)
++
++/** Advisory warnings for End Turn; they never block. */
++export function preflight(state, ruleset, orders, viewer, deps) {
++  const p = preview(state, ruleset, orders, viewer, deps), out = []
++  if (p.ledger?.unfunded > EPS) out.push({ kind: 'ledgerShortfall', unfunded: p.ledger.unfunded, upkeepUnmet: p.ledger.upkeepUnmet, truncated: p.ledger.truncated, offer: 'borrow' })
++  for (const d of p.dials) if (d.floors > d.supply + EPS) out.push({ kind: 'floorsAboveOutput', ...d })
++  for (const o of p.orders) if (o.status !== 'ok') out.push({ kind: { refused: 'refusedAtGating', rejected: 'invalidOrder', forced: 'forcedThroughVeto' }[o.status], order: o.id, type: o.type, ...(o.holders ? { holders: o.holders } : { reasons: o.reasons }) })
++  for (const o of p.operations) if (o.committed < o.needed - EPS) out.push({ kind: 'belowThreshold', ...o })
++  if (!orders.some(o => o.actor?.country === viewer)) out.push({ kind: 'emptyTray' })
++  return out
++}
+diff --git a/src/modules/administration/module.js b/src/modules/administration/module.js
+index 7611591..21b34e1 100644
+--- a/src/modules/administration/module.js
++++ b/src/modules/administration/module.js
+@@ -35,6 +35,7 @@ export const administrationModule = { id: 'administration', steps: { 6: ctx => {
+   controlGrant: (ctx, key) => { const c = ctx.derive.worldmap.regionOwner(parseCellKey(key).region)
+     return grantFor(ctx.derive.administration.controlResult(c), key) },
+   coordinationSupply: (ctx, country) => Math.max(0, gov(ctx, country).coordinationSupply ?? ctx.derive.economics.produceCCO(country).coordination) * (1 - extensionShare(ctx, country)) * emergencyFactors(ctx, country).coordination,   // the slate's budget; the share held by debate extensions is taken off; Emergency Powers cost Coordination
++  observationResult: (ctx, country) => resolveAllocation(gov(ctx, country).observationDial ?? { entries: [] }, ctx.derive.administration.observationSupply(country), scopeCtx(ctx, country)),
+   observationSupply: (ctx, country) => Math.max(0, (gov(ctx, country).observationSupply ?? ctx.derive.economics.produceCCO(country).observation) * emergencyFactors(ctx, country).observation - auditDraw(ctx, country)),   // produced Observation, less what Emergency Powers cost (the Observation dial is not built yet)
+   extensionShare: (ctx, country) => extensionShare(ctx, country),
+   emergency: emergencyReadout,
+diff --git a/src/modules/economics/step.js b/src/modules/economics/step.js
+index da71c35..e1867de 100644
+--- a/src/modules/economics/step.js
++++ b/src/modules/economics/step.js
+@@ -227,7 +227,9 @@ function ledgerUpdate(ctx, L0) {
+     g.upkeepFraction = need > 0 ? clamp01(1 - sum(mand.map(x => x.grant)) / need) : 0
+     g.poolUnmet = poolUnmetFrom(r.rows)                                 // per-pool upkeep shortfall (kb rev 2); replaces last turn's value, read by produceCCO next turn
+     const refund = dialPurchases(ctx, country, r.rows); g.lastRevenue = ctx.scratch.tax[country] ?? 0
+-    g.ledger = Math.max(0, start + kind - spent + refund - (ctx.scratch.govService?.[country] ?? 0) + (ctx.scratch.tax[country] ?? 0) + (g.borrowedThisTurn ?? 0)); g.borrowedThisTurn = 0 } }      // Government debt service comes out of the start-of-turn Ledger too
++    g.ledger = Math.max(0, start + kind - spent + refund - (ctx.scratch.govService?.[country] ?? 0) + (ctx.scratch.tax[country] ?? 0) + (g.borrowedThisTurn ?? 0)); g.borrowedThisTurn = 0
++    if (ctx.report?.ledger) ctx.report.ledger[country] = { start, inKind: kind, spent, end: g.ledger, upkeepUnmet: g.upkeepFraction,   // read by engine/preview.js
++      entries: (g.spendingDial?.entries ?? []).map((e, i) => { const rs = r.rows.filter(x => x.i === i); return { target: e.target, mandatory: !!e.mandatory, floor: sum(rs.map(x => x.floor)), grant: sum(rs.map(x => x.grant)) } }) } } }      // Government debt service comes out of the start-of-turn Ledger too
+ 
+ import { stepTeaching } from './teaching.js'
+ import { stepNonMaterial } from './nonmaterial.js'
+diff --git a/tests/engine_interface.test.js b/tests/engine_interface.test.js
+new file mode 100644
+index 0000000..d927567
+--- /dev/null
++++ b/tests/engine_interface.test.js
+@@ -0,0 +1,51 @@
++import test from 'node:test'
++import assert from 'node:assert/strict'
++import { readFileSync } from 'node:fs'
++import { readPackage } from '../src/data/loaders/readPackage.js'
++import { EngineClient } from '../src/client/engineClient.js'
++import { saveSlots, memoryBackend } from '../src/client/saveGames.js'
++const readJson = async path => JSON.parse(readFileSync(new URL('../' + path, import.meta.url)))
++const boot = async (name = 'demo') => { const c = new EngineClient(); await c.init(await readPackage(readJson, `scenarios/${name}`), await readJson('data/ruleset.json')); return c }
++const gov = { kind: 'government', country: 'vantiria' }
++const bad = (v, path = 'state') => (typeof v === 'number' ? (Number.isFinite(v) ? [] : [path]) : v && typeof v === 'object'
++  ? (Array.isArray(v) || Object.getPrototypeOf(v) === Object.prototype ? Object.entries(v).flatMap(([k, x]) => bad(x, `${path}.${k}`)) : [path]) : [])
++
++test('save/load: a game restored from JSON text continues exactly like the original, queued orders included', async () => {
++  const a = await boot(); await a.runTurns(3)
++  await a.submit({ actor: gov, type: 'setTaxLaw', params: { market: 0.2, wealth: 0.01 } })
++  assert.deepEqual(bad(a.state), [], 'state holds only JSON values')
++  const b = new EngineClient(); await b.load(JSON.stringify(await a.save()))
++  await a.runTurns(5); await b.runTurns(5)
++  assert.equal(JSON.stringify(b.state), JSON.stringify(a.state))
++  await assert.rejects(() => b.load({ format: 'other' }), /not an Elental save/)
++})
++test('save slots: save, list, load back, remove', async () => {
++  const c = await boot(), slots = saveSlots(memoryBackend())
++  await slots.save('one', c); await c.runTurns(2); assert.deepEqual(await slots.list(), ['one'])
++  assert.equal((await slots.load('one', c)).turn, 0); assert.equal((await c.query('map')).grid.w > 0, true)
++  await slots.remove('one'); await assert.rejects(() => slots.load('one', c), /no save named/)
++})
++test('preview changes nothing and reports each order and the purse', async () => {
++  const c = await boot(); await c.runTurns(2); const before = JSON.stringify(c.state)
++  await c.submit({ actor: gov, type: 'setTaxLaw', params: { market: 0.2, wealth: 0.01 } })
++  await c.submit({ actor: gov, type: 'setTaxLaw', params: { market: 'x' } })
++  const p = await c.preview(c.orders, 'vantiria')
++  assert.equal(JSON.stringify(c.state), before); assert.equal(c.orders.length, 2)
++  assert.equal(p.orders.length, 2); assert.equal(p.orders[1].status, 'rejected'); assert.ok(p.ledger.end >= 0); assert.equal(p.asOfTurn, c.state.meta.turn)
++  assert.ok(!('state' in p) && !('report' in p))
++  const other = await c.preview([{ actor: { kind: 'government', country: 'kerinia' }, type: 'setTaxLaw', params: { market: 0.2, wealth: 0.01 } }], 'vantiria')
++  assert.equal(other.orders[0].status, 'rejected')
++})
++test('preflight: unfunded upkeep, floors above output and an empty tray are warned about', async () => {
++  const c = await boot(), floor = [{ target: { kind: 'item', id: 'x' }, floor: 1e9, priority: 1, surplusWeight: 0, mandatory: true }]
++  assert.ok((await c.preflight('vantiria')).some(w => w.kind === 'emptyTray'))
++  await c.submit({ actor: gov, type: 'setSpendingDial', params: { entries: floor } })
++  await c.submit({ actor: gov, type: 'setControlAllocation', params: { entries: [{ target: { kind: 'empire' }, floor: 1e9, priority: 1, surplusWeight: 0 }] } })
++  const w = await c.preflight('vantiria'), kinds = w.map(x => x.kind)
++  assert.ok(kinds.includes('ledgerShortfall'), kinds.join()); assert.ok(kinds.includes('floorsAboveOutput'), kinds.join()); assert.ok(!kinds.includes('emptyTray'))
++})
++test('listActions: a Government gets no cell or internal types; a cell gets cell types with availability', async () => {
++  const c = await boot(), g = await c.listActions(gov), key = Object.keys(c.state.polity.cells)[0], cell = await c.listActions({ kind: 'cell', key })
++  assert.ok(g.some(t => t.id === 'setTaxLaw')); assert.ok(!g.some(t => ['aiMemo', 'ratifyTreaty', 'petition'].includes(t.id)))
++  assert.ok(cell.some(t => t.id === 'petition' && typeof t.available === 'boolean')); assert.deepEqual(await c.listActions({ kind: 'cell', key: 'none' }), [])
++})
