@@ -1,0 +1,463 @@
+diff --git a/.outline/actions__spec.md.json b/.outline/actions__spec.md.json
+index adfdec0..8d4f985 100644
+--- a/.outline/actions__spec.md.json
++++ b/.outline/actions__spec.md.json
+@@ -1,6 +1,6 @@
+ {"file":"spec/actions__spec.md","headings":[
+-  {"l":1,"t":"Actions — Specification","s":1,"e":383},
+-  {"l":2,"t":"Data Structures","s":5,"e":321},
++  {"l":1,"t":"Actions — Specification","s":1,"e":384},
++  {"l":2,"t":"Data Structures","s":5,"e":322},
+   {"l":3,"t":"Action envelope","s":7,"e":43},
+   {"l":3,"t":"Lifecycle classes","s":44,"e":55},
+   {"l":3,"t":"Allocation Dial (dial subclass — settled 2026-11-03)","s":56,"e":75},
+@@ -12,7 +12,7 @@
+   {"l":3,"t":"Decision Log write path","s":216,"e":230},
+   {"l":3,"t":"Government spending: spending dial, Borrow, Default (settled 2026-11-02; dial revised 2026-11-03)","s":231,"e":238},
+   {"l":3,"t":"Determinism and preview","s":239,"e":253},
+-  {"l":3,"t":"Existing actions by module (class shown)","s":254,"e":321},
+-  {"l":2,"t":"Rules","s":322,"e":343},
+-  {"l":2,"t":"Status","s":344,"e":383}
++  {"l":3,"t":"Existing actions by module (class shown)","s":254,"e":322},
++  {"l":2,"t":"Rules","s":323,"e":344},
++  {"l":2,"t":"Status","s":345,"e":384}
+ ]}
+diff --git a/.outline/world_map__kb.md.json b/.outline/world_map__kb.md.json
+index 7953367..6950592 100644
+--- a/.outline/world_map__kb.md.json
++++ b/.outline/world_map__kb.md.json
+@@ -1,6 +1,6 @@
+ {"file":"kb/world_map__kb.md","headings":[
+-  {"l":1,"t":"World Map — Knowledge Base","s":1,"e":189},
+-  {"l":2,"t":"Data Structures","s":8,"e":130},
++  {"l":1,"t":"World Map — Knowledge Base","s":1,"e":192},
++  {"l":2,"t":"Data Structures","s":8,"e":131},
+   {"l":3,"t":"Grid","s":10,"e":15},
+   {"l":3,"t":"Province (hex)","s":16,"e":29},
+   {"l":3,"t":"Terrain Types (10)","s":30,"e":34},
+@@ -8,11 +8,11 @@
+   {"l":3,"t":"Starting population (worldgen anchors, 2026-11-10)","s":52,"e":61},
+   {"l":3,"t":"Resource Extraction","s":62,"e":79},
+   {"l":3,"t":"Edges (not hex attributes)","s":80,"e":89},
+-  {"l":3,"t":"Population dynamics (settled shape 2026-11-02)","s":90,"e":97},
+-  {"l":3,"t":"Region (administrative region, 2026-11-09)","s":98,"e":116},
+-  {"l":3,"t":"Megaregion (derived, scale-conditional)","s":117,"e":120},
+-  {"l":3,"t":"Water provinces and water source (substrate summary)","s":121,"e":130},
+-  {"l":2,"t":"Rules","s":131,"e":152},
+-  {"l":2,"t":"Cross-references","s":153,"e":163},
+-  {"l":2,"t":"Status","s":164,"e":189}
++  {"l":3,"t":"Population dynamics (settled shape 2026-11-02)","s":90,"e":98},
++  {"l":3,"t":"Region (administrative region, 2026-11-09)","s":99,"e":117},
++  {"l":3,"t":"Megaregion (derived, scale-conditional)","s":118,"e":121},
++  {"l":3,"t":"Water provinces and water source (substrate summary)","s":122,"e":131},
++  {"l":2,"t":"Rules","s":132,"e":154},
++  {"l":2,"t":"Cross-references","s":155,"e":165},
++  {"l":2,"t":"Status","s":166,"e":192}
+ ]}
+diff --git a/.outline/world_map__spec.md.json b/.outline/world_map__spec.md.json
+index af02eb5..c4cbbd1 100644
+--- a/.outline/world_map__spec.md.json
++++ b/.outline/world_map__spec.md.json
+@@ -1,6 +1,6 @@
+ {"file":"spec/world_map__spec.md","headings":[
+-  {"l":1,"t":"World Map — Specification","s":1,"e":233},
+-  {"l":2,"t":"Data Structures","s":5,"e":177},
++  {"l":1,"t":"World Map — Specification","s":1,"e":238},
++  {"l":2,"t":"Data Structures","s":5,"e":181},
+   {"l":3,"t":"Grid","s":23,"e":32},
+   {"l":3,"t":"Province (hex)","s":33,"e":44},
+   {"l":3,"t":"Terrain Types (10)","s":45,"e":58},
+@@ -8,10 +8,10 @@
+   {"l":3,"t":"Starting population (worldgen anchors, 2026-11-10)","s":68,"e":75},
+   {"l":3,"t":"Resource Extraction","s":76,"e":82},
+   {"l":3,"t":"Edges (not hex attributes)","s":83,"e":92},
+-  {"l":3,"t":"Population dynamics (settled shape 2026-11-02)","s":93,"e":134},
+-  {"l":3,"t":"Region (administrative region, 2026-11-09)","s":135,"e":170},
+-  {"l":3,"t":"Megaregion (derived, scale-conditional)","s":171,"e":173},
+-  {"l":3,"t":"Water provinces and water source (substrate summary)","s":174,"e":177},
+-  {"l":2,"t":"Rules","s":178,"e":199},
+-  {"l":2,"t":"Status","s":200,"e":233}
++  {"l":3,"t":"Population dynamics (settled shape 2026-11-02)","s":93,"e":137},
++  {"l":3,"t":"Region (administrative region, 2026-11-09)","s":138,"e":174},
++  {"l":3,"t":"Megaregion (derived, scale-conditional)","s":175,"e":177},
++  {"l":3,"t":"Water provinces and water source (substrate summary)","s":178,"e":181},
++  {"l":2,"t":"Rules","s":182,"e":203},
++  {"l":2,"t":"Status","s":204,"e":238}
+ ]}
+diff --git a/changelog/2026-12-10.md b/changelog/2026-12-10.md
+index b574a6f..4c38951 100644
+--- a/changelog/2026-12-10.md
++++ b/changelog/2026-12-10.md
+@@ -223,3 +223,9 @@
+ - Stale worldgen notes cleared: stages 5–14, anchors and the rejection loop were already in code.
+ - tuning (**run `npm run build:data`**): `war.sea.*`, `epidemic.*`, `aware.urban`.
+ - Tests: `tests/naval_epidemic.test.js` (2, added to `npm test`; passed in a scratch run). Full suite **not run**.
++
++## 2026-12-17 — claiming unowned land
++- Confirmed by the designer: observation and Diplomacy proposals; claiming unowned land (Government, and autonomous cells).
++- world_map: `worldmap/claim.js` (`claimProvince`, `claimLand`), applied at step 8 (kb, spec, code, `tests/worldmap_claim.test.js`, 3 pass). New `claim.*` keys: **run `npm run build:data`**.
++- Smoke: alpha 8 turns, owned provinces 163 -> 172 by cell claims; demo unchanged. Full suite not run.
++- Awaiting OK: the claim formulas and numbers; the sea-lane and epidemic proposals.
+diff --git a/kb/actions__kb.md b/kb/actions__kb.md
+index a59b4a3..7cf38ea 100644
+--- a/kb/actions__kb.md
++++ b/kb/actions__kb.md
+@@ -166,8 +166,8 @@ are meant to surface). Commits are irreversible except dials and releasable comm
+ | War | garrison priority, Army Tactics (per detachment), standing share | fielded units, Mobilization, army Merge/Split | declare war, propose peace (the one-shot proposal; the multi-term Peace Conference is a Diplomacy Negotiation Session, below) |
+ | Diplomacy | — | Espionage, foreign propaganda | Sanction/Dependency/Alliance/Confederation/Cooperation, **Merger** (a treaty kind that executes once), Facilitation Grant, Recognize a rebel polity; **the Negotiation Session (2026-12-01, confirmed; Peace Conference 2026-12-03): open a negotiation, open a Peace Conference for an active war, put a term, remove a term, sign off on the table (accept terms), withdraw** |
+ | Economics | — | construction (Builders + Wealth: trade infrastructure, roads, warehouses); free-colonization incentive spend | Mint/recoin (fineness parameter); the Government sells goods from its inventory into a market; the Government grants goods in kind to a scope of cells; direct resettlement of specific cells |
+-| World Map | Region capital setting (a stored administrative setting of one of the Country's Regions) | — | Reorganize Regions (split, merge, move provinces: gated by every Veto holder of the Country, applied once at step 8); Expulsion |
+-| Cells (actors) | — | hoarding, tax refusal, Duty-withholding, counter-propaganda, trade-infrastructure construction (own Wealth), lending (cleared by the derived credit market) | petition, settle, revolt/armed rung, kin-state appeal, international-recognition appeal |
++| World Map | Region capital setting (a stored administrative setting of one of the Country's Regions) | — | Reorganize Regions (split, merge, move provinces: gated by every Veto holder of the Country, applied once at step 8); Expulsion; claim unowned land (Government, Wealth + Builders labour) |
++| Cells (actors) | — | hoarding, tax refusal, Duty-withholding, counter-propaganda, trade-infrastructure construction (own Wealth), lending (cleared by the derived credit market) | petition, settle, claim unowned land (where Settlement is allowed), revolt/armed rung, kin-state appeal, international-recognition appeal |
+ | Meteomancy (Government or any cell holding the pool) | — | Ritual: Meteomancy/Theurgy labour above a fixed threshold + Processed Reagents (consumed), sustained for the ritual's authored duration | on completion, an authored one-shot effect on a named crisis state (epidemic burden, harvest variance, ...) |
+ 
+ ## Rules
+@@ -226,5 +226,5 @@ are meant to surface). Commits are irreversible except dials and releasable comm
+   - Data Structures > Decision Log write path = 2
+   - Data Structures > Government spending: spending dial, Borrow, Default (settled 2026-11-02; dial revised 2026-11-03) = 1
+   - Data Structures > Determinism and preview = 1
+-  - Data Structures > Existing actions by module (class shown) = 5
++  - Data Structures > Existing actions by module (class shown) = 6
+   - Rules = 3
+diff --git a/kb/world_map__kb.md b/kb/world_map__kb.md
+index f1ea4b0..745b4e9 100644
+--- a/kb/world_map__kb.md
++++ b/kb/world_map__kb.md
+@@ -92,7 +92,8 @@ World Map owns the province population stock; nothing here is a stored rate. **R
+ - **Growth** is derived from the cell's need satisfaction in the consumption cascade (subsistence/comfort), minus epidemic burden, bounded by `max_population_density`. The **birth-rate formula** (derived from various parameters) is designed at the numbers pass.
+ - **Epidemics (proposed 2026-12-17)**: at step 1 a province may suffer an outbreak with probability `epidemic.rate` × urbanization × (1 − sanitation) × (1 − Medicine cover of its Region); intensity decays each turn and removes `epidemic.mortality` × intensity of the population in the growth step. Urbanization is also an awareness input (`aware.urban`). Urbanization and sanitation are worldgen/scenario values; nothing changes them yet. Both rate and awareness weight are 0 (off) until the numbers pass.
+ - **Gradual migration** is derived: pull between adjacent provinces along existing edges = the difference in need satisfaction, scaled by movement permissions (Movement autonomy Right and laws). Cross-Country movement is gated by Diplomacy's LaborMigrationBan axis. Migrants join the same Estate cell in the destination Region, carrying pro-rata stocks (as in the Region-split rule), and keep their Nation identity. **(2026-11-19)** Need satisfaction is read at **Region level** (the Nation's cells in the Region, population-weighted), since cells are per Region: migration is therefore a Region-to-Region effect, plus a **frontier pull** toward unsettled provinces (which also acts inside one Region); a Movement autonomy Right that is false blocks gradual migration (forcing is the resettlement Event); a province receives people only up to its density ceiling, and only if it belongs to a Region (unowned land has no cell to hold them).
+-- **Settlement** (Wasteland → Frontier → Settled) has three routes: (1) **gradual migration** into the province; (2) **cell action** — cells are actors, so a cell may settle frontier out of necessity or opportunity, paid from its own Wealth and labour, permitted unless a law forbids it ("undecided" means allowed; Rights checklist: Settlement; a forbidding law bites through `involuntary_compliance`); (3) **Government action**, in two forms: (a) a **free-colonization policy** — lifted restrictions plus incentive spend (Wealth) that raises the pull, compelling no one; **a standing commitment (2026-11-19)**, paid per arrival and lifted by an Event; (b) **direct resettlement** (2026-11-09): an Event that moves the population of **cells, Nations or Estates** (any scope filter) into a target province, carrying pro-rata stocks; overriding Movement autonomy is entitlement loss (forced through Control). A province moves Wasteland → Frontier → Settled as its population grows past two thresholds (numbers pass); a cell's own settling is spent from its Wealth, not paid to anyone. **(2026-11-19)** Settlement is of **owned** provinces only (claiming unowned land is not modelled in alpha).
++- **Settlement** (Wasteland → Frontier → Settled) has three routes: (1) **gradual migration** into the province; (2) **cell action** — cells are actors, so a cell may settle frontier out of necessity or opportunity, paid from its own Wealth and labour, permitted unless a law forbids it ("undecided" means allowed; Rights checklist: Settlement; a forbidding law bites through `involuntary_compliance`); (3) **Government action**, in two forms: (a) a **free-colonization policy** — lifted restrictions plus incentive spend (Wealth) that raises the pull, compelling no one; **a standing commitment (2026-11-19)**, paid per arrival and lifted by an Event; (b) **direct resettlement** (2026-11-09): an Event that moves the population of **cells, Nations or Estates** (any scope filter) into a target province, carrying pro-rata stocks; overriding Movement autonomy is entitlement loss (forced through Control). A province moves Wasteland → Frontier → Settled as its population grows past two thresholds (numbers pass); a cell's own settling is spent from its Wealth, not paid to anyone. Settlement is of **owned** provinces only; unowned land is first claimed (below).
++- **Claiming unowned land (settled 2026-12-17)**: an unowned land province that borders the claimant joins that neighbouring Region as **frontier**, paid in Wealth and Builders labour (the Builders hired receive the money). (a) **Government action**: claims a province bordering its territory, paying from its Ledger. (b) **Cell action**, autonomous: where the Government allows Settlement to the cell (Estate or Nation-Estate scope), the cell may claim a province bordering its own Region, pay from its own Wealth and move a cohort there, when grievance is high enough or the move looks profitable (land scarcity at home; a low standing in the Region adds to either, as colonizing can be better than staying lowest). Numbers are placeholders.
+ - **Expulsion (2026-11-09)**: an Event removing the population of cells / a Nation / an Estate from the Country across a border into a destination Country's province; destination gating by Diplomacy's LaborMigrationBan; the expelled lose a Government-chosen share of their stocks (confiscated to the Government inventory); maximal entitlement loss for the cells, a public Decision Log entry (awareness-driven discontent for others) and a kin-state appeal CB if the Nation has a kin Country. **(settled 2026-11-19)** the destination province must border the expelling Country's territory; the confiscated share of wealth goes to the Government's ledger and of goods to its inventory; a kin Country is any Country whose titular Nations include the expelled Nation; the CB is a Rights-tier CB against the expelling Country. Both resettlement and expulsion are drafts with preview and gating, **applied once at end of turn** (with the Region pass), each re-validated against the state it then finds.
+ 
+ ### Region (administrative region, 2026-11-09)
+@@ -148,6 +149,7 @@ Water provinces (sea and lake) carry population, owner and warehouse fields like
+ 17. A Settled province's initial `current_population` is seeded from a per-terrain anchor (Grassland ≈ 10,000; Taiga and Mountain ≈ 1,000; other terrains scaled by density ceiling); afterwards population is derived dynamics only (2026-11-10). Grassland's density ceiling is ten times Taiga's (2026-11-25).
+ 18. A Region's `capital_province` is a stored administrative setting chosen by the player or AI when the Region is defined or redefined, always a province of that Region; it is never derived and has no gameplay effect yet (2026-11-10).
+ 19. Sea Lane edges exist with Sea provinces on the grid and speed up sea travel along the coast (2026-11-25); the size of the speed-up is a naval-movement number.
++20. Unowned land is claimed only across a border, paid in Wealth and Builders labour: by the Government, or autonomously by a cell allowed to settle that has a motive (grievance, profit, low standing). The claimed province joins the neighbouring Region as frontier (2026-12-17).
+ 
+ 
+ ## Cross-references
+@@ -173,6 +175,7 @@ Water provinces (sea and lake) carry population, owner and warehouse fields like
+ - **2026-11-14 — structure only**: the orphaned water-province block that followed Megaregion without a heading now has its own heading `Water provinces and water source (substrate summary)` so it is a tracked section; no meaning changed.
+ - **2026-11-18/19 — settled by the designer**: capitals are named inside the Reorganization ops (Region, Reorganization Event); the migration/settlement/resettlement/Expulsion details of Population dynamics (Region-level satisfaction, the frontier pull, Movement autonomy as a block, owned provinces only, density-ceiling cap, the kb Expulsion details formerly proposed: border requirement, confiscation to the Government's ledger and inventory, kin-state Rights CB, opinion hit on the source cells; moves applied once at end of turn); the free-colonization policy is a **standing commitment** (Rules 10, 11).
+ - **2026-11-25 — designer input (settled as answered)**: the land fraction and the number and size of continents will be given manually later (worldgen parameters, not kb); the population density ceilings of the terrains are left to the build with **Grassland at ten times Taiga's** (Starting population, Rule 17); **Sea Lane edges still exist and speed up sea travel along the coast** (Edges, Rule 19). The proposed shapes of 2026-11-10 (the Sea terrain type with `water_body`, per-body capability and traversal flags, lake shore as `river_adjacent`, the interpolation of the other terrains' anchors by density ceiling) were **confirmed 2026-11-25** together with every other proposal of the build. **Open**: ownership of unsettled water (the build keeps it unowned); Fish yield; the naval speed-up number; whether Sea Lanes may cross lakes.
++- **2026-12-17 — settled by the designer**: claiming unowned land, by the Government and autonomously by cells (Population dynamics, Rule 20).
+ - **Rev:** (tracked = every `###` under Data Structures; `Rules` as one section while it has no `###`; bootstrap 2026-11-14)
+   - Data Structures > Grid = 1
+   - Data Structures > Province (hex) = 1
+@@ -181,8 +184,8 @@ Water provinces (sea and lake) carry population, owner and warehouse fields like
+   - Data Structures > Starting population (worldgen anchors, 2026-11-10) = 2
+   - Data Structures > Resource Extraction = 1
+   - Data Structures > Edges (not hex attributes) = 2
+-  - Data Structures > Population dynamics (settled shape 2026-11-02) = 3
++  - Data Structures > Population dynamics (settled shape 2026-11-02) = 4
+   - Data Structures > Region (administrative region, 2026-11-09) = 1
+   - Data Structures > Megaregion (derived, scale-conditional) = 1
+   - Data Structures > Water provinces and water source (substrate summary) = 1
+-  - Rules = 3
++  - Rules = 4
+diff --git a/package.json b/package.json
+index 7d7de3e..449b62c 100644
+--- a/package.json
++++ b/package.json
+@@ -3,7 +3,7 @@
+   "private": true,
+   "type": "module",
+   "scripts": {
+-    "test": "node --test tests/kernel.test.js tests/worldmap.test.js tests/engine.test.js tests/econ_polity.test.js tests/client.test.js tests/behaviour.test.js tests/war.test.js tests/editor.test.js tests/politics_remaining.test.js tests/internal_conflict.test.js tests/internal_peace.test.js tests/countries_lifecycle.test.js tests/observation.test.js tests/nations_autonomy.test.js tests/naval_epidemic.test.js tests/diplomacy.test.js tests/population.test.js tests/ui.test.js tests/espionage.test.js tests/ai_diplomacy.test.js tests/economics_upkeep.test.js tests/economics_zones.test.js tests/polity_queue.test.js tests/portrait.test.js tests/administration.test.js tests/worldmap_reorg.test.js tests/worldmap_migration.test.js tests/slate_colonize.test.js tests/debate.test.js tests/queue.test.js tests/handling.test.js tests/decision.test.js tests/worldgen_terrain.test.js tests/worldmap_sea.test.js tests/alpha_world.test.js tests/alpha_estates.test.js tests/emergency.test.js tests/countries.test.js tests/emergency_ui.test.js tests/merger.test.js tests/economics_gov.test.js tests/merger_debts.test.js tests/forms_gov.test.js tests/negotiation.test.js tests/negotiation_ui.test.js tests/peace_conference.test.js tests/ai_peace.test.js tests/enact_peace.test.js tests/default_debt.test.js tests/default_cb.test.js tests/govcard_debts.test.js tests/nations.test.js tests/nations_needs.test.js tests/nations_standing.test.js tests/war_showofforce.test.js tests/war_readouts.test.js tests/ai_answer.test.js tests/war_mobilize.test.js tests/war_reinforce.test.js tests/war_armor.test.js tests/war_retinue.test.js tests/war_templates.test.js tests/war_standing.test.js tests/war_generation.test.js tests/war_formation.test.js tests/war_depths.test.js tests/war_tactics.test.js tests/ai_war.test.js tests/war_supply_report.test.js tests/war_gaps.test.js tests/economics_gaps.test.js tests/economics_planning.test.js tests/economics_treasury.test.js tests/economics_ritual.test.js tests/economics_cells.test.js tests/politics_reforms.test.js tests/politics_more.test.js tests/diplomacy_relations.test.js tests/diplomacy_demands.test.js tests/ai_talks.test.js tests/casus_belli.test.js",
++    "test": "node --test tests/kernel.test.js tests/worldmap.test.js tests/engine.test.js tests/econ_polity.test.js tests/client.test.js tests/behaviour.test.js tests/war.test.js tests/editor.test.js tests/politics_remaining.test.js tests/internal_conflict.test.js tests/internal_peace.test.js tests/countries_lifecycle.test.js tests/observation.test.js tests/nations_autonomy.test.js tests/naval_epidemic.test.js tests/diplomacy.test.js tests/population.test.js tests/ui.test.js tests/espionage.test.js tests/ai_diplomacy.test.js tests/economics_upkeep.test.js tests/economics_zones.test.js tests/polity_queue.test.js tests/portrait.test.js tests/administration.test.js tests/worldmap_reorg.test.js tests/worldmap_migration.test.js tests/worldmap_claim.test.js tests/slate_colonize.test.js tests/debate.test.js tests/queue.test.js tests/handling.test.js tests/decision.test.js tests/worldgen_terrain.test.js tests/worldmap_sea.test.js tests/alpha_world.test.js tests/alpha_estates.test.js tests/emergency.test.js tests/countries.test.js tests/emergency_ui.test.js tests/merger.test.js tests/economics_gov.test.js tests/merger_debts.test.js tests/forms_gov.test.js tests/negotiation.test.js tests/negotiation_ui.test.js tests/peace_conference.test.js tests/ai_peace.test.js tests/enact_peace.test.js tests/default_debt.test.js tests/default_cb.test.js tests/govcard_debts.test.js tests/nations.test.js tests/nations_needs.test.js tests/nations_standing.test.js tests/war_showofforce.test.js tests/war_readouts.test.js tests/ai_answer.test.js tests/war_mobilize.test.js tests/war_reinforce.test.js tests/war_armor.test.js tests/war_retinue.test.js tests/war_templates.test.js tests/war_standing.test.js tests/war_generation.test.js tests/war_formation.test.js tests/war_depths.test.js tests/war_tactics.test.js tests/ai_war.test.js tests/war_supply_report.test.js tests/war_gaps.test.js tests/economics_gaps.test.js tests/economics_planning.test.js tests/economics_treasury.test.js tests/economics_ritual.test.js tests/economics_cells.test.js tests/politics_reforms.test.js tests/politics_more.test.js tests/diplomacy_relations.test.js tests/diplomacy_demands.test.js tests/ai_talks.test.js tests/casus_belli.test.js",
+     "serve": "python3 serve.py",
+     "headless": "node tools/headless.mjs demo 20",
+     "build:data": "node tools/buildRuleset.mjs && node tools/makeDemo.mjs && node tools/makeAlpha.mjs",
+diff --git a/scenarios/alpha/tuning.defaults.json b/scenarios/alpha/tuning.defaults.json
+index f392e76..201f48c 100644
+--- a/scenarios/alpha/tuning.defaults.json
++++ b/scenarios/alpha/tuning.defaults.json
+@@ -224,6 +224,10 @@
+  "cb.mag.expel": {"value": 1, "status": "placeholder"},
+  "colonize.pullK": {"value": 1, "status": "placeholder"},
+  "colonize.costPerSettler": {"value": 1, "status": "placeholder"},
++"claim.cost": {"value": 50, "status": "placeholder"},
++"claim.builders": {"value": 10, "status": "placeholder"},
++"claim.statusK": {"value": 0.4, "status": "placeholder"},
++"claim.motiveMin": {"value": 0.5, "status": "placeholder"},
+  "slate.addressedRise": {"value": 0, "status": "placeholder"},
+  "question.turns.region": {"value": 1, "status": "placeholder"},
+  "debate.expiryGrievance": {"value": 0.05, "status": "placeholder"},
+diff --git a/spec/actions__spec.md b/spec/actions__spec.md
+index 8ca538e..f7d7d61 100644
+--- a/spec/actions__spec.md
++++ b/spec/actions__spec.md
+@@ -318,6 +318,7 @@ Code: each module's registration, collected by `src/modules/index.js` (`createRe
+ | cell | `dutyWithholding`, `mintOwn`, `localJurisdictionAct`, `kinStateAppeal`, `recognitionAppeal` | event / commitment | — | public | target (no registration in `src/`; Diplomacy's `recognizeBloc` is the Country-level recognition route) |
+ 
+ Lending is not an action. Troop Training is retired (replaced by the derived Show of Force, `war__spec.md`). `setStance` is retired (stance automatic per Contingent).
++- `claimProvince` (Government) and `claimLand` (cell, permitted): class event, public, no gate, module `worldmap` (kb 2026-12-17; shapes in `world_map__spec.md`, Population dynamics).
+ 
+ ## Rules
+ Code: `src/engine/engine.js`, `src/kernel/*` (per-rule notes)
+@@ -378,5 +379,5 @@ Code: `src/engine/engine.js`, `src/kernel/*` (per-rule notes)
+   - Data Structures > Decision Log write path = 2 / 2
+   - Data Structures > Government spending: spending dial, Borrow, Default (settled 2026-11-02; dial revised 2026-11-03) = 1 / -
+   - Data Structures > Determinism and preview = 1 / -
+-  - Data Structures > Existing actions by module (class shown) = 5 / -
++  - Data Structures > Existing actions by module (class shown) = 6 / -
+   - Rules = 3 / -
+diff --git a/spec/world_map__spec.md b/spec/world_map__spec.md
+index aa1f14f..a3bd157 100644
+--- a/spec/world_map__spec.md
++++ b/spec/world_map__spec.md
+@@ -100,7 +100,7 @@ the change is mirrored into province.population and state.nations.presence; the
+ ```
+ - Epidemics (proposed 2026-12-17): `worldmap/epidemic.js`, step 1, `province.epidemic` in state; `population.js` subtracts `epidemic.mortality` × Region intensity; `polity/derive.js awareness` adds `aware.urban` × urbanization. Keys `epidemic.*`, `aware.urban` (`rate`, `aware.urban` = 0).
+ - **The one move primitive** `moveCohort(ctx, cell, amount, q, {take?, confiscate?, gov?})` (**confirmed 2026-11-19**): moves up to `amount` people of the cell's Nation into province `q`. `amount` is capped by the cell's population and by the room at `q` (density ceiling; `Infinity` without `maxArea`/`maxPopulationDensity`); they are taken from the provinces named in `take` (`{prov: weight}`) or, by default, from the cell's Region by the Nation's presence (never from `q`), each capped by its presence. `q` must belong to a Region and pass `canSettle` (so never a water province: no Region, and the capability flags are false). The Nation's `presence` and the province `population` are mirrored; when `q` lies in another Region the cell hands over `frac = moved / cell.population` through `polity/transfer.js` `transferCohort` (population, wealth, `labour`/`labourCommitted`/`hoard` pro rata, grievance blended population-weighted, debts follow the cohort) into the cell `nation|estate|region(q)`, **created if missing** (zero stocks, `pref` and `laborProfile` copied from the source, so migrants keep their Nation and Estate). Within one Region only presence and province stock move. `confiscate` (Expulsion) first takes that share of the moving cohort's `wealth` into `gov.ledger` and of its `hoard` goods into `gov.inventory`. Afterwards `promote(q)` runs.
+-- **Settlement states** (**confirmed 2026-11-19**, thresholds are placeholders): a province with `habitability: 'Wasteland'` that reaches `population ≥ T('settle.frontierMin')` becomes `'Claimed/Frontier'`; a Frontier province reaching `T('settle.settledMin')` becomes `'Settled'` (absolute people; no reverse step yet). Frontier provinces grow (`stepPopulation` skips only Wasteland). Only **owned** provinces of a Region can be settled: a province without owner has no Region, so no cell could hold the migrants (claiming unowned land is not modelled).
++- **Settlement states** (**confirmed 2026-11-19**, thresholds are placeholders): a province with `habitability: 'Wasteland'` that reaches `population ≥ T('settle.frontierMin')` becomes `'Claimed/Frontier'`; a Frontier province reaching `T('settle.settledMin')` becomes `'Settled'` (absolute people; no reverse step yet). Frontier provinces grow (`stepPopulation` skips only Wasteland). Only **owned** provinces of a Region can be settled: a province without owner has no Region, so no cell could hold the migrants until it is claimed (below).
+ - **Gradual migration** (`stepMigration`, derived, nothing stored; the pull formula **confirmed 2026-11-14**, the readings below **confirmed 2026-11-19**):
+ ```js
+ regionSat(r, n) = Σ growthFactor(c)·pop(c) / Σ pop(c)  over the cells of Region r owned by Nation n (all cells of r when n has none; 0 when r has none)      // in [-1,+1]; province-level satisfaction does not exist, cells are per Region
+@@ -112,6 +112,9 @@ incentive(c)    = Σ params.incentive of c's Government `freeColonization` commi
+   for every ordered pair of adjacent provinces `p`, `q` where `q` is in a Region and passes `canSettle`; a `LaborMigrationBan` (`derive.diplomacy.laborMigrationBanned(owner p, owner q)`, absent derive = no ban) between different owners blocks the pair. All flows are computed from the state at the start of the pass, scaled so a province gives no more than its presence of that Nation, then applied in sorted order, each capped by the presence left and the room at `q`. Between provinces of one Region the pull is zero except toward unsettled provinces, so migration is a Region-to-Region and a frontier effect. Cross-Region flows split over the Nation's Estate cells of the origin Region by population (`moveCohort` with `take = {p: 1}`).
+   - **`T('mig.frontierPull')`** is the term that lets an unsettled province of the same Region fill at all (settlement route 1). Placeholder 0.1.
+ - **Settlement routes** (kb): (1) gradual migration, above. (2) **cell action `settle`** (confirmed shape 2026-11-14: `cellAvailability: 'permitted'`, `minRung: 1`, class event, public, no gate): `propose` = the unsettled (not `'Settled'`) owned province of the cell's own Country in or next to the cell's Region that passes `canSettle` (Frontier before Wasteland, then by id) with `amount = population × T('settle.cohort')`; null when the `Settlement` Right is false for the cell. `utility = T('settle.crowdK') × crowding − T('settle.costPerCap') × amount / max(1, wealth)`, where `crowding = clamp01(Σ population / Σ density ceiling)` over the Region's non-Wasteland provinces (0 when ceilings are unbounded). `validate` = `checkSettle` (cell exists, amount > 0, `Settlement` not forbidden, province owned by the cell's Country, not Settled, receivable). `apply` queues `{kind: 'settle', cell, province, amount × scale}`; **step 8** re-validates, charges `min(wealth, T('settle.costPerCap') × amount)` from the cell's `wealth` (a sink, like `buildTradeInfra`; refunded when nothing could move) and calls `moveCohort`. (3) **Government**: (3a) **`freeColonization`** and (3b) **`directResettlement`**, below.
++- **Claiming unowned land** (`worldmap/claim.js`; kb 2026-12-17). Claimable: no owner and passes `canSettle`. On a claim: `owner` set, `habitability` → `'Claimed/Frontier'` (a Settled one stays), the province added to `regionSnapshot.assignment`. The claim's `T('claim.cost')` goes to the Builders hired (`T('claim.builders')` free Builders labour, pro rata; hired for that step 8 only). Both routes queue in `world.pendingMoves` and re-validate at step 8; a failed one is dropped whole.
++  - `claimProvince {province}` (Government, event, public, no gate): `planClaim` needs a bordering own Region with enough free Builders (under 8 provinces first, then longest shared border, then id) and the Ledger ≥ cost.
++  - `claimLand {province, amount}` (cell, permitted, `minRung` 0): the province borders the cell's Region; `Settlement` not false; Wealth ≥ cost; `amount` = max(population × `settle.cohort`, `settle.frontierMin`), at most half the cell. `motive = max(worst grievance, Region crowding) + claim.statusK × low`, where `low` is 1 for the lowest prestige in the Region and 0 for the highest; proposed when `motive ≥ claim.motiveMin`; `utility = motive − cost / wealth`. Target: the highest density ceiling.
+ - **Free colonization (standing commitment, kb and designer 2026-11-19)**: commitment `freeColonization {incentive > 0}` (Government actor only, class commitment, no gate, public, `costs()` `[]`, `axisLoads` none; `apply` pushes `{id, actor, type: 'freeColonization', claims: [], since, renew: true, params: {incentive}}` into `state.commitments`, like `propaganda`); event `liftFreeColonization {id}` removes one's own. Its effect lives in `stepMigration`: the pull toward an unsettled province of the Country rises by `T('colonize.pullK') × incentive` (the Settlement and Movement autonomy Rights are the lifted restrictions: `reformRightsDuties`), and **each settler who arrived in an unsettled province is paid** `min(ledger, moved × incentive × T('colonize.costPerSettler'))` from the Government's ledger to the arriving Nation's cells in that Region (by population; zero-sum, nothing is created). The policy lapses while the ledger is empty (incentive 0, no payment); it compels no one. Several commitments add up. **(spec decision, pending OK)**: payment per arrival rather than per turn, paid to the arriving cells, applies to gradual migration only (not to `settle`); units: `incentive` is wealth per settler divided by `colonize.costPerSettler`.
+ - **Direct resettlement and Expulsion** (event types `directResettlement` and `expel`, class event, public, gate domain `administration` **(confirmed 2026-11-19: the ruleset has no `Veto.movement` domain)**; shapes confirmed 2026-11-14):
+ ```js
+@@ -164,6 +167,7 @@ retargetLaws(law, res): for every Right/Duty/Requisition entry whose scope names
+   entries that collide on the same scope after a merge: Rights/Duties keep the later `declaredTurn`, Requisitions keep the larger `amount` (spec decision)
+ ```
+ - **(spec decision, 2026-11-17, deviates from the 2026-11-14 shape; confirmed 2026-11-18)** the capital of every resulting Region is named **inside its op** (`parts[i].capital`, `merge.capital`, `move.fromCapital`/`toCapital`) rather than in a `capitals: Record<rid, provId>` beside `ops`, because a new Region has no id at order time. The rest of the 2026-11-14 shapes stand.
++- **Claiming** (2026-12-17): tests `tests/worldmap_claim.test.js`. **(spec decision, pending OK)**: the money goes to the Builders; the motive formula and thresholds; keys `claim.cost` 50, `claim.builders` 10, `claim.statusK` 0.4, `claim.motiveMin` 0.5. No AI Government claim and no UI form yet.
+ - **Not in code**: the self-interest side of gating (the action's `impact` is zero, so only a Veto holder who would refuse for other reasons blocks it), entitlement loss for worsened laws (laws are re-pointed, not re-resolved and compared), re-pointing of Control/Observation dial targets and propaganda target scopes that name a removed Region (they stop covering it), the advisory development readout with banded enter/exit thresholds, the Region-assembly unit pointer (Administration), a **size limit** on player reorganizations (the kb calls 6–8 guidance, not a hard cap; the automatic derivation keeps whole Regions of any size), capitals for Regions created by ownership change.
+ - **(code-led, by reading — not tested)** the change test compares only the owners of provinces already in `assignment`, so a province newly owned from `null` (a settlement or claim) is not given a Region until some other assigned province changes owner; no code path creates such ownership yet. Slice 3b does not create it either (settlement is restricted to provinces that already have a Region).
+ - Tests: `tests/worldmap.test.js` (contiguity, same owner, 6–8 sizes, determinism, id stability under unrelated change; split by presence preserving totals; merge sums); `tests/worldmap_reorg.test.js` (2026-11-17, **green since 2026-11-18**: every op's accept/reject reasons, id chains, law re-pointing and collisions, capital fallback, a split through a real turn with cell, law and capital results).
+@@ -203,7 +207,8 @@ Code: per-rule notes
+ - **Implemented 2026-11-19, tests written the same day and not yet run** (revs below provisional): gradual migration (`stepMigration`), settlement (`moveCohort`, Wasteland → Frontier → Settled, the `settle` cell action), direct resettlement and Expulsion (`planForcedMove`, `directResettlement`, `expel`, the `pendingMoves` queue), free colonization (`freeColonization`, `liftFreeColonization`, `colonizeIncentive`, payment in `stepMigration`), the water capability check in `canSettle`. **New tuning keys: run `npm run build:data` first.** `registerWorldmapActions` now registers seven types.
+ - **Implemented 2026-11-25/27 (slice 3c), tests written and run ONLY in my sandbox against stubs, not in the repository** (revs below provisional): the terrain generator (`worldgen/terrain.js`, 8 tests), **the data model**: `src/data/terrainRules.js` (ten terrains with Sea, `capability`, `traversal`, density ceilings with Grassland 10× Taiga), `buildRuleset.mjs` using it, the schema (`waterBody`, `terrain.water`, `capability`, `traversal`), the validators (every hex a province, water invariants, Sea required), `war/graph.js` `landBlocked`, the demo world in the new model (`makeDemo.mjs`: sea and lake are Sea provinces), `worldgen/world.js` (the `world.json` document from generated terrain, `anchorsOf`), the Sea colour in the renderer; tests `tests/worldgen_terrain.test.js` and `tests/worldmap_sea.test.js` (13 tests).
+ - **Implemented, no direct test**: `step8` re-keying through the ownership path, `regionOwner`/`cellProvShare`, forestation movement block in `war/graph.js`.
+-- **Not in code**: claiming unowned land, a reverse Settled → Frontier step, free-colonization payment for `settle` arrivals, advisory development readout, Megaregion (past alpha scale), anything that changes `urbanization`/`sanitation`, Fish "coastal only" rule; the Reorganization gaps listed under Region; the Government's self-interest side of gating for resettlement and Expulsion.
++- **Claiming** (2026-12-17): tests `tests/worldmap_claim.test.js`. **(spec decision, pending OK)**: the money goes to the Builders; the motive formula and thresholds; keys `claim.cost` 50, `claim.builders` 10, `claim.statusK` 0.4, `claim.motiveMin` 0.5. No AI Government claim and no UI form yet.
++- **Not in code**: a reverse Settled → Frontier step, free-colonization payment for `settle` arrivals, advisory development readout, Megaregion (past alpha scale), anything that changes `urbanization`/`sanitation`, Fish "coastal only" rule; the Reorganization gaps listed under Region; the Government's self-interest side of gating for resettlement and Expulsion.
+ - **Risks to check first when the suite and `npm run headless` run** (also in the changelog of 2026-11-27): (1) trade zones — unowned water provinces pull only toward each other (`openness(null, null)` is 1), so each connected sea forms its own empty zone hub and `zoneEdges` gain edges between sea zones and land zones; (2) code that iterates `state.world.provinces` and assumes land (economics, population, war supply and occupation, the UI province card); (3) the Editor's map tools and generators (not read) still assume that a water hex has no province, and `tests/editor.test.js` may fail; (4) a test that counts the demo's provinces (140 now) or reads the old surface model; (5) a reduced test ruleset without Sea now fails the validator (`seaTerrain`).
+ - **Stale elsewhere**: `scenario_schemas__spec.md` §2 (9 terrains, the old water rules); `modules__spec.md` World Map text is superseded by this file; `actions__kb.md` may still list `freeColonization` under Economics; `data/ruleset.json` and the demo package in the repository are stale until `npm run build:data` is run and committed.
+ - **(code-led)**: Regions are re-derived automatically after an ownership change (snapshot-and-drift) and also changed by Reorganization Events; `mergeCells` keeps the first cell's intensive fields except grievance; the ownership-change test misses newly owned unowned provinces; ids `r<n>` assigned by derivation order and by `applyReorg` from the same `next` counter; presence and population are mixed freely in units (presence is only a weight in the fixtures, people in real data: a move treats them as the same unit).
+@@ -225,8 +230,8 @@ Code: per-rule notes
+   - Data Structures > Starting population (worldgen anchors, 2026-11-10) = 2 / 2
+   - Data Structures > Resource Extraction = 1 / -
+   - Data Structures > Edges (not hex attributes) = 2 / 1
+-  - Data Structures > Population dynamics (settled shape 2026-11-02) = 3 / 3
++  - Data Structures > Population dynamics (settled shape 2026-11-02) = 4 / 4
+   - Data Structures > Region (administrative region, 2026-11-09) = 1 / 1
+   - Data Structures > Megaregion (derived, scale-conditional) = 1 / -
+   - Data Structures > Water provinces and water source (substrate summary) = 1 / 1
+-  - Rules = 3 / -
++  - Rules = 4 / -
+diff --git a/src/modules/worldmap/actions.js b/src/modules/worldmap/actions.js
+index 9b29e63..192872d 100644
+--- a/src/modules/worldmap/actions.js
++++ b/src/modules/worldmap/actions.js
+@@ -3,6 +3,7 @@
+ import { covers } from '../../kernel/scope.js'
+ import { applyReorg } from './reorg.js'
+ import { planForcedMove, scopeFor, queueMove, settleProposal, settleUtility, checkSettle } from './migration.js'
++import { registerClaimActions } from './claim.js'
+ 
+ // Forced moves (direct resettlement = 'resettle', Expulsion = 'expel'): Event Drafts with a dry-run preview (`validate` = planForcedMove), gated by the Veto holders of domain administration (the ruleset has no movement
+ // domain), queued and applied once at step 8 (module.js). `impact` = the covered cells' entitlement loss (Expulsion: maximal; resettlement: the share moved, where the Movement autonomy Right is held).
+@@ -16,6 +17,7 @@ const forced = kind => ({ module: 'worldmap', class: 'event', gateDomain: () =>
+   apply: (ctx, a) => queueMove(ctx, { kind, country: a.actor.country, params: a.params }) })
+ 
+ export function registerWorldmapActions(reg) {
++  registerClaimActions(reg)                                    // claiming unowned land: `claimProvince` (Government), `claimLand` (cell)
+   // Event Draft: split / merge / move provinces between Regions. Gated by every Veto holder of the Country (domain administration); queued, applied once at step 8 (module.js).
+   // `impact` is zero: the self-interest side of the gating (entitlement loss for worsened laws) is not modelled yet (spec: Not in code).
+   reg.register({ id: 'reorganizeRegions', module: 'worldmap', class: 'event', gateDomain: () => 'administration', defaultVisibility: 'public',
+diff --git a/src/modules/worldmap/claim.js b/src/modules/worldmap/claim.js
+new file mode 100644
+index 0000000..6d28dfb
+--- /dev/null
++++ b/src/modules/worldmap/claim.js
+@@ -0,0 +1,99 @@
++// worldmap/claim.js — claiming unowned land (world_map__kb: Population dynamics, settled 2026-12-17; spec: world_map__spec.md).
++// Two routes, one rule: an unowned land province that borders the claimant joins that neighbouring Region as frontier, paid in money and free Builders labour.
++// The Government pays from its Ledger; a cell (Settlement not forbidden) pays from its Wealth, goes there with a cohort, and does so only when grievance, land
++// scarcity or low standing gives it a motive. Both are queued and applied at step 8 (migration.js applyPendingMoves), so a Builder funds one claim per turn.
++import { parseCellKey } from '../../kernel/ids.js'
++import { neighbors, parseId } from './hex.js'
++import { canSettle, moveCohort, queueMove } from './migration.js'
++const sum = a => a.reduce((s, x) => s + x, 0), clamp01 = x => Math.min(1, Math.max(0, x)), POOL = 'Builders'
++const nbrs = (ctx, p) => { const { x, y } = parseId(p), g = ctx.state.world.grid, P = ctx.state.world.provinces; return neighbors(x, y, g.w, g.h).map(n => `p:${n.x},${n.y}`).filter(q => P[q]) }
++const ceilingOf = p => (p.maxPopulationDensity !== undefined && p.maxArea !== undefined ? p.maxPopulationDensity * p.maxArea : Infinity)
++const claimable = (ctx, q) => { const pr = ctx.state.world.provinces[q]; return !!pr && !pr.owner && canSettle(ctx, q) }
++const regionsBeside = (ctx, q, country) => { const P = ctx.state.world.provinces, asg = ctx.state.world.regionSnapshot.assignment, hits = {}
++  for (const p of nbrs(ctx, q)) if (P[p].owner === country && asg[p]) hits[asg[p]] = (hits[asg[p]] ?? 0) + 1
++  return hits }
++/** Free Builders of a Region's cells, less what claims of this pass already hired. */
++const builders = (ctx, region, used) => Object.values(ctx.state.polity.cells).filter(c => c.region === region).sort((a, b) => (a.key < b.key ? -1 : 1))
++  .map(c => [c, Math.max(0, (c.labour?.[POOL] ?? 0) - (c.labourCommitted?.[POOL] ?? 0) - (used[c.key] ?? 0))]).filter(([, n]) => n > 0)
++
++/** Hire the Builders and pay them the claim's money, pro rata to the labour each gave (nothing is created or destroyed). */
++function hire(ctx, region, cost, used) {
++  const need = ctx.T('claim.builders'), free = builders(ctx, region, used), total = sum(free.map(([, n]) => n))
++  for (const [c, n] of free) { const share = n / total; used[c.key] = (used[c.key] ?? 0) + need * share; c.wealth += cost * share } }
++
++function take(ctx, q, country, region) {
++  const w = ctx.state.world, pr = w.provinces[q]
++  pr.owner = country; if (pr.habitability !== 'Settled') pr.habitability = 'Claimed/Frontier'
++  w.regionSnapshot.assignment[q] = region }
++
++/** Government route, pure dry run: {ok, reasons, region}. The Region is the bordering one with free Builders: under 8 provinces first, then the longest shared border, then id. */
++export function planClaim(ctx, country, q, used = {}) {
++  const no = r => ({ ok: false, reasons: [r] }), g = ctx.state.admin?.governments?.[country]
++  if (!g) return no('a Government act')
++  if (!claimable(ctx, q)) return no('the province must be unowned land')
++  const hits = regionsBeside(ctx, q, country); if (!Object.keys(hits).length) return no('the province does not border your territory')
++  if (!((g.ledger ?? 0) >= ctx.T('claim.cost'))) return no('not enough in the Ledger')
++  const size = r => Object.values(ctx.state.world.regionSnapshot.assignment).filter(x => x === r).length
++  const region = Object.keys(hits).filter(r => sum(builders(ctx, r, used).map(([, n]) => n)) >= ctx.T('claim.builders'))
++    .sort((a, b) => (size(a) >= 8) - (size(b) >= 8) || hits[b] - hits[a] || (a < b ? -1 : 1))[0]
++  return region ? { ok: true, region } : no('not enough free Builders beside the province') }
++
++/** How hard the cell is pushed out, 0..: max(worst grievance, crowding of its Region) + claim.statusK x low standing among the Region's cells (1 = the lowest). */
++export function claimMotive(ctx, key) {
++  const c = ctx.state.polity.cells[key], P = ctx.state.world.provinces
++  const ps = Object.entries(ctx.state.world.regionSnapshot.assignment).filter(([, r]) => r === c.region).map(([p]) => p).filter(p => P[p].habitability !== 'Wasteland')
++  const cap = sum(ps.map(p => ceilingOf(P[p]))), crowd = Number.isFinite(cap) && cap > 0 ? clamp01(sum(ps.map(p => P[p].population)) / cap) : 0
++  const grievance = clamp01(Math.max(0, ...Object.values(c.grievance ?? {})))
++  const ranks = Object.values(ctx.state.polity.cells).filter(x => x.region === c.region && x.population > 0).map(x => ctx.derive.polity.prestige(x.key))
++  const lo = Math.min(...ranks), hi = Math.max(...ranks), low = hi > lo ? 1 - (ctx.derive.polity.prestige(key) - lo) / (hi - lo) : 0
++  return Math.max(grievance, crowd) + ctx.T('claim.statusK') * low }
++
++/** Cell route: the checks shared by propose, validate and the step-8 application. */
++export function checkClaimLand(ctx, key, params, used = {}) {
++  const no = r => ({ ok: false, reasons: [r] }), c = ctx.state.polity.cells[key], q = params?.province
++  if (!c) return no('unknown cell')
++  if (ctx.derive.polity.right(key, 'Settlement') === false) return no('Settlement is forbidden for this cell')
++  const country = ctx.derive.worldmap.regionOwner(c.region)
++  if (!country || !claimable(ctx, q)) return no('the province must be unowned land')
++  if (!regionsBeside(ctx, q, country)[c.region]) return no('the province does not border your Region')
++  if (!(params.amount >= ctx.T('settle.frontierMin') && params.amount <= c.population)) return no('not enough settlers')
++  if (!(ceilingOf(ctx.state.world.provinces[q]) - ctx.state.world.provinces[q].population >= params.amount)) return no('no room in the province')
++  if (!(c.wealth >= ctx.T('claim.cost'))) return no('not enough Wealth')
++  if (sum(builders(ctx, c.region, used).map(([, n]) => n)) < ctx.T('claim.builders')) return no('not enough free Builders in the Region')
++  return { ok: true, country } }
++
++export function claimLandProposal(ctx, key) {
++  const c = ctx.state.polity.cells[key]; if (!c || !(c.wealth >= ctx.T('claim.cost')) || claimMotive(ctx, key) < ctx.T('claim.motiveMin')) return null
++  const P = ctx.state.world.provinces, mine = Object.entries(ctx.state.world.regionSnapshot.assignment).filter(([, r]) => r === c.region).map(([p]) => p)
++  const amount = Math.max(c.population * ctx.T('settle.cohort'), ctx.T('settle.frontierMin'))
++  if (amount > c.population / 2) return null
++  const cand = [...new Set(mine.flatMap(p => nbrs(ctx, p)))].filter(q => checkClaimLand(ctx, key, { province: q, amount }).ok)
++    .sort((a, b) => ceilingOf(P[b]) - ceilingOf(P[a]) || (a < b ? -1 : 1))      // the land that feeds the most first
++  return cand.length ? { province: cand[0], amount } : null }
++export const claimLandUtility = (ctx, key) => claimMotive(ctx, key) - ctx.T('claim.cost') / Math.max(1, ctx.state.polity.cells[key].wealth)
++
++/** step 8: apply one queued claim against the current state; one that no longer holds is dropped whole, nothing spent. */
++export function runClaim(ctx, m, used) {
++  if (m.kind === 'claim') {
++    const plan = planClaim(ctx, m.country, m.province, used); if (!plan.ok) return null
++    const cost = ctx.T('claim.cost'); ctx.state.admin.governments[m.country].ledger -= cost
++    hire(ctx, plan.region, cost, used); take(ctx, m.province, m.country, plan.region); ctx.bump?.()
++    return { kind: 'claim', country: m.country, province: m.province, region: plan.region, cost } }
++  const check = checkClaimLand(ctx, m.cell, m, used); if (!check.ok) return null
++  const c = ctx.state.polity.cells[m.cell], pr = ctx.state.world.provinces[m.province], before = { owner: pr.owner, habitability: pr.habitability }, cost = ctx.T('claim.cost')
++  take(ctx, m.province, check.country, c.region); ctx.bump?.()
++  const moved = moveCohort(ctx, c, m.amount, m.province).moved
++  if (!(moved > 0)) { Object.assign(pr, before); delete ctx.state.world.regionSnapshot.assignment[m.province]; ctx.bump?.(); return null }
++  c.wealth -= cost; hire(ctx, c.region, cost, used)
++  return { kind: 'claimLand', cell: m.cell, country: check.country, province: m.province, moved, cost } }
++
++export function registerClaimActions(reg) {
++  reg.register({ id: 'claimProvince', module: 'worldmap', class: 'event', gateDomain: () => null, defaultVisibility: 'public', costs: () => [], axisLoads: {},
++    validate: (ctx, a) => { if (a.actor?.kind !== 'government') return { ok: false, reasons: ['a Government act'] }
++      const r = planClaim(ctx, a.actor.country, a.params?.province); return r.ok ? { ok: true } : { ok: false, reasons: r.reasons } },
++    apply: (ctx, a) => queueMove(ctx, { kind: 'claim', country: a.actor.country, province: a.params.province }) })
++  reg.register({ id: 'claimLand', module: 'worldmap', class: 'event', cellAvailability: 'permitted', minRung: 0, defaultVisibility: 'public', costs: () => [], axisLoads: {},
++    propose: (ctx, key) => claimLandProposal(ctx, key), utility: (ctx, key) => claimLandUtility(ctx, key),
++    validate: (ctx, a) => { const r = checkClaimLand(ctx, a.actor.key, a.params); return r.ok ? { ok: true } : r },
++    apply: (ctx, a) => queueMove(ctx, { kind: 'claimLand', cell: a.actor.key, province: a.params.province, amount: a.params.amount }) })
++}
+diff --git a/src/modules/worldmap/migration.js b/src/modules/worldmap/migration.js
+index ee2ae70..020208b 100644
+--- a/src/modules/worldmap/migration.js
++++ b/src/modules/worldmap/migration.js
+@@ -8,6 +8,7 @@ import { transferCohort, opinionModDecay } from '../polity/transfer.js'
+ import { addOpinionMod } from '../polity/cellstate.js'
+ import { neighbors, parseId } from './hex.js'
+ import { growthFactor } from './population.js'
++import { runClaim } from './claim.js'
+ const sum = a => a.reduce((s, x) => s + x, 0), clamp01 = x => Math.min(1, Math.max(0, x))
+ const ceilingOf = p => (p.maxPopulationDensity !== undefined && p.maxArea !== undefined ? p.maxPopulationDensity * p.maxArea : Infinity)
+ const nbrs = (ctx, p) => { const { x, y } = parseId(p), g = ctx.state.world.grid, P = ctx.state.world.provinces; return neighbors(x, y, g.w, g.h).map(n => `p:${n.x},${n.y}`).filter(q => P[q]) }
+@@ -177,7 +178,7 @@ function runForced(ctx, m) {
+ /** step 8: apply the queued orders once, each re-validated against the current state (one that no longer holds is dropped whole). */
+ export function applyPendingMoves(ctx) {
+   const w = ctx.state.world, queue = w.pendingMoves; if (!queue) return []
+-  w.pendingMoves = []; const out = []
+-  for (const m of queue) { const r = m.kind === 'settle' ? runSettle(ctx, m) : runForced(ctx, m); if (r) out.push(r) }
++  w.pendingMoves = []; const out = [], hired = {}
++  for (const m of queue) { const r = m.kind === 'claim' || m.kind === 'claimLand' ? runClaim(ctx, m, hired) : m.kind === 'settle' ? runSettle(ctx, m) : runForced(ctx, m); if (r) out.push(r) }
+   if (out.length) ctx.bump?.()
+   return out }
+diff --git a/tests/worldmap_claim.test.js b/tests/worldmap_claim.test.js
+new file mode 100644
+index 0000000..438d36c
+--- /dev/null
++++ b/tests/worldmap_claim.test.js
+@@ -0,0 +1,48 @@
++// Claiming unowned land (world_map__kb: Population dynamics, 2026-12-17).
++import test from 'node:test'
++import assert from 'node:assert/strict'
++import { makeCtx } from '../src/engine/engine.js'
++import { applyPendingMoves, queueMove } from '../src/modules/worldmap/migration.js'
++import { planClaim, checkClaimLand, claimLandProposal } from '../src/modules/worldmap/claim.js'
++import { registerWorldmapActions } from '../src/modules/worldmap/actions.js'
++import { ruleset, modules, registry, makeState } from './fixtures.js'
++registerWorldmapActions(registry)
++
++function world() {
++  const s = makeState({ pop: 500 })
++  for (const p of Object.keys(s.world.provinces)) s.nations.presence[p] = { v: 250, k: 250 }
++  for (const x of [4, 5]) s.world.provinces[`p:${x},0`] = { x, y: 0, terrain: 'Grassland', habitability: 'Wasteland', owner: null, population: 0 }
++  for (const c of Object.values(s.polity.cells)) { c.labour.Builders = 8; c.labourCommitted = {}; c.wealth = 100 }
++  return s }
++const mkCtx = s => makeCtx(s, ruleset, { modules, registry, start: s })
++const wealth = s => Object.values(s.polity.cells).reduce((t, c) => t + c.wealth, 0)
++
++test('claim: the Government takes bordering unowned land as frontier and pays the Builders', () => {
++  const s = world(), ctx = mkCtx(s), before = wealth(s)
++  assert.equal(planClaim(ctx, 'A', 'p:5,0').ok, false)                      // not bordering
++  assert.equal(planClaim(ctx, 'A', 'p:0,0').ok, false)                      // already owned
++  queueMove(ctx, { kind: 'claim', country: 'A', province: 'p:4,0' })
++  assert.equal(applyPendingMoves(ctx).length, 1)
++  const p = s.world.provinces['p:4,0']
++  assert.equal(p.owner, 'A'); assert.equal(p.habitability, 'Claimed/Frontier'); assert.equal(s.world.regionSnapshot.assignment['p:4,0'], 'r1')
++  assert.equal(s.admin.governments.A.ledger, 50); assert.ok(Math.abs(wealth(s) - before - 50) < 1e-9)
++})
++
++test('claim: Builders hired once are not hired again in the same turn', () => {
++  const s = world(), ctx = mkCtx(s)                                          // 16 free Builders, 10 per claim
++  queueMove(ctx, { kind: 'claim', country: 'A', province: 'p:4,0' }); queueMove(ctx, { kind: 'claim', country: 'A', province: 'p:5,0' })
++  assert.equal(applyPendingMoves(ctx).length, 1); assert.equal(s.world.provinces['p:5,0'].owner, null)
++})
++
++test('claimLand: a motivated cell claims and settles; a content one or a forbidden one does not', () => {
++  const s = world(), key = 'v|peasants|r1'
++  assert.equal(claimLandProposal(mkCtx(s), key), null)
++  s.polity.cells[key].grievance = { subsistence: 0.9 }
++  const ctx = mkCtx(s), p = claimLandProposal(ctx, key)
++  assert.equal(p.province, 'p:4,0')
++  queueMove(ctx, { kind: 'claimLand', cell: key, ...p })
++  const [r] = applyPendingMoves(ctx)
++  assert.equal(r.moved, 25); assert.equal(s.world.provinces['p:4,0'].population, 25); assert.equal(s.world.provinces['p:4,0'].owner, 'A')
++  const f = world(); f.polity.law.A.rights.Settlement = [{ scope: { kind: 'empire' }, value: false, declaredTurn: 0 }]
++  assert.equal(checkClaimLand(mkCtx(f), key, { province: 'p:4,0', amount: 25 }).ok, false)
++})
