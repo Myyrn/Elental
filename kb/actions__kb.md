@@ -166,8 +166,8 @@ are meant to surface). Commits are irreversible except dials and releasable comm
 | War | garrison priority, Army Tactics (per detachment), standing share | fielded units, Mobilization, army Merge/Split | declare war, propose peace (the one-shot proposal; the multi-term Peace Conference is a Diplomacy Negotiation Session, below) |
 | Diplomacy | — | Espionage, foreign propaganda | Sanction/Dependency/Alliance/Confederation/Cooperation, **Merger** (a treaty kind that executes once), Facilitation Grant, Recognize a rebel polity; **the Negotiation Session (2026-12-01, confirmed; Peace Conference 2026-12-03): open a negotiation, open a Peace Conference for an active war, put a term, remove a term, sign off on the table (accept terms), withdraw** |
 | Economics | — | construction (Builders + Wealth: trade infrastructure, roads, warehouses); free-colonization incentive spend | Mint/recoin (fineness parameter); the Government sells goods from its inventory into a market; the Government grants goods in kind to a scope of cells; direct resettlement of specific cells |
-| World Map | Region capital setting (a stored administrative setting of one of the Country's Regions) | — | Reorganize Regions (split, merge, move provinces: gated by every Veto holder of the Country, applied once at step 8); Expulsion |
-| Cells (actors) | — | hoarding, tax refusal, Duty-withholding, counter-propaganda, trade-infrastructure construction (own Wealth), lending (cleared by the derived credit market) | petition, settle, revolt/armed rung, kin-state appeal, international-recognition appeal |
+| World Map | Region capital setting (a stored administrative setting of one of the Country's Regions) | — | Reorganize Regions (split, merge, move provinces: gated by every Veto holder of the Country, applied once at step 8); Expulsion; claim unowned land (Government, Wealth + Builders labour) |
+| Cells (actors) | — | hoarding, tax refusal, Duty-withholding, counter-propaganda, trade-infrastructure construction (own Wealth), lending (cleared by the derived credit market) | petition, settle, claim unowned land (where Settlement is allowed), revolt/armed rung, kin-state appeal, international-recognition appeal |
 | Meteomancy (Government or any cell holding the pool) | — | Ritual: Meteomancy/Theurgy labour above a fixed threshold + Processed Reagents (consumed), sustained for the ritual's authored duration | on completion, an authored one-shot effect on a named crisis state (epidemic burden, harvest variance, ...) |
 
 ## Rules
@@ -226,5 +226,5 @@ are meant to surface). Commits are irreversible except dials and releasable comm
   - Data Structures > Decision Log write path = 2
   - Data Structures > Government spending: spending dial, Borrow, Default (settled 2026-11-02; dial revised 2026-11-03) = 1
   - Data Structures > Determinism and preview = 1
-  - Data Structures > Existing actions by module (class shown) = 5
+  - Data Structures > Existing actions by module (class shown) = 6
   - Rules = 3

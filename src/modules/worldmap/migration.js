@@ -8,6 +8,7 @@ import { transferCohort, opinionModDecay } from '../polity/transfer.js'
 import { addOpinionMod } from '../polity/cellstate.js'
 import { neighbors, parseId } from './hex.js'
 import { growthFactor } from './population.js'
+import { runClaim } from './claim.js'
 const sum = a => a.reduce((s, x) => s + x, 0), clamp01 = x => Math.min(1, Math.max(0, x))
 const ceilingOf = p => (p.maxPopulationDensity !== undefined && p.maxArea !== undefined ? p.maxPopulationDensity * p.maxArea : Infinity)
 const nbrs = (ctx, p) => { const { x, y } = parseId(p), g = ctx.state.world.grid, P = ctx.state.world.provinces; return neighbors(x, y, g.w, g.h).map(n => `p:${n.x},${n.y}`).filter(q => P[q]) }
@@ -177,7 +178,7 @@ function runForced(ctx, m) {
 /** step 8: apply the queued orders once, each re-validated against the current state (one that no longer holds is dropped whole). */
 export function applyPendingMoves(ctx) {
   const w = ctx.state.world, queue = w.pendingMoves; if (!queue) return []
-  w.pendingMoves = []; const out = []
-  for (const m of queue) { const r = m.kind === 'settle' ? runSettle(ctx, m) : runForced(ctx, m); if (r) out.push(r) }
+  w.pendingMoves = []; const out = [], hired = {}
+  for (const m of queue) { const r = m.kind === 'claim' || m.kind === 'claimLand' ? runClaim(ctx, m, hired) : m.kind === 'settle' ? runSettle(ctx, m) : runForced(ctx, m); if (r) out.push(r) }
   if (out.length) ctx.bump?.()
   return out }

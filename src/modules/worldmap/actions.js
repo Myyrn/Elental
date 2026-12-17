@@ -3,6 +3,7 @@
 import { covers } from '../../kernel/scope.js'
 import { applyReorg } from './reorg.js'
 import { planForcedMove, scopeFor, queueMove, settleProposal, settleUtility, checkSettle } from './migration.js'
+import { registerClaimActions } from './claim.js'
 
 // Forced moves (direct resettlement = 'resettle', Expulsion = 'expel'): Event Drafts with a dry-run preview (`validate` = planForcedMove), gated by the Veto holders of domain administration (the ruleset has no movement
 // domain), queued and applied once at step 8 (module.js). `impact` = the covered cells' entitlement loss (Expulsion: maximal; resettlement: the share moved, where the Movement autonomy Right is held).
@@ -16,6 +17,7 @@ const forced = kind => ({ module: 'worldmap', class: 'event', gateDomain: () => 
   apply: (ctx, a) => queueMove(ctx, { kind, country: a.actor.country, params: a.params }) })
 
 export function registerWorldmapActions(reg) {
+  registerClaimActions(reg)                                    // claiming unowned land: `claimProvince` (Government), `claimLand` (cell)
   // Event Draft: split / merge / move provinces between Regions. Gated by every Veto holder of the Country (domain administration); queued, applied once at step 8 (module.js).
   // `impact` is zero: the self-interest side of the gating (entitlement loss for worsened laws) is not modelled yet (spec: Not in code).
   reg.register({ id: 'reorganizeRegions', module: 'worldmap', class: 'event', gateDomain: () => 'administration', defaultVisibility: 'public',

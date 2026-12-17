@@ -318,6 +318,7 @@ Code: each module's registration, collected by `src/modules/index.js` (`createRe
 | cell | `dutyWithholding`, `mintOwn`, `localJurisdictionAct`, `kinStateAppeal`, `recognitionAppeal` | event / commitment | — | public | target (no registration in `src/`; Diplomacy's `recognizeBloc` is the Country-level recognition route) |
 
 Lending is not an action. Troop Training is retired (replaced by the derived Show of Force, `war__spec.md`). `setStance` is retired (stance automatic per Contingent).
+- `claimProvince` (Government) and `claimLand` (cell, permitted): class event, public, no gate, module `worldmap` (kb 2026-12-17; shapes in `world_map__spec.md`, Population dynamics).
 
 ## Rules
 Code: `src/engine/engine.js`, `src/kernel/*` (per-rule notes)
@@ -378,5 +379,5 @@ Code: `src/engine/engine.js`, `src/kernel/*` (per-rule notes)
   - Data Structures > Decision Log write path = 2 / 2
   - Data Structures > Government spending: spending dial, Borrow, Default (settled 2026-11-02; dial revised 2026-11-03) = 1 / -
   - Data Structures > Determinism and preview = 1 / -
-  - Data Structures > Existing actions by module (class shown) = 5 / -
+  - Data Structures > Existing actions by module (class shown) = 6 / -
   - Rules = 3 / -
