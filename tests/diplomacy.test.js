@@ -8,7 +8,8 @@ import { makeCtx } from '../src/engine/engine.js'
 import { addReputation, grantCB, decayStacks, reputation, activeCBs, leverage, greatPowerBacked } from '../src/modules/diplomacy/readouts.js'
 import { value as stackValue } from '../src/kernel/modifiers.js'
 const readJson = async path => JSON.parse(readFileSync(new URL('../' + path, import.meta.url)))
-const boot = async () => { const c = new EngineClient(); await c.init(await readPackage(readJson, 'scenarios/demo'), await readJson('data/ruleset.json')); return c }
+const boot = async () => { const c = new EngineClient(); await c.init(await readPackage(readJson, 'scenarios/demo'), await readJson('data/ruleset.json'))
+  delete c.ruleset.aiDiplomacy; delete c.ruleset.aiPolity; return c }      // mechanics tests: the opt-in AI layers stay out
 const V = { kind: 'government', country: 'vantiria' }, K = { kind: 'government', country: 'kerinia' }
 const gov = id => ({ kind: 'government', country: id })
 const D = c => c.state.diplomacy, W = c => c.state.war

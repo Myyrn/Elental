@@ -380,6 +380,8 @@ deniability cost.
 - **Embargo controls**: the `TradeAccess` embargo term takes `strength` (0 to 1, default 1), `goods` (default all) and `regions` (default all; scales by the share of the embargoed Country's provinces inside them); a `ResourceExportBan` takes `strength` too. Factors of separate grants multiply.
 - **Demand**: a treaty kind in which the target grants the demander the listed axes (Disarmament = MilitaryCap, Fortification, LaborMigrationBan, trade axes). A refused great-power-backed Demand marks the refuser with the supporters. A Fortification demand in `dismantle` mode takes down the target's fortresses in the named Regions; `ban-new-construction` has nothing to stop yet.
 
+**One alliance per pair (proposed 2026-12-17)**: two Countries hold at most one active Benevolent Neutrality, Defensive or Standing Offensive alliance; signing another tier replaces it. The same offer made by both sides signs once. Guarantees (directed) and Coalitions are not affected.
+
 ## Cross-references
 - **Internal Politics** — Ratification/Veto reads IP's `treaty` Veto domain directly; Foreign Standing is a per-(cell, foreign Country) derived value (Nation Sympathy + cell-specific terms); propaganda and covert influence write into the cell-specific terms; nothing aggregates back into Sympathy. The Domain checklist of Demand a Say in Domestic Law reads IP's Veto domain list. **(2026-12-07)** Internal Politics' default hand-off (step 5) asks this file for the Restitution CB of a foreign creditor's Country (`internal_politics__kb.md`, Credit default consequences).
 - **Nations** — kin-state Sympathy baseline (non-decaying, live-recomputed off titular declaration); spent-resource soft power is a decaying standing-modifier. The kin-state toolkit has no separate mechanic (2026-11-02).
@@ -428,4 +430,4 @@ deniability cost.
   - Data Structures > Diplomacy/Espionage Action Threshold (settled 2026-11-02) = 1
   - Data Structures > Action Catalogue (2026-11-10) = 2
   - Data Structures > Covert Faction Influence & Foreign Propaganda (settled shape 2026-11-01) = 1
-  - Rules = 10
+  - Rules = 11

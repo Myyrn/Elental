@@ -2702,6 +2702,26 @@
    "value": 0.25,
    "status": "placeholder"
   },
+  "ai.relations.every": {
+   "value": 4,
+   "status": "placeholder"
+  },
+  "ai.relations.step": {
+   "value": 0.1,
+   "status": "placeholder"
+  },
+  "ai.relief.grievance": {
+   "value": 0.5,
+   "status": "placeholder"
+  },
+  "ai.relief.share": {
+   "value": 0.25,
+   "status": "placeholder"
+  },
+  "ai.identity.grievance": {
+   "value": 0.5,
+   "status": "placeholder"
+  },
   "ai.siege.assaultRatio": {
    "value": 2,
    "status": "placeholder"

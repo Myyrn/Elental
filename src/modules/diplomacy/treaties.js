@@ -51,6 +51,17 @@ function dismantleForts(ctx, t) {
   for (const g of t.axes ?? []) { if (g.axis !== 'Fortification' || g.terms?.mode !== 'dismantle') continue
     const mine = new Set(Object.entries(ctx.state.world.provinces).filter(([id, p]) => p.owner === t.to && (!g.terms.regions?.length || g.terms.regions.includes(ctx.state.world.regionSnapshot?.assignment?.[id]))).map(([id]) => id))
     for (const [key, e] of Object.entries(ctx.state.world.edges)) if (e.fortress && key.split('|').some(p => mine.has(p))) e.fortress = false } }
+/** One ladder alliance and one copy of a Cooperation per pair (kb diplomacy): an identical treaty is returned as it stands (both sides
+ *  offering at once signs once); another ladder tier replaces the old one. Guarantees are directed and Coalitions plural, so both are left alone. */
+const LADDER = ['BenevolentNeutrality', 'Defensive', 'StandingOffensive']
+function supersede(ctx, t) {
+  const ladder = t.kind === 'Alliance' && LADDER.includes(t.tier); if (!ladder && t.kind !== 'Cooperation') return null
+  const pair = x => [...x.parties].sort().join('|'), terms = x => JSON.stringify([x.tier ?? null, x.cooperation ?? null, x.axes ?? []])
+  const held = (D(ctx).treaties ?? []).filter(o => o.status === 'active' && o.kind === t.kind && pair(o) === pair(t) && (!ladder || LADDER.includes(o.tier)))
+  const twin = held.find(o => terms(o) === terms(t)); if (twin) return twin
+  if (ladder) for (const o of held) o.status = 'replaced'
+  return null }
+
 export function installTreaty(ctx, spec) {
   const t = { id: ctx.nextId('tr'), status: 'active', since: ctx.state.meta.turn, axes: [], ...structuredClone(spec) }
   if (t.kind === 'Dependency' && !t.subject) t.subject = t.parties?.[1]
@@ -58,6 +69,7 @@ export function installTreaty(ctx, spec) {
   if (t.kind === 'Demand') dismantleForts(ctx, t)
   if (t.kind === 'Sanction') t.imposers ??= [t.from], t.target ??= t.to
   if (t.kind === 'Sanction') t.backed ??= greatPowerBacked(ctx, t.imposers)
+  const same = supersede(ctx, t); if (same) return same
   D(ctx).treaties.push(t); if (t.kind === 'Alliance' && t.tier === 'Guarantee') joinGuaranteedWars(ctx, t)
   ctx.bump(); return t }
 
