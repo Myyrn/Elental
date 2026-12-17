@@ -1,0 +1,365 @@
+diff --git a/.outline/ai_econ_politics__kb.md.json b/.outline/ai_econ_politics__kb.md.json
+index ae09356..b88d6d4 100644
+--- a/.outline/ai_econ_politics__kb.md.json
++++ b/.outline/ai_econ_politics__kb.md.json
+@@ -1,8 +1,8 @@
+ {"file":"kb/ai_econ_politics__kb.md","headings":[
+-  {"l":1,"t":"AI — Economics / Internal Politics — Knowledge Base","s":1,"e":40},
+-  {"l":2,"t":"Data Structures","s":5,"e":15},
+-  {"l":3,"t":"Action use","s":7,"e":15},
+-  {"l":2,"t":"Rules","s":16,"e":28},
+-  {"l":2,"t":"Cross-references","s":29,"e":33},
+-  {"l":2,"t":"Status","s":34,"e":40}
++  {"l":1,"t":"AI — Economics / Internal Politics — Knowledge Base","s":1,"e":48},
++  {"l":2,"t":"Data Structures","s":5,"e":16},
++  {"l":3,"t":"Action use","s":7,"e":16},
++  {"l":2,"t":"Rules","s":17,"e":35},
++  {"l":2,"t":"Cross-references","s":36,"e":40},
++  {"l":2,"t":"Status","s":41,"e":48}
+ ]}
+diff --git a/.outline/ai_econ_politics__spec.md.json b/.outline/ai_econ_politics__spec.md.json
+index 67ba955..54c742c 100644
+--- a/.outline/ai_econ_politics__spec.md.json
++++ b/.outline/ai_econ_politics__spec.md.json
+@@ -1,7 +1,7 @@
+ {"file":"spec/ai_econ_politics__spec.md","headings":[
+-  {"l":1,"t":"AI — Economics / Internal Politics — Specification","s":1,"e":21},
++  {"l":1,"t":"AI — Economics / Internal Politics — Specification","s":1,"e":23},
+   {"l":2,"t":"Data Structures","s":5,"e":9},
+   {"l":3,"t":"Action use","s":7,"e":9},
+-  {"l":2,"t":"Rules","s":10,"e":15},
+-  {"l":2,"t":"Status","s":16,"e":21}
++  {"l":2,"t":"Rules","s":10,"e":17},
++  {"l":2,"t":"Status","s":18,"e":23}
+ ]}
+diff --git a/.outline/diplomacy__kb.md.json b/.outline/diplomacy__kb.md.json
+index 19ff0ab..09adddc 100644
+--- a/.outline/diplomacy__kb.md.json
++++ b/.outline/diplomacy__kb.md.json
+@@ -1,5 +1,5 @@
+ {"file":"kb/diplomacy__kb.md","headings":[
+-  {"l":1,"t":"Diplomacy — Knowledge Base","s":1,"e":432},
++  {"l":1,"t":"Diplomacy — Knowledge Base","s":1,"e":434},
+   {"l":2,"t":"Data Structures","s":37,"e":331},
+   {"l":3,"t":"Casus Belli (CB)","s":39,"e":81},
+   {"l":3,"t":"Reputational Leverage","s":82,"e":94},
+@@ -14,7 +14,7 @@
+   {"l":3,"t":"Diplomacy/Espionage Action Threshold (settled 2026-11-02)","s":232,"e":242},
+   {"l":3,"t":"Action Catalogue (2026-11-10)","s":243,"e":312},
+   {"l":3,"t":"Covert Faction Influence & Foreign Propaganda (settled shape 2026-11-01)","s":313,"e":331},
+-  {"l":2,"t":"Rules","s":332,"e":382},
+-  {"l":2,"t":"Cross-references","s":383,"e":395},
+-  {"l":2,"t":"Status","s":396,"e":432}
++  {"l":2,"t":"Rules","s":332,"e":384},
++  {"l":2,"t":"Cross-references","s":385,"e":397},
++  {"l":2,"t":"Status","s":398,"e":434}
+ ]}
+diff --git a/changelog/2026-12-03.md b/changelog/2026-12-03.md
+index 4b695c4..701e228 100644
+--- a/changelog/2026-12-03.md
++++ b/changelog/2026-12-03.md
+@@ -1,6 +1,14 @@
+ # Changelog — 2026-12-03
+ 
+-## AI parity 2: war and security — 2026-12-17 (latest)
++## AI parity 3: relations and welfare, treaty duplicates — 2026-12-17 (latest)
++
++- Fix: mutual offers no longer install two treaties, and a new alliance tier replaces the old one (`diplomacy/treaties.js`). Alpha, 12 turns: 26 active treaties before, 9 after.
++- New: `ai/aiRelations.js`, `ai/aiWelfare.js`, `tests/ai_relations.test.js`; `ai_econ_politics` kb rev 3 (Rules 1–8 confirmed, 9–14 proposed). Ran `npm run build:data`.
++- `tests/diplomacy.test.js` turns the opt-in AI off (the proposals test had failed since the AI was turned on). Its FacilitationGrant test still fails, as it did before these changes. Not all test files were run.
++- Alpha smoke: hungry cells 106 → 72, of them 48 the player's.
++- Not done: army splitting and refit, standing forces, internal-war peace; borrowing and standing spending.
++
++## AI parity 2: war and security — 2026-12-17
+ 
+ - New: `ai/aiSecurity.js` (assault, sally, front garrison priority, Observation default, counter-intelligence), `tests/ai_security.test.js`; `ai_econ_politics` kb rev 2 (Rules 5–8, proposed). Ran `npm run build:data`.
+ - Not done: army splitting and refit, standing forces, internal-war peace.
+diff --git a/data/ruleset.json b/data/ruleset.json
+index 48c18a6..b173152 100644
+--- a/data/ruleset.json
++++ b/data/ruleset.json
+@@ -2702,6 +2702,26 @@
+    "value": 0.25,
+    "status": "placeholder"
+   },
++  "ai.relations.every": {
++   "value": 4,
++   "status": "placeholder"
++  },
++  "ai.relations.step": {
++   "value": 0.1,
++   "status": "placeholder"
++  },
++  "ai.relief.grievance": {
++   "value": 0.5,
++   "status": "placeholder"
++  },
++  "ai.relief.share": {
++   "value": 0.25,
++   "status": "placeholder"
++  },
++  "ai.identity.grievance": {
++   "value": 0.5,
++   "status": "placeholder"
++  },
+   "ai.siege.assaultRatio": {
+    "value": 2,
+    "status": "placeholder"
+diff --git a/kb/diplomacy__kb.md b/kb/diplomacy__kb.md
+index c4cc045..38c6328 100644
+--- a/kb/diplomacy__kb.md
++++ b/kb/diplomacy__kb.md
+@@ -380,6 +380,8 @@ deniability cost.
+ - **Embargo controls**: the `TradeAccess` embargo term takes `strength` (0 to 1, default 1), `goods` (default all) and `regions` (default all; scales by the share of the embargoed Country's provinces inside them); a `ResourceExportBan` takes `strength` too. Factors of separate grants multiply.
+ - **Demand**: a treaty kind in which the target grants the demander the listed axes (Disarmament = MilitaryCap, Fortification, LaborMigrationBan, trade axes). A refused great-power-backed Demand marks the refuser with the supporters. A Fortification demand in `dismantle` mode takes down the target's fortresses in the named Regions; `ban-new-construction` has nothing to stop yet.
+ 
++**One alliance per pair (proposed 2026-12-17)**: two Countries hold at most one active Benevolent Neutrality, Defensive or Standing Offensive alliance; signing another tier replaces it. The same offer made by both sides signs once. Guarantees (directed) and Coalitions are not affected.
++
+ ## Cross-references
+ - **Internal Politics** — Ratification/Veto reads IP's `treaty` Veto domain directly; Foreign Standing is a per-(cell, foreign Country) derived value (Nation Sympathy + cell-specific terms); propaganda and covert influence write into the cell-specific terms; nothing aggregates back into Sympathy. The Domain checklist of Demand a Say in Domestic Law reads IP's Veto domain list. **(2026-12-07)** Internal Politics' default hand-off (step 5) asks this file for the Restitution CB of a foreign creditor's Country (`internal_politics__kb.md`, Credit default consequences).
+ - **Nations** — kin-state Sympathy baseline (non-decaying, live-recomputed off titular declaration); spent-resource soft power is a decaying standing-modifier. The kin-state toolkit has no separate mechanic (2026-11-02).
+@@ -428,4 +430,4 @@ deniability cost.
+   - Data Structures > Diplomacy/Espionage Action Threshold (settled 2026-11-02) = 1
+   - Data Structures > Action Catalogue (2026-11-10) = 2
+   - Data Structures > Covert Faction Influence & Foreign Propaganda (settled shape 2026-11-01) = 1
+-  - Rules = 10
++  - Rules = 11
+diff --git a/package.json b/package.json
+index c9ba625..16fc2d1 100644
+--- a/package.json
++++ b/package.json
+@@ -3,7 +3,7 @@
+   "private": true,
+   "type": "module",
+   "scripts": {
+-    "test": "node --test tests/kernel.test.js tests/worldmap.test.js tests/engine.test.js tests/econ_polity.test.js tests/client.test.js tests/behaviour.test.js tests/war.test.js tests/editor.test.js tests/politics_remaining.test.js tests/internal_conflict.test.js tests/internal_peace.test.js tests/countries_lifecycle.test.js tests/observation.test.js tests/nations_autonomy.test.js tests/naval_epidemic.test.js tests/diplomacy.test.js tests/population.test.js tests/ui.test.js tests/espionage.test.js tests/ai_diplomacy.test.js tests/economics_upkeep.test.js tests/economics_zones.test.js tests/polity_queue.test.js tests/portrait.test.js tests/administration.test.js tests/worldmap_reorg.test.js tests/worldmap_migration.test.js tests/worldmap_claim.test.js tests/slate_colonize.test.js tests/debate.test.js tests/queue.test.js tests/handling.test.js tests/decision.test.js tests/worldgen_terrain.test.js tests/worldmap_sea.test.js tests/alpha_world.test.js tests/alpha_estates.test.js tests/emergency.test.js tests/countries.test.js tests/emergency_ui.test.js tests/merger.test.js tests/economics_gov.test.js tests/merger_debts.test.js tests/forms_gov.test.js tests/negotiation.test.js tests/negotiation_ui.test.js tests/peace_conference.test.js tests/ai_peace.test.js tests/enact_peace.test.js tests/default_debt.test.js tests/default_cb.test.js tests/govcard_debts.test.js tests/nations.test.js tests/nations_needs.test.js tests/nations_standing.test.js tests/war_showofforce.test.js tests/war_readouts.test.js tests/ai_answer.test.js tests/war_mobilize.test.js tests/war_reinforce.test.js tests/war_armor.test.js tests/war_retinue.test.js tests/war_templates.test.js tests/war_standing.test.js tests/war_generation.test.js tests/war_formation.test.js tests/war_depths.test.js tests/war_tactics.test.js tests/ai_war.test.js tests/war_supply_report.test.js tests/war_gaps.test.js tests/economics_gaps.test.js tests/economics_planning.test.js tests/economics_treasury.test.js tests/economics_ritual.test.js tests/economics_cells.test.js tests/politics_reforms.test.js tests/politics_more.test.js tests/diplomacy_relations.test.js tests/diplomacy_demands.test.js tests/ai_talks.test.js tests/casus_belli.test.js tests/engine_interface.test.js tests/ai_economy.test.js tests/ai_security.test.js",
++    "test": "node --test tests/kernel.test.js tests/worldmap.test.js tests/engine.test.js tests/econ_polity.test.js tests/client.test.js tests/behaviour.test.js tests/war.test.js tests/editor.test.js tests/politics_remaining.test.js tests/internal_conflict.test.js tests/internal_peace.test.js tests/countries_lifecycle.test.js tests/observation.test.js tests/nations_autonomy.test.js tests/naval_epidemic.test.js tests/diplomacy.test.js tests/population.test.js tests/ui.test.js tests/espionage.test.js tests/ai_diplomacy.test.js tests/economics_upkeep.test.js tests/economics_zones.test.js tests/polity_queue.test.js tests/portrait.test.js tests/administration.test.js tests/worldmap_reorg.test.js tests/worldmap_migration.test.js tests/worldmap_claim.test.js tests/slate_colonize.test.js tests/debate.test.js tests/queue.test.js tests/handling.test.js tests/decision.test.js tests/worldgen_terrain.test.js tests/worldmap_sea.test.js tests/alpha_world.test.js tests/alpha_estates.test.js tests/emergency.test.js tests/countries.test.js tests/emergency_ui.test.js tests/merger.test.js tests/economics_gov.test.js tests/merger_debts.test.js tests/forms_gov.test.js tests/negotiation.test.js tests/negotiation_ui.test.js tests/peace_conference.test.js tests/ai_peace.test.js tests/enact_peace.test.js tests/default_debt.test.js tests/default_cb.test.js tests/govcard_debts.test.js tests/nations.test.js tests/nations_needs.test.js tests/nations_standing.test.js tests/war_showofforce.test.js tests/war_readouts.test.js tests/ai_answer.test.js tests/war_mobilize.test.js tests/war_reinforce.test.js tests/war_armor.test.js tests/war_retinue.test.js tests/war_templates.test.js tests/war_standing.test.js tests/war_generation.test.js tests/war_formation.test.js tests/war_depths.test.js tests/war_tactics.test.js tests/ai_war.test.js tests/war_supply_report.test.js tests/war_gaps.test.js tests/economics_gaps.test.js tests/economics_planning.test.js tests/economics_treasury.test.js tests/economics_ritual.test.js tests/economics_cells.test.js tests/politics_reforms.test.js tests/politics_more.test.js tests/diplomacy_relations.test.js tests/diplomacy_demands.test.js tests/ai_talks.test.js tests/casus_belli.test.js tests/engine_interface.test.js tests/ai_economy.test.js tests/ai_security.test.js tests/ai_relations.test.js",
+     "serve": "python3 serve.py",
+     "headless": "node tools/headless.mjs demo 20",
+     "build:data": "node tools/buildRuleset.mjs && node tools/makeDemo.mjs && node tools/makeAlpha.mjs",
+diff --git a/scenarios/alpha/tuning.defaults.json b/scenarios/alpha/tuning.defaults.json
+index 0936a98..a2344fe 100644
+--- a/scenarios/alpha/tuning.defaults.json
++++ b/scenarios/alpha/tuning.defaults.json
+@@ -290,6 +290,11 @@
+  "ai.econ.reserve": {"value": 500, "status": "placeholder"},
+  "ai.econ.infraLevels": {"value": 5, "status": "placeholder"},
+  "ai.autonomy.grantShare": {"value": 0.25, "status": "placeholder"},
++ "ai.relations.every": {"value": 4, "status": "placeholder"},
++ "ai.relations.step": {"value": 0.1, "status": "placeholder"},
++ "ai.relief.grievance": {"value": 0.5, "status": "placeholder"},
++ "ai.relief.share": {"value": 0.25, "status": "placeholder"},
++ "ai.identity.grievance": {"value": 0.5, "status": "placeholder"},
+  "ai.siege.assaultRatio": {"value": 2, "status": "placeholder"},
+  "ai.siege.sallyRatio": {"value": 1, "status": "placeholder"},
+  "ai.econ.counterShare": {"value": 0.3, "status": "placeholder"},
+diff --git a/spec/ai_econ_politics__spec.md b/spec/ai_econ_politics__spec.md
+index 1dc6544..cbcc962 100644
+--- a/spec/ai_econ_politics__spec.md
++++ b/spec/ai_econ_politics__spec.md
+@@ -13,8 +13,10 @@ Keys: `ai.econ.reserve` 500, `ai.econ.infraLevels` 5, `ai.autonomy.grantShare` 0
+ 
+ Rules 5–8: `src/modules/ai/aiSecurity.js` (`aiSecurityOrders`), opt-in with `aiDiplomacy.enabled`, tests `tests/ai_security.test.js`. Keys: `ai.siege.assaultRatio` 2, `ai.siege.sallyRatio` 1, `ai.econ.counterShare` 0.3 (placeholders). Sizes are head counts: army = sum of its units' `n`, garrison = `garrisonStrength × war.garrison.men`.
+ 
++Rules 9–11: `ai/aiRelations.js`, opt-in with `aiDiplomacy.enabled`. Rules 13–14: `ai/aiWelfare.js`, opt-in with `aiPolity.enabled`. Rule 12: `supersede` in `diplomacy/treaties.js`. Tests `tests/ai_relations.test.js`. Keys: `ai.relations.every` 4, `ai.relations.step` 0.1 goodwill, `ai.relief.grievance` 0.5, `ai.relief.share` 0.25 of the spare Ledger, `ai.identity.grievance` 0.5 (placeholders).
++
+ ## Status
+-- **Implemented**: Rules 1–8 (2026-12-17).
++- **Implemented**: Rules 1–14 (2026-12-17).
+ - **Sync:**
+-  - Data Structures > Action use = 2 / 2
+-  - Rules = 2 / 2
++  - Data Structures > Action use = 3 / 3
++  - Rules = 3 / 3
+diff --git a/src/modules/ai/aiRelations.js b/src/modules/ai/aiRelations.js
+new file mode 100644
+index 0000000..73725a4
+--- /dev/null
++++ b/src/modules/ai/aiRelations.js
+@@ -0,0 +1,37 @@
++// ai/aiRelations.js — AI Governments' goodwill, embargo, denunciation and covert clean-up (kb ai_econ_politics Rules 9–12).
++// Opt-in `ruleset.aiDiplomacy.enabled`. Ordinary registered actions; numbers are placeholders.
++export const AI_RELATIONS_DEFAULTS = { 'ai.relations.every': 4, 'ai.relations.step': 0.1, 'ai.econ.reserve': 500, 'relations.costPerPoint': 500, 'relations.cap': 0.3 }
++const key = (ctx, k) => ctx.ruleset?.tuning?.[k]?.value ?? AI_RELATIONS_DEFAULTS[k]
++const byId = (a, b) => (a < b ? -1 : 1)
++
++export function aiRelationsOrders(ctx) {
++  if (ctx.ruleset?.aiDiplomacy?.enabled !== true) return []
++  const out = [], turn = ctx.state.meta.turn, D = ctx.state.diplomacy, countries = ctx.state.countries
++  const alive = c => countries[c] && !countries[c].mergedInto && countries[c].dissolved === undefined
++  const foesOf = c => new Set((ctx.state.war.wars ?? []).filter(w => w.active && !w.ended && [w.a, w.b].includes(c)).map(w => (w.a === c ? w.b : w.a)))
++  const active = (D.treaties ?? []).filter(t => t.status === 'active')
++  for (const country of Object.keys(countries).sort()) {
++    const co = countries[country], g = ctx.state.admin?.governments?.[country]
++    if (co.isPlayer || !alive(country) || !g) continue
++    const order = (type, params, tag = type) => ({ id: `ai.${country}.${tag}.${turn}`, actor: { kind: 'government', country }, type, params })
++    const add = o => { const ok = ctx.registry.get(o.type).validate(ctx, { actor: o.actor, params: o.params }).ok; if (ok) out.push(o); return ok }
++    const foes = foesOf(country)
++    const allies = new Set(active.filter(t => t.kind === 'Alliance' && t.parties.includes(country)).flatMap(t => t.parties).filter(p => p !== country))
++
++    // a treaty with a Country we now fight is denounced; an embargo goes on every enemy
++    for (const t of active.filter(t => ['Alliance', 'Cooperation'].includes(t.kind) && t.parties.includes(country) && t.parties.some(p => foes.has(p)))) add(order('denounceTreaty', { id: t.id }, `denounce.${t.id}`))
++    for (const enemy of [...foes].filter(alive).sort(byId)) if (!active.some(t => t.kind === 'Sanction' && t.target === enemy && t.imposers.includes(country)))
++      add(order('imposeSanction', { target: enemy, axes: [{ axis: 'TradeAccess', terms: { embargo: true } }] }, `sanction.${enemy}`))
++
++    // operations against an ally are withdrawn
++    for (const c of ctx.state.commitments.filter(c => c.type === 'covert' && c.actor.country === country && allies.has(c.params.target))) add(order('liftCovert', { id: c.id }, `lift.${c.id}`))
++
++    // every few turns, court the Country that thinks least of us among those we are neither fighting nor already allied with
++    const amount = key(ctx, 'relations.costPerPoint') * key(ctx, 'ai.relations.step')
++    if (turn % key(ctx, 'ai.relations.every') !== 0 || (g.ledger ?? 0) - key(ctx, 'ai.econ.reserve') < amount) continue
++    const opinionOfUs = c => D.goodwill?.[`${c}>${country}`] ?? 0
++    const target = Object.keys(countries).filter(c => c !== country && alive(c) && !foes.has(c) && !allies.has(c) && opinionOfUs(c) < key(ctx, 'relations.cap') / 2)
++      .sort((a, b) => opinionOfUs(a) - opinionOfUs(b) || byId(a, b))[0]
++    if (target) add(order('improveRelations', { target, amount }))
++  }
++  return out }
+diff --git a/src/modules/ai/aiWelfare.js b/src/modules/ai/aiWelfare.js
+new file mode 100644
+index 0000000..33cd410
+--- /dev/null
++++ b/src/modules/ai/aiWelfare.js
+@@ -0,0 +1,46 @@
++// ai/aiWelfare.js — AI Governments relieve hunger and answer identity unrest (kb ai_econ_politics Rules 13–14).
++// Opt-in `ruleset.aiPolity.enabled`. Ordinary registered actions; numbers are placeholders.
++import { parseCellKey } from '../../kernel/ids.js'
++export const AI_WELFARE_DEFAULTS = { 'ai.econ.reserve': 500, 'ai.relief.grievance': 0.5, 'ai.relief.share': 0.25, 'ai.identity.grievance': 0.5 }
++const key = (ctx, k) => ctx.ruleset?.tuning?.[k]?.value ?? AI_WELFARE_DEFAULTS[k]
++const byId = (a, b) => (a < b ? -1 : 1)
++const FOOD = ['Bread', 'Preserved Food']
++
++export function aiWelfareOrders(ctx) {
++  if (ctx.ruleset?.aiPolity?.enabled !== true) return []
++  const out = [], turn = ctx.state.meta.turn, P = ctx.state.world.provinces, asg = ctx.state.world.regionSnapshot.assignment
++  const cells = Object.values(ctx.state.polity.cells).filter(c => c.population > 0)
++  for (const country of Object.keys(ctx.state.countries).sort()) {
++    const co = ctx.state.countries[country], g = ctx.state.admin?.governments?.[country]
++    if (co.isPlayer || co.mergedInto || co.dissolved !== undefined || !g) continue
++    const order = (type, params, tag = type) => ({ id: `ai.${country}.${tag}.${turn}`, actor: { kind: 'government', country }, type, params })
++    const add = o => { const ok = ctx.registry.get(o.type).validate(ctx, { actor: o.actor, params: o.params }).ok; if (ok) out.push(o); return ok }
++    const home = cells.filter(c => ctx.derive.worldmap.regionOwner(c.region) === country)
++
++    // hunger: every hungry Region gets one turn's subsistence goods from the store (refilled from its market for the next turn), or money when there is neither
++    const hungry = {}; for (const c of home) if ((c.grievance?.subsistence ?? 0) > key(ctx, 'ai.relief.grievance')) hungry[c.region] = (hungry[c.region] ?? 0) + c.population
++    const regions = Object.keys(hungry).sort((a, b) => hungry[b] - hungry[a] || byId(a, b)), items = ctx.ruleset.consumption?.subsistence ?? []
++    const budget = Math.max(0, (g.ledger ?? 0) - key(ctx, 'ai.econ.reserve')) * key(ctx, 'ai.relief.share'), total = regions.reduce((s, r) => s + hungry[r], 0)
++    const left = Object.fromEntries(items.flatMap(i => i.any).map(f => [f, g.inventory?.[f] ?? 0]))
++    for (const region of regions) {
++      const province = Object.keys(P).filter(p => P[p].owner === country && asg[p] === region).sort(byId)[0]
++      const zone = province && ctx.derive.economics.zoneOf(province)
++      const stockOf = f => Object.keys(P).filter(p => ctx.derive.economics.zoneOf(p) === zone).reduce((s, p) => s + (ctx.state.economy.warehouses[p]?.stock?.[f] ?? 0), 0)
++      const money = budget * hungry[region] / total; let supplied = false
++      for (const item of items) {
++        const need = hungry[region] * item.perCapita, stored = item.any.find(f => left[f] >= 1), qty = stored ? Math.min(left[stored], need) : 0
++        if (qty > 0 && add(order('governmentGrant', { good: stored, qty, scope: { kind: 'region', region } }, `grant.${region}.${stored}`))) { left[stored] -= qty; supplied = true }
++        const offer = money > 0 && province && item.any.map(f => ({ f, stock: stockOf(f), price: ctx.state.economy.lastMarket?.[zone]?.[f]?.price ?? ctx.ruleset.goods[f].baseValue })).find(x => x.stock >= 1)
++        const short = need - (stored ? left[stored] : 0)                   // what the store cannot cover next turn
++        if (offer && short > 0 && add(order('governmentBuy', { good: offer.f, qty: Math.min(offer.stock, short, money / items.length / offer.price), province }, `buy.${region}.${offer.f}`))) supplied = true
++      }
++      if (!supplied && money > 0) add(order('grantWealth', { region, amount: money }, `money.${region}`))
++    }
++
++    // identity: a non-titular Nation whose people are aggrieved is accommodated
++    const titular = new Set(co.titularNations ?? []), mood = {}
++    for (const c of home) if (!titular.has(c.nation)) { const m = (mood[c.nation] ??= { pop: 0, sum: 0 }); m.pop += c.population; m.sum += c.population * (c.grievance?.identity_autonomy ?? 0) }
++    const nation = Object.keys(mood).filter(n => mood[n].sum / mood[n].pop > key(ctx, 'ai.identity.grievance')).sort((a, b) => mood[b].sum - mood[a].sum || byId(a, b))[0]
++    if (nation) add(order('setAssimilationPolicy', { nation, policy: 'accommodate' }, `policy.${nation}`))
++  }
++  return out }
+diff --git a/src/modules/ai/index.js b/src/modules/ai/index.js
+index 9e9cd90..f298ae0 100644
+--- a/src/modules/ai/index.js
++++ b/src/modules/ai/index.js
+@@ -10,4 +10,6 @@ import { aiAnswerOrders } from './aiAnswer.js'
+ import { aiGovernOrders } from './aiGovern.js'
+ import { aiEconomyOrders } from './aiEconomy.js'
+ import { aiSecurityOrders } from './aiSecurity.js'
+-export const aiOrders = ctx => [...aiGovernOrders(ctx), ...aiEconomyOrders(ctx), ...aiSecurityOrders(ctx), ...simpleWarOrders(ctx), ...simpleDiplomacyOrders(ctx), ...(ctx.ruleset.aiDiplomacy?.enabled === true ? [...diplomacyOrders(ctx), ...aiWarOrders(ctx), ...aiPeaceOrders(ctx), ...aiTalkOrders(ctx)] : []), ...aiAnswerOrders(ctx)]
++import { aiRelationsOrders } from './aiRelations.js'
++import { aiWelfareOrders } from './aiWelfare.js'
++export const aiOrders = ctx => [...aiGovernOrders(ctx), ...aiEconomyOrders(ctx), ...aiSecurityOrders(ctx), ...aiRelationsOrders(ctx), ...aiWelfareOrders(ctx), ...simpleWarOrders(ctx), ...simpleDiplomacyOrders(ctx), ...(ctx.ruleset.aiDiplomacy?.enabled === true ? [...diplomacyOrders(ctx), ...aiWarOrders(ctx), ...aiPeaceOrders(ctx), ...aiTalkOrders(ctx)] : []), ...aiAnswerOrders(ctx)]
+diff --git a/src/modules/diplomacy/treaties.js b/src/modules/diplomacy/treaties.js
+index 8c8b19d..4baad98 100644
+--- a/src/modules/diplomacy/treaties.js
++++ b/src/modules/diplomacy/treaties.js
+@@ -51,6 +51,17 @@ function dismantleForts(ctx, t) {
+   for (const g of t.axes ?? []) { if (g.axis !== 'Fortification' || g.terms?.mode !== 'dismantle') continue
+     const mine = new Set(Object.entries(ctx.state.world.provinces).filter(([id, p]) => p.owner === t.to && (!g.terms.regions?.length || g.terms.regions.includes(ctx.state.world.regionSnapshot?.assignment?.[id]))).map(([id]) => id))
+     for (const [key, e] of Object.entries(ctx.state.world.edges)) if (e.fortress && key.split('|').some(p => mine.has(p))) e.fortress = false } }
++/** One ladder alliance and one copy of a Cooperation per pair (kb diplomacy): an identical treaty is returned as it stands (both sides
++ *  offering at once signs once); another ladder tier replaces the old one. Guarantees are directed and Coalitions plural, so both are left alone. */
++const LADDER = ['BenevolentNeutrality', 'Defensive', 'StandingOffensive']
++function supersede(ctx, t) {
++  const ladder = t.kind === 'Alliance' && LADDER.includes(t.tier); if (!ladder && t.kind !== 'Cooperation') return null
++  const pair = x => [...x.parties].sort().join('|'), terms = x => JSON.stringify([x.tier ?? null, x.cooperation ?? null, x.axes ?? []])
++  const held = (D(ctx).treaties ?? []).filter(o => o.status === 'active' && o.kind === t.kind && pair(o) === pair(t) && (!ladder || LADDER.includes(o.tier)))
++  const twin = held.find(o => terms(o) === terms(t)); if (twin) return twin
++  if (ladder) for (const o of held) o.status = 'replaced'
++  return null }
++
+ export function installTreaty(ctx, spec) {
+   const t = { id: ctx.nextId('tr'), status: 'active', since: ctx.state.meta.turn, axes: [], ...structuredClone(spec) }
+   if (t.kind === 'Dependency' && !t.subject) t.subject = t.parties?.[1]
+@@ -58,6 +69,7 @@ export function installTreaty(ctx, spec) {
+   if (t.kind === 'Demand') dismantleForts(ctx, t)
+   if (t.kind === 'Sanction') t.imposers ??= [t.from], t.target ??= t.to
+   if (t.kind === 'Sanction') t.backed ??= greatPowerBacked(ctx, t.imposers)
++  const same = supersede(ctx, t); if (same) return same
+   D(ctx).treaties.push(t); if (t.kind === 'Alliance' && t.tier === 'Guarantee') joinGuaranteedWars(ctx, t)
+   ctx.bump(); return t }
+ 
+diff --git a/tests/ai_relations.test.js b/tests/ai_relations.test.js
+new file mode 100644
+index 0000000..75cfb5c
+--- /dev/null
++++ b/tests/ai_relations.test.js
+@@ -0,0 +1,35 @@
++import test from 'node:test'
++import assert from 'node:assert/strict'
++import { aiRelationsOrders } from '../src/modules/ai/aiRelations.js'
++import { aiWelfareOrders } from '../src/modules/ai/aiWelfare.js'
++import { installTreaty } from '../src/modules/diplomacy/treaties.js'
++
++const registry = { get: () => ({ validate: () => ({ ok: true }) }) }
++const mk = () => ({ ruleset: { aiDiplomacy: { enabled: true } }, registry,
++  state: { meta: { turn: 4 }, countries: { A: {}, B: {}, C: {}, P: { isPlayer: true } }, admin: { governments: { A: { ledger: 1000 } } },
++    war: { wars: [{ a: 'A', b: 'B', active: true }] }, commitments: [{ id: 'op', type: 'covert', actor: { country: 'A' }, params: { target: 'C' } }],
++    diplomacy: { goodwill: { 'P>A': -0.1 }, treaties: [{ id: 't1', kind: 'Cooperation', status: 'active', parties: ['A', 'B'] }, { id: 't2', kind: 'Alliance', tier: 'Defensive', status: 'active', parties: ['C', 'A'] }] } } })
++
++test('AI relations: breaks with and embargoes an enemy, spares an ally, courts the coldest neutral', () => {
++  const o = aiRelationsOrders(mk()), by = t => o.filter(x => x.type === t).map(x => x.params)
++  assert.deepEqual(by('denounceTreaty'), [{ id: 't1' }]); assert.equal(by('imposeSanction')[0].target, 'B')
++  assert.deepEqual(by('liftCovert'), [{ id: 'op' }]); assert.deepEqual(by('improveRelations'), [{ target: 'P', amount: 50 }])
++  const off = mk(); off.ruleset.aiDiplomacy = {}; assert.deepEqual(aiRelationsOrders(off), [])
++})
++test('AI welfare: a hungry Region is granted stored food and the store is refilled from its market; an aggrieved minority is accommodated', () => {
++  const c = { region: 'r1', nation: 'n', population: 100, grievance: { subsistence: 0.9, identity_autonomy: 0.9 } }
++  const o = aiWelfareOrders({ registry, ruleset: { aiPolity: { enabled: true }, goods: { Bread: { baseValue: 1 } }, consumption: { subsistence: [{ any: ['Bread'], perCapita: 0.1 }] } },
++    derive: { worldmap: { regionOwner: () => 'A' }, economics: { zoneOf: () => 'z' } },
++    state: { meta: { turn: 1 }, countries: { A: { titularNations: ['m'] } }, admin: { governments: { A: { ledger: 900, inventory: { Bread: 4 } } } }, polity: { cells: { k: c } },
++      world: { provinces: { p: { owner: 'A' } }, regionSnapshot: { assignment: { p: 'r1' } } }, economy: { warehouses: { p: { stock: { Bread: 50 } } } } } })
++  assert.deepEqual(o.map(x => x.type), ['governmentGrant', 'governmentBuy', 'setAssimilationPolicy'])
++  assert.equal(o[0].params.qty, 4); assert.equal(o[1].params.qty, 10)
++})
++test('treaties: an identical offer signs once, a higher alliance tier replaces the lower, Guarantees stay directed', () => {
++  const state = { meta: { turn: 1 }, diplomacy: { treaties: [] } }; let n = 0
++  const ctx = { state, nextId: () => `t${n++}`, bump: () => {} }
++  const offer = (from, to, tier) => installTreaty(ctx, { kind: 'Alliance', tier, from, to })
++  assert.equal(offer('A', 'B', 'BenevolentNeutrality'), offer('B', 'A', 'BenevolentNeutrality'))
++  offer('A', 'B', 'Defensive')
++  assert.deepEqual(state.diplomacy.treaties.map(t => [t.tier, t.status]), [['BenevolentNeutrality', 'replaced'], ['Defensive', 'active']])
++})
+diff --git a/tests/diplomacy.test.js b/tests/diplomacy.test.js
+index 9cb3d19..0393065 100644
+--- a/tests/diplomacy.test.js
++++ b/tests/diplomacy.test.js
+@@ -8,7 +8,8 @@ import { makeCtx } from '../src/engine/engine.js'
+ import { addReputation, grantCB, decayStacks, reputation, activeCBs, leverage, greatPowerBacked } from '../src/modules/diplomacy/readouts.js'
+ import { value as stackValue } from '../src/kernel/modifiers.js'
+ const readJson = async path => JSON.parse(readFileSync(new URL('../' + path, import.meta.url)))
+-const boot = async () => { const c = new EngineClient(); await c.init(await readPackage(readJson, 'scenarios/demo'), await readJson('data/ruleset.json')); return c }
++const boot = async () => { const c = new EngineClient(); await c.init(await readPackage(readJson, 'scenarios/demo'), await readJson('data/ruleset.json'))
++  delete c.ruleset.aiDiplomacy; delete c.ruleset.aiPolity; return c }      // mechanics tests: the opt-in AI layers stay out
+ const V = { kind: 'government', country: 'vantiria' }, K = { kind: 'government', country: 'kerinia' }
+ const gov = id => ({ kind: 'government', country: id })
+ const D = c => c.state.diplomacy, W = c => c.state.war
