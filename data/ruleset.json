@@ -2432,6 +2432,22 @@
    "value": 1,
    "status": "placeholder"
   },
+  "claim.cost": {
+   "value": 50,
+   "status": "placeholder"
+  },
+  "claim.builders": {
+   "value": 10,
+   "status": "placeholder"
+  },
+  "claim.statusK": {
+   "value": 0.4,
+   "status": "placeholder"
+  },
+  "claim.motiveMin": {
+   "value": 0.5,
+   "status": "placeholder"
+  },
   "slate.addressedRise": {
    "value": 0,
    "status": "placeholder"
@@ -2602,6 +2618,62 @@
   },
   "dep.strain": {
    "value": 0.5,
+   "status": "placeholder"
+  },
+  "war.sea.menPerShip": {
+   "value": 100,
+   "status": "placeholder"
+  },
+  "war.sea.wear": {
+   "value": 0.1,
+   "status": "placeholder"
+  },
+  "epidemic.rate": {
+   "value": 0,
+   "status": "placeholder"
+  },
+  "epidemic.intensity": {
+   "value": 1,
+   "status": "placeholder"
+  },
+  "epidemic.decay": {
+   "value": 0.5,
+   "status": "placeholder"
+  },
+  "epidemic.mortality": {
+   "value": 0.03,
+   "status": "placeholder"
+  },
+  "epidemic.medicinePerPop": {
+   "value": 0.01,
+   "status": "placeholder"
+  },
+  "aware.urban": {
+   "value": 0,
+   "status": "placeholder"
+  },
+  "assim.language.cost": {
+   "value": 0.2,
+   "status": "placeholder"
+  },
+  "assim.language.boost": {
+   "value": 0.5,
+   "status": "placeholder"
+  },
+  "assim.language.impact": {
+   "value": 0.1,
+   "status": "placeholder"
+  },
+  "autonomy.answerTurns": {
+   "value": 3,
+   "status": "placeholder"
+  },
+  "autonomy.impact": {
+   "value": 0.2,
+   "status": "placeholder"
+  },
+  "treat.rebels.impact": {
+   "value": 0.2,
    "status": "placeholder"
   },
   "recog.unaddressed": {
