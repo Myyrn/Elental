@@ -1,0 +1,178 @@
+diff --git a/.outline/economics__kb.md.json b/.outline/economics__kb.md.json
+index a297b0b..51a5f60 100644
+--- a/.outline/economics__kb.md.json
++++ b/.outline/economics__kb.md.json
+@@ -1,22 +1,22 @@
+ {"file":"kb/economics__kb.md","headings":[
+-  {"l":1,"t":"Economics — Knowledge Base","s":1,"e":330},
+-  {"l":2,"t":"Data Structures","s":26,"e":233},
++  {"l":1,"t":"Economics — Knowledge Base","s":1,"e":335},
++  {"l":2,"t":"Data Structures","s":26,"e":238},
+   {"l":3,"t":"Resource Tiers (45 goods, 5 tiers)","s":28,"e":39},
+   {"l":3,"t":"Skilled Labor Pools (19, independent, non-fungible)","s":40,"e":48},
+   {"l":3,"t":"Administrative Capability Envelope (per pool — production side)","s":49,"e":64},
+-  {"l":3,"t":"Consumption Tiers","s":65,"e":92},
+-  {"l":3,"t":"Non-Material Consumption Channel","s":93,"e":106},
+-  {"l":3,"t":"Contribution valuation (supplies Internal Politics' Fairness bucket — settled 2026-11-02 except ritual catalogue)","s":107,"e":130},
+-  {"l":3,"t":"Land (ownership share — settled 2026-11-02)","s":131,"e":141},
+-  {"l":3,"t":"Money (settled 2026-11-02)","s":142,"e":158},
+-  {"l":3,"t":"Credit (obligation records — settled shape 2026-11-02)","s":159,"e":175},
+-  {"l":3,"t":"Prices (settled shape 2026-11-02)","s":176,"e":185},
+-  {"l":3,"t":"Resolution order within Economics (settled 2026-11-03)","s":186,"e":190},
+-  {"l":3,"t":"Trade-Zone Network","s":191,"e":197},
+-  {"l":3,"t":"Trade-Zone Edges","s":198,"e":204},
+-  {"l":3,"t":"Estate-Tariffs","s":205,"e":213},
+-  {"l":3,"t":"Warehousing (per province)","s":214,"e":233},
+-  {"l":2,"t":"Rules","s":234,"e":272},
+-  {"l":2,"t":"Cross-references","s":273,"e":288},
+-  {"l":2,"t":"Status","s":289,"e":330}
++  {"l":3,"t":"Consumption Tiers","s":65,"e":97},
++  {"l":3,"t":"Non-Material Consumption Channel","s":98,"e":111},
++  {"l":3,"t":"Contribution valuation (supplies Internal Politics' Fairness bucket — settled 2026-11-02 except ritual catalogue)","s":112,"e":135},
++  {"l":3,"t":"Land (ownership share — settled 2026-11-02)","s":136,"e":146},
++  {"l":3,"t":"Money (settled 2026-11-02)","s":147,"e":163},
++  {"l":3,"t":"Credit (obligation records — settled shape 2026-11-02)","s":164,"e":180},
++  {"l":3,"t":"Prices (settled shape 2026-11-02)","s":181,"e":190},
++  {"l":3,"t":"Resolution order within Economics (settled 2026-11-03)","s":191,"e":195},
++  {"l":3,"t":"Trade-Zone Network","s":196,"e":202},
++  {"l":3,"t":"Trade-Zone Edges","s":203,"e":209},
++  {"l":3,"t":"Estate-Tariffs","s":210,"e":218},
++  {"l":3,"t":"Warehousing (per province)","s":219,"e":238},
++  {"l":2,"t":"Rules","s":239,"e":277},
++  {"l":2,"t":"Cross-references","s":278,"e":293},
++  {"l":2,"t":"Status","s":294,"e":335}
+ ]}
+diff --git a/changelog/2026-12-03.md b/changelog/2026-12-03.md
+index 4b9c568..ffbc16c 100644
+--- a/changelog/2026-12-03.md
++++ b/changelog/2026-12-03.md
+@@ -1,10 +1,16 @@
+ # Changelog — 2026-12-03
+ 
+-## AI parity 4: hunger cause found, alternatives spill over — 2026-12-17 (latest)
++## Economy: demand booked on producible alternatives — 2026-12-17 (latest)
++
++- Spill-over rule confirmed. Cause of the late Bread shortfall: the planner booked a consumption item's demand on the alternative with the most stock, and on a tie the first listed (Coal, which cannot be produced), so Lumber was under-produced. New `spreadDemand` (`economics/step.js`), used by the planner and the price pass; kb Consumption Tiers rev 3 (proposed); test added.
++- Alpha, turns 16–30: Bread now fully supplied; Fuel steady at about 77% of need (before, 60–95% and swinging).
++- Open for the numbers pass: Fuel is limited by Timber (about 2,700 a turn in the Venz/Family zone against about 4,100 needed); the subsistence grievance accumulator still saturates at a 10% shortfall.
++
++## AI parity 4: hunger cause found, alternatives spill over — 2026-12-17
+ 
+ - Fix: consumption buys the cheapest alternative only; unmet demand now passes to the next (`economics/step.js` `buyAlternatives`; kb Consumption Tiers rev 2, proposed). On alpha, 12 turns: AI Countries' hungry cells 72 → 0, since fuel was short while Coal sat unsold. `tests/economics_alternatives.test.js` (2).
+ - Confirmed by designer: ai_econ_politics Rules 1–14 and the action lists, one alliance per pair.
+-- Open for the numbers pass: Bread stock in the Venz/Family trade zone (p:11,7) falls about 6,000 a turn, level with its demand, so it empties near turn 18, while the world holds plenty of Bread and Grain (cause not found: production there or flows into the zone); the subsistence grievance accumulator saturates at a 10% shortfall.
++- Open for the numbers pass: the Bread shortfall late in a run (see the later entry: fixed); the subsistence grievance accumulator saturates at a 10% shortfall.
+ 
+ ## AI parity 3: relations and welfare, treaty duplicates — 2026-12-17
+ 
+diff --git a/kb/economics__kb.md b/kb/economics__kb.md
+index 7108832..accee66 100644
+--- a/kb/economics__kb.md
++++ b/kb/economics__kb.md
+@@ -72,11 +72,16 @@ targeting layer. Coefficients per pool: **open, deferred**.
+ Resolution order: Subsistence → Comfort → Luxury, each gated by market
+ access/tariffs/throughput. Taxation applies **after** the cascade.
+ 
+-**Alternatives (proposed 2026-12-17)**: an item met by "A or B" (Bread or
++**Alternatives (confirmed 2026-12-17)**: an item met by "A or B" (Bread or
+ Preserved Food, Coal or Lumber) is bought cheapest alternative first; what a
+ sold-out alternative leaves unmet is bought from the next one, so a Region is
+ not short of Fuel while Coal sits unsold.
+ 
++**Booking demand (proposed 2026-12-17)**: a zone's demand for such an item is
++booked, for production and for prices, on the alternatives in stock (cheapest
++first) and, for what stock cannot cover, on the cheapest alternative that can
++be produced; a raw good like Coal is never the one production is asked to make.
++
+ **Requisition (settled 2026-11-01)**: an Internal Politics
+ Requisition Duty is an in-kind claim on a good or Skilled Labor pool, scoped
+ to a cell, Estate, Nation, Region or Empire. It resolves
+@@ -314,7 +319,7 @@ Government inventory: requisitioned goods go to an abstract Government inventory
+   - Data Structures > Resource Tiers (45 goods, 5 tiers) = 1
+   - Data Structures > Skilled Labor Pools (19, independent, non-fungible) = 1
+   - Data Structures > Administrative Capability Envelope (per pool — production side) = 2
+-  - Data Structures > Consumption Tiers = 2
++  - Data Structures > Consumption Tiers = 3
+   - Data Structures > Non-Material Consumption Channel = 2
+   - Data Structures > Contribution valuation (supplies Internal Politics' Fairness bucket — settled 2026-11-02 except ritual catalogue) = 1
+   - Data Structures > Land (ownership share — settled 2026-11-02) = 1
+diff --git a/spec/economics__spec.md b/spec/economics__spec.md
+index 81b2df4..c98d0f3 100644
+--- a/spec/economics__spec.md
++++ b/spec/economics__spec.md
+@@ -58,7 +58,7 @@ cascade (step 3, after pricePass): for keys sorted:
+   cell.cash = salesValue + wealth × T('cash.wealthFraction');  cell.purchases = 0
+ for tier of subsistence → comfort → luxury (global per tier, so scarcity hits luxury first):
+   for item of tier: for each cell: need = perCapita × population;  ik = inKind(cell, item, need)           // (2026-11-29) goods granted in kind are eaten first, from cell.provision
+-        alternatives cheapest first (`buyAlternatives`): each buys q = min(need − ik − already bought, cash / price) while stock lasts, so unmet demand passes to the next alternative;   no marketAccess(key) (polity Right) → q = 0 for the cell (the in-kind part still counts)
++        alternatives cheapest first (`buyAlternatives`; demand is booked by `spreadDemand`: stock first, the rest on the cheapest producible alternative, in both the planner and the price pass): each buys q = min(need − ik − already bought, cash / price) while stock lasts, so unmet demand passes to the next alternative;   no marketAccess(key) (polity Right) → q = 0 for the cell (the in-kind part still counts)
+     per (zone, good): fill = min(1, zoneStock / (Σ q + militaryDemand)) — the army is a participant in subsistence; its share stays in stock for War step 4
+     buy: zoneTake, cash −= q × price, purchases += cost
+   cell.satisfaction[tier] = mean over items of min(1, (bought + ik)/need)
+@@ -316,7 +316,7 @@ Code: per-rule notes
+   - Data Structures > Resource Tiers (45 goods, 5 tiers) = 1 / -
+   - Data Structures > Skilled Labor Pools (19, independent, non-fungible) = 1 / -
+   - Data Structures > Administrative Capability Envelope (per pool — production side) = 2 / 2
+-  - Data Structures > Consumption Tiers = 2 / 2
++  - Data Structures > Consumption Tiers = 3 / 3
+   - Data Structures > Non-Material Consumption Channel = 2 / 2
+   - Data Structures > Contribution valuation (supplies Internal Politics' Fairness bucket — settled 2026-11-02 except ritual catalogue) = 1 / -
+   - Data Structures > Land (ownership share — settled 2026-11-02) = 1 / -
+diff --git a/src/modules/economics/step.js b/src/modules/economics/step.js
+index f75e2cd..0754e63 100644
+--- a/src/modules/economics/step.js
++++ b/src/modules/economics/step.js
+@@ -39,8 +39,8 @@ function production(ctx) {
+   const goodsDef = ctx.ruleset.goods, tiersDown = ['transport', 'heavy', 'light', 'semi']
+   const need = {}, demand = {}                                                    // need[z][g] = net units still to be produced this turn
+   for (const z of Object.keys(zs)) { const Dm = {}
+-    for (const k of Object.keys(cells(ctx))) if (D.cellZone(ctx, k) === z) { const c = cells(ctx)[k]
+-      for (const tier of ['subsistence', 'comfort', 'luxury']) for (const item of ctx.ruleset.consumption[tier] ?? []) { const g = [...item.any].sort((a, b) => zoneStock(ctx, zs, z, b) - zoneStock(ctx, zs, z, a))[0]; Dm[g] = (Dm[g] ?? 0) + item.perCapita * c.population } }
++    const pop = sum(Object.keys(cells(ctx)).filter(k => D.cellZone(ctx, k) === z).map(k => cells(ctx)[k].population))
++    for (const tier of ['subsistence', 'comfort', 'luxury']) for (const item of ctx.ruleset.consumption[tier] ?? []) for (const [g, q] of spreadDemand(ctx, zs, z, item, item.perCapita * pop)) Dm[g] = (Dm[g] ?? 0) + q
+     for (const [g, q] of Object.entries(ctx.scratch.mil[z] ?? {})) Dm[g] = (Dm[g] ?? 0) + q
+     need[z] = {}; demand[z] = Dm
+     for (const tier of tiersDown) for (const [g, d] of Object.entries(goodsDef)) { if (d.tier !== tier) continue
+@@ -129,8 +129,8 @@ function pricePass(ctx) {
+   const zs = ctx.scratch.zs, goods = Object.keys(ctx.ruleset.goods), S = {}, Dm = {}
+   for (const z of Object.keys(zs)) { S[z] = {}; Dm[z] = {}; for (const g of goods) { S[z][g] = zoneStock(ctx, zs, z, g); Dm[z][g] = 0 } }
+   ctx.scratch.sales = {}                                               // cell -> goods put on the market (for sales value)
+-  for (const k of Object.keys(cells(ctx))) { const c = cells(ctx)[k], z = D.cellZone(ctx, k)
+-    for (const tier of ['subsistence', 'comfort', 'luxury']) for (const item of ctx.ruleset.consumption[tier] ?? []) Dm[z][[...item.any].sort((a, b) => zoneStock(ctx, zs, z, b) - zoneStock(ctx, zs, z, a))[0]] += item.perCapita * c.population }
++  for (const z of Object.keys(zs)) { const pop = sum(Object.keys(cells(ctx)).filter(k => D.cellZone(ctx, k) === z).map(k => cells(ctx)[k].population))
++    for (const tier of ['subsistence', 'comfort', 'luxury']) for (const item of ctx.ruleset.consumption[tier] ?? []) for (const [g, q] of spreadDemand(ctx, zs, z, item, item.perCapita * pop)) Dm[z][g] += q }
+   for (const [z, m] of Object.entries(ctx.scratch.mil ?? {})) for (const [g, q] of Object.entries(m)) if (Dm[z]) Dm[z][g] = (Dm[z][g] ?? 0) + q
+   const lvl = ctx.derive.economics.priceLevel()
+   const base = g => ctx.ruleset.goods[g].baseValue
+@@ -153,6 +153,13 @@ export function inKind(c, item, need) {
+   let got = 0
+   for (const a of item.any) { const have = c.provision?.[a] ?? 0; if (have > 1e-9 && got < need) { const t = Math.min(have, need - got); c.provision[a] = have - t; got += t } }
+   return got }
++/** Where a zone's demand for a consumption item is booked: on the alternatives in stock, cheapest first, and what stock cannot cover on the cheapest
++ *  alternative that can be produced (a raw good such as Coal cannot be made to order), so production and prices answer to a real need. */
++export function spreadDemand(ctx, zs, z, item, q) {
++  const gd = ctx.ruleset.goods, alts = [...item.any].sort((a, b) => gd[a].baseValue - gd[b].baseValue || (a < b ? -1 : 1)), out = []; let left = q
++  for (const a of alts) { const take = Math.min(left, zoneStock(ctx, zs, z, a)); if (take > 1e-9) { out.push([a, take]); left -= take } }
++  if (left > 1e-9) out.push([alts.find(a => gd[a].recipe) ?? alts[0], left])
++  return out }
+ /** The cells of one zone buy one consumption item: cheapest alternative first; what a sold-out alternative leaves unmet goes to the next
+  *  (economics kb Consumption Tiers). Buyers share a short stock pro rata; `mil` = the armies' claims on the same stock, left in place for step 4. */
+ export function buyAlternatives(ctx, zs, z, item, wants, price, mil) {
+diff --git a/tests/economics_alternatives.test.js b/tests/economics_alternatives.test.js
+index 3175acc..d101666 100644
+--- a/tests/economics_alternatives.test.js
++++ b/tests/economics_alternatives.test.js
+@@ -22,3 +22,13 @@ test('alternatives: cash limits a buyer, a short stock is shared pro rata, armie
+   const short = world({ Lumber: 9 }); buyAlternatives(short.ctx, short.zs, 'z', { any: ['Lumber'] }, short.wants, price, { Lumber: 9 })
+   near(short.wants[0].bought, 10 * 9 / 27); near(short.stock.Lumber, 9 - 18 * 9 / 27)
+ })
++
++import { spreadDemand } from '../src/modules/economics/step.js'
++test('demand booking: stock first, cheapest first; the rest on the cheapest alternative that can be produced', () => {
++  const goods = { Coal: { baseValue: 0.8 }, Lumber: { baseValue: 1.2, recipe: {} } }, item = { any: ['Coal', 'Lumber'] }
++  const at = stock => ({ ruleset: { goods }, state: { economy: { warehouses: { p: { stock } } } } })
++  const book = (stock, q) => spreadDemand(at(stock), { z: ['p'] }, 'z', item, q).map(([g, n]) => [g, Math.round(n)])
++  assert.deepEqual(book({}, 10), [['Lumber', 10]])                                  // Coal cannot be made to order
++  assert.deepEqual(book({ Coal: 4, Lumber: 3 }, 10), [['Coal', 4], ['Lumber', 3], ['Lumber', 3]])
++  assert.deepEqual(book({ Coal: 20 }, 10), [['Coal', 10]])
++})
