@@ -16,7 +16,7 @@ AI Governments use the player's registered actions, with the same validation.
 
 ## Rules
 
-Alpha. Rules 1–8 are confirmed (2026-12-17); Rules 9–14 are proposed (2026-12-17). Each AI Government, once per turn:
+Alpha. Rules 1–14 are confirmed (2026-12-17). Each AI Government, once per turn:
 
 1. **Autonomy**: answers every open demand. A Nation holding at least a quarter of the Country's people is granted; any other is refused.
 2. **Reserve**: it spends on Rules 3 and 4 only while its Ledger is above a reserve.
@@ -40,8 +40,7 @@ Alpha. Rules 1–8 are confirmed (2026-12-17); Rules 9–14 are proposed (2026-1
 
 ## Status
 - **Settled (designer, 2026-12-17)**: AI Governments are to use far more actions than before.
-- **Confirmed (designer, 2026-12-17)**: the action lists as of rev 2 and Rules 1–8.
-- **Proposed (awaiting OK)**: the changes to the lists since rev 2, and Rules 9–14.
+- **Confirmed (designer, 2026-12-17)**: the action lists and Rules 1–14.
 - **Rev:**
   - Data Structures > Action use = 3
   - Rules = 3

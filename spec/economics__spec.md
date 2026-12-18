@@ -58,7 +58,7 @@ cascade (step 3, after pricePass): for keys sorted:
   cell.cash = salesValue + wealth × T('cash.wealthFraction');  cell.purchases = 0
 for tier of subsistence → comfort → luxury (global per tier, so scarcity hits luxury first):
   for item of tier: for each cell: need = perCapita × population;  ik = inKind(cell, item, need)           // (2026-11-29) goods granted in kind are eaten first, from cell.provision
-        good = cheapest alternative ON THE MARKET (stock > 0),  q = min(need − ik, cash / price);   no marketAccess(key) (polity Right) → q = 0 for the cell (the in-kind part still counts)
+        alternatives cheapest first (`buyAlternatives`): each buys q = min(need − ik − already bought, cash / price) while stock lasts, so unmet demand passes to the next alternative;   no marketAccess(key) (polity Right) → q = 0 for the cell (the in-kind part still counts)
     per (zone, good): fill = min(1, zoneStock / (Σ q + militaryDemand)) — the army is a participant in subsistence; its share stays in stock for War step 4
     buy: zoneTake, cash −= q × price, purchases += cost
   cell.satisfaction[tier] = mean over items of min(1, (bought + ik)/need)
@@ -316,7 +316,7 @@ Code: per-rule notes
   - Data Structures > Resource Tiers (45 goods, 5 tiers) = 1 / -
   - Data Structures > Skilled Labor Pools (19, independent, non-fungible) = 1 / -
   - Data Structures > Administrative Capability Envelope (per pool — production side) = 2 / 2
-  - Data Structures > Consumption Tiers = 1 / 1
+  - Data Structures > Consumption Tiers = 2 / 2
   - Data Structures > Non-Material Consumption Channel = 2 / 2
   - Data Structures > Contribution valuation (supplies Internal Politics' Fairness bucket — settled 2026-11-02 except ritual catalogue) = 1 / -
   - Data Structures > Land (ownership share — settled 2026-11-02) = 1 / -

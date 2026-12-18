@@ -153,6 +153,15 @@ export function inKind(c, item, need) {
   let got = 0
   for (const a of item.any) { const have = c.provision?.[a] ?? 0; if (have > 1e-9 && got < need) { const t = Math.min(have, need - got); c.provision[a] = have - t; got += t } }
   return got }
+/** The cells of one zone buy one consumption item: cheapest alternative first; what a sold-out alternative leaves unmet goes to the next
+ *  (economics kb Consumption Tiers). Buyers share a short stock pro rata; `mil` = the armies' claims on the same stock, left in place for step 4. */
+export function buyAlternatives(ctx, zs, z, item, wants, price, mil) {
+  for (const g of [...item.any].sort((a, b) => price(a, z) - price(b, z))) {
+    const stock = zoneStock(ctx, zs, z, g); if (!(stock > 1e-9)) continue
+    const asks = wants.map(w => Math.max(0, Math.min(w.need - w.ik - (w.bought ?? 0), cells(ctx)[w.k].cash / Math.max(1e-9, price(g, z)))))
+    const total = sum(asks); if (!(total > 0)) continue
+    const fill = Math.min(1, stock / (total + (mil?.[g] ?? 0)))
+    wants.forEach((w, i) => { const q = asks[i] * fill, c = cells(ctx)[w.k], cost = q * price(g, z); zoneTake(ctx, zs, z, g, q); c.cash -= cost; c.purchases += cost; w.bought = (w.bought ?? 0) + q }) } }
 function cascade(ctx) {
   const price = ctx.scratch.price, zs = ctx.scratch.zs, keys = Object.keys(cells(ctx)).sort()
   for (const k of keys) { const c = cells(ctx)[k], z = D.cellZone(ctx, k), prod = ctx.scratch.prod[k] ?? {}
@@ -164,12 +173,9 @@ function cascade(ctx) {
     const items = ctx.ruleset.consumption[tier] ?? []
     items.forEach((item, idx) => { const wants = []
       for (const k of keys) { const c = cells(ctx)[k], z = D.cellZone(ctx, k), need = item.perCapita * c.population, ik = inKind(c, item, need)       // granted goods first (the in-kind part counts even without market access)
-        if (!ctx.derive.polity.marketAccess(k)) { wants.push({ k, z, g: item.any[0], q: 0, need, ik }); continue }
-        const avail = a => zoneStock(ctx, zs, z, a) > 1e-9 ? 0 : 1, g = [...item.any].sort((a, b) => avail(a) - avail(b) || price(a, z) - price(b, z))[0]   // cheapest ALTERNATIVE THAT IS ON THE MARKET
-        wants.push({ k, z, g, need, ik, q: Math.min(need - ik, c.cash / Math.max(1e-9, price(g, z))) }) }
-      for (const z of Object.keys(zs)) for (const g of new Set(wants.filter(w => w.z === z).map(w => w.g))) {
-        const ws = wants.filter(w => w.z === z && w.g === g), tot = sum(ws.map(w => w.q)), milq = tier === 'subsistence' ? (ctx.scratch.mil?.[z]?.[g] ?? 0) : 0, fill = tot > 0 ? Math.min(1, zoneStock(ctx, zs, z, g) / (tot + milq)) : 0   // army upkeep is a participant: its share stays in stock for step 4
-        for (const w of ws) { const q = w.q * fill; zoneTake(ctx, zs, z, g, q); const c = cells(ctx)[w.k], cost = q * price(g, z); c.cash -= cost; c.purchases += cost; w.bought = q } }
+        if (!ctx.derive.polity.marketAccess(k)) { wants.push({ k, z, q: 0, need, ik }); continue }
+        wants.push({ k, z, need, ik, q: need - ik }) }
+      for (const z of Object.keys(zs)) buyAlternatives(ctx, zs, z, item, wants.filter(w => w.z === z && ctx.derive.polity.marketAccess(w.k)), price, tier === 'subsistence' ? ctx.scratch.mil?.[z] : null)
       if (typeof process !== 'undefined' && process.env?.DBG) console.log('item', item.any.join('|'), 'need', Math.round(sum(wants.map(w => w.need))), 'bought', Math.round(sum(wants.map(w => w.bought ?? 0))), 'q', Math.round(sum(wants.map(w => w.q))))
       for (const w of wants) { const c = cells(ctx)[w.k]; c.satisfaction[tier] = Math.min(c.satisfaction[tier], 1)
         c.satisfaction[`_${tier}`] = (c.satisfaction[`_${tier}`] ?? 0) + Math.min(1, w.need ? ((w.bought ?? 0) + (w.ik ?? 0)) / w.need : 1) / items.length }

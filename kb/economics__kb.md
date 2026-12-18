@@ -72,6 +72,11 @@ targeting layer. Coefficients per pool: **open, deferred**.
 Resolution order: Subsistence → Comfort → Luxury, each gated by market
 access/tariffs/throughput. Taxation applies **after** the cascade.
 
+**Alternatives (proposed 2026-12-17)**: an item met by "A or B" (Bread or
+Preserved Food, Coal or Lumber) is bought cheapest alternative first; what a
+sold-out alternative leaves unmet is bought from the next one, so a Region is
+not short of Fuel while Coal sits unsold.
+
 **Requisition (settled 2026-11-01)**: an Internal Politics
 Requisition Duty is an in-kind claim on a good or Skilled Labor pool, scoped
 to a cell, Estate, Nation, Region or Empire. It resolves
@@ -309,7 +314,7 @@ Government inventory: requisitioned goods go to an abstract Government inventory
   - Data Structures > Resource Tiers (45 goods, 5 tiers) = 1
   - Data Structures > Skilled Labor Pools (19, independent, non-fungible) = 1
   - Data Structures > Administrative Capability Envelope (per pool — production side) = 2
-  - Data Structures > Consumption Tiers = 1
+  - Data Structures > Consumption Tiers = 2
   - Data Structures > Non-Material Consumption Channel = 2
   - Data Structures > Contribution valuation (supplies Internal Politics' Fairness bucket — settled 2026-11-02 except ritual catalogue) = 1
   - Data Structures > Land (ownership share — settled 2026-11-02) = 1
