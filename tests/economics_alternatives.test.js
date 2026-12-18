@@ -22,3 +22,13 @@ test('alternatives: cash limits a buyer, a short stock is shared pro rata, armie
   const short = world({ Lumber: 9 }); buyAlternatives(short.ctx, short.zs, 'z', { any: ['Lumber'] }, short.wants, price, { Lumber: 9 })
   near(short.wants[0].bought, 10 * 9 / 27); near(short.stock.Lumber, 9 - 18 * 9 / 27)
 })
+
+import { spreadDemand } from '../src/modules/economics/step.js'
+test('demand booking: stock first, cheapest first; the rest on the cheapest alternative that can be produced', () => {
+  const goods = { Coal: { baseValue: 0.8 }, Lumber: { baseValue: 1.2, recipe: {} } }, item = { any: ['Coal', 'Lumber'] }
+  const at = stock => ({ ruleset: { goods }, state: { economy: { warehouses: { p: { stock } } } } })
+  const book = (stock, q) => spreadDemand(at(stock), { z: ['p'] }, 'z', item, q).map(([g, n]) => [g, Math.round(n)])
+  assert.deepEqual(book({}, 10), [['Lumber', 10]])                                  // Coal cannot be made to order
+  assert.deepEqual(book({ Coal: 4, Lumber: 3 }, 10), [['Coal', 4], ['Lumber', 3], ['Lumber', 3]])
+  assert.deepEqual(book({ Coal: 20 }, 10), [['Coal', 10]])
+})

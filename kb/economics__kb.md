@@ -72,10 +72,15 @@ targeting layer. Coefficients per pool: **open, deferred**.
 Resolution order: Subsistence → Comfort → Luxury, each gated by market
 access/tariffs/throughput. Taxation applies **after** the cascade.
 
-**Alternatives (proposed 2026-12-17)**: an item met by "A or B" (Bread or
+**Alternatives (confirmed 2026-12-17)**: an item met by "A or B" (Bread or
 Preserved Food, Coal or Lumber) is bought cheapest alternative first; what a
 sold-out alternative leaves unmet is bought from the next one, so a Region is
 not short of Fuel while Coal sits unsold.
+
+**Booking demand (proposed 2026-12-17)**: a zone's demand for such an item is
+booked, for production and for prices, on the alternatives in stock (cheapest
+first) and, for what stock cannot cover, on the cheapest alternative that can
+be produced; a raw good like Coal is never the one production is asked to make.
 
 **Requisition (settled 2026-11-01)**: an Internal Politics
 Requisition Duty is an in-kind claim on a good or Skilled Labor pool, scoped
@@ -314,7 +319,7 @@ Government inventory: requisitioned goods go to an abstract Government inventory
   - Data Structures > Resource Tiers (45 goods, 5 tiers) = 1
   - Data Structures > Skilled Labor Pools (19, independent, non-fungible) = 1
   - Data Structures > Administrative Capability Envelope (per pool — production side) = 2
-  - Data Structures > Consumption Tiers = 2
+  - Data Structures > Consumption Tiers = 3
   - Data Structures > Non-Material Consumption Channel = 2
   - Data Structures > Contribution valuation (supplies Internal Politics' Fairness bucket — settled 2026-11-02 except ritual catalogue) = 1
   - Data Structures > Land (ownership share — settled 2026-11-02) = 1

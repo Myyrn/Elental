@@ -39,8 +39,8 @@ function production(ctx) {
   const goodsDef = ctx.ruleset.goods, tiersDown = ['transport', 'heavy', 'light', 'semi']
   const need = {}, demand = {}                                                    // need[z][g] = net units still to be produced this turn
   for (const z of Object.keys(zs)) { const Dm = {}
-    for (const k of Object.keys(cells(ctx))) if (D.cellZone(ctx, k) === z) { const c = cells(ctx)[k]
-      for (const tier of ['subsistence', 'comfort', 'luxury']) for (const item of ctx.ruleset.consumption[tier] ?? []) { const g = [...item.any].sort((a, b) => zoneStock(ctx, zs, z, b) - zoneStock(ctx, zs, z, a))[0]; Dm[g] = (Dm[g] ?? 0) + item.perCapita * c.population } }
+    const pop = sum(Object.keys(cells(ctx)).filter(k => D.cellZone(ctx, k) === z).map(k => cells(ctx)[k].population))
+    for (const tier of ['subsistence', 'comfort', 'luxury']) for (const item of ctx.ruleset.consumption[tier] ?? []) for (const [g, q] of spreadDemand(ctx, zs, z, item, item.perCapita * pop)) Dm[g] = (Dm[g] ?? 0) + q
     for (const [g, q] of Object.entries(ctx.scratch.mil[z] ?? {})) Dm[g] = (Dm[g] ?? 0) + q
     need[z] = {}; demand[z] = Dm
     for (const tier of tiersDown) for (const [g, d] of Object.entries(goodsDef)) { if (d.tier !== tier) continue
@@ -129,8 +129,8 @@ function pricePass(ctx) {
   const zs = ctx.scratch.zs, goods = Object.keys(ctx.ruleset.goods), S = {}, Dm = {}
   for (const z of Object.keys(zs)) { S[z] = {}; Dm[z] = {}; for (const g of goods) { S[z][g] = zoneStock(ctx, zs, z, g); Dm[z][g] = 0 } }
   ctx.scratch.sales = {}                                               // cell -> goods put on the market (for sales value)
-  for (const k of Object.keys(cells(ctx))) { const c = cells(ctx)[k], z = D.cellZone(ctx, k)
-    for (const tier of ['subsistence', 'comfort', 'luxury']) for (const item of ctx.ruleset.consumption[tier] ?? []) Dm[z][[...item.any].sort((a, b) => zoneStock(ctx, zs, z, b) - zoneStock(ctx, zs, z, a))[0]] += item.perCapita * c.population }
+  for (const z of Object.keys(zs)) { const pop = sum(Object.keys(cells(ctx)).filter(k => D.cellZone(ctx, k) === z).map(k => cells(ctx)[k].population))
+    for (const tier of ['subsistence', 'comfort', 'luxury']) for (const item of ctx.ruleset.consumption[tier] ?? []) for (const [g, q] of spreadDemand(ctx, zs, z, item, item.perCapita * pop)) Dm[z][g] += q }
   for (const [z, m] of Object.entries(ctx.scratch.mil ?? {})) for (const [g, q] of Object.entries(m)) if (Dm[z]) Dm[z][g] = (Dm[z][g] ?? 0) + q
   const lvl = ctx.derive.economics.priceLevel()
   const base = g => ctx.ruleset.goods[g].baseValue
@@ -153,6 +153,13 @@ export function inKind(c, item, need) {
   let got = 0
   for (const a of item.any) { const have = c.provision?.[a] ?? 0; if (have > 1e-9 && got < need) { const t = Math.min(have, need - got); c.provision[a] = have - t; got += t } }
   return got }
+/** Where a zone's demand for a consumption item is booked: on the alternatives in stock, cheapest first, and what stock cannot cover on the cheapest
+ *  alternative that can be produced (a raw good such as Coal cannot be made to order), so production and prices answer to a real need. */
+export function spreadDemand(ctx, zs, z, item, q) {
+  const gd = ctx.ruleset.goods, alts = [...item.any].sort((a, b) => gd[a].baseValue - gd[b].baseValue || (a < b ? -1 : 1)), out = []; let left = q
+  for (const a of alts) { const take = Math.min(left, zoneStock(ctx, zs, z, a)); if (take > 1e-9) { out.push([a, take]); left -= take } }
+  if (left > 1e-9) out.push([alts.find(a => gd[a].recipe) ?? alts[0], left])
+  return out }
 /** The cells of one zone buy one consumption item: cheapest alternative first; what a sold-out alternative leaves unmet goes to the next
  *  (economics kb Consumption Tiers). Buyers share a short stock pro rata; `mil` = the armies' claims on the same stock, left in place for step 4. */
 export function buyAlternatives(ctx, zs, z, item, wants, price, mil) {
