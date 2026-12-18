@@ -1,0 +1,239 @@
+diff --git a/.outline/ai_econ_politics__kb.md.json b/.outline/ai_econ_politics__kb.md.json
+index b88d6d4..6ff000b 100644
+--- a/.outline/ai_econ_politics__kb.md.json
++++ b/.outline/ai_econ_politics__kb.md.json
+@@ -1,8 +1,8 @@
+ {"file":"kb/ai_econ_politics__kb.md","headings":[
+-  {"l":1,"t":"AI — Economics / Internal Politics — Knowledge Base","s":1,"e":48},
++  {"l":1,"t":"AI — Economics / Internal Politics — Knowledge Base","s":1,"e":47},
+   {"l":2,"t":"Data Structures","s":5,"e":16},
+   {"l":3,"t":"Action use","s":7,"e":16},
+   {"l":2,"t":"Rules","s":17,"e":35},
+   {"l":2,"t":"Cross-references","s":36,"e":40},
+-  {"l":2,"t":"Status","s":41,"e":48}
++  {"l":2,"t":"Status","s":41,"e":47}
+ ]}
+diff --git a/.outline/economics__kb.md.json b/.outline/economics__kb.md.json
+index b39c1c1..a297b0b 100644
+--- a/.outline/economics__kb.md.json
++++ b/.outline/economics__kb.md.json
+@@ -1,22 +1,22 @@
+ {"file":"kb/economics__kb.md","headings":[
+-  {"l":1,"t":"Economics — Knowledge Base","s":1,"e":325},
+-  {"l":2,"t":"Data Structures","s":26,"e":228},
++  {"l":1,"t":"Economics — Knowledge Base","s":1,"e":330},
++  {"l":2,"t":"Data Structures","s":26,"e":233},
+   {"l":3,"t":"Resource Tiers (45 goods, 5 tiers)","s":28,"e":39},
+   {"l":3,"t":"Skilled Labor Pools (19, independent, non-fungible)","s":40,"e":48},
+   {"l":3,"t":"Administrative Capability Envelope (per pool — production side)","s":49,"e":64},
+-  {"l":3,"t":"Consumption Tiers","s":65,"e":87},
+-  {"l":3,"t":"Non-Material Consumption Channel","s":88,"e":101},
+-  {"l":3,"t":"Contribution valuation (supplies Internal Politics' Fairness bucket — settled 2026-11-02 except ritual catalogue)","s":102,"e":125},
+-  {"l":3,"t":"Land (ownership share — settled 2026-11-02)","s":126,"e":136},
+-  {"l":3,"t":"Money (settled 2026-11-02)","s":137,"e":153},
+-  {"l":3,"t":"Credit (obligation records — settled shape 2026-11-02)","s":154,"e":170},
+-  {"l":3,"t":"Prices (settled shape 2026-11-02)","s":171,"e":180},
+-  {"l":3,"t":"Resolution order within Economics (settled 2026-11-03)","s":181,"e":185},
+-  {"l":3,"t":"Trade-Zone Network","s":186,"e":192},
+-  {"l":3,"t":"Trade-Zone Edges","s":193,"e":199},
+-  {"l":3,"t":"Estate-Tariffs","s":200,"e":208},
+-  {"l":3,"t":"Warehousing (per province)","s":209,"e":228},
+-  {"l":2,"t":"Rules","s":229,"e":267},
+-  {"l":2,"t":"Cross-references","s":268,"e":283},
+-  {"l":2,"t":"Status","s":284,"e":325}
++  {"l":3,"t":"Consumption Tiers","s":65,"e":92},
++  {"l":3,"t":"Non-Material Consumption Channel","s":93,"e":106},
++  {"l":3,"t":"Contribution valuation (supplies Internal Politics' Fairness bucket — settled 2026-11-02 except ritual catalogue)","s":107,"e":130},
++  {"l":3,"t":"Land (ownership share — settled 2026-11-02)","s":131,"e":141},
++  {"l":3,"t":"Money (settled 2026-11-02)","s":142,"e":158},
++  {"l":3,"t":"Credit (obligation records — settled shape 2026-11-02)","s":159,"e":175},
++  {"l":3,"t":"Prices (settled shape 2026-11-02)","s":176,"e":185},
++  {"l":3,"t":"Resolution order within Economics (settled 2026-11-03)","s":186,"e":190},
++  {"l":3,"t":"Trade-Zone Network","s":191,"e":197},
++  {"l":3,"t":"Trade-Zone Edges","s":198,"e":204},
++  {"l":3,"t":"Estate-Tariffs","s":205,"e":213},
++  {"l":3,"t":"Warehousing (per province)","s":214,"e":233},
++  {"l":2,"t":"Rules","s":234,"e":272},
++  {"l":2,"t":"Cross-references","s":273,"e":288},
++  {"l":2,"t":"Status","s":289,"e":330}
+ ]}
+diff --git a/changelog/2026-12-03.md b/changelog/2026-12-03.md
+index 701e228..4b9c568 100644
+--- a/changelog/2026-12-03.md
++++ b/changelog/2026-12-03.md
+@@ -1,6 +1,12 @@
+ # Changelog — 2026-12-03
+ 
+-## AI parity 3: relations and welfare, treaty duplicates — 2026-12-17 (latest)
++## AI parity 4: hunger cause found, alternatives spill over — 2026-12-17 (latest)
++
++- Fix: consumption buys the cheapest alternative only; unmet demand now passes to the next (`economics/step.js` `buyAlternatives`; kb Consumption Tiers rev 2, proposed). On alpha, 12 turns: AI Countries' hungry cells 72 → 0, since fuel was short while Coal sat unsold. `tests/economics_alternatives.test.js` (2).
++- Confirmed by designer: ai_econ_politics Rules 1–14 and the action lists, one alliance per pair.
++- Open for the numbers pass: Bread stock in the Venz/Family trade zone (p:11,7) falls about 6,000 a turn, level with its demand, so it empties near turn 18, while the world holds plenty of Bread and Grain (cause not found: production there or flows into the zone); the subsistence grievance accumulator saturates at a 10% shortfall.
++
++## AI parity 3: relations and welfare, treaty duplicates — 2026-12-17
+ 
+ - Fix: mutual offers no longer install two treaties, and a new alliance tier replaces the old one (`diplomacy/treaties.js`). Alpha, 12 turns: 26 active treaties before, 9 after.
+ - New: `ai/aiRelations.js`, `ai/aiWelfare.js`, `tests/ai_relations.test.js`; `ai_econ_politics` kb rev 3 (Rules 1–8 confirmed, 9–14 proposed). Ran `npm run build:data`.
+diff --git a/kb/ai_econ_politics__kb.md b/kb/ai_econ_politics__kb.md
+index d76a9e9..0817c6e 100644
+--- a/kb/ai_econ_politics__kb.md
++++ b/kb/ai_econ_politics__kb.md
+@@ -16,7 +16,7 @@ AI Governments use the player's registered actions, with the same validation.
+ 
+ ## Rules
+ 
+-Alpha. Rules 1–8 are confirmed (2026-12-17); Rules 9–14 are proposed (2026-12-17). Each AI Government, once per turn:
++Alpha. Rules 1–14 are confirmed (2026-12-17). Each AI Government, once per turn:
+ 
+ 1. **Autonomy**: answers every open demand. A Nation holding at least a quarter of the Country's people is granted; any other is refused.
+ 2. **Reserve**: it spends on Rules 3 and 4 only while its Ledger is above a reserve.
+@@ -40,8 +40,7 @@ Alpha. Rules 1–8 are confirmed (2026-12-17); Rules 9–14 are proposed (2026-1
+ 
+ ## Status
+ - **Settled (designer, 2026-12-17)**: AI Governments are to use far more actions than before.
+-- **Confirmed (designer, 2026-12-17)**: the action lists as of rev 2 and Rules 1–8.
+-- **Proposed (awaiting OK)**: the changes to the lists since rev 2, and Rules 9–14.
++- **Confirmed (designer, 2026-12-17)**: the action lists and Rules 1–14.
+ - **Rev:**
+   - Data Structures > Action use = 3
+   - Rules = 3
+diff --git a/kb/diplomacy__kb.md b/kb/diplomacy__kb.md
+index 38c6328..8cf65a0 100644
+--- a/kb/diplomacy__kb.md
++++ b/kb/diplomacy__kb.md
+@@ -380,7 +380,7 @@ deniability cost.
+ - **Embargo controls**: the `TradeAccess` embargo term takes `strength` (0 to 1, default 1), `goods` (default all) and `regions` (default all; scales by the share of the embargoed Country's provinces inside them); a `ResourceExportBan` takes `strength` too. Factors of separate grants multiply.
+ - **Demand**: a treaty kind in which the target grants the demander the listed axes (Disarmament = MilitaryCap, Fortification, LaborMigrationBan, trade axes). A refused great-power-backed Demand marks the refuser with the supporters. A Fortification demand in `dismantle` mode takes down the target's fortresses in the named Regions; `ban-new-construction` has nothing to stop yet.
+ 
+-**One alliance per pair (proposed 2026-12-17)**: two Countries hold at most one active Benevolent Neutrality, Defensive or Standing Offensive alliance; signing another tier replaces it. The same offer made by both sides signs once. Guarantees (directed) and Coalitions are not affected.
++**One alliance per pair (confirmed 2026-12-17)**: two Countries hold at most one active Benevolent Neutrality, Defensive or Standing Offensive alliance; signing another tier replaces it. The same offer made by both sides signs once. Guarantees (directed) and Coalitions are not affected.
+ 
+ ## Cross-references
+ - **Internal Politics** — Ratification/Veto reads IP's `treaty` Veto domain directly; Foreign Standing is a per-(cell, foreign Country) derived value (Nation Sympathy + cell-specific terms); propaganda and covert influence write into the cell-specific terms; nothing aggregates back into Sympathy. The Domain checklist of Demand a Say in Domestic Law reads IP's Veto domain list. **(2026-12-07)** Internal Politics' default hand-off (step 5) asks this file for the Restitution CB of a foreign creditor's Country (`internal_politics__kb.md`, Credit default consequences).
+diff --git a/kb/economics__kb.md b/kb/economics__kb.md
+index 0539e8a..7108832 100644
+--- a/kb/economics__kb.md
++++ b/kb/economics__kb.md
+@@ -72,6 +72,11 @@ targeting layer. Coefficients per pool: **open, deferred**.
+ Resolution order: Subsistence → Comfort → Luxury, each gated by market
+ access/tariffs/throughput. Taxation applies **after** the cascade.
+ 
++**Alternatives (proposed 2026-12-17)**: an item met by "A or B" (Bread or
++Preserved Food, Coal or Lumber) is bought cheapest alternative first; what a
++sold-out alternative leaves unmet is bought from the next one, so a Region is
++not short of Fuel while Coal sits unsold.
++
+ **Requisition (settled 2026-11-01)**: an Internal Politics
+ Requisition Duty is an in-kind claim on a good or Skilled Labor pool, scoped
+ to a cell, Estate, Nation, Region or Empire. It resolves
+@@ -309,7 +314,7 @@ Government inventory: requisitioned goods go to an abstract Government inventory
+   - Data Structures > Resource Tiers (45 goods, 5 tiers) = 1
+   - Data Structures > Skilled Labor Pools (19, independent, non-fungible) = 1
+   - Data Structures > Administrative Capability Envelope (per pool — production side) = 2
+-  - Data Structures > Consumption Tiers = 1
++  - Data Structures > Consumption Tiers = 2
+   - Data Structures > Non-Material Consumption Channel = 2
+   - Data Structures > Contribution valuation (supplies Internal Politics' Fairness bucket — settled 2026-11-02 except ritual catalogue) = 1
+   - Data Structures > Land (ownership share — settled 2026-11-02) = 1
+diff --git a/package.json b/package.json
+index 16fc2d1..971a13a 100644
+--- a/package.json
++++ b/package.json
+@@ -3,7 +3,7 @@
+   "private": true,
+   "type": "module",
+   "scripts": {
+-    "test": "node --test tests/kernel.test.js tests/worldmap.test.js tests/engine.test.js tests/econ_polity.test.js tests/client.test.js tests/behaviour.test.js tests/war.test.js tests/editor.test.js tests/politics_remaining.test.js tests/internal_conflict.test.js tests/internal_peace.test.js tests/countries_lifecycle.test.js tests/observation.test.js tests/nations_autonomy.test.js tests/naval_epidemic.test.js tests/diplomacy.test.js tests/population.test.js tests/ui.test.js tests/espionage.test.js tests/ai_diplomacy.test.js tests/economics_upkeep.test.js tests/economics_zones.test.js tests/polity_queue.test.js tests/portrait.test.js tests/administration.test.js tests/worldmap_reorg.test.js tests/worldmap_migration.test.js tests/worldmap_claim.test.js tests/slate_colonize.test.js tests/debate.test.js tests/queue.test.js tests/handling.test.js tests/decision.test.js tests/worldgen_terrain.test.js tests/worldmap_sea.test.js tests/alpha_world.test.js tests/alpha_estates.test.js tests/emergency.test.js tests/countries.test.js tests/emergency_ui.test.js tests/merger.test.js tests/economics_gov.test.js tests/merger_debts.test.js tests/forms_gov.test.js tests/negotiation.test.js tests/negotiation_ui.test.js tests/peace_conference.test.js tests/ai_peace.test.js tests/enact_peace.test.js tests/default_debt.test.js tests/default_cb.test.js tests/govcard_debts.test.js tests/nations.test.js tests/nations_needs.test.js tests/nations_standing.test.js tests/war_showofforce.test.js tests/war_readouts.test.js tests/ai_answer.test.js tests/war_mobilize.test.js tests/war_reinforce.test.js tests/war_armor.test.js tests/war_retinue.test.js tests/war_templates.test.js tests/war_standing.test.js tests/war_generation.test.js tests/war_formation.test.js tests/war_depths.test.js tests/war_tactics.test.js tests/ai_war.test.js tests/war_supply_report.test.js tests/war_gaps.test.js tests/economics_gaps.test.js tests/economics_planning.test.js tests/economics_treasury.test.js tests/economics_ritual.test.js tests/economics_cells.test.js tests/politics_reforms.test.js tests/politics_more.test.js tests/diplomacy_relations.test.js tests/diplomacy_demands.test.js tests/ai_talks.test.js tests/casus_belli.test.js tests/engine_interface.test.js tests/ai_economy.test.js tests/ai_security.test.js tests/ai_relations.test.js",
++    "test": "node --test tests/kernel.test.js tests/worldmap.test.js tests/engine.test.js tests/econ_polity.test.js tests/client.test.js tests/behaviour.test.js tests/war.test.js tests/editor.test.js tests/politics_remaining.test.js tests/internal_conflict.test.js tests/internal_peace.test.js tests/countries_lifecycle.test.js tests/observation.test.js tests/nations_autonomy.test.js tests/naval_epidemic.test.js tests/diplomacy.test.js tests/population.test.js tests/ui.test.js tests/espionage.test.js tests/ai_diplomacy.test.js tests/economics_upkeep.test.js tests/economics_zones.test.js tests/polity_queue.test.js tests/portrait.test.js tests/administration.test.js tests/worldmap_reorg.test.js tests/worldmap_migration.test.js tests/worldmap_claim.test.js tests/slate_colonize.test.js tests/debate.test.js tests/queue.test.js tests/handling.test.js tests/decision.test.js tests/worldgen_terrain.test.js tests/worldmap_sea.test.js tests/alpha_world.test.js tests/alpha_estates.test.js tests/emergency.test.js tests/countries.test.js tests/emergency_ui.test.js tests/merger.test.js tests/economics_gov.test.js tests/merger_debts.test.js tests/forms_gov.test.js tests/negotiation.test.js tests/negotiation_ui.test.js tests/peace_conference.test.js tests/ai_peace.test.js tests/enact_peace.test.js tests/default_debt.test.js tests/default_cb.test.js tests/govcard_debts.test.js tests/nations.test.js tests/nations_needs.test.js tests/nations_standing.test.js tests/war_showofforce.test.js tests/war_readouts.test.js tests/ai_answer.test.js tests/war_mobilize.test.js tests/war_reinforce.test.js tests/war_armor.test.js tests/war_retinue.test.js tests/war_templates.test.js tests/war_standing.test.js tests/war_generation.test.js tests/war_formation.test.js tests/war_depths.test.js tests/war_tactics.test.js tests/ai_war.test.js tests/war_supply_report.test.js tests/war_gaps.test.js tests/economics_gaps.test.js tests/economics_planning.test.js tests/economics_treasury.test.js tests/economics_ritual.test.js tests/economics_cells.test.js tests/politics_reforms.test.js tests/politics_more.test.js tests/diplomacy_relations.test.js tests/diplomacy_demands.test.js tests/ai_talks.test.js tests/casus_belli.test.js tests/engine_interface.test.js tests/ai_economy.test.js tests/ai_security.test.js tests/ai_relations.test.js tests/economics_alternatives.test.js",
+     "serve": "python3 serve.py",
+     "headless": "node tools/headless.mjs demo 20",
+     "build:data": "node tools/buildRuleset.mjs && node tools/makeDemo.mjs && node tools/makeAlpha.mjs",
+diff --git a/spec/economics__spec.md b/spec/economics__spec.md
+index 207f0be..81b2df4 100644
+--- a/spec/economics__spec.md
++++ b/spec/economics__spec.md
+@@ -58,7 +58,7 @@ cascade (step 3, after pricePass): for keys sorted:
+   cell.cash = salesValue + wealth × T('cash.wealthFraction');  cell.purchases = 0
+ for tier of subsistence → comfort → luxury (global per tier, so scarcity hits luxury first):
+   for item of tier: for each cell: need = perCapita × population;  ik = inKind(cell, item, need)           // (2026-11-29) goods granted in kind are eaten first, from cell.provision
+-        good = cheapest alternative ON THE MARKET (stock > 0),  q = min(need − ik, cash / price);   no marketAccess(key) (polity Right) → q = 0 for the cell (the in-kind part still counts)
++        alternatives cheapest first (`buyAlternatives`): each buys q = min(need − ik − already bought, cash / price) while stock lasts, so unmet demand passes to the next alternative;   no marketAccess(key) (polity Right) → q = 0 for the cell (the in-kind part still counts)
+     per (zone, good): fill = min(1, zoneStock / (Σ q + militaryDemand)) — the army is a participant in subsistence; its share stays in stock for War step 4
+     buy: zoneTake, cash −= q × price, purchases += cost
+   cell.satisfaction[tier] = mean over items of min(1, (bought + ik)/need)
+@@ -316,7 +316,7 @@ Code: per-rule notes
+   - Data Structures > Resource Tiers (45 goods, 5 tiers) = 1 / -
+   - Data Structures > Skilled Labor Pools (19, independent, non-fungible) = 1 / -
+   - Data Structures > Administrative Capability Envelope (per pool — production side) = 2 / 2
+-  - Data Structures > Consumption Tiers = 1 / 1
++  - Data Structures > Consumption Tiers = 2 / 2
+   - Data Structures > Non-Material Consumption Channel = 2 / 2
+   - Data Structures > Contribution valuation (supplies Internal Politics' Fairness bucket — settled 2026-11-02 except ritual catalogue) = 1 / -
+   - Data Structures > Land (ownership share — settled 2026-11-02) = 1 / -
+diff --git a/src/modules/economics/step.js b/src/modules/economics/step.js
+index e1867de..f75e2cd 100644
+--- a/src/modules/economics/step.js
++++ b/src/modules/economics/step.js
+@@ -153,6 +153,15 @@ export function inKind(c, item, need) {
+   let got = 0
+   for (const a of item.any) { const have = c.provision?.[a] ?? 0; if (have > 1e-9 && got < need) { const t = Math.min(have, need - got); c.provision[a] = have - t; got += t } }
+   return got }
++/** The cells of one zone buy one consumption item: cheapest alternative first; what a sold-out alternative leaves unmet goes to the next
++ *  (economics kb Consumption Tiers). Buyers share a short stock pro rata; `mil` = the armies' claims on the same stock, left in place for step 4. */
++export function buyAlternatives(ctx, zs, z, item, wants, price, mil) {
++  for (const g of [...item.any].sort((a, b) => price(a, z) - price(b, z))) {
++    const stock = zoneStock(ctx, zs, z, g); if (!(stock > 1e-9)) continue
++    const asks = wants.map(w => Math.max(0, Math.min(w.need - w.ik - (w.bought ?? 0), cells(ctx)[w.k].cash / Math.max(1e-9, price(g, z)))))
++    const total = sum(asks); if (!(total > 0)) continue
++    const fill = Math.min(1, stock / (total + (mil?.[g] ?? 0)))
++    wants.forEach((w, i) => { const q = asks[i] * fill, c = cells(ctx)[w.k], cost = q * price(g, z); zoneTake(ctx, zs, z, g, q); c.cash -= cost; c.purchases += cost; w.bought = (w.bought ?? 0) + q }) } }
+ function cascade(ctx) {
+   const price = ctx.scratch.price, zs = ctx.scratch.zs, keys = Object.keys(cells(ctx)).sort()
+   for (const k of keys) { const c = cells(ctx)[k], z = D.cellZone(ctx, k), prod = ctx.scratch.prod[k] ?? {}
+@@ -164,12 +173,9 @@ function cascade(ctx) {
+     const items = ctx.ruleset.consumption[tier] ?? []
+     items.forEach((item, idx) => { const wants = []
+       for (const k of keys) { const c = cells(ctx)[k], z = D.cellZone(ctx, k), need = item.perCapita * c.population, ik = inKind(c, item, need)       // granted goods first (the in-kind part counts even without market access)
+-        if (!ctx.derive.polity.marketAccess(k)) { wants.push({ k, z, g: item.any[0], q: 0, need, ik }); continue }
+-        const avail = a => zoneStock(ctx, zs, z, a) > 1e-9 ? 0 : 1, g = [...item.any].sort((a, b) => avail(a) - avail(b) || price(a, z) - price(b, z))[0]   // cheapest ALTERNATIVE THAT IS ON THE MARKET
+-        wants.push({ k, z, g, need, ik, q: Math.min(need - ik, c.cash / Math.max(1e-9, price(g, z))) }) }
+-      for (const z of Object.keys(zs)) for (const g of new Set(wants.filter(w => w.z === z).map(w => w.g))) {
+-        const ws = wants.filter(w => w.z === z && w.g === g), tot = sum(ws.map(w => w.q)), milq = tier === 'subsistence' ? (ctx.scratch.mil?.[z]?.[g] ?? 0) : 0, fill = tot > 0 ? Math.min(1, zoneStock(ctx, zs, z, g) / (tot + milq)) : 0   // army upkeep is a participant: its share stays in stock for step 4
+-        for (const w of ws) { const q = w.q * fill; zoneTake(ctx, zs, z, g, q); const c = cells(ctx)[w.k], cost = q * price(g, z); c.cash -= cost; c.purchases += cost; w.bought = q } }
++        if (!ctx.derive.polity.marketAccess(k)) { wants.push({ k, z, q: 0, need, ik }); continue }
++        wants.push({ k, z, need, ik, q: need - ik }) }
++      for (const z of Object.keys(zs)) buyAlternatives(ctx, zs, z, item, wants.filter(w => w.z === z && ctx.derive.polity.marketAccess(w.k)), price, tier === 'subsistence' ? ctx.scratch.mil?.[z] : null)
+       if (typeof process !== 'undefined' && process.env?.DBG) console.log('item', item.any.join('|'), 'need', Math.round(sum(wants.map(w => w.need))), 'bought', Math.round(sum(wants.map(w => w.bought ?? 0))), 'q', Math.round(sum(wants.map(w => w.q))))
+       for (const w of wants) { const c = cells(ctx)[w.k]; c.satisfaction[tier] = Math.min(c.satisfaction[tier], 1)
+         c.satisfaction[`_${tier}`] = (c.satisfaction[`_${tier}`] ?? 0) + Math.min(1, w.need ? ((w.bought ?? 0) + (w.ik ?? 0)) / w.need : 1) / items.length }
+diff --git a/tests/economics_alternatives.test.js b/tests/economics_alternatives.test.js
+new file mode 100644
+index 0000000..3175acc
+--- /dev/null
++++ b/tests/economics_alternatives.test.js
+@@ -0,0 +1,24 @@
++import test from 'node:test'
++import assert from 'node:assert/strict'
++import { buyAlternatives } from '../src/modules/economics/step.js'
++
++// one zone of one province, two buyers; Lumber is cheap but scarce, Coal dearer and plentiful
++const world = (stock, cash = 100) => {
++  const cells = { a: { cash, purchases: 0 }, b: { cash, purchases: 0 } }
++  const ctx = { state: { polity: { cells }, economy: { warehouses: { p: { stock: { ...stock } } } } } }
++  return { ctx, zs: { z: ['p'] }, stock: ctx.state.economy.warehouses.p.stock, wants: [{ k: 'a', need: 10, ik: 0 }, { k: 'b', need: 10, ik: 2 }] }
++}
++const price = g => ({ Lumber: 1, Coal: 2 })[g], near = (a, b) => assert.ok(Math.abs(a - b) < 1e-9, `${a} vs ${b}`)
++
++test('alternatives: what a sold-out cheap alternative leaves unmet goes to the next one', () => {
++  const { ctx, zs, stock, wants } = world({ Lumber: 6, Coal: 100 })
++  buyAlternatives(ctx, zs, 'z', { any: ['Coal', 'Lumber'] }, wants, price, null)
++  near(wants[0].bought, 10); near(wants[1].bought, 8)
++  near(stock.Lumber, 0); near(stock.Coal, 100 - (18 - 6))
++})
++test('alternatives: cash limits a buyer, a short stock is shared pro rata, armies keep their claim', () => {
++  const poor = world({ Lumber: 100 }, 4); buyAlternatives(poor.ctx, poor.zs, 'z', { any: ['Lumber'] }, poor.wants, price, null)
++  near(poor.wants[0].bought, 4); near(poor.wants[1].bought, 4)
++  const short = world({ Lumber: 9 }); buyAlternatives(short.ctx, short.zs, 'z', { any: ['Lumber'] }, short.wants, price, { Lumber: 9 })
++  near(short.wants[0].bought, 10 * 9 / 27); near(short.stock.Lumber, 9 - 18 * 9 / 27)
++})
