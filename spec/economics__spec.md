@@ -294,6 +294,8 @@ Code: per-rule notes
 24. Calibration target: numbers pass; no code.
 25. **(kb 2026-12-07, designer)** The voluntary Default has no Veto domain and is ungated; a default of either kind, on a creditor cell of another Country, grants that creditor's Country a Rights-tier Restitution CB against the defaulting Country through `polity/step.js` and `services.diplomacy.grantCB` (code 2026-12-07, not run); no other consequence is defined.
 
+Supply response: the live parts are `extract` (derive.js), the processing planner and `blendWeights` (step.js, planning.js). **Not in code**: market adaptation of labour profiles, the price band and the production subsidy (kb Supply response, proposed).
+
 ## Status
 - **Implemented and tested** (`tests/econ_polity.test.js`): extraction with diminishing returns and Wasteland zero, cascade tier-first under a cash limit with goods conservation, taxation delivered × involuntary compliance, Ledger/spending dial with `upkeepFraction` and never negative, Requisition into inventory scaled by compliance, credit through obligation records, turn purity and determinism.
 - **Implemented 2026-11-15, tests written the same day and not yet run by the designer** (a code rev set below on this basis is to be lowered to `-` if they fail): `produceCCO` linearity and the `poolUnmet` factor, the `poolUnmet` writer (`tests/economics_upkeep.test.js`); the cross-border hub pull, `borderOpenness` and `zone.openFloor` (`tests/economics_zones.test.js`); consumption of `polityQueue.requisitionHits` and `.defaults` by polity (`tests/polity_queue.test.js`). **Run status unknown**: the suite of 2026-11-17/18 was green through slice 3a and covered these files; the run of 2026-11-20 (194 tests) passed 186 with eight failures (a `transfer.js` debt-record explosion, a `reorg.js` duplicate, tests assuming nothing migrates) fixed and not re-run.
@@ -328,4 +330,4 @@ Code: per-rule notes
   - Data Structures > Trade-Zone Edges = 1 / -
   - Data Structures > Estate-Tariffs = 3 / 3
   - Data Structures > Warehousing (per province) = 3 / 3
-  - Rules = 3 / -
+  - Rules = 4 / -

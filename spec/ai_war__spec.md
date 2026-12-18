@@ -60,14 +60,16 @@ Code: `src/modules/ai/aiWar.js` (Rules 1, 3), `src/modules/ai/simpleWar.js` (Rul
 10. **Demobilize** (2026-12-13, **(spec decision) confirmed 2026-12-13**). `demobilizeOrder`: owns armies, `atWar` with no Country or bloc, no hostile Campaign toward an existing Country, and `demobilize {scope: {kind: 'empire'}}` validates (there are levy units); then no mobilize, merge or tactic order that turn.
 11. **Stances** (2026-12-13). `stanceOrders`: one `setStance` per detachment whose units differ from `STANCE_FOR[wanted tactic]`.
 
+Rules 12–13: `src/modules/ai/aiPosture.js` (`aiPostureOrders`), opt-in with `aiDiplomacy.enabled`, tests `tests/ai_posture.test.js`. Keys `ai.war.standing` 0.1, `ai.war.armor` 0.3, `ai.war.internalPeaceAfter` 6, `ai.war.internalPeaceEvery` 3 (placeholders). Standing share is read from `state.war.standing[country]` (empire scope); threat = an active war (blocs included) or a hostile Campaign (Provoke, Strike, Squeeze). Internal war = a war record with `internal: true`, `a` the parent Country; the last offer is `w.lastProposal.turn`.
+
 ## Status
 - **Implemented**: Rules 1–3. Tests: `tests/ai_war.test.js` (2026-12-13, Rules 3, 5, 9). Rules 4–7 are "nothing to implement" until War composition lands. **Written 2026-12-04, tests written the same day and not run** (`tests/ai_peace.test.js`, in `npm test`): Rule 8 (`aiPeaceOrders`, wired in `ai/index.js`) and the step-2 guard in `negotiation.js`. **Risks to look at first**: `ctx.derive.war.peaceEvaluation` is called with hypothetical terms for the enemy (the real function has run only for the one-shot path); `ctx.state.war.occupations` and `ctx.state.world.provinces[p].population` are assumed from `war__spec.md` and `world_map__spec.md` *(checked by reading `war/module.js` and the state accessors on 2026-12-04: they exist as used)*; with `stance.approve` = 0 a Country whose white-peace evaluation is not negative counts as weary, so check in the alpha scenario that AI Countries do not open conferences in their first war turn; the enemy's evaluation is read exactly, as the meter is (kb: estimate with fog of war). **2026-12-07**: `ai.peace.cooldown` is in `tuning.defaults.json` (run `npm run build:data`; `aiPeace.js` keeps `AI_PEACE_DEFAULTS` as a fallback).
 - **2026-12-13 (spec decisions, confirmed)**: Rules 3 (per detachment), 5 and 9; `tests/ai_war.test.js` written, not run. Wars against rebel blocs do not trigger Mobilize.
 - **(spec decision)**: 0.3 labour fraction and 'peasants' cell choice copied from `simpleWar.js`; "no army" guard in Rule 1. **(spec decision, 2026-12-04, confirmed 2026-12-13)**: the proposal is planned the turn after the session exists; one `putTerm` per province; a Country with any term of its own on the table is not asked again; `ai.peace.cooldown` (placeholder 3; in the tuning file since 2026-12-07); the first AI side by id opens; hypothetical terms are built with `peaceTerms` over a pair `{a: cid, b: enemy}` when no session exists yet.
-- **Not in code**: softening or retracting a demand, treaty and optional terms in the AI's proposal, internal wars, fog-of-war estimate of the enemy's evaluation.
+- **Not in code**: softening or retracting a demand, treaty and optional terms in the AI's proposal, concessions in internal peace offers, army splitting, resorting and detachment reassignment, fog-of-war estimate of the enemy's evaluation.
 - **Sync:** (`<section> = <kb rev> / <code rev>`)
   - Data Structures > Principles = 2 / -
   - Data Structures > Inputs (read-only) = 1 / -
   - Data Structures > Reserved interface (post-alpha) = 1 / -
   - Data Structures > Peace Conference (confirmed 2026-12-13) = 1 / -
-  - Rules = 5 / 5
+  - Rules = 6 / 6

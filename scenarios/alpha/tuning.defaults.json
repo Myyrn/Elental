@@ -383,6 +383,10 @@
 "treaty.access.burden": {"value": 0.05, "status": "placeholder"},
 "treaty.access.benefit": {"value": 0.2, "status": "placeholder"},
 "ai.war.mobilize.ratio": {"value": 1, "status": "placeholder"},
+"ai.war.standing": {"value": 0.1, "status": "placeholder"},
+"ai.war.armor": {"value": 0.3, "status": "placeholder"},
+"ai.war.internalPeaceAfter": {"value": 6, "status": "placeholder"},
+"ai.war.internalPeaceEvery": {"value": 3, "status": "placeholder"},
 "war.depth.lead": {"value": 0.03, "status": "placeholder"},
 "war.depth.lag": {"value": 0.04, "status": "placeholder"},
 "war.depth.regroup": {"value": 0.2, "status": "placeholder"}

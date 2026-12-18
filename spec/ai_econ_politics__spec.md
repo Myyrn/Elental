@@ -18,5 +18,5 @@ Rules 9–11: `ai/aiRelations.js`, opt-in with `aiDiplomacy.enabled`. Rules 13�
 ## Status
 - **Implemented**: Rules 1–14 (2026-12-17).
 - **Sync:**
-  - Data Structures > Action use = 3 / 3
+  - Data Structures > Action use = 4 / 4
   - Rules = 3 / 3

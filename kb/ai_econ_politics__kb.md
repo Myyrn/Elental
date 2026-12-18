@@ -7,8 +7,8 @@ Which actions AI Governments use in alpha, and how they choose the economic, sec
 ### Action use
 AI Governments use the player's registered actions, with the same validation.
 
-- **In use**: `answerAutonomy`, `claimProvince`, `constructTradeInfra`, `proposeAnswer`, `setTaxLaw` (as an answer), `persuade`, `extendDebates`, emergency powers, `fieldUnits`, `orderMove`, `mobilize`, `demobilize`, `mergeArmies`, `setStance`, `setTactic`, `declareWar`, the Peace Conference and Negotiation Session acts, `proposeTreaty`, `recognizeBloc`, `propaganda`, `foreignPropaganda`, `covertInfluence`, `assault`, `sally`, `setGarrisonPriority`, `setObservationAllocation`, `counterIntelligence`, `improveRelations`, `imposeSanction`, `denounceTreaty`, `liftCovert`, `governmentBuy`, `governmentGrant`, `grantWealth`, `setAssimilationPolicy`.
-- **Later: war**: `splitArmy`, `setStandingShare`, `reassignContingent`, `refitArmor`, `resortArmy`, `proposePeace` (internal wars), `setControlAllocation`.
+- **In use**: `answerAutonomy`, `claimProvince`, `constructTradeInfra`, `proposeAnswer`, `setTaxLaw` (as an answer), `persuade`, `extendDebates`, emergency powers, `fieldUnits`, `orderMove`, `mobilize`, `demobilize`, `mergeArmies`, `setStance`, `setTactic`, `declareWar`, the Peace Conference and Negotiation Session acts, `proposeTreaty`, `recognizeBloc`, `propaganda`, `foreignPropaganda`, `covertInfluence`, `assault`, `sally`, `setGarrisonPriority`, `setObservationAllocation`, `counterIntelligence`, `setStandingShare`, `refitArmor`, `proposePeace` (internal wars), `improveRelations`, `imposeSanction`, `denounceTreaty`, `liftCovert`, `governmentBuy`, `governmentGrant`, `grantWealth`, `setAssimilationPolicy`.
+- **Later: war**: `splitArmy`, `reassignContingent`, `resortArmy`, `setControlAllocation`.
 - **Later: economy and internal politics**: `borrow`, `setSpendingDial`, `buildWarehouse`, `governmentSell`, `setBorderPolicy`, `setTitularNations`, `fundIncentive`, `forgiveDebts`, `directResettlement`, `freeColonization`, `liftFreeColonization`, `liftPropaganda`, `liftExtendDebates`.
 - **Not used by the AI in alpha**: `mint`, `defaultDebt`, `performRitual`, `setPlanningPosture`, `setTariff`, `placeRequisition`, `reformRightsDuties`, `structuralReform`, `setMobilityGap`, `setStandingPersuasion`, `declareConvergence`, `commissionAudit`, `forceTitularNations`, `expel`, `reorganizeRegions`, `setRegionCapital`, `grantFacilitation`, `removeTerm`.
 
@@ -42,5 +42,5 @@ Alpha. Rules 1–14 are confirmed (2026-12-17). Each AI Government, once per tur
 - **Settled (designer, 2026-12-17)**: AI Governments are to use far more actions than before.
 - **Confirmed (designer, 2026-12-17)**: the action lists and Rules 1–14.
 - **Rev:**
-  - Data Structures > Action use = 3
+  - Data Structures > Action use = 4
   - Rules = 3

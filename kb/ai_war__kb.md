@@ -51,6 +51,8 @@ demands(me, enemy, table) = greedy over occupied(me, enemy) not already ceded on
 9. **Mobilization (confirmed 2026-12-13).** At war, a non-player Country that already has an army and fields fewer men than `ai.war.mobilize.ratio` (placeholder 1; 0 = off) × its enemies' fielded men Mobilizes one Region on the enemy border, mustering there. One per turn; nothing when no cell there owes a levy. The AI does not set `standing_share`; Demobilization is Rule 10.
 10. **Demobilization (confirmed 2026-12-13).** A non-player Country at war with nobody (rebel blocs included) and holding no hostile Campaign Demobilizes its levy (Empire scope) and gives no other army order that turn. Standing units stay.
 11. **Stances (2026-12-13).** A non-player Country sets each detachment's stance from its tactic: Seek Battle → Aggressive, Garrison/Hold → Hold Formation, Shadow/Screen → Cautious, otherwise Balanced.
+12. **War footing (proposed 2026-12-17).** A non-player Country at war, or holding a hostile Campaign, sets the standing share of the whole Country to a small value (placeholder 0.1) and returns it to 0 once neither holds. At war, every army carries a standard armor refit (placeholder 0.3). Orders are emitted only when the value differs.
+13. **Internal wars (proposed 2026-12-17).** The Government of an internal war offers a settlement with no concessions and no secession once the war has lasted a number of turns (placeholder 6), then again every few turns (placeholder 3) while it lasts. The rebels' answer is the existing rebel Peace Conference rule.
 
 ## Cross-references
 - **AI — Diplomacy** — Campaigns drive Rules 1 and 3; Declare War is its action (`ai_diplomacy__kb.md`).
@@ -61,8 +63,8 @@ demands(me, enemy, table) = greedy over occupied(me, enemy) not already ceded on
 ## Status
 - **Settled (designer input, 2026-11-11)**: AI-War is minimal in alpha; border deployment, Declare War and default army handling are its hooks; stance changes for AI armies are its future job (Balanced for now). **Settled (designer instruction, 2026-12-04)**: the AI opens and proposes in a Peace Conference.
 - **Confirmed by the designer (2026-12-13)**: every item that was awaiting OK: Rules 1, 3, 5, 8, 9, the hostile Campaign types, the Peace Conference section.
-- **Proposed (awaiting OK)**: nothing.
-- **Open**: when to soften or retract a demand that is not signed; treaty and optional terms in the AI's proposal; the AI as the recipient of a player's demands beyond the automatic sign-off; stance rules per tactic; per-detachment tactic assignment; standing forces (`standing_share`); split heuristics; fog of war (post-alpha).
+- **Proposed (awaiting OK)**: Rules 12–13 (2026-12-17).
+- **Open**: when to soften or retract a demand that is not signed; treaty and optional terms in the AI's proposal; the AI as the recipient of a player's demands beyond the automatic sign-off; stance rules per tactic; per-detachment tactic assignment; split heuristics; fog of war (post-alpha).
 - **2026-12-13 (Rules rev 3, confirmed)**: Rearguard tactic (Rule 3), merging (Rule 5, replaces "no merge in alpha"), Mobilization (Rule 9).
 - **Not yet done**: `ui__kb.md` hooks, numbers pass, `.outline/`. Spec: `spec/ai_war__spec.md`. Code: `src/modules/ai/aiWar.js` (opt-in), `src/modules/ai/aiPeace.js` (2026-12-04, opt-in with it).
 - **Rev:** (tracked = every `###` under Data Structures; `Rules` as one section while it has no `###`; bootstrap 2026-11-12)
@@ -70,4 +72,4 @@ demands(me, enemy, table) = greedy over occupied(me, enemy) not already ceded on
   - Data Structures > Inputs (read-only) = 1
   - Data Structures > Reserved interface (post-alpha) = 1
   - Data Structures > Peace Conference (confirmed 2026-12-13) = 1
-  - Rules = 5
+  - Rules = 6

@@ -77,7 +77,7 @@ Preserved Food, Coal or Lumber) is bought cheapest alternative first; what a
 sold-out alternative leaves unmet is bought from the next one, so a Region is
 not short of Fuel while Coal sits unsold.
 
-**Booking demand (proposed 2026-12-17)**: a zone's demand for such an item is
+**Booking demand (confirmed 2026-12-17)**: a zone's demand for such an item is
 booked, for production and for prices, on the alternatives in stock (cheapest
 first) and, for what stock cannot cover, on the cheapest alternative that can
 be produced; a raw good like Coal is never the one production is asked to make.
@@ -265,6 +265,12 @@ Government inventory: requisitioned goods go to an abstract Government inventory
 
 **Planning posture — alpha form (2026-12-13)**: a standing Government dial in [0, 1]. In processing, each pool's labour weights blend the market's value weights with the plan's (priority × quantity needed; subsistence and military chains 3, comfort 1, luxury 0.3, or priorities the Government names). Output per run falls by up to 2% at full planning. A zone follows its hub owner's posture. Extraction is not planned.
 
+**Supply response (2026-12-17; the first part is live, the rest proposed)**
+- *Live*: within a pool, extraction labour follows each good's live value (base × scarcity); processing labour follows value added and is capped by net need (derived demand, net of stock); the planning posture blends that toward the plan; goods move between zones by price gap within throughput; cells build granaries, hoard, mint and build trade infrastructure; the Government buys, sells, requisitions, sets tariffs, builds infrastructure and warehouses, spends on `buy:<good>` dial items and shifts a Region's labour profile with `fundIncentive`.
+- *Gap*: labour does not move between pools in answer to prices. A cell's actual labour moves only through Teaching toward the Estate's labour profile, and the profile changes only by Government acts.
+- *Proposed*: (1) **Market adaptation**: each turn a cell nudges its labour profile among its producing pools toward the pools whose goods are scarcer than normal, by `adapt.rate` per turn (0 = off), within ±`adapt.bound` of the Estate's own profile; Teaching still does the moving, so the speed is Teaching's capacity (`teach.rate`, numbers pass). (2) **Government levers**: the planning posture also tilts that signal toward planned goods; new, a standing price band per good (buy below a floor, sell above a ceiling) and a per-unit production subsidy.
+- *Open (designer)*: whether cells may also re-skill without Teachers at a separate, slow `adapt.selfRetrain` rate; this would change the rule that Teaching is the only pool conversion.
+
 **Government treasury — alpha forms (2026-12-14, numbers delegated; placeholders)**
 - **Upkeep in kind**: inventory goods of the subsistence and comfort tiers are consumed at the last price up to the mandatory upkeep floors, before the spending dial resolves; what they cover stays in the Ledger.
 - **Trade infrastructure by the Government**: an Event, 10 Ledger per level, 1 free Builder in the Region per level (not tied up), up to 100.
@@ -331,4 +337,4 @@ Government inventory: requisitioned goods go to an abstract Government inventory
   - Data Structures > Trade-Zone Edges = 1
   - Data Structures > Estate-Tariffs = 3
   - Data Structures > Warehousing (per province) = 3
-  - Rules = 3
+  - Rules = 4
