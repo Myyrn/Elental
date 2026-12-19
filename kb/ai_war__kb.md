@@ -44,7 +44,7 @@ demands(me, enemy, table) = greedy over occupied(me, enemy) not already ceded on
 2. **Army handling at war** stays exactly the existing minimal behaviour (`simpleWar.js`): raise one army near the enemy border if none exists; idle armies march on the nearest enemy army, else the nearest enemy province.
 3. **Tactic (confirmed 2026-12-13).** An army whose owner holds a Strike Campaign against one of the Country's current enemies is set to `aggressive`; otherwise `balanced`. The tactic is set per army until per-detachment tactics exist in code (`war__kb.md` Rule 26), then per detachment with the same rule. It is a free dial; changing it emits an order only when the value differs. **Per detachment (confirmed 2026-12-13)**: Vanguard and Center follow that rule; the Rearguard is `defensive` while the Country is at war (its duty is to protect).
 4. **Composition.** The AI fields what the cell can give and uses the Default sorting template once sorting exists; it never reassigns Contingents manually in alpha.
-5. **Merge / Split (confirmed 2026-12-13).** A non-player Country issues at most one Merge per turn: the smaller army into the larger, for the first pair War accepts (same province, within depth tolerance). The AI does not split.
+5. **Merge / Split (confirmed 2026-12-13).** A non-player Country issues at most one Merge per turn: the smaller army into the larger, for the first pair War accepts (same province, within depth tolerance). The AI splits only by Rule 15, and does not merge two armies that Rule 14 sends to different objectives.
 6. **Reinforcement** is automatic once implemented; the AI issues no order for it.
 7. **War declaration** belongs to AI-Diplomacy (Strike Campaign: Declare War with goals proportionate to the CB). AI-War only reacts to a war that exists.
 8. **Peace (confirmed 2026-12-13; replaces "no peace in alpha").** An AI Country opens a Peace Conference for a war it fights when it is weary or holds enemy provinces the enemy would give up, and proposes the largest set of cessions of occupied provinces the enemy would sign (Peace Conference above); everything after the proposal is Diplomacy's automatic step.
@@ -53,6 +53,10 @@ demands(me, enemy, table) = greedy over occupied(me, enemy) not already ceded on
 11. **Stances (2026-12-13).** A non-player Country sets each detachment's stance from its tactic: Seek Battle → Aggressive, Garrison/Hold → Hold Formation, Shadow/Screen → Cautious, otherwise Balanced.
 12. **War footing (proposed 2026-12-17, confirmed 2026-12-19).** A non-player Country at war, or holding a hostile Campaign, sets the standing share of the whole Country to a small value (placeholder 0.1) and returns it to 0 once neither holds. At war, every army carries a standard armor refit (placeholder 0.3). Orders are emitted only when the value differs.
 13. **Internal wars (proposed 2026-12-17, confirmed 2026-12-19).** The Government of an internal war offers a settlement with no concessions and no secession once the war has lasted a number of turns (placeholder 6), then again every few turns (placeholder 3) while it lasts. The rebels' answer is the existing rebel Peace Conference rule.
+
+14. **Objectives (proposed 2026-12-19).** A Country at war with two or more armies gives each idle army its own objective: an army already marching keeps its destination; the others, in army-id order, take the nearest objective that no army of the Country has yet, the nearest of all when every one is taken. Objectives are the provinces where enemy armies stand, then enemy-held provinces not yet occupied by us. A lone army keeps the existing behaviour (Rule 2).
+15. **Splitting (proposed 2026-12-19).** An idle army with at least two Contingents, in no fight, that has at least 2.5 times the men of the strongest enemy army, while an objective is left that no army of the Country has, detaches its smallest Contingents (whole Contingents, at most 40% of its men, never all). At most one split a turn; the new army takes the free objective by Rule 14 the next turn.
+16. **Re-sorting (proposed 2026-12-19).** An idle army, in no fight, whose Contingents the Default sorting template would place in another detachment for at least 20% of its men (the template run on a copy; typically after a merge or a first fielding) is sorted again. Single-Contingent moves (`reassignContingent`) stay unused: a whole-army sort covers every correction the AI can state.
 
 ## Cross-references
 - **AI — Diplomacy** — Campaigns drive Rules 1 and 3; Declare War is its action (`ai_diplomacy__kb.md`).
@@ -63,8 +67,8 @@ demands(me, enemy, table) = greedy over occupied(me, enemy) not already ceded on
 ## Status
 - **Settled (designer input, 2026-11-11)**: AI-War is minimal in alpha; border deployment, Declare War and default army handling are its hooks; stance changes for AI armies are its future job (Balanced for now). **Settled (designer instruction, 2026-12-04)**: the AI opens and proposes in a Peace Conference.
 - **Confirmed by the designer (2026-12-13)**: every item that was awaiting OK: Rules 1, 3, 5, 8, 9, the hostile Campaign types, the Peace Conference section.
-- **Confirmed by the designer (2026-12-19)**: Rules 12–13 (war footing; internal-war settlement offers). Not done: army splitting, resorting and detachment reassignment (no tactical trigger defined).
-- **Open**: when to soften or retract a demand that is not signed; treaty and optional terms in the AI's proposal; the AI as the recipient of a player's demands beyond the automatic sign-off; stance rules per tactic; per-detachment tactic assignment; split heuristics; fog of war (post-alpha).
+- **Confirmed by the designer (2026-12-19)**: Rules 12–13 (war footing; internal-war settlement offers). **Proposed (2026-12-19, awaiting OK)**: Rules 14–16 (objectives, splitting, re-sorting), with a tactical trigger for each. Not done: detachment reassignment of single Contingents (no trigger the AI can state).
+- **Open**: when to soften or retract a demand that is not signed; treaty and optional terms in the AI's proposal; the AI as the recipient of a player's demands beyond the automatic sign-off; stance rules per tactic; per-detachment tactic assignment; split beyond Rule 15 (detaching to screen or garrison); fog of war (post-alpha).
 - **2026-12-13 (Rules rev 3, confirmed)**: Rearguard tactic (Rule 3), merging (Rule 5, replaces "no merge in alpha"), Mobilization (Rule 9).
 - **Not yet done**: `ui__kb.md` hooks, numbers pass, `.outline/`. Spec: `spec/ai_war__spec.md`. Code: `src/modules/ai/aiWar.js` (opt-in), `src/modules/ai/aiPeace.js` (2026-12-04, opt-in with it).
 - **Rev:** (tracked = every `###` under Data Structures; `Rules` as one section while it has no `###`; bootstrap 2026-11-12)
@@ -72,4 +76,4 @@ demands(me, enemy, table) = greedy over occupied(me, enemy) not already ceded on
   - Data Structures > Inputs (read-only) = 1
   - Data Structures > Reserved interface (post-alpha) = 1
   - Data Structures > Peace Conference (confirmed 2026-12-13) = 1
-  - Rules = 7
+  - Rules = 8

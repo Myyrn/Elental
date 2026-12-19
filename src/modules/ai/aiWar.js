@@ -3,6 +3,7 @@ import { atWar } from '../war/step.js'
 import { controller } from '../war/internal.js'
 import { mergeProblems } from '../war/formation.js'
 import { DETACHMENTS, tacticOf } from '../war/positions.js'
+import { planFront, formationOrders } from './aiFormation.js'
 const HOSTILE = ['Provoke', 'Strike', 'Squeeze'], me = cid => ({ kind: 'government', country: cid })
 const valid = (ctx, order) => { try { return ctx.registry.get(order.type).validate(ctx, order).ok !== false } catch { return false } }
 export const AI_WAR_DEFAULTS = { 'ai.war.mobilize.ratio': 1 }
@@ -29,10 +30,11 @@ function demobilizeOrder(ctx, cid, camps) {
   return valid(ctx, order) ? order : null }
 
 /** At most one Merge per turn: the smaller army into the larger, first pair War accepts (same province, within depth tolerance). */
-function mergeOrder(ctx, cid, mine) {
+function mergeOrder(ctx, cid, mine, plan) {
   const bySize = [...mine].sort((x, y) => menIn(ctx, [y]) - menIn(ctx, [x]) || x.id.localeCompare(y.id))
   for (let i = 0; i < bySize.length; i++) for (let j = bySize.length - 1; j > i; j--) {
     if (mergeProblems(ctx, bySize[j], bySize[i]).length) continue
+    if (plan && plan.target[bySize[j].id] !== plan.target[bySize[i].id]) continue                 // armies bound for different objectives are not merged (aiFormation Rule 14)
     const order = { id: `ai.${cid}.merge.${ctx.state.meta.turn}`, actor: me(cid), type: 'mergeArmies', params: { from: bySize[j].id, into: bySize[i].id } }
     if (valid(ctx, order)) return order }
   return null }
@@ -66,7 +68,9 @@ export function aiWarOrders(ctx) {
         if (n > 0 && valid(ctx, order)) out.push(order) } }
     const home = mine.length && demobilizeOrder(ctx, cid, mineCamps); if (home) { out.push(home); continue }    // armies may vanish: no other order this turn
     const mob = enemies.length && mobilizeOrder(ctx, cid, mine, enemies); if (mob) out.push(mob)          // 2. reinforce the field
-    const merge = mergeOrder(ctx, cid, mine); if (merge) out.push(merge)                                  // 3. concentrate
+    const plan = enemies.length && mine.length ? planFront(ctx, cid, mine, enemies) : null
+    const merge = mergeOrder(ctx, cid, mine, plan); if (merge) out.push(merge)                            // 3. concentrate
+    if (plan) out.push(...formationOrders(ctx, cid, mine, enemies, plan, merge))                            // 3b. objectives, splitting, re-sorting (ai/aiFormation.js)
     const tactic = mineCamps.some(k => k.type === 'Strike' && enemies.includes(k.target)) ? 'aggressive' : 'balanced'   // 4. tactic: the Rearguard holds while at war
     const want = { vanguard: tactic, center: tactic, rearguard: enemies.length ? 'defensive' : tactic }
     for (const ar of mine) if (ar.id !== merge?.params.from) out.push(...tacticOrders(ctx, cid, ar, want), ...stanceOrders(ctx, cid, ar, want)) }

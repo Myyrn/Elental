@@ -7,8 +7,8 @@ Which actions AI Governments use in alpha, and how they choose the economic, sec
 ### Action use
 AI Governments use the player's registered actions, with the same validation.
 
-- **In use**: `answerAutonomy`, `claimProvince`, `constructTradeInfra`, `proposeAnswer`, `setTaxLaw` (as an answer), `persuade`, `extendDebates`, emergency powers, `fieldUnits`, `orderMove`, `mobilize`, `demobilize`, `mergeArmies`, `setStance`, `setTactic`, `declareWar`, the Peace Conference and Negotiation Session acts, `proposeTreaty`, `recognizeBloc`, `propaganda`, `foreignPropaganda`, `covertInfluence`, `assault`, `sally`, `setGarrisonPriority`, `setObservationAllocation`, `counterIntelligence`, `setStandingShare`, `refitArmor`, `proposePeace` (internal wars), `improveRelations`, `imposeSanction`, `denounceTreaty`, `liftCovert`, `governmentBuy`, `governmentGrant`, `borrow`, `setSpendingDial`, `buildWarehouse`, `setBorderPolicy`, `governmentSell`, `setTitularNations`, `fundIncentive`, `forgiveDebts`, `freeColonization`, `liftFreeColonization`, `liftExtendDebates`, `grantWealth`, `setAssimilationPolicy`.
-- **Later: war**: `splitArmy`, `reassignContingent`, `resortArmy`, `setControlAllocation`.
+- **In use**: `answerAutonomy`, `claimProvince`, `constructTradeInfra`, `proposeAnswer`, `setTaxLaw` (as an answer), `persuade`, `extendDebates`, emergency powers, `fieldUnits`, `orderMove`, `splitArmy`, `resortArmy`, `mobilize`, `demobilize`, `mergeArmies`, `setStance`, `setTactic`, `declareWar`, the Peace Conference and Negotiation Session acts, `proposeTreaty`, `recognizeBloc`, `propaganda`, `foreignPropaganda`, `covertInfluence`, `assault`, `sally`, `setGarrisonPriority`, `setObservationAllocation`, `counterIntelligence`, `setStandingShare`, `refitArmor`, `proposePeace` (internal wars), `improveRelations`, `imposeSanction`, `denounceTreaty`, `liftCovert`, `governmentBuy`, `governmentGrant`, `borrow`, `setSpendingDial`, `buildWarehouse`, `setBorderPolicy`, `governmentSell`, `setTitularNations`, `fundIncentive`, `forgiveDebts`, `freeColonization`, `liftFreeColonization`, `liftExtendDebates`, `grantWealth`, `setAssimilationPolicy`.
+- **Later: war**: `reassignContingent` (single Contingent moves: the AI has no trigger for them), `setControlAllocation` (an administrative dial, not an army act).
 - **Later: economy and internal politics**: `directResettlement` (a forced move costs Opinion with no need the AI can state), `liftPropaganda` (the AI never starts propaganda, so it has nothing to lift).
 - **Not used by the AI in alpha**: `mint`, `defaultDebt`, `performRitual`, `setPlanningPosture`, `setPriceBand`, `setSubsidy`, `setTariff`, `placeRequisition`, `reformRightsDuties`, `structuralReform`, `setMobilityGap`, `setStandingPersuasion`, `declareConvergence`, `commissionAudit`, `forceTitularNations`, `expel`, `reorganizeRegions`, `setRegionCapital`, `grantFacilitation`, `removeTerm`.
 
@@ -53,5 +53,5 @@ Alpha. Rules 1–14 are confirmed (2026-12-17), Rules 15–18 (2026-12-19); Rule
 - **Confirmed (designer, 2026-12-17)**: the action lists and Rules 1–14.
 - **Confirmed (designer, 2026-12-19)**: Rules 15–24 (borrowing, standing spending, warehouses, border policy, selling stock, titular Nations, incentive, debt forgiveness, free colonization, lifting extensions). Still later: `directResettlement`, `liftPropaganda`.
 - **Rev:**
-  - Data Structures > Action use = 6
+  - Data Structures > Action use = 7
   - Rules = 6

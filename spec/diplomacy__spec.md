@@ -276,7 +276,7 @@ Code: per-rule notes
 8. `warChain`: a Defensive ally of the attacker joins only with an externally recognised CB (tested).
 9. `leverage` returns four readouts, no sum (tested shape).
 10. Military readout stacks with exhaustion (`leverage.exhaustion`); Show of Force term to add.
-11. Foreign propaganda is Espionage-threshold per Region (in code).
+11. Foreign propaganda is Espionage-threshold per Region (in code: `diplomacy/covert.js`; tested in `tests/espionage.test.js`, `tests/politics_remaining.test.js`). Synced to kb Rules rev 11 on 2026-12-19: the spec already covered Rule 11, only the Sync line was behind.
 12. Detected covert influence gives a Grievance/Rights CB to the victim (tested).
 13. Cultural readout from preference alignment (output side).
 14. `detectionStrength = observationAt + counterIntel`; separate act/sender/false-flag thresholds (tested).
@@ -334,4 +334,4 @@ Code: per-rule notes
   - Data Structures > Diplomacy/Espionage Action Threshold (settled 2026-11-02) = 1 / 1
   - Data Structures > Action Catalogue (2026-11-10) = 2 / -
   - Data Structures > Covert Faction Influence & Foreign Propaganda (settled shape 2026-11-01) = 1 / 1
-  - Rules = 10 / -
+  - Rules = 11 / 11

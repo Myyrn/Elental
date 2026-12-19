@@ -5,7 +5,7 @@ KB: `kb/ai_war__kb.md`. Mirror of its `##/###` headings; cross-references live i
 ## Data Structures
 
 ### Principles
-Code: `src/modules/ai/aiWar.js`, `src/modules/ai/aiPeace.js`
+Code: `src/modules/ai/aiWar.js`, `src/modules/ai/aiPeace.js`, `src/modules/ai/aiFormation.js` (Rules 14–16, 2026-12-19)
 - Orders only through registered actions (`fieldUnits`, `orderMove`, `setTactic`, `declareWar`, **`openPeaceConference`, `putTerm`**), same envelope and validation as the player (`actions__kb.md`). No private state, no hidden numbers.
 - Deterministic; no stored state. Enabled together with AI-Diplomacy: `ruleset.aiDiplomacy.enabled === true`, wired in `ai/index.js` (`aiWarOrders` and, since 2026-12-04, `aiPeaceOrders`).
 - Every Contingent is Balanced in alpha; no stance order is ever emitted.
@@ -62,6 +62,8 @@ Code: `src/modules/ai/aiWar.js` (Rules 1, 3), `src/modules/ai/simpleWar.js` (Rul
 
 Rules 12–13: `src/modules/ai/aiPosture.js` (`aiPostureOrders`), opt-in with `aiDiplomacy.enabled`, tests `tests/ai_posture.test.js`. Keys `ai.war.standing` 0.1, `ai.war.armor` 0.3, `ai.war.internalPeaceAfter` 6, `ai.war.internalPeaceEvery` 3 (placeholders). Standing share is read from `state.war.standing[country]` (empire scope); threat = an active war (blocs included) or a hostile Campaign (Provoke, Strike, Squeeze). Internal war = a war record with `internal: true`, `a` the parent Country; the last offer is `w.lastProposal.turn`.
 
+Rules 14–16: `src/modules/ai/aiFormation.js` (`objectives`, `planFront`, `sortDrift`, `formationOrders`), called from `aiWarOrders` for each Country at war that has armies; tests `tests/ai_formation.test.js`. Keys (code defaults): `ai.split.ratio` 2.5, `ai.split.share` 0.4, `ai.resort.share` 0.2. Objectives = positions of enemy armies (army-id order), then enemy-held provinces not occupied by us (`controller`, `occupations`, as `simpleWar`); distance = `findPath(...).length`. Order ids: `ai.<country>.objective.<army>.<turn>`, `.split.<army>.<turn>`, `.resort.<army>.<turn>`. Orders resolve sorted by id, so `objective` follows `simpleWar`'s `move` (the later `orderMove` wins) and `resort` precedes `stance` (sorting resets stances). `mergeOrder` takes the plan and skips a pair whose planned targets differ. `sortDrift` runs `autoSort` on a copy of the army's units.
+
 ## Status
 - **Implemented**: Rules 1–3. Tests: `tests/ai_war.test.js` (2026-12-13, Rules 3, 5, 9). Rules 4–7 are "nothing to implement" until War composition lands. **Written 2026-12-04, tests written the same day and not run** (`tests/ai_peace.test.js`, in `npm test`): Rule 8 (`aiPeaceOrders`, wired in `ai/index.js`) and the step-2 guard in `negotiation.js`. **Risks to look at first**: `ctx.derive.war.peaceEvaluation` is called with hypothetical terms for the enemy (the real function has run only for the one-shot path); `ctx.state.war.occupations` and `ctx.state.world.provinces[p].population` are assumed from `war__spec.md` and `world_map__spec.md` *(checked by reading `war/module.js` and the state accessors on 2026-12-04: they exist as used)*; with `stance.approve` = 0 a Country whose white-peace evaluation is not negative counts as weary, so check in the alpha scenario that AI Countries do not open conferences in their first war turn; the enemy's evaluation is read exactly, as the meter is (kb: estimate with fog of war). **2026-12-07**: `ai.peace.cooldown` is in `tuning.defaults.json` (run `npm run build:data`; `aiPeace.js` keeps `AI_PEACE_DEFAULTS` as a fallback).
 - **2026-12-13 (spec decisions, confirmed)**: Rules 3 (per detachment), 5 and 9; `tests/ai_war.test.js` written, not run. Wars against rebel blocs do not trigger Mobilize.
@@ -72,4 +74,4 @@ Rules 12–13: `src/modules/ai/aiPosture.js` (`aiPostureOrders`), opt-in with `a
   - Data Structures > Inputs (read-only) = 1 / -
   - Data Structures > Reserved interface (post-alpha) = 1 / -
   - Data Structures > Peace Conference (confirmed 2026-12-13) = 1 / -
-  - Rules = 7 / 7
+  - Rules = 8 / 8
