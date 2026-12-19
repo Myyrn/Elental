@@ -32,7 +32,7 @@ poolLabour(ctx, key, pool) = max(0, cell.labour[pool] − (cell.labourCommitted?
 labourAt(ctx, p, pool)     = Σ over the Region's cells of poolLabour × cellProvShare(cell, p)      // zero-sum: committed labour is fully unavailable to production
 ```
 - `labourCommitted[pool]` is the claim taken off production by the pool split (administrative C/C/O commitments, Army fielding, Espionage, Teaching directed share). Dual-claim resolution by an Allocation Dial (`actions__spec.md` Shared pools): `setPoolSplit` is **not in code** (`administration__spec.md`); today commitments are written directly by the consuming modules.
-- Teaching is the only conversion (below); permanent loss through `extinctPools`.
+- Pools convert by Teaching (fast) or natural re-skilling (slowest) — both in `teaching.js` (below); market re-focus moves effort only (`adapt.js`); permanent loss through `extinctPools` (neither path reaches an extinct pool).
 - **Pool wiring audit (open in kb)**: verified live sinks in code: Agriculture/Mining/Woodcraft (extraction), Crafting/Industry (processing recipes), Teaching (retraining), pools with `envelope` (C/C/O through `produceCCO`), army pools (War fielding), Espionage (covert labour). **Not verified**: Meteomancy/Theurgy (no ritual action), Culture (non-material channel), Medicine (epidemic burden), Builders (infrastructure/warehouses), Diplomacy, Trade/Commerce, placeholder pools Fishing and Reagent Gathering.
 
 ### Administrative Capability Envelope (per pool — production side)
@@ -259,16 +259,28 @@ for tier, zone, pool: budget = Σ labourAt(p, pool) over the zone (one ledger `l
   weights = margin ^ T('prod.theta');  caps = min(need/outQty, input stock/qty);  water-filling (≤ 8 passes) allocates runs;  inputs consumed, outputs added, credited to the zone's cells by pool labour
 ```
   **Planning posture** (2026-12-13, `planning.js`: `blendWeights` on the water-filling weights, `planEfficiency` on output, dial `setPlanningPosture {posture, priorities?}`; `tests/economics_planning.test.js`). Government inventory is consumed by upkeep since 2026-12-14 (`treasury.js` `upkeepInKind`); a sale, a grant and a mint also draw it down. Military demand enters via `derive.war.upkeepBySource`.
-- **Teaching** (the only conversion): `teaching.js` (`stepTeaching`, `teachCell`, `extinctPools`)
+- **Teaching** (the fast conversion; natural re-skilling beside it): `teaching.js` (`stepTeaching`, `teachCell`, `extinctPools`)
 ```js
 capacity = max(0, free('Teaching') − directedShare(key, 'Teaching')) × T('teach.rate'), capped by uncommitted surplus above target;  target(pool) = laborProfile[pool] × population
 deficits (pools below target, not extinct) weighted by deficit × nations.affinity[nation][pool] (default 1); water-filling, capped at each deficit; taken pro rata from pools above target
 cell.flow.teaching = moved;   extinct = pools with zero labour country-wide (cannot be taught back; LaborMigrationBan gates importing teachers: Diplomacy)
+target(pool) = tiltedTarget(profile target) × retinueBoost          // the market tilt below; unchanged outside a turn
+natural re-skilling (same `convert`, run after Teaching): capacity = T('adapt.selfRetrain') × population, no Teachers; cell.flow.reskill = moved (not credited)
 ```
+- **Supply response** (2026-12-19; kb Rules rev 5, Rules 1 and 26): `economics/adapt.js`, tests `tests/economics_supply.test.js`. Nothing stored; `ctx.scratch.refocus` is rebuilt each turn.
+```js
+poolProfit(ctx, key) = { pool: profit per unit of labour }  // null before production set ctx.scratch.signal/zs/need
+  extraction: T('prod.k') × yield × baseValue × signal(p, g), best good over the Region's non-Wasteland provinces;  processing: max(0, baseValue × scarcity(stock, need) × outQty − cheapest inputs) / labourPerRun, 0 without need or inputs
+refocus(ctx)  // production, right after ctx.scratch.signal;  per cell: refocusDelta(free, pi, {rate, cap, reach, eff}) -> ctx.scratch.refocus[key][pool]
+  mean = Σ free×pi / Σ free;  r = pi/mean;  r<1 gives free × min(cap, rate × (1−r));  r>1 wants (r−1), takes min(M × want/G, reach × max(free, 0.1 × cell labour)) at eff;  gives scaled by taken/M
+poolLabour(ctx, key, pool) = max(0, free × (1 − 0.5 × strike) + refocus[key][pool])   // derive.js
+tilt(base, pi, bound): out[p] = base[p] × (1 + bound × clamp(pi[p]/mean − 1, −1, 1)) over producing pools of the profile, rescaled to keep their total
+```
+  Keys (placeholders, `adaptKey` falls back to `ADAPT_DEFAULTS`): `refocus.rate` 0.5, `refocus.cap` 0.15, `refocus.reach` 0.25, `refocus.efficiency` 0.6, `adapt.bound` 0.3, `adapt.selfRetrain` 0.00002. **Not built**: the planning-posture tilt of the signal, the price band and the production subsidy (kb Supply response, Government levers).
 
 ## Rules
 Code: per-rule notes
-1. Only `teachCell` changes pool membership of labour (tested indirectly by determinism; no direct test).
+1. Only `teachCell` (Teaching, then natural re-skilling) changes pool membership of labour; market re-focus changes effective effort only (`tests/economics_supply.test.js`).
 2. `labourCommitted` is fully unavailable to production (`poolLabour`); no partial residual.
 3. C/C/O is a linear sum over committed pool units × `ruleset.pools[].envelope`; no institution is hardcoded (`produceCCO`; linearity pinned by `tests/economics_upkeep.test.js`); `produceCCOByRegion` is the same sum per Region and adds up to the Country's.
 4. Cascade order strictly subsistence → comfort → luxury; taxation after it (tested).
@@ -316,7 +328,7 @@ Supply response: the live parts are `extract` (derive.js), the processing planne
 - **Tuning keys** (placeholders; defaults in `tuning.defaults.json`): `prod.k` 1.0, `prod.alpha` 0.85, `prod.theta` 1.5, `yield.baseline`, `yield.timberPerForest`, `scar.eps` 1.0, `scar.min`/`scar.max` 0.25/4, `scar.elasticity` 0.8, `flow.share` 0.5, `flow.friction` 0.05, `zone.capBase` 100, `zone.openFloor` 0.1, `money.kappa` 1.0, `cash.wealthFraction`, `credit.lendFraction` 0.5, `credit.r0` 0.02, `credit.eta` 0.7, `credit.reservePerCap`, `debt.arrearsLimit` 0.5, `infra.decay`, `contrib.beta` 0.5, `teach.rate` 0.02, `teach.value`, `wh.slowFactor` 0.25 (target), `eps.infra` 0.05 (target). The hit coefficients `req.opinionHit`, `default.opinionHit`, `default.fairnessHit` belong to polity (`internal_politics__spec.md`); `defaultDebt` adds no key; **`cb.mag.default` 1 (placeholder, 2026-12-07, in the tuning file) is the magnitude of the default CB and belongs to Diplomacy's `cb.mag.*` family**. `grant.opinion` 1 has been in `tuning.defaults.json` since 2026-11-30 (the code default `ECON_GOV_DEFAULTS` is a fallback; the changelog of 2026-12-04 listed it wrongly as code-only).
 - **Sync:** (`<section> = <kb rev> / <code rev>`; `-` = no or insufficient code+tests)
   - Data Structures > Resource Tiers (45 goods, 5 tiers) = 1 / -
-  - Data Structures > Skilled Labor Pools (19, independent, non-fungible) = 1 / -
+  - Data Structures > Skilled Labor Pools (19, independent, non-fungible) = 2 / 2
   - Data Structures > Administrative Capability Envelope (per pool — production side) = 2 / 2
   - Data Structures > Consumption Tiers = 3 / 3
   - Data Structures > Non-Material Consumption Channel = 2 / 2
@@ -330,4 +342,4 @@ Supply response: the live parts are `extract` (derive.js), the processing planne
   - Data Structures > Trade-Zone Edges = 1 / -
   - Data Structures > Estate-Tariffs = 3 / 3
   - Data Structures > Warehousing (per province) = 3 / 3
-  - Rules = 4 / -
+  - Rules = 5 / 4

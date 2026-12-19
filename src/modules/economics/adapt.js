@@ -1,0 +1,65 @@
+// economics/adapt.js — supply response (economics__kb "Supply response", rev 5). Three ways labour answers prices, fastest first:
+//   1. Teaching (teaching.js): Teachers retrain people toward the target profile — the fast, directed path.
+//   2. Natural re-skilling (teaching.js `teachCell`, rate adapt.selfRetrain): people drift toward the same target with no Teachers — the slowest path.
+//   3. Market re-focus (`refocus` below): nobody retrains; within the turn part of each pool's labour works where the work pays more, at a loss of efficiency.
+// The market also tilts the target the other two move toward (`tiltedTarget`). Nothing here is stored: profit signals are read from this turn's scratch like prices.
+// Spec: economics__spec.md "Supply response".
+import { parseCellKey } from '../../kernel/ids.js'
+import * as D from './derive.js'
+const sum = a => a.reduce((s, x) => s + x, 0)
+export const ADAPT_DEFAULTS = { 'refocus.rate': 0.5, 'refocus.cap': 0.15, 'refocus.reach': 0.25, 'refocus.efficiency': 0.6, 'adapt.bound': 0.3, 'adapt.selfRetrain': 0.00002 }
+export const adaptKey = (ctx, k) => ctx.ruleset?.tuning?.[k]?.value ?? ADAPT_DEFAULTS[k]
+const stockAt = (ctx, z, g) => sum((ctx.scratch.zs[z] ?? []).map(p => ctx.state.economy.warehouses[p]?.stock?.[g] ?? 0))
+
+/** Profit per unit of labour of each pool that has work in this cell's Region and zone this turn; 0 = the pool has no work that pays (null before production has set the signal).
+ *  Extraction: yield x base value x live scarcity of the best good (as in `derive.extract`); processing: value added of the best recipe per run's labour, only with demand and inputs. */
+export function poolProfit(ctx, key) {
+  const sc = ctx.scratch; if (!sc?.signal || !sc.zs) return null
+  const goods = ctx.ruleset.goods, z = D.cellZone(ctx, key), out = {}
+  const put = (pool, v) => { out[pool] = Math.max(out[pool] ?? 0, v) }
+  for (const p of ctx.derive.worldmap.regionProvinces(parseCellKey(key).region)) { const prov = ctx.state.world.provinces[p]; if (prov.habitability === 'Wasteland') continue
+    for (const [g, d] of Object.entries(goods)) { if (d.tier !== 'raw') continue
+      const y = D.resourceYield(ctx, prov, g) * (prov.resourceOverrides?.[g] ?? 1); if (y > 0) put(d.extractPool, ctx.T('prod.k') * y * d.baseValue * sc.signal(p, g)) } }
+  for (const [g, d] of Object.entries(goods)) { if (!d.recipe) continue
+    const n = sc.need?.[z]?.[g] ?? 0
+    if (n <= 1e-9 || !d.recipe.inputs.every(inp => inp.any.some(a => stockAt(ctx, z, a) > 1e-9))) { put(d.recipe.pool, 0); continue }
+    const cost = sum(d.recipe.inputs.map(i => Math.min(...i.any.map(a => goods[a].baseValue)) * i.qty))
+    put(d.recipe.pool, Math.max(0, d.baseValue * D.scarcity(ctx, stockAt(ctx, z, g), n) * d.recipe.outQty - cost) / d.recipe.labourPerRun) }
+  return out }
+
+/** Pure core of market re-focus. `free[pool]` = uncommitted labour, `pi[pool]` = profit per unit of labour. Returns the change of EFFECTIVE labour per pool (sums to less than 0:
+ *  the part lost to inefficiency). Pools paying below the labour-weighted mean release up to `cap` of their labour in proportion to the shortfall x `rate`; pools paying above it take
+ *  in proportion to the surplus, at most `reach` of their own labour (or of a tenth of the cell's, for a pool the cell barely has) — people can add to a trade, not replace it. */
+export function refocusDelta(free, pi, { rate, cap, reach, eff }) {
+  const pools = Object.keys(pi), L = sum(pools.map(p => free[p] ?? 0)); if (!(L > 1e-9) || !(rate > 0)) return {}
+  const mean = sum(pools.map(p => (free[p] ?? 0) * pi[p])) / L; if (!(mean > 1e-12)) return {}
+  const give = {}, want = {}
+  for (const p of pools) { const r = pi[p] / mean; if (r < 1 && (free[p] ?? 0) > 0) give[p] = free[p] * Math.min(cap, rate * (1 - r)); else if (r > 1) want[p] = r - 1 }
+  const M = sum(Object.values(give)), G = sum(Object.values(want)); if (!(M > 1e-9) || !(G > 0)) return {}
+  const arrive = {}; let A = 0
+  for (const p of Object.keys(want)) { arrive[p] = Math.min(M * want[p] / G, reach * Math.max(free[p] ?? 0, 0.1 * L)); A += arrive[p] }
+  if (!(A > 1e-9)) return {}
+  const d = {}; for (const q of Object.keys(give)) d[q] = -give[q] * A / M
+  for (const p of Object.keys(arrive)) d[p] = arrive[p] * eff
+  return d }
+
+/** Production step, after the live signal exists: writes `ctx.scratch.refocus[cell][pool]`, read by `derive.poolLabour`. Off at refocus.rate 0. */
+export function refocus(ctx) {
+  ctx.scratch.refocus = {}
+  const o = { rate: adaptKey(ctx, 'refocus.rate'), cap: adaptKey(ctx, 'refocus.cap'), reach: adaptKey(ctx, 'refocus.reach'), eff: adaptKey(ctx, 'refocus.efficiency') }
+  if (!(o.rate > 0)) return
+  for (const [key, c] of Object.entries(ctx.state.polity.cells)) {
+    const pi = poolProfit(ctx, key); if (!pi) return
+    const free = Object.fromEntries(Object.keys(pi).map(p => [p, Math.max(0, (c.labour[p] ?? 0) - (c.labourCommitted?.[p] ?? 0))]))
+    const d = refocusDelta(free, pi, o); if (Object.keys(d).length) ctx.scratch.refocus[key] = d } }
+
+/** Pure core of the market tilt: each producing pool of the profile target is scaled by 1 + bound x clamp(profit / mean - 1, -1, 1), then rescaled so the producing pools keep their total. */
+export function tilt(base, pi, bound) {
+  const pools = Object.keys(pi).filter(p => base[p] > 0), tot = sum(pools.map(p => base[p])); if (!(bound > 0) || !(tot > 0)) return base
+  const mean = sum(pools.map(p => base[p] * pi[p])) / tot; if (!(mean > 1e-12)) return base
+  const out = { ...base }; let t = 0
+  for (const p of pools) { out[p] = base[p] * (1 + bound * Math.max(-1, Math.min(1, pi[p] / mean - 1))); t += out[p] }
+  for (const p of pools) out[p] *= tot / t
+  return out }
+/** The target Teaching and natural re-skilling move toward: the profile target tilted by this turn's market (unchanged before production has run, e.g. when called outside a turn). */
+export function tiltedTarget(ctx, key, base) { const pi = poolProfit(ctx, key); return pi ? tilt(base, pi, adaptKey(ctx, 'adapt.bound')) : base }

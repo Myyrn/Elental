@@ -72,4 +72,4 @@ Rules 12–13: `src/modules/ai/aiPosture.js` (`aiPostureOrders`), opt-in with `a
   - Data Structures > Inputs (read-only) = 1 / -
   - Data Structures > Reserved interface (post-alpha) = 1 / -
   - Data Structures > Peace Conference (confirmed 2026-12-13) = 1 / -
-  - Rules = 6 / 6
+  - Rules = 7 / 7

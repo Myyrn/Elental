@@ -9,6 +9,7 @@ import { ritualDemand, harvestBonus, resolveRituals, collectEstateTariffs } from
 import { upkeepInKind, dialPurchases, borrowRoom } from './treasury.js'
 import { capacityOf, spoilage, warehouseUpkeep, tariffOf, collectTariffs } from './trade.js'
 import { poolUnmetFrom } from './upkeep.js'
+import { refocus } from './adapt.js'
 const sum = a => a.reduce((s, x) => s + x, 0), clamp01 = x => Math.min(1, Math.max(0, x))
 const cells = ctx => ctx.state.polity.cells, gov = (ctx, c) => ctx.state.admin.governments[c]
 const W = ctx => ctx.derive.worldmap
@@ -49,6 +50,7 @@ function production(ctx) {
     for (const [g, d] of Object.entries(goodsDef)) if (d.tier === 'semi') { const n = Math.max(0, (Dm[g] ?? 0) - zoneStock(ctx, zs, z, g)); if (n > 1e-9) need[z][g] = n } }
   ctx.scratch.need = need; ctx.scratch.demand = demand
   ctx.scratch.signal = (p, g) => { const z = D.zoneOf(ctx, p); return D.scarcity(ctx, zoneStock(ctx, zs, z, g), demand[z]?.[g] ?? 0) }
+  refocus(ctx)                                                                       // market re-focus: effort moves toward the pools whose work pays (adapt.js), read by poolLabour
   for (const [g, def] of Object.entries(ctx.ruleset.goods)) {
     if (def.tier !== 'raw') continue
     for (const p of Object.keys(ctx.state.world.provinces)) {

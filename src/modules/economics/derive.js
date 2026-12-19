@@ -4,7 +4,7 @@ const sum = a => a.reduce((s, x) => s + x, 0), clamp01 = x => Math.min(1, Math.m
 const W = ctx => ctx.derive.worldmap
 
 export const poolLabour = (ctx, key, pool) => {                    // production side of the dual-claim split
-  const c = ctx.state.polity.cells[key]; return Math.max(0, (c.labour[pool] ?? 0) - (c.labourCommitted?.[pool] ?? 0)) * (1 - 0.5 * (c.defiance?.duty ?? 0)) }      // a strike idles half the withheld share
+  const c = ctx.state.polity.cells[key]; return Math.max(0, Math.max(0, (c.labour[pool] ?? 0) - (c.labourCommitted?.[pool] ?? 0)) * (1 - 0.5 * (c.defiance?.duty ?? 0)) + (ctx.scratch?.refocus?.[key]?.[pool] ?? 0)) }      // a strike idles half the withheld share; market re-focus (adapt.js) adds or removes effective effort this turn
 export const labourAt = (ctx, p, pool) => {
   const region = ctx.state.world.regionSnapshot.assignment[p]; if (!region) return 0
   return sum(Object.keys(ctx.state.polity.cells).filter(k => parseCellKey(k).region === region).map(k => poolLabour(ctx, k, pool) * W(ctx).cellProvShare(k, p))) }

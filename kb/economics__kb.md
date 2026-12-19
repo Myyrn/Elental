@@ -23,6 +23,8 @@ money metal (Refined Precious Metals), not a food unit.
 
 **2026-12-04 designer input**: the Government's voluntary Default is ungated (no Veto domain covers it) and, for a foreign creditor, carries a Rights-tier Restitution CB (Credit rev 3, Rule 25). **Confirmed in full by the designer 2026-12-07** (the CB is event-based, the automatic default creates it too, "Restitution" names the consequence).
 
+**2026-12-19 designer input**: supply response. Labour answers prices by three paths, fastest first — Teaching (fast, directed), natural re-skilling (slowest, no Teachers) and market re-focus (effort moves, nobody retrains) — and the Government gets three levers (planning-posture tilt, price band, production subsidy). Teaching is no longer the only pool conversion (Skilled Labor Pools rev 2, Rules rev 5, Rules 1 and 26). See Rules, Supply response.
+
 ## Data Structures
 
 ### Resource Tiers (45 goods, 5 tiers)
@@ -43,7 +45,7 @@ Culture, Medicine, Builders, Diplomacy, Espionage, Trade/Commerce,
 Teaching, Bureaucrats, Shock Infantry, Pike Infantry, Skirmishers,
 Cavalry, Artillery, Siege Corps`
 
-- No pool converts to another except via Teaching (target-pool-specific). **Permanent loss is possible (settled 2026-11-02)**: a pool with zero population in a whole Country cannot be taught back and is recoverable only by importing teachers from another Country (Diplomacy's LaborMigrationBan axis); a pool absent from one cell but alive elsewhere in the Country rebuilds normally at the Teaching rate; a pool extinct worldwide stays gone. Resurrecting a tradition from zero (events/politics) is post-alpha and not designed.
+- Pools convert in two ways, both toward the cell's target profile and both specific to the target pool: **Teaching** (Teachers retrain people; the fast, directed path) and **natural re-skilling** (people drift toward the same target with no Teachers; the slowest path; designer 2026-12-19). **Market re-focus** moves a cell's effort between pools for one turn without converting anyone (Rules, Supply response). **Permanent loss is possible (settled 2026-11-02)**: a pool with zero population in a whole Country can neither be taught nor re-skilled back and is recoverable only by importing teachers from another Country (Diplomacy's LaborMigrationBan axis); a pool absent from one cell but alive elsewhere in the Country rebuilds normally, at the Teaching rate or, with no Teachers, slowly by natural re-skilling; a pool extinct worldwide stays gone. Resurrecting a tradition from zero (events/politics) is post-alpha and not designed.
 - Each pool is a **dual-claim stock**: normal production output, or administrative directive output (Control/Coordination/Observation) — mutually exclusive, zero-sum per turn. The split is set by an Allocation Dial (`actions__kb.md`): floors for administrative and Army claims by priority, production as the natural sink.
 
 ### Administrative Capability Envelope (per pool — production side)
@@ -237,7 +239,7 @@ Government inventory: requisitioned goods go to an abstract Government inventory
 
 
 ## Rules
-1. No pool converts to another except via slow Teaching.
+1. Pools convert only by Teaching (fast, directed) or by natural re-skilling (the slowest, no Teachers), both toward the cell's target profile; market re-focus moves effort without converting anyone (2026-12-19, replaces "only via slow Teaching").
 2. Labor committed to an administrative directive is fully unavailable to production that turn (zero-sum, no partial residual).
 3. No named administrative institution is hardcoded — all C/C/O output is a computed sum over committed pool units (linear per committed unit).
 4. Consumption resolves Subsistence→Comfort→Luxury strictly; Taxation is post-cascade.
@@ -263,13 +265,20 @@ Government inventory: requisitioned goods go to an abstract Government inventory
 24. **Calibration target (numbers pass)**: starting numbers must make aggregate labour in food-relevant pools only slightly above what subsistence needs require, so the disposable surplus is a thin margin — medieval societies spend almost all agricultural output on subsistence. A demo run that piles up grain nobody can use fails the target. Spoilage (Warehousing) is the natural sink for excess perishables. No number is changed here (2026-11-09).
 25. **(2026-12-04, designer; confirmed 2026-12-07)** The Government's voluntary Default (`defaultDebt`) has no Veto domain and is ungated; it removes the Government's obligations (all, or those owed to a named creditor) with the same creditor hits as an automatic default, and a foreign creditor's Country gains a Rights-tier CB (Restitution), event-based, for the automatic default too. No other consequence is defined.
 
+26. **(2026-12-19, designer)** Labour answers prices three ways: Teaching (fast), natural re-skilling (slowest, no Teachers) and market re-focus (effort only, nobody retrains); the market also tilts the target the first two move toward. Everything is derived from this turn's prices and nothing is stored beyond the labour pools themselves (Supply response).
+
 **Planning posture — alpha form (2026-12-13)**: a standing Government dial in [0, 1]. In processing, each pool's labour weights blend the market's value weights with the plan's (priority × quantity needed; subsistence and military chains 3, comfort 1, luxury 0.3, or priorities the Government names). Output per run falls by up to 2% at full planning. A zone follows its hub owner's posture. Extraction is not planned.
 
-**Supply response (2026-12-17; the first part is live, the rest proposed)**
-- *Live*: within a pool, extraction labour follows each good's live value (base × scarcity); processing labour follows value added and is capped by net need (derived demand, net of stock); the planning posture blends that toward the plan; goods move between zones by price gap within throughput; cells build granaries, hoard, mint and build trade infrastructure; the Government buys, sells, requisitions, sets tariffs, builds infrastructure and warehouses, spends on `buy:<good>` dial items and shifts a Region's labour profile with `fundIncentive`.
-- *Gap*: labour does not move between pools in answer to prices. A cell's actual labour moves only through Teaching toward the Estate's labour profile, and the profile changes only by Government acts.
-- *Proposed*: (1) **Market adaptation**: each turn a cell nudges its labour profile among its producing pools toward the pools whose goods are scarcer than normal, by `adapt.rate` per turn (0 = off), within ±`adapt.bound` of the Estate's own profile; Teaching still does the moving, so the speed is Teaching's capacity (`teach.rate`, numbers pass). (2) **Government levers**: the planning posture also tilts that signal toward planned goods; new, a standing price band per good (buy below a floor, sell above a ceiling) and a per-unit production subsidy.
-- *Open (designer)*: whether cells may also re-skill without Teachers at a separate, slow `adapt.selfRetrain` rate; this would change the rule that Teaching is the only pool conversion.
+**Supply response (2026-12-17; paths of labour and Government levers confirmed 2026-12-19, designer)**
+- *Live before 2026-12-19*: within a pool, extraction labour follows each good's live value (base × scarcity); processing labour follows value added and is capped by net need (derived demand, net of stock); the planning posture blends that toward the plan; goods move between zones by price gap within throughput; cells build granaries, hoard, mint and build trade infrastructure; the Government buys, sells, requisitions, sets tariffs, builds infrastructure and warehouses, spends on `buy:<good>` dial items and shifts a Region's labour profile with `fundIncentive`.
+- *Gap that is closed*: labour used to move between pools only through Teaching toward the Estate's profile, and the profile changed only by Government acts, so a Timber or Fuel shortage could not correct itself.
+- *Profit signal (derived each turn, never stored)*: a cell's **pool profit** = profit per unit of labour of the best work the pool has in the cell's Region and zone this turn — extraction: yield × base value × live scarcity of the best good; processing: value added of the best recipe per run's labour, and only where there is net need and inputs in stock; 0 where the pool has no work that pays. The cell's **mean profit** is the pool profits weighted by uncommitted labour.
+- *Path 1, Teaching* (fast, directed): unchanged — Teachers × `teach.rate`, toward the target below.
+- *Path 2, natural re-skilling* (slowest): with no Teachers, up to `adapt.selfRetrain` × population of a cell's uncommitted people a turn move toward the same target by the same rules as Teaching (weighted by deficit × Nation affinity, never past the target, extinct pools unreachable, committed labour untouched, headcount kept). It is not credited as contribution. Ordering is a requirement of the numbers pass: Teaching at a real Teacher share is faster than natural re-skilling.
+- *Market tilt of the target*: the profile target (profile × population) is tilted by the market before either path moves toward it: each producing pool of the profile is scaled by 1 + `adapt.bound` × clamp(pool profit ÷ mean profit − 1, −1, 1), then rescaled so the producing pools keep their total. A pool absent from the Estate's profile is not reached by the tilt (only by re-focus and by Government acts); non-producing pools are untouched.
+- *Path 3, market re-focus* (no retraining; within the turn): people do what pays more as far as they are able to commit such labour. A pool paying below the mean releases up to `refocus.cap` of its uncommitted labour, in proportion to its shortfall × `refocus.rate`; pools paying above it take the released labour in proportion to their surplus, each at most `refocus.reach` of its own labour (a tenth of the cell's for a pool the cell barely has), and what arrives works at `refocus.efficiency` (the rest is lost). The change is effort for this turn only: no stock changes, nothing is stored, the pools themselves are unchanged. Committed labour never moves.
+- *Government levers (designer 2026-12-19, confirmed; not built yet)*: (1) the **planning posture** tilts the profit signal of both the tilt and re-focus toward planned goods, in proportion to the posture; (2) a standing **price band** per good: the Government buys below a floor and sells above a ceiling, from the zone market at the derived price, within its Ledger and inventory; (3) a per-unit **production subsidy** per good, paid from the Ledger and counted in the profit signal.
+- Numbers: `refocus.rate` 0.5, `refocus.cap` 0.15, `refocus.reach` 0.25, `refocus.efficiency` 0.6, `adapt.bound` 0.3, `adapt.selfRetrain` 0.00002 (placeholders; 0 switches the path off). The Teaching rate itself (`teach.rate` 0.02, about 2 people a turn for a cell of 17,500 at the seeded Teacher share) is a numbers-pass item and is too slow to be "the fast path" yet.
 
 **Government treasury — alpha forms (2026-12-14, numbers delegated; placeholders)**
 - **Upkeep in kind**: inventory goods of the subsistence and comfort tiers are consumed at the last price up to the mandatory upkeep floors, before the spending dial resolves; what they cover stays in the Ledger.
@@ -321,9 +330,10 @@ Government inventory: requisitioned goods go to an abstract Government inventory
 - **2026-12-04 — settled (designer; Credit rev 3, Rule 25); all three proposals confirmed in full 2026-12-07**: the Government's voluntary Default has **no Veto domain** (ungated), and a **foreign creditor's Country gains a Rights-tier CB (Restitution)**, **event-based**, and **the automatic default creates it too**; no reputation consequence beyond it. Code and tests written 2026-12-07 (`polity/step.js` `readPolityQueue` calls Diplomacy's `grantCB`; not run). **Open**: the CB's magnitude (`cb.mag.default`, numbers pass); the form for `defaultDebt` in the UI.
 - **2026-12-11 — confirmed**: the alpha shape of the cultural delivery above (Non-Material Consumption Channel rev 2); until now non-material needs were never delivered and so never relieved. Spec: economics__spec.md.
 - **2026-12-12 — confirmed**: Culture workers are credited for the relief their output delivers, as non-market contribution (the kb's rule that Culture contributes the grievance its output relieves); size placeholder, off until the numbers pass.
+- **2026-12-19 — confirmed (designer) and built**: three paths of labour (Teaching, natural re-skilling, market re-focus) and the market tilt of the target (Skilled Labor Pools rev 2, Rules rev 5, Rules 1 and 26; code `economics/adapt.js`, `teaching.js`). **Confirmed, not built**: the three Government levers (planning-posture tilt, price band, production subsidy). **Open (numbers pass)**: `teach.rate` too slow against the natural path's ordering requirement.
 - **Rev:** (tracked = every `###` under Data Structures; `Rules` as one section while it has no `###`; bootstrap 2026-11-13)
   - Data Structures > Resource Tiers (45 goods, 5 tiers) = 1
-  - Data Structures > Skilled Labor Pools (19, independent, non-fungible) = 1
+  - Data Structures > Skilled Labor Pools (19, independent, non-fungible) = 2
   - Data Structures > Administrative Capability Envelope (per pool — production side) = 2
   - Data Structures > Consumption Tiers = 3
   - Data Structures > Non-Material Consumption Channel = 2
@@ -337,4 +347,4 @@ Government inventory: requisitioned goods go to an abstract Government inventory
   - Data Structures > Trade-Zone Edges = 1
   - Data Structures > Estate-Tariffs = 3
   - Data Structures > Warehousing (per province) = 3
-  - Rules = 4
+  - Rules = 5
