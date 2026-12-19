@@ -1,0 +1,320 @@
+From 630fb94f644b405f2b0d12a23c6a8fe89b07dbaa Mon Sep 17 00:00:00 2001
+From: Claude <a@b.c>
+Date: Sat, 19 Dec 2026 12:38:08 +0000
+Subject: [PATCH 1/5] ai_econ: kb Rules 19-24 proposed, action lists
+
+---
+ kb/ai_econ_politics__kb.md | 18 ++++++++++++------
+ 1 file changed, 12 insertions(+), 6 deletions(-)
+
+diff --git a/kb/ai_econ_politics__kb.md b/kb/ai_econ_politics__kb.md
+index a4e0882..9eb5ba0 100644
+--- a/kb/ai_econ_politics__kb.md
++++ b/kb/ai_econ_politics__kb.md
+@@ -7,16 +7,16 @@ Which actions AI Governments use in alpha, and how they choose the economic, sec
+ ### Action use
+ AI Governments use the player's registered actions, with the same validation.
+ 
+-- **In use**: `answerAutonomy`, `claimProvince`, `constructTradeInfra`, `proposeAnswer`, `setTaxLaw` (as an answer), `persuade`, `extendDebates`, emergency powers, `fieldUnits`, `orderMove`, `mobilize`, `demobilize`, `mergeArmies`, `setStance`, `setTactic`, `declareWar`, the Peace Conference and Negotiation Session acts, `proposeTreaty`, `recognizeBloc`, `propaganda`, `foreignPropaganda`, `covertInfluence`, `assault`, `sally`, `setGarrisonPriority`, `setObservationAllocation`, `counterIntelligence`, `setStandingShare`, `refitArmor`, `proposePeace` (internal wars), `improveRelations`, `imposeSanction`, `denounceTreaty`, `liftCovert`, `governmentBuy`, `governmentGrant`, `borrow`, `setSpendingDial`, `buildWarehouse`, `setBorderPolicy`, `grantWealth`, `setAssimilationPolicy`.
++- **In use**: `answerAutonomy`, `claimProvince`, `constructTradeInfra`, `proposeAnswer`, `setTaxLaw` (as an answer), `persuade`, `extendDebates`, emergency powers, `fieldUnits`, `orderMove`, `mobilize`, `demobilize`, `mergeArmies`, `setStance`, `setTactic`, `declareWar`, the Peace Conference and Negotiation Session acts, `proposeTreaty`, `recognizeBloc`, `propaganda`, `foreignPropaganda`, `covertInfluence`, `assault`, `sally`, `setGarrisonPriority`, `setObservationAllocation`, `counterIntelligence`, `setStandingShare`, `refitArmor`, `proposePeace` (internal wars), `improveRelations`, `imposeSanction`, `denounceTreaty`, `liftCovert`, `governmentBuy`, `governmentGrant`, `borrow`, `setSpendingDial`, `buildWarehouse`, `setBorderPolicy`, `governmentSell`, `setTitularNations`, `fundIncentive`, `forgiveDebts`, `freeColonization`, `liftFreeColonization`, `liftExtendDebates`, `grantWealth`, `setAssimilationPolicy`.
+ - **Later: war**: `splitArmy`, `reassignContingent`, `resortArmy`, `setControlAllocation`.
+-- **Later: economy and internal politics**: `governmentSell`, `setTitularNations`, `fundIncentive`, `forgiveDebts`, `directResettlement`, `freeColonization`, `liftFreeColonization`, `liftPropaganda`, `liftExtendDebates`.
++- **Later: economy and internal politics**: `directResettlement` (a forced move costs Opinion with no need the AI can state), `liftPropaganda` (the AI never starts propaganda, so it has nothing to lift).
+ - **Not used by the AI in alpha**: `mint`, `defaultDebt`, `performRitual`, `setPlanningPosture`, `setPriceBand`, `setSubsidy`, `setTariff`, `placeRequisition`, `reformRightsDuties`, `structuralReform`, `setMobilityGap`, `setStandingPersuasion`, `declareConvergence`, `commissionAudit`, `forceTitularNations`, `expel`, `reorganizeRegions`, `setRegionCapital`, `grantFacilitation`, `removeTerm`.
+ 
+ `acceptTerms` needs no AI order: the AI signs through the Negotiation Session itself.
+ 
+ ## Rules
+ 
+-Alpha. Rules 1–14 are confirmed (2026-12-17), Rules 15–18 (2026-12-19). Each AI Government, once per turn:
++Alpha. Rules 1–14 are confirmed (2026-12-17), Rules 15–18 (2026-12-19); Rules 19–24 are proposed (2026-12-19, awaiting OK). Each AI Government, once per turn:
+ 
+ 1. **Autonomy**: answers every open demand. A Nation holding at least a quarter of the Country's people is granted; any other is refused.
+ 2. **Reserve**: it spends on Rules 3 and 4 only while its Ledger is above a reserve.
+@@ -36,6 +36,12 @@ Alpha. Rules 1–14 are confirmed (2026-12-17), Rules 15–18 (2026-12-19). Each
+ 16. **Standing spending** (2026-12-19): keeps one standing `buy:<food>` item in its spending dial, sized to a tenth of the spare Ledger (the store that Rule 13 draws on); with no spare money the item is dropped. Other dial entries are kept.
+ 17. **Warehouses** (2026-12-19): while there is spare money, builds capacity in the owned province whose stores are fullest (at least 80%), weighted by its people.
+ 18. **Border policy** (2026-12-19): half-open (0.5) while at war with anyone, fully open otherwise.
++19. **Selling stock** (proposed 2026-12-19): with the Ledger under the reserve, sells half of its most valuable inventory good (not food, which is for Rule 13, nor the money metal) in its capital's market.
++20. **Titular Nations** (proposed 2026-12-19): a non-titular Nation with at least a quarter of the Country's people and mean identity grievance above 0.5 is added to the titular set (the existing ones stay).
++21. **Incentive** (proposed 2026-12-19): every fifth turn, with spare money (the sum at most half of it), the scarcest good of the capital's market (price at least 1.5 × base) gets an incentive of 200 for its pool toward the Country's most populous Nation.
++22. **Debt forgiveness** (proposed 2026-12-19): the most populous Region whose people owe debts and whose subsistence grievance is above 0.7 has them forgiven.
++23. **Free colonization** (proposed 2026-12-19): with unsettled land of its own that has room for people and a positive spare Ledger, it commits to free colonization (incentive 1 per settler) and lifts it once no such land is left.
++24. **Lifting extensions** (proposed 2026-12-19): lifts its own debate extension once the question is decided, expired or gone.
+ 
+ ## Cross-references
+ 
+@@ -45,7 +51,7 @@ Alpha. Rules 1–14 are confirmed (2026-12-17), Rules 15–18 (2026-12-19). Each
+ ## Status
+ - **Settled (designer, 2026-12-17)**: AI Governments are to use far more actions than before.
+ - **Confirmed (designer, 2026-12-17)**: the action lists and Rules 1–14.
+-- **Confirmed (designer, 2026-12-19)**: Rules 15–18 (borrowing, standing spending, warehouses, border policy). Still later: `governmentSell`, `setTitularNations`, `fundIncentive`, `forgiveDebts`, the resettlement and colonization acts, the lifts.
++- **Confirmed (designer, 2026-12-19)**: Rules 15–18 (borrowing, standing spending, warehouses, border policy). Still later: `directResettlement`, `liftPropaganda`.
+ - **Rev:**
+-  - Data Structures > Action use = 5
+-  - Rules = 4
++  - Data Structures > Action use = 6
++  - Rules = 5
+-- 
+2.43.0
+
+
+From 7385ef31ef597b69d867d3b6e7a7b1bd6700ccc5 Mon Sep 17 00:00:00 2001
+From: Claude <a@b.c>
+Date: Sat, 19 Dec 2026 12:38:08 +0000
+Subject: [PATCH 2/5] ai_econ: spec Rules 19-24
+
+---
+ spec/ai_econ_politics__spec.md | 8 +++++---
+ 1 file changed, 5 insertions(+), 3 deletions(-)
+
+diff --git a/spec/ai_econ_politics__spec.md b/spec/ai_econ_politics__spec.md
+index 2568d03..2c72cb1 100644
+--- a/spec/ai_econ_politics__spec.md
++++ b/spec/ai_econ_politics__spec.md
+@@ -15,10 +15,12 @@ Rules 5–8: `src/modules/ai/aiSecurity.js` (`aiSecurityOrders`), opt-in with `a
+ 
+ Rules 15–18: `ai/aiTreasury.js` (`aiTreasuryOrders`), opt-in with `aiPolity.enabled`, tests `tests/ai_treasury.test.js`. Keys: `ai.borrow.floor` 0.5 of the reserve, `ai.standing.share` 0.1 of the spare Ledger, `ai.warehouse.fill` 0.8, `ai.warehouse.amount` 100, `ai.border.war` 0.5 (placeholders; code defaults, not in the tuning file). Borrowing reads `borrowRoom` (treasury.js); the standing item is the dial entry `{ target: { kind: 'item', id: 'buy:Bread' }, floor, priority 5, surplusWeight 0 }`, replaced when it differs by a quarter; the border rule reads `atWar` and `government.borderPolicy` (default 1).
+ 
++Rules 19–24: `ai/aiPolicy.js` (`aiPolicyOrders`), opt-in with `aiPolity.enabled`, tests `tests/ai_policy.test.js`. Keys (code defaults): `ai.sell.share` 0.5, `ai.titular.share` 0.25, `ai.identity.grievance` 0.5, `ai.incentive.amount` 200, `ai.incentive.share` 0.5, `ai.incentive.scarcity` 1.5, `ai.incentive.every` 5, `ai.forgive.grievance` 0.7, `ai.colonize.incentive` 1. The incentive rule reads `economy.lastMarket` of the capital's zone and the good's `extractPool` or `recipe.pool`; forgiveness reads obligations whose debtor is a cell key (Government debts are skipped); colonization reads owned provinces with `population` 0, `maxPopulationDensity × maxArea` above 0 and not Wasteland, and the Government's `freeColonization` commitment; the lift rules read `ctx.state.commitments` and `polity.debate`.
++
+ Rules 9–11: `ai/aiRelations.js`, opt-in with `aiDiplomacy.enabled`. Rules 13–14: `ai/aiWelfare.js`, opt-in with `aiPolity.enabled`. Rule 12: `supersede` in `diplomacy/treaties.js`. Tests `tests/ai_relations.test.js`. Keys: `ai.relations.every` 4, `ai.relations.step` 0.1 goodwill, `ai.relief.grievance` 0.5, `ai.relief.share` 0.25 of the spare Ledger, `ai.identity.grievance` 0.5 (placeholders).
+ 
+ ## Status
+-- **Implemented**: Rules 1–14 (2026-12-17), Rules 15–18 (2026-12-19).
++- **Implemented**: Rules 1–14 (2026-12-17), Rules 15–18 (2026-12-19), Rules 19–24 (proposed, 2026-12-19).
+ - **Sync:**
+-  - Data Structures > Action use = 5 / 5
+-  - Rules = 4 / 4
++  - Data Structures > Action use = 6 / 6
++  - Rules = 5 / 5
+-- 
+2.43.0
+
+
+From 445284b5fe68d014a5338ad22419c8fd8d17cfa2 Mon Sep 17 00:00:00 2001
+From: Claude <a@b.c>
+Date: Sat, 19 Dec 2026 12:38:08 +0000
+Subject: [PATCH 3/5] ai: aiPolicy.js (Rules 19-24)
+
+---
+ src/modules/ai/aiPolicy.js | 58 ++++++++++++++++++++++++++++++++++++++
+ src/modules/ai/index.js    |  3 +-
+ 2 files changed, 60 insertions(+), 1 deletion(-)
+ create mode 100644 src/modules/ai/aiPolicy.js
+
+diff --git a/src/modules/ai/aiPolicy.js b/src/modules/ai/aiPolicy.js
+new file mode 100644
+index 0000000..99658bb
+--- /dev/null
++++ b/src/modules/ai/aiPolicy.js
+@@ -0,0 +1,58 @@
++// ai/aiPolicy.js — AI Governments' remaining economic and internal-politics acts (kb ai_econ_politics Rules 19–24): selling stock, titular Nations, labour incentives, debt forgiveness,
++// free colonization (and lifting it), lifting finished debate extensions. Opt-in `ruleset.aiPolity.enabled`. Ordinary registered actions; numbers are placeholders.
++import { parseCellKey } from '../../kernel/ids.js'
++export const AI_POLICY_DEFAULTS = { 'ai.econ.reserve': 500, 'ai.sell.share': 0.5, 'ai.titular.share': 0.25, 'ai.identity.grievance': 0.5, 'ai.incentive.amount': 200, 'ai.incentive.share': 0.5, 'ai.incentive.scarcity': 1.5, 'ai.incentive.every': 5,
++  'ai.forgive.grievance': 0.7, 'ai.colonize.incentive': 1 }
++const key = (ctx, k) => ctx.ruleset?.tuning?.[k]?.value ?? AI_POLICY_DEFAULTS[k]
++const byId = (a, b) => (a < b ? -1 : 1), sum = a => a.reduce((s, x) => s + x, 0), FOOD = ['Bread', 'Preserved Food'], METAL = 'Refined Precious Metals'
++
++export function aiPolicyOrders(ctx) {
++  if (ctx.ruleset?.aiPolity?.enabled !== true) return []
++  const out = [], turn = ctx.state.meta.turn, P = ctx.state.world.provinces, goods = ctx.ruleset.goods
++  const cells = Object.values(ctx.state.polity.cells).filter(c => c.population > 0)
++  for (const country of Object.keys(ctx.state.countries).sort()) {
++    const co = ctx.state.countries[country], g = ctx.state.admin?.governments?.[country]
++    if (co.isPlayer || co.mergedInto || co.dissolved !== undefined || !g) continue
++    const order = (type, params, tag = type) => ({ id: `ai.${country}.${tag}.${turn}`, actor: { kind: 'government', country }, type, params })
++    const add = o => { const ok = ctx.registry.get(o.type).validate(ctx, { actor: o.actor, params: o.params }).ok; if (ok) out.push(o); return ok }
++    const reserve = key(ctx, 'ai.econ.reserve'), ledger = g.ledger ?? 0, spare = ledger - reserve
++    const mine = Object.keys(P).filter(p => P[p].owner === country).sort(byId), capital = ctx.derive.countries?.capital?.(country) ?? mine[0]
++    const home = cells.filter(c => ctx.derive.worldmap.regionOwner(c.region) === country), total = sum(home.map(c => c.population))
++
++    // 19 selling stock: short of money, it sells part of its most valuable inventory (not food, which is for hunger relief, nor the money metal) in the capital's market
++    if (ledger < reserve && capital) { const held = Object.keys(g.inventory ?? {}).filter(x => goods[x] && !FOOD.includes(x) && x !== METAL && !goods[x].numeraire && g.inventory[x] > 1e-9)
++        .sort((a, b) => g.inventory[b] * goods[b].baseValue - g.inventory[a] * goods[a].baseValue || byId(a, b))
++      if (held.length) add(order('governmentSell', { good: held[0], qty: g.inventory[held[0]] * key(ctx, 'ai.sell.share'), province: capital })) }
++
++    // 20 titular Nations: a large aggrieved non-titular Nation becomes titular (the existing ones stay)
++    const titular = co.titularNations ?? [], byNation = {}
++    for (const c of home) { const m = (byNation[c.nation] ??= { pop: 0, sum: 0 }); m.pop += c.population; m.sum += c.population * (c.grievance?.identity_autonomy ?? 0) }
++    const next = Object.keys(byNation).filter(n => !titular.includes(n) && total > 0 && byNation[n].pop / total >= key(ctx, 'ai.titular.share') && byNation[n].sum / byNation[n].pop > key(ctx, 'ai.identity.grievance'))
++      .sort((a, b) => byNation[b].pop - byNation[a].pop || byId(a, b))[0]
++    if (next) add(order('setTitularNations', { nations: [...titular, next] }))
++
++    // 21 incentive: every few turns, with spare money, the scarcest good of the capital's market pulls the Country's largest Nation toward its pool
++    if (turn % key(ctx, 'ai.incentive.every') === 0 && capital && ctx.derive.economics) {
++      const zone = ctx.derive.economics.zoneOf(capital), market = ctx.state.economy.lastMarket?.[zone] ?? {}
++      const scarce = Object.keys(goods).filter(x => !goods[x].numeraire && x !== METAL && market[x] && market[x].price / goods[x].baseValue >= key(ctx, 'ai.incentive.scarcity'))
++        .sort((a, b) => market[b].price / goods[b].baseValue - market[a].price / goods[a].baseValue || byId(a, b))
++      const pool = scarce.map(x => goods[x].tier === 'raw' ? goods[x].extractPool : goods[x].recipe?.pool).find(p => p && ctx.ruleset.pools?.[p])
++      const nation = Object.keys(byNation).sort((a, b) => byNation[b].pop - byNation[a].pop || byId(a, b))[0], amount = key(ctx, 'ai.incentive.amount')
++      if (pool && nation && amount > 0 && amount <= spare * key(ctx, 'ai.incentive.share')) add(order('fundIncentive', { pool, nation, amount })) }
++
++    // 22 forgiving debts: the most populous Region in subsistence distress whose people owe debts gets them forgiven (the creditors pay, with an Opinion cost)
++    const regions = {}; for (const c of home) { const r = (regions[c.region] ??= { pop: 0, sum: 0 }); r.pop += c.population; r.sum += c.population * (c.grievance?.subsistence ?? 0) }
++    const indebted = new Set((ctx.state.economy.obligations ?? []).filter(o => !String(o.debtor).startsWith('gov:')).map(o => parseCellKey(o.debtor)?.region))
++    const region = Object.keys(regions).filter(r => indebted.has(r) && regions[r].sum / regions[r].pop > key(ctx, 'ai.forgive.grievance')).sort((a, b) => regions[b].pop - regions[a].pop || byId(a, b))[0]
++    if (region) add(order('forgiveDebts', { region }))
++
++    // 23 free colonization: unsettled land of its own with room for people -> one standing commitment; lifted once none is left
++    const room = p => (P[p].maxPopulationDensity ?? 0) * (P[p].maxArea ?? 0), unsettled = mine.filter(p => !(P[p].population > 0) && room(p) > 0 && P[p].habitability !== 'Wasteland')
++    const held = (ctx.state.commitments ?? []).find(c => c.type === 'freeColonization' && c.actor?.country === country)
++    if (!held && unsettled.length && spare > 0) add(order('freeColonization', { incentive: key(ctx, 'ai.colonize.incentive') }, 'colonize'))
++    else if (held && !unsettled.length) add(order('liftFreeColonization', { id: held.id }, 'colonizeEnd'))
++
++    // 24 lifting extensions: a debate extension whose question is decided, expired or gone is lifted
++    for (const c of (ctx.state.commitments ?? []).filter(c => c.type === 'extendDebates' && c.actor?.kind === 'government' && c.actor.country === country).sort((a, b) => byId(a.id, b.id))) {
++      const d = ctx.state.polity.debate?.[c.params?.questionKey]; if (!d || d.decided || d.expired) add(order('liftExtendDebates', { id: c.id }, `liftExtend.${c.params?.questionKey}`)) } }
++  return out }
+diff --git a/src/modules/ai/index.js b/src/modules/ai/index.js
+index 7f2697b..e641879 100644
+--- a/src/modules/ai/index.js
++++ b/src/modules/ai/index.js
+@@ -14,4 +14,5 @@ import { aiRelationsOrders } from './aiRelations.js'
+ import { aiPostureOrders } from './aiPosture.js'
+ import { aiWelfareOrders } from './aiWelfare.js'
+ import { aiTreasuryOrders } from './aiTreasury.js'
+-export const aiOrders = ctx => [...aiGovernOrders(ctx), ...aiEconomyOrders(ctx), ...aiSecurityOrders(ctx), ...aiRelationsOrders(ctx), ...aiPostureOrders(ctx), ...aiWelfareOrders(ctx), ...aiTreasuryOrders(ctx), ...simpleWarOrders(ctx), ...simpleDiplomacyOrders(ctx), ...(ctx.ruleset.aiDiplomacy?.enabled === true ? [...diplomacyOrders(ctx), ...aiWarOrders(ctx), ...aiPeaceOrders(ctx), ...aiTalkOrders(ctx)] : []), ...aiAnswerOrders(ctx)]
++import { aiPolicyOrders } from './aiPolicy.js'
++export const aiOrders = ctx => [...aiGovernOrders(ctx), ...aiEconomyOrders(ctx), ...aiSecurityOrders(ctx), ...aiRelationsOrders(ctx), ...aiPostureOrders(ctx), ...aiWelfareOrders(ctx), ...aiTreasuryOrders(ctx), ...aiPolicyOrders(ctx), ...simpleWarOrders(ctx), ...simpleDiplomacyOrders(ctx), ...(ctx.ruleset.aiDiplomacy?.enabled === true ? [...diplomacyOrders(ctx), ...aiWarOrders(ctx), ...aiPeaceOrders(ctx), ...aiTalkOrders(ctx)] : []), ...aiAnswerOrders(ctx)]
+-- 
+2.43.0
+
+
+From ef1225b300600a4349b7e345f867665e0cf22412 Mon Sep 17 00:00:00 2001
+From: Claude <a@b.c>
+Date: Sat, 19 Dec 2026 12:38:08 +0000
+Subject: [PATCH 4/5] ai: tests/ai_policy.test.js
+
+---
+ package.json            |  2 +-
+ tests/ai_policy.test.js | 39 +++++++++++++++++++++++++++++++++++++++
+ 2 files changed, 40 insertions(+), 1 deletion(-)
+ create mode 100644 tests/ai_policy.test.js
+
+diff --git a/package.json b/package.json
+index f9500ec..0d76799 100644
+--- a/package.json
++++ b/package.json
+@@ -3,7 +3,7 @@
+   "private": true,
+   "type": "module",
+   "scripts": {
+-    "test": "node --test tests/kernel.test.js tests/worldmap.test.js tests/engine.test.js tests/econ_polity.test.js tests/client.test.js tests/behaviour.test.js tests/war.test.js tests/editor.test.js tests/politics_remaining.test.js tests/internal_conflict.test.js tests/internal_peace.test.js tests/countries_lifecycle.test.js tests/observation.test.js tests/nations_autonomy.test.js tests/naval_epidemic.test.js tests/diplomacy.test.js tests/population.test.js tests/ui.test.js tests/espionage.test.js tests/ai_diplomacy.test.js tests/economics_upkeep.test.js tests/economics_zones.test.js tests/polity_queue.test.js tests/portrait.test.js tests/administration.test.js tests/worldmap_reorg.test.js tests/worldmap_migration.test.js tests/worldmap_claim.test.js tests/slate_colonize.test.js tests/debate.test.js tests/queue.test.js tests/handling.test.js tests/decision.test.js tests/worldgen_terrain.test.js tests/worldmap_sea.test.js tests/alpha_world.test.js tests/alpha_estates.test.js tests/emergency.test.js tests/countries.test.js tests/emergency_ui.test.js tests/merger.test.js tests/economics_gov.test.js tests/merger_debts.test.js tests/forms_gov.test.js tests/negotiation.test.js tests/negotiation_ui.test.js tests/peace_conference.test.js tests/ai_peace.test.js tests/enact_peace.test.js tests/default_debt.test.js tests/default_cb.test.js tests/govcard_debts.test.js tests/nations.test.js tests/nations_needs.test.js tests/nations_standing.test.js tests/war_showofforce.test.js tests/war_readouts.test.js tests/ai_answer.test.js tests/war_mobilize.test.js tests/war_reinforce.test.js tests/war_armor.test.js tests/war_retinue.test.js tests/war_templates.test.js tests/war_standing.test.js tests/war_generation.test.js tests/war_formation.test.js tests/war_depths.test.js tests/war_tactics.test.js tests/ai_war.test.js tests/war_supply_report.test.js tests/war_gaps.test.js tests/economics_gaps.test.js tests/economics_planning.test.js tests/economics_treasury.test.js tests/economics_ritual.test.js tests/economics_cells.test.js tests/politics_reforms.test.js tests/politics_more.test.js tests/diplomacy_relations.test.js tests/diplomacy_demands.test.js tests/ai_talks.test.js tests/casus_belli.test.js tests/engine_interface.test.js tests/ai_economy.test.js tests/ai_security.test.js tests/ai_relations.test.js tests/economics_alternatives.test.js tests/ai_posture.test.js tests/economics_supply.test.js tests/ai_treasury.test.js",
++    "test": "node --test tests/kernel.test.js tests/worldmap.test.js tests/engine.test.js tests/econ_polity.test.js tests/client.test.js tests/behaviour.test.js tests/war.test.js tests/editor.test.js tests/politics_remaining.test.js tests/internal_conflict.test.js tests/internal_peace.test.js tests/countries_lifecycle.test.js tests/observation.test.js tests/nations_autonomy.test.js tests/naval_epidemic.test.js tests/diplomacy.test.js tests/population.test.js tests/ui.test.js tests/espionage.test.js tests/ai_diplomacy.test.js tests/economics_upkeep.test.js tests/economics_zones.test.js tests/polity_queue.test.js tests/portrait.test.js tests/administration.test.js tests/worldmap_reorg.test.js tests/worldmap_migration.test.js tests/worldmap_claim.test.js tests/slate_colonize.test.js tests/debate.test.js tests/queue.test.js tests/handling.test.js tests/decision.test.js tests/worldgen_terrain.test.js tests/worldmap_sea.test.js tests/alpha_world.test.js tests/alpha_estates.test.js tests/emergency.test.js tests/countries.test.js tests/emergency_ui.test.js tests/merger.test.js tests/economics_gov.test.js tests/merger_debts.test.js tests/forms_gov.test.js tests/negotiation.test.js tests/negotiation_ui.test.js tests/peace_conference.test.js tests/ai_peace.test.js tests/enact_peace.test.js tests/default_debt.test.js tests/default_cb.test.js tests/govcard_debts.test.js tests/nations.test.js tests/nations_needs.test.js tests/nations_standing.test.js tests/war_showofforce.test.js tests/war_readouts.test.js tests/ai_answer.test.js tests/war_mobilize.test.js tests/war_reinforce.test.js tests/war_armor.test.js tests/war_retinue.test.js tests/war_templates.test.js tests/war_standing.test.js tests/war_generation.test.js tests/war_formation.test.js tests/war_depths.test.js tests/war_tactics.test.js tests/ai_war.test.js tests/war_supply_report.test.js tests/war_gaps.test.js tests/economics_gaps.test.js tests/economics_planning.test.js tests/economics_treasury.test.js tests/economics_ritual.test.js tests/economics_cells.test.js tests/politics_reforms.test.js tests/politics_more.test.js tests/diplomacy_relations.test.js tests/diplomacy_demands.test.js tests/ai_talks.test.js tests/casus_belli.test.js tests/engine_interface.test.js tests/ai_economy.test.js tests/ai_security.test.js tests/ai_relations.test.js tests/economics_alternatives.test.js tests/ai_posture.test.js tests/economics_supply.test.js tests/ai_treasury.test.js tests/ai_policy.test.js",
+     "serve": "python3 serve.py",
+     "headless": "node tools/headless.mjs demo 20",
+     "build:data": "node tools/buildRuleset.mjs && node tools/makeDemo.mjs && node tools/makeAlpha.mjs",
+diff --git a/tests/ai_policy.test.js b/tests/ai_policy.test.js
+new file mode 100644
+index 0000000..249a6b0
+--- /dev/null
++++ b/tests/ai_policy.test.js
+@@ -0,0 +1,39 @@
++// AI Governments' remaining economic and internal-politics acts (ai/aiPolicy.js, kb ai_econ_politics Rules 19–24). WRITTEN 2026-12-19. Fake ctx.
++import test from 'node:test'
++import assert from 'node:assert/strict'
++import { aiPolicyOrders } from '../src/modules/ai/aiPolicy.js'
++const cell = (region, nation, pop, grievance = {}) => ({ region, nation, population: pop, grievance })
++const mk = (o = {}) => ({
++  ruleset: { aiPolity: { enabled: true }, tuning: {}, pools: { Farming: {}, Mining: {} }, goods: { Bread: { baseValue: 1 }, Ore: { baseValue: 2, tier: 'raw', extractPool: 'Mining' }, Cloth: { baseValue: 5 }, Wine: { baseValue: 10 }, 'Refined Precious Metals': { baseValue: 50 } } },
++  registry: { get: () => ({ validate: () => ({ ok: true }) }) }, derive: { worldmap: { regionOwner: () => 'A' }, economics: { zoneOf: () => 'z' }, countries: { capital: () => 'p1' } },
++  state: { meta: { turn: o.turn ?? 5 }, countries: { A: { titularNations: ['n1'] }, P: { isPlayer: true } }, commitments: o.commitments ?? [], polity: { cells: o.cells ?? { k1: cell('r1', 'n1', 600), k2: cell('r1', 'n2', 400) }, debate: o.debate ?? {} },
++    world: { provinces: { p1: { owner: 'A', population: 100, maxPopulationDensity: 1, maxArea: 10 }, p2: { owner: 'A', population: o.settled ? 10 : 0, maxPopulationDensity: 1, maxArea: 10 } } },
++    economy: { lastMarket: o.market ?? {}, obligations: o.debts ?? [] }, admin: { governments: { A: { ledger: o.ledger ?? 1000, inventory: o.inv ?? {} }, P: { ledger: 0 } } } } })
++const by = (c, t) => aiPolicyOrders(c).filter(o => o.type === t)
++test('AI policy: short of money it sells part of its most valuable non-food, non-metal stock in the capital; otherwise nothing', () => {
++  const o = by(mk({ ledger: 100, inv: { Bread: 900, Cloth: 10, Wine: 6, 'Refined Precious Metals': 99 } }), 'governmentSell')[0]; assert.deepEqual(o.params, { good: 'Wine', qty: 3, province: 'p1' })   // Wine 60 > Cloth 50
++  assert.equal(by(mk({ ledger: 900, inv: { Wine: 6 } }), 'governmentSell').length, 0); assert.ok(aiPolicyOrders(mk({ ledger: 100, inv: { Wine: 6 } })).every(x => x.actor.country === 'A'))
++})
++test('AI policy: a large aggrieved non-titular Nation becomes titular, the old ones stay', () => {
++  const c = mk({ cells: { k1: cell('r1', 'n1', 600), k2: cell('r1', 'n2', 400, { identity_autonomy: 0.9 }) } }); assert.deepEqual(by(c, 'setTitularNations')[0].params.nations, ['n1', 'n2'])
++  assert.equal(by(mk({ cells: { k1: cell('r1', 'n1', 600), k2: cell('r1', 'n2', 400, { identity_autonomy: 0.1 }) } }), 'setTitularNations').length, 0, 'not aggrieved')
++  assert.equal(by(mk({ cells: { k1: cell('r1', 'n1', 900), k2: cell('r1', 'n2', 100, { identity_autonomy: 0.9 }) } }), 'setTitularNations').length, 0, 'too small')
++})
++test('AI policy: every fifth turn the scarcest good pulls the largest Nation toward its pool, within the spare money', () => {
++  const market = { z: { Ore: { price: 6 }, Cloth: { price: 5 } } }, o = by(mk({ turn: 10, market }), 'fundIncentive')[0]; assert.deepEqual(o.params, { pool: 'Mining', nation: 'n1', amount: 200 })
++  assert.equal(by(mk({ turn: 11, market }), 'fundIncentive').length, 0); assert.equal(by(mk({ turn: 10, market: { z: { Ore: { price: 2 } } } }), 'fundIncentive').length, 0, 'nothing scarce'); assert.equal(by(mk({ turn: 10, market, ledger: 520 }), 'fundIncentive').length, 0, 'no spare money')
++})
++test('AI policy: debts are forgiven in the most populous Region in subsistence distress that owes them', () => {
++  const cells = { k1: cell('r1', 'n1', 600, { subsistence: 0.9 }), k2: cell('r2', 'n1', 400, { subsistence: 0.9 }) }, debts = [{ debtor: 'n|e|r2', principal: 5 }]
++  const polity = mk({ cells, debts }); polity.state.polity.cells = cells; polity.derive.worldmap.regionOwner = () => 'A'
++  assert.deepEqual(by(polity, 'forgiveDebts').map(o => o.params), [{ region: 'r2' }], 'only the Region that owes'); assert.equal(by(mk({ cells, debts: [] }), 'forgiveDebts').length, 0)
++  assert.equal(by(mk({ cells: { k1: cell('r1', 'n1', 600, { subsistence: 0.2 }) }, debts: [{ debtor: 'n|e|r1', principal: 5 }] }), 'forgiveDebts').length, 0, 'not in distress')
++})
++test('AI policy: free colonization is started while unsettled land is left and lifted when none is; a decided debate extension is lifted', () => {
++  assert.equal(by(mk(), 'freeColonization')[0].params.incentive, 1)
++  const held = [{ id: 'c1', type: 'freeColonization', actor: { kind: 'government', country: 'A' } }]
++  assert.equal(by(mk({ commitments: held }), 'freeColonization').length, 0); assert.equal(by(mk({ commitments: held }), 'liftFreeColonization').length, 0); assert.deepEqual(by(mk({ commitments: held, settled: true }), 'liftFreeColonization')[0].params, { id: 'c1' })
++  const ext = [{ id: 'e1', type: 'extendDebates', actor: { kind: 'government', country: 'A' }, params: { questionKey: 'q1' } }, { id: 'e2', type: 'extendDebates', actor: { kind: 'government', country: 'A' }, params: { questionKey: 'q2' } }]
++  assert.deepEqual(by(mk({ commitments: ext, debate: { q1: { decided: true }, q2: {} } }), 'liftExtendDebates').map(o => o.params.id), ['e1'])
++  const off = mk(); off.ruleset.aiPolity.enabled = false; assert.deepEqual(aiPolicyOrders(off), [])
++})
+-- 
+2.43.0
+
+
+From 8e950c0d15f137161522285261080520224dc458 Mon Sep 17 00:00:00 2001
+From: Claude <a@b.c>
+Date: Sat, 19 Dec 2026 12:38:08 +0000
+Subject: [PATCH 5/5] ai_econ: outline, changelog
+
+---
+ .outline/ai_econ_politics__kb.md.json   | 8 ++++----
+ .outline/ai_econ_politics__spec.md.json | 6 +++---
+ changelog/2026-12-19.md                 | 8 +++++++-
+ 3 files changed, 14 insertions(+), 8 deletions(-)
+
+diff --git a/.outline/ai_econ_politics__kb.md.json b/.outline/ai_econ_politics__kb.md.json
+index c40a9bf..0d2d1c7 100644
+--- a/.outline/ai_econ_politics__kb.md.json
++++ b/.outline/ai_econ_politics__kb.md.json
+@@ -1,8 +1,8 @@
+ {"file":"kb/ai_econ_politics__kb.md","headings":[
+-  {"l":1,"t":"AI — Economics / Internal Politics — Knowledge Base","s":1,"e":52},
++  {"l":1,"t":"AI — Economics / Internal Politics — Knowledge Base","s":1,"e":58},
+   {"l":2,"t":"Data Structures","s":5,"e":16},
+   {"l":3,"t":"Action use","s":7,"e":16},
+-  {"l":2,"t":"Rules","s":17,"e":39},
+-  {"l":2,"t":"Cross-references","s":40,"e":44},
+-  {"l":2,"t":"Status","s":45,"e":52}
++  {"l":2,"t":"Rules","s":17,"e":45},
++  {"l":2,"t":"Cross-references","s":46,"e":50},
++  {"l":2,"t":"Status","s":51,"e":58}
+ ]}
+diff --git a/.outline/ai_econ_politics__spec.md.json b/.outline/ai_econ_politics__spec.md.json
+index 99006a7..4b91d83 100644
+--- a/.outline/ai_econ_politics__spec.md.json
++++ b/.outline/ai_econ_politics__spec.md.json
+@@ -1,7 +1,7 @@
+ {"file":"spec/ai_econ_politics__spec.md","headings":[
+-  {"l":1,"t":"AI — Economics / Internal Politics — Specification","s":1,"e":25},
++  {"l":1,"t":"AI — Economics / Internal Politics — Specification","s":1,"e":27},
+   {"l":2,"t":"Data Structures","s":5,"e":9},
+   {"l":3,"t":"Action use","s":7,"e":9},
+-  {"l":2,"t":"Rules","s":10,"e":19},
+-  {"l":2,"t":"Status","s":20,"e":25}
++  {"l":2,"t":"Rules","s":10,"e":21},
++  {"l":2,"t":"Status","s":22,"e":27}
+ ]}
+diff --git a/changelog/2026-12-19.md b/changelog/2026-12-19.md
+index 27b7edb..a08f00e 100644
+--- a/changelog/2026-12-19.md
++++ b/changelog/2026-12-19.md
+@@ -1,6 +1,12 @@
+ # Changelog — 2026-12-19 (partition 2026-12-19; newest entry first; closes at 32 kb; the previous partition is changelog/2026-12-03.md)
+ 
+-## Government levers, AI treasury acts, faster Teaching — 2026-12-19 (latest)
++## AI Rules 19–24: the remaining economic and internal-politics acts — 2026-12-19 (latest)
++
++- Designer: "continue with later acts first and only return to UI". Proposed (awaiting OK): selling stock, titular Nations, incentive, debt forgiveness, free colonization with its lift, lifting finished debate extensions.
++- kb: AI Economics/Internal Politics Action use rev 6, Rules rev 5. Spec: Sync 6 / 6 and 5 / 5. Code: new `ai/aiPolicy.js` (in `ai/index.js`), tests `tests/ai_policy.test.js` (5, added to `npm test`). Run in the sandbox: all `ai_*` test files (51 pass). The full suite and an alpha smoke run were not made.
++- Not done (reasons in the kb): `directResettlement` (a forced move costs Opinion and the AI has no stated need for one), `liftPropaganda` (the AI never starts propaganda). UI forms for `setPriceBand` and `setSubsidy` wait, as asked.
++
++## Government levers, AI treasury acts, faster Teaching — 2026-12-19
+ 
+ - Designer: "Confirm your ideas" — the three Government levers, `teach.rate` 0.25 and AI Rules 15–18 are confirmed.
+ - kb: Economics Rules rev 6 (levers built, `teach.rate`); AI Economics/Internal Politics Action use rev 5, Rules rev 4 (Rules 15–18: borrowing, standing food purchase, warehouses, border policy). Spec: Sync 6 / 6 and 5 / 5, 4 / 4.
+-- 
+2.43.0
