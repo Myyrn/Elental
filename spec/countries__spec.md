@@ -122,6 +122,16 @@ executeMerger(ctx, {id, senior: S, lesser: L}):                                 
 - Cells follow their Regions (`regionOwner`), so cell-level debts (`state.economy.obligations`, debtor and creditor are cell keys) and every per-cell state pass to the senior with the provinces. **Government debts (since 2026-11-29, `economics__spec.md`, Credit) are obligations with a `gov:<country>` debtor id; since 2026-12-03 `executeMerger` re-keys them to `gov:<senior>` (`debts` above), so the next debt service no longer drops them.** The absorbed cells fall under the survivor's law (`state.polity.law[S]`). **(2026-12-07)** A re-keyed debt is an ordinary Government debt of the senior from then on: should the senior default on it, automatically or by `defaultDebt`, the creditor cell's Country is compared with the senior as with any debtor, so a creditor of another Country gets the Rights-tier Restitution CB against the senior, and a creditor that the Merger put in the senior's own Country gets none (`diplomacy__spec.md`, Casus Belli; `economics__spec.md`, Credit). Whether the Merger itself should open a CB for a creditor of the lesser is not designed.
 - **Not coded (open in kb)**: the entitlement loss when the law worsens for the absorbed cells; the lesser's Reputational Leverage stacks (`state.diplomacy.leverage` keys naming L stay as they are); a player-controlled lesser Country (its `isPlayer` flag stays on the shell). (The `proposeTreaty` form has a Merger kind and a Senior field, and `putTerm` offers it in a treaty session, since 2026-12-01: `ui__spec.md`.)
 
+- **The player's Country (kb rev 8, designer 2026-12-19; written, not run)**. Code: `countries/lifecycle.js` (`checkPlayer` at the end of `stepLifecycle`, `playerStatus`, `switchPlayer`, `observeOnly`), `client/engineClient.js` (`switchPlayer`, `observe`, query `playerStatus`), `tests/player_loss.test.js`.
+```js
+checkPlayer(ctx) (step 8, after the dissolutions): p = state.player; if p is defunct (dissolved or mergedInto) and no notice {kind:'gameOver', country:p} exists:
+    countries[p].isPlayer = false;  state.notices.push({turn, kind:'gameOver', country:p, cause:'dissolved'|'merged', options:['switch','observe'], text})     // state.player keeps naming p until the player chooses
+playerStatus(ctx) -> { player, status: 'playing'|'lost'|'observer', notice (the last gameOver notice), options: [{id,name}] }     // derived; options = living Countries when not playing
+switchPlayer(state, country) -> {ok}: refuses a dissolved/merged Country; clears every isPlayer, sets countries[country].isPlayer and state.player        // free, any time, orders cleared by the client
+observeOnly(state) -> {ok}: clears every isPlayer, state.player = null          // the AI then plays every Country
+```
+- **(spec decision, proposed)**: the notice is a state record (`state.notices`), not a UI-only message, so a saved game keeps it; `state.player = null` is the observer state; switching is allowed while still playing. The UI card for the choice waits for the UI pass (Message Feed).
+
 ### Government (Triangle retired; Institutional↔Personalistic derived — 2026-11-01)
 Code: `countries/module.js` (`governmentReadout`); the Government *record* — Ledger, dials — is Administration's, `state.admin.governments`
 ```js
@@ -160,6 +170,6 @@ Code: per-rule notes
   - Data Structures > RelationState (per country-pair, bilateral, no global tension metric) = 2 / -
   - Data Structures > Sovereignty & Dependency (freeform social-contract model) = 3 / 3
   - Data Structures > Confederation (settled 2026-11-02) = 1 / 1
-  - Data Structures > Country Lifecycle = 7 / 7
+  - Data Structures > Country Lifecycle = 8 / 8
   - Data Structures > Government (Triangle retired; Institutional↔Personalistic derived — 2026-11-01) = 2 / -
   - Rules = 3 / -

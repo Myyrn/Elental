@@ -10,6 +10,7 @@ import { aiOrders } from '../modules/ai/index.js'
 import { readouts } from './readouts.js'
 import { adminReadouts } from './readoutsAdmin.js'
 import { diplomacyReadouts } from './readoutsDiplomacy.js'
+import { playerStatus, switchPlayer, observeOnly } from '../modules/countries/lifecycle.js'
 const sum = a => a.reduce((s, x) => s + x, 0), READOUTS = { ...readouts, ...adminReadouts, ...diplomacyReadouts }
 export class EngineClient {
   constructor() { this.modules = createModules(); this.registry = createRegistry(); this.orders = []; this.history = [] }
@@ -32,6 +33,8 @@ export class EngineClient {
   async preflight(viewer = this.state.player) { return preflight(this.state, this.ruleset, this.orders, viewer, { modules: this.modules, registry: this.registry }) }
   async listActions(actor = { kind: 'government', country: this.state.player }) { return listActions(this.viewCtx(), actor) }
   /** A plain-JSON snapshot; storage is the caller's (client/saveGames.js). */
+  async switchPlayer(country) { const r = switchPlayer(this.state, country); if (r.ok) { this.orders = []; this.version++; this._view = null } return r }
+  async observe() { const r = observeOnly(this.state); this.orders = []; this.version++; this._view = null; return r }
   async save() { return makeSnapshot(this) }
   async load(snapshot) { Object.assign(this, readSnapshot(snapshot)); this.version = (this.version ?? 0) + 1; this._view = null; return this.snapshotMeta() }
   async rawObject(path = '') { return structuredClone(path.split('.').filter(Boolean).reduce((o, k) => o?.[k], this.state)) }
@@ -52,6 +55,7 @@ export class EngineClient {
     if (name === 'occupations') return structuredClone(this.state.war.occupations)
     if (name === 'government') return structuredClone(this.state.admin.governments[args.country])
     if (name === 'law') return structuredClone(this.state.polity.law[args.country])
+    if (name === 'playerStatus') return JSON.parse(JSON.stringify(playerStatus(ctx)))
     if (name === 'history') return this.history
     if (READOUTS[name]) return JSON.parse(JSON.stringify(READOUTS[name](this, this.viewCtx(), args) ?? null))      // plain JSON by construction (UI Rule 4: nothing live leaks out)
     throw new Error(`unknown query ${name}`) }
