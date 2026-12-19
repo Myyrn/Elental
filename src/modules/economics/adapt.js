@@ -13,21 +13,25 @@ export const ADAPT_DEFAULTS = { 'refocus.rate': 0.5, 'refocus.cap': 0.15, 'refoc
 export const adaptKey = (ctx, k) => ctx.ruleset?.tuning?.[k]?.value ?? ADAPT_DEFAULTS[k]
 const stockAt = (ctx, z, g) => sum((ctx.scratch.zs[z] ?? []).map(p => ctx.state.economy.warehouses[p]?.stock?.[g] ?? 0))
 
-/** Profit per unit of labour of each pool that has work in this cell's Region and zone this turn; 0 = the pool has no work that pays (null before production has set the signal).
- *  Extraction: yield x base value x live scarcity of the best good (as in `derive.extract`); processing: value added of the best recipe per run's labour, only with demand and inputs. */
-export function poolProfit(ctx, key) {
+/** Profit per unit of labour of each pool that has work in this cell's Region and zone this turn (`live`: at this turn's scarcity, with the Country's subsidy; otherwise at base prices); 0 = the pool has no work that pays
+ *  (null before production has set the signal). Extraction: yield x value of the best good (as in `derive.extract`); processing: value added of the best recipe per run's labour, live only with demand and inputs. */
+export function poolProfit(ctx, key, live = true) {
   const sc = ctx.scratch; if (!sc?.signal || !sc.zs) return null
-  const goods = ctx.ruleset.goods, z = D.cellZone(ctx, key), out = {}, owner = ctx.derive.worldmap.regionOwner(parseCellKey(key).region), sub = g => subsidyOf(ctx, owner, g)      // a Country's production subsidy counts as profit
+  const goods = ctx.ruleset.goods, z = D.cellZone(ctx, key), out = {}, owner = ctx.derive.worldmap.regionOwner(parseCellKey(key).region), sub = g => (live ? subsidyOf(ctx, owner, g) : 0)      // a Country's production subsidy counts as profit
   const put = (pool, v) => { out[pool] = Math.max(out[pool] ?? 0, v) }
   for (const p of ctx.derive.worldmap.regionProvinces(parseCellKey(key).region)) { const prov = ctx.state.world.provinces[p]; if (prov.habitability === 'Wasteland') continue
     for (const [g, d] of Object.entries(goods)) { if (d.tier !== 'raw') continue
-      const y = D.resourceYield(ctx, prov, g) * (prov.resourceOverrides?.[g] ?? 1); if (y > 0) put(d.extractPool, ctx.T('prod.k') * y * (d.baseValue * sc.signal(p, g) + sub(g))) } }
+      const y = D.resourceYield(ctx, prov, g) * (prov.resourceOverrides?.[g] ?? 1); if (y > 0) put(d.extractPool, ctx.T('prod.k') * y * (d.baseValue * (live ? sc.signal(p, g) : 1) + sub(g))) } }
   for (const [g, d] of Object.entries(goods)) { if (!d.recipe) continue
-    const n = sc.need?.[z]?.[g] ?? 0
-    if (n <= 1e-9 || !d.recipe.inputs.every(inp => inp.any.some(a => stockAt(ctx, z, a) > 1e-9))) { put(d.recipe.pool, 0); continue }
-    const cost = sum(d.recipe.inputs.map(i => Math.min(...i.any.map(a => goods[a].baseValue)) * i.qty))
-    put(d.recipe.pool, Math.max(0, (d.baseValue * D.scarcity(ctx, stockAt(ctx, z, g), n) + sub(g)) * d.recipe.outQty - cost) / d.recipe.labourPerRun) }
+    const n = sc.need?.[z]?.[g] ?? 0, cost = sum(d.recipe.inputs.map(i => Math.min(...i.any.map(a => goods[a].baseValue)) * i.qty))
+    if (live && (n <= 1e-9 || !d.recipe.inputs.every(inp => inp.any.some(a => stockAt(ctx, z, a) > 1e-9)))) { put(d.recipe.pool, 0); continue }
+    put(d.recipe.pool, Math.max(0, (d.baseValue * (live ? D.scarcity(ctx, stockAt(ctx, z, g), n) : 1) + sub(g)) * d.recipe.outQty - cost) / d.recipe.labourPerRun) }
   return out }
+/** The signal labour answers: each pool's price pressure = its live profit / its profit at base prices (1 = prices as normal, above 1 = its goods are scarce, 0 = no work that pays). Static differences in yield or
+ *  base value cancel, so a glut or an even market moves nobody; only scarcity, a subsidy or idle work does. */
+export function poolPressure(ctx, key) {
+  const live = poolProfit(ctx, key); if (!live) return null
+  const base = poolProfit(ctx, key, false); return Object.fromEntries(Object.keys(live).map(p => [p, base[p] > 1e-12 ? live[p] / base[p] : 0])) }
 
 /** Planning-posture tilt of the profit signal (Government lever, kb Supply response): the signal of a Country at posture p is (1 - p) x the market's relative profit + p x the plan's relative pull,
  *  both read against the labour-weighted mean (so the blend keeps the mean). The plan's pull of a pool = its planned demand per worker: demand (raw goods) or net need (processed goods) times the goods'
@@ -65,7 +69,7 @@ export function refocus(ctx) {
   const o = { rate: adaptKey(ctx, 'refocus.rate'), cap: adaptKey(ctx, 'refocus.cap'), reach: adaptKey(ctx, 'refocus.reach'), eff: adaptKey(ctx, 'refocus.efficiency') }
   if (!(o.rate > 0)) return
   for (const [key, c] of Object.entries(ctx.state.polity.cells)) {
-    const raw = poolProfit(ctx, key); if (!raw) return
+    const raw = poolPressure(ctx, key); if (!raw) return
     const free = Object.fromEntries(Object.keys(raw).map(p => [p, Math.max(0, (c.labour[p] ?? 0) - (c.labourCommitted?.[p] ?? 0))])), pi = planned(ctx, key, raw, free)
     const d = refocusDelta(free, pi, o); if (Object.keys(d).length) ctx.scratch.refocus[key] = d } }
 
@@ -78,4 +82,4 @@ export function tilt(base, pi, bound) {
   for (const p of pools) out[p] *= tot / t
   return out }
 /** The target Teaching and natural re-skilling move toward: the profile target tilted by this turn's market (unchanged before production has run, e.g. when called outside a turn). */
-export function tiltedTarget(ctx, key, base) { const pi = poolProfit(ctx, key); return pi ? tilt(base, planned(ctx, key, pi, base), adaptKey(ctx, 'adapt.bound')) : base }
+export function tiltedTarget(ctx, key, base) { const pi = poolPressure(ctx, key); return pi ? tilt(base, planned(ctx, key, pi, base), adaptKey(ctx, 'adapt.bound')) : base }

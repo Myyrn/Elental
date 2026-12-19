@@ -269,7 +269,8 @@ natural re-skilling (same `convert`, run after Teaching): capacity = T('adapt.se
 ```
 - **Supply response** (2026-12-19; kb Rules rev 5, Rules 1 and 26): `economics/adapt.js`, tests `tests/economics_supply.test.js`. Nothing stored; `ctx.scratch.refocus` is rebuilt each turn.
 ```js
-poolProfit(ctx, key) = { pool: profit per unit of labour }  // null before production set ctx.scratch.signal/zs/need
+poolProfit(ctx, key, live = true) = { pool: profit per unit of labour }  // live: this turn's scarcity + subsidy; else base prices; null before production set ctx.scratch.signal/zs/need
+poolPressure(ctx, key) = { pool: live / base profit }   // 0 where base is 0; the signal refocus, tilt and planned() read
   extraction: T('prod.k') × yield × baseValue × signal(p, g), best good over the Region's non-Wasteland provinces;  processing: max(0, baseValue × scarcity(stock, need) × outQty − cheapest inputs) / labourPerRun, 0 without need or inputs
 refocus(ctx)  // production, right after ctx.scratch.signal;  per cell: refocusDelta(free, pi, {rate, cap, reach, eff}) -> ctx.scratch.refocus[key][pool]
   mean = Σ free×pi / Σ free;  r = pi/mean;  r<1 gives free × min(cap, rate × (1−r));  r>1 wants (r−1), takes min(M × want/G, reach × max(free, 0.1 × cell labour)) at eff;  gives scaled by taken/M
@@ -343,4 +344,4 @@ Supply response: the live parts are `extract` (derive.js), the processing planne
   - Data Structures > Trade-Zone Edges = 1 / -
   - Data Structures > Estate-Tariffs = 3 / 3
   - Data Structures > Warehousing (per province) = 3 / 3
-  - Rules = 6 / 6
+  - Rules = 7 / 7

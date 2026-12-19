@@ -20,7 +20,7 @@ Rules 19–24: `ai/aiPolicy.js` (`aiPolicyOrders`), opt-in with `aiPolity.enable
 Rules 9–11: `ai/aiRelations.js`, opt-in with `aiDiplomacy.enabled`. Rules 13–14: `ai/aiWelfare.js`, opt-in with `aiPolity.enabled`. Rule 12: `supersede` in `diplomacy/treaties.js`. Tests `tests/ai_relations.test.js`. Keys: `ai.relations.every` 4, `ai.relations.step` 0.1 goodwill, `ai.relief.grievance` 0.5, `ai.relief.share` 0.25 of the spare Ledger, `ai.identity.grievance` 0.5 (placeholders).
 
 ## Status
-- **Implemented**: Rules 1–14 (2026-12-17), Rules 15–18 (2026-12-19), Rules 19–24 (proposed, 2026-12-19).
+- **Implemented**: Rules 1–14 (2026-12-17), Rules 15–18 (2026-12-19), Rules 19–24 (2026-12-19).
 - **Sync:**
   - Data Structures > Action use = 6 / 6
-  - Rules = 5 / 5
+  - Rules = 6 / 6

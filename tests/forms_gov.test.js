@@ -51,3 +51,11 @@ test('help texts corrected 2026-12-07: opening a Peace Conference is ungated, si
   assert.doesNotMatch(FORMS.openPeaceConference.help, /Opening it is the war-Veto decision/); assert.match(FORMS.openPeaceConference.help, /Opening it only sets the table/)
   assert.match(FORMS.acceptTerms.help, /gated by the war Veto holders/)
 })
+
+test('setPriceBand and setSubsidy build the params their actions validate (blank bound = none, both blank lifts)', () => {
+  assert.deepEqual(buildOrder('setPriceBand', { good: 'Grain', floor: '1.5', ceiling: '' }, o).order, { actor: { kind: 'government', country: 'venz' }, type: 'setPriceBand', params: { good: 'Grain', floor: 1.5, ceiling: null } })
+  assert.deepEqual(buildOrder('setPriceBand', { good: 'Grain', floor: '', ceiling: '' }, o).order.params, { good: 'Grain', floor: null, ceiling: null })
+  assert.match(buildOrder('setPriceBand', { good: 'Grain', floor: '4', ceiling: '3' }, o).error, /floor/); assert.match(buildOrder('setPriceBand', { good: 'Grain', floor: '-1' }, o).error, /0 or more/); assert.match(buildOrder('setPriceBand', { good: '' }, o).error, /good/)
+  assert.deepEqual(buildOrder('setSubsidy', { good: 'Grain', perUnit: '0.25' }, o).order.params, { good: 'Grain', perUnit: 0.25 }); assert.match(buildOrder('setSubsidy', { good: 'Grain', perUnit: -1 }, o).error, /0 or more/)
+  for (const t of ['setPriceBand', 'setSubsidy']) { assert.equal(FORMS[t].group, 'Government'); assert.ok(formsIn('Government').some(f => f.id === t)); const r = buildOrder(t, defaults(t, o), o); assert.ok(r.order || r.error, t) }
+})

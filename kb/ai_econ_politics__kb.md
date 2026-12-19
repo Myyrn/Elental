@@ -16,7 +16,7 @@ AI Governments use the player's registered actions, with the same validation.
 
 ## Rules
 
-Alpha. Rules 1–14 are confirmed (2026-12-17), Rules 15–18 (2026-12-19); Rules 19–24 are proposed (2026-12-19, awaiting OK). Each AI Government, once per turn:
+Alpha. Rules 1–14 are confirmed (2026-12-17), Rules 15–18 (2026-12-19); Rules 19–24 (2026-12-19). Each AI Government, once per turn:
 
 1. **Autonomy**: answers every open demand. A Nation holding at least a quarter of the Country's people is granted; any other is refused.
 2. **Reserve**: it spends on Rules 3 and 4 only while its Ledger is above a reserve.
@@ -36,12 +36,12 @@ Alpha. Rules 1–14 are confirmed (2026-12-17), Rules 15–18 (2026-12-19); Rule
 16. **Standing spending** (2026-12-19): keeps one standing `buy:<food>` item in its spending dial, sized to a tenth of the spare Ledger (the store that Rule 13 draws on); with no spare money the item is dropped. Other dial entries are kept.
 17. **Warehouses** (2026-12-19): while there is spare money, builds capacity in the owned province whose stores are fullest (at least 80%), weighted by its people.
 18. **Border policy** (2026-12-19): half-open (0.5) while at war with anyone, fully open otherwise.
-19. **Selling stock** (proposed 2026-12-19): with the Ledger under the reserve, sells half of its most valuable inventory good (not food, which is for Rule 13, nor the money metal) in its capital's market.
-20. **Titular Nations** (proposed 2026-12-19): a non-titular Nation with at least a quarter of the Country's people and mean identity grievance above 0.5 is added to the titular set (the existing ones stay).
-21. **Incentive** (proposed 2026-12-19): every fifth turn, with spare money (the sum at most half of it), the scarcest good of the capital's market (price at least 1.5 × base) gets an incentive of 200 for its pool toward the Country's most populous Nation.
-22. **Debt forgiveness** (proposed 2026-12-19): the most populous Region whose people owe debts and whose subsistence grievance is above 0.7 has them forgiven.
-23. **Free colonization** (proposed 2026-12-19): with unsettled land of its own that has room for people and a positive spare Ledger, it commits to free colonization (incentive 1 per settler) and lifts it once no such land is left.
-24. **Lifting extensions** (proposed 2026-12-19): lifts its own debate extension once the question is decided, expired or gone.
+19. **Selling stock** (confirmed 2026-12-19): with the Ledger under the reserve, sells half of its most valuable inventory good (not food, which is for Rule 13, nor the money metal) in its capital's market.
+20. **Titular Nations** (confirmed 2026-12-19): a non-titular Nation with at least a quarter of the Country's people and mean identity grievance above 0.5 is added to the titular set (the existing ones stay).
+21. **Incentive** (confirmed 2026-12-19): every fifth turn, with spare money (the sum at most half of it), the scarcest good of the capital's market (price at least 1.5 × base) gets an incentive of 200 for its pool toward the Country's most populous Nation.
+22. **Debt forgiveness** (confirmed 2026-12-19): the most populous Region whose people owe debts and whose subsistence grievance is above 0.7 has them forgiven.
+23. **Free colonization** (confirmed 2026-12-19): with unsettled land of its own that has room for people and a positive spare Ledger, it commits to free colonization (incentive 1 per settler) and lifts it once no such land is left.
+24. **Lifting extensions** (confirmed 2026-12-19): lifts its own debate extension once the question is decided, expired or gone.
 
 ## Cross-references
 
@@ -51,7 +51,7 @@ Alpha. Rules 1–14 are confirmed (2026-12-17), Rules 15–18 (2026-12-19); Rule
 ## Status
 - **Settled (designer, 2026-12-17)**: AI Governments are to use far more actions than before.
 - **Confirmed (designer, 2026-12-17)**: the action lists and Rules 1–14.
-- **Confirmed (designer, 2026-12-19)**: Rules 15–18 (borrowing, standing spending, warehouses, border policy). Still later: `directResettlement`, `liftPropaganda`.
+- **Confirmed (designer, 2026-12-19)**: Rules 15–24 (borrowing, standing spending, warehouses, border policy, selling stock, titular Nations, incentive, debt forgiveness, free colonization, lifting extensions). Still later: `directResettlement`, `liftPropaganda`.
 - **Rev:**
   - Data Structures > Action use = 6
-  - Rules = 5
+  - Rules = 6
