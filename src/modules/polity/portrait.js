@@ -46,4 +46,27 @@ export function reinforcePortraitFromActs(ctx) {
   for (let i = log.length - 1; i >= 0 && log[i].turn === turn; i--) { const e = log[i]; if (e.actor?.kind !== 'government') continue
     const loads = loadsOf(ctx, e); if (!loads) continue
     for (const [ax, l] of Object.entries(loads)) if (l) reinforcePortrait(ctx, e.actor.country, ax, Math.sign(l) * step) } }
+/** Outcome term (kb Government Portrait rev 4, proposed). The Government's own acts are judged `portrait.lag` turns after they were made: the act's log entry carries `sat0`, the
+ *  population-weighted mean satisfaction (three tiers) of the cells it touched when it was logged (all the Country's cells when it names none); `judgePortrait` compares that with now.
+ *  Better by `portrait.outcomeMin` or more = success: the Portrait is nudged a second step toward the pole the act acted on; worse = failure: the same step the other way.
+ *  Size = portrait.reinforce x stakes x min(1, |change| / portrait.outcomeFull); stakes = portrait.stakesMin + (1 - portrait.stakesMin) x the touched cells' share of the Country's people. */
+function satOf(ctx, country, keys) {
+  const cells = ctx.state.polity.cells ?? {}, mine = Object.entries(cells).filter(([k, c]) => c.satisfaction && countryOf(ctx, k) === country)
+  const pick = keys?.length ? mine.filter(([k]) => keys.includes(k)) : mine
+  const w = c => Math.max(0, c.population ?? 0), W = pick.reduce((s, [, c]) => s + w(c), 0), T = mine.reduce((s, [, c]) => s + w(c), 0)
+  if (!(W > 0)) return null
+  const m = pick.reduce((s, [, c]) => s + w(c) * (c.satisfaction.subsistence + c.satisfaction.comfort + c.satisfaction.luxury) / 3, 0) / W
+  return { mean: m, share: T > 0 ? W / T : 1 } }
+export function judgePortrait(ctx) {
+  const turn = ctx.state.meta.turn, log = ctx.state.polity.log ?? [], lag = ctx.T('portrait.lag'), base = ctx.T('portrait.reinforce')
+  const min = ctx.T('portrait.outcomeMin'), full = Math.max(1e-9, ctx.T('portrait.outcomeFull')), sMin = ctx.T('portrait.stakesMin')
+  for (const e of log) {
+    if (e.actor?.kind !== 'government' || e.turn > turn) continue
+    if (e.turn === turn && e.sat0 === undefined) { const r = satOf(ctx, e.actor.country, e.affected_cells); if (r) { e.sat0 = r.mean; e.stakes = r.share } ; continue }
+    if (e.sat0 === undefined || e.judged || turn - e.turn < lag) continue
+    e.judged = true
+    const loads = loadsOf(ctx, e), r = satOf(ctx, e.actor.country, e.affected_cells); if (!loads || !r) continue
+    const d = r.mean - e.sat0; if (Math.abs(d) < min) continue
+    const size = base * (sMin + (1 - sMin) * (e.stakes ?? r.share)) * Math.min(1, Math.abs(d) / full) * Math.sign(d)
+    for (const [ax, l] of Object.entries(loads)) if (l) reinforcePortrait(ctx, e.actor.country, ax, Math.sign(l) * size) } }
 export const portraitDerive = { actionRecord, observedPortrait, alignment, portrait }

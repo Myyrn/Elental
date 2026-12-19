@@ -518,7 +518,7 @@ Portrait(Country) = { axis: {baseline, modifier_stack} }, value ∈ [-1, +1]
 Baseline: for AI-run Countries derived from the Government's amalgam (settled 2026-11-03); otherwise world-gen assigned; changes only on succession-type triggers
 (exact list open, pending Characters). Modifier stack: decaying, fed by
 REINFORCEMENT events (policy aligned to a pole + success → nudge toward
-that pole; failure → nudge opposite), magnitude scaled by stakes (open).
+that pole; failure → nudge opposite), magnitude scaled by stakes (the Alpha shape below).
 
 | Axis | Pole A | Pole B |
 |---|---|---|
@@ -531,7 +531,7 @@ that pole; failure → nudge opposite), magnitude scaled by stakes (open).
 Read (not written) by Administration by design — no automatic feedback
 loop from sustained Control/Persuasion use (open to revisiting).
 
-**Alpha shape (2026-11-16, settled)**: stored per Country and axis as `{baseline?, modifier_stack}`. A missing baseline reads as the Country's amalgam (so an AI-run Country's Portrait follows its cells; a worldgen-assigned baseline overrides it). Value = clamp(baseline + stack, −1, +1). **Reinforcement trigger = Government actions/behaviour**: every executed Government act, public or covert, pushes a decaying entry of fixed size onto the Portrait stack toward the pole the act acts on (direction as for the action record, Cell Preferences & Propaganda); there is no success/failure term yet (**open**, with scaling by stakes). The Portrait is what AI behaviour reads; what subjects see is the action record, never the Portrait itself.
+**Alpha shape (2026-11-16, settled)**: stored per Country and axis as `{baseline?, modifier_stack}`. A missing baseline reads as the Country's amalgam (so an AI-run Country's Portrait follows its cells; a worldgen-assigned baseline overrides it). Value = clamp(baseline + stack, −1, +1). **Reinforcement trigger = Government actions/behaviour**: every executed Government act, public or covert, pushes a decaying entry of fixed size onto the Portrait stack toward the pole the act acts on (direction as for the action record, Cell Preferences & Propaganda); the fixed step is the immediate push. **Outcome term (2026-12-19, proposed — awaiting OK; numbers are placeholders)**: each Government act is judged `portrait.lag` turns (3) after it was made, by what happened to the people it touched: the change in their population-weighted mean satisfaction (the three need tiers; every cell of the Country when the act names none) since the act was logged. A rise of `portrait.outcomeMin` (0.02) or more is a **success** and nudges the Portrait a second step toward the pole the act acted on; a fall of that size is a **failure** and nudges it the other way; a smaller change does nothing. Size = `portrait.reinforce` × stakes × min(1, |change| / `portrait.outcomeFull` (0.1)), where stakes = `portrait.stakesMin` (0.25) + (1 − `portrait.stakesMin`) × the touched cells' share of the Country's people (an act on one village weighs little, a Country-wide act in full). An act is judged once; acts without a direction on the axes or without cells to read are never judged. The Portrait is still only read, never fed back by Administration. The Portrait is what AI behaviour reads; what subjects see is the action record, never the Portrait itself.
 
 **Revision (2026-11-01):** AI-run Countries — the Portrait drives default
 behaviour. Player-run Countries — the Portrait does not constrain; the
@@ -733,6 +733,6 @@ foreign-policy and Fervor↔Secular overlaps the open Faith/Cosmology bucket).
   - Data Structures > Compliance (per Actor cell, per need) = 3
   - Data Structures > Pressure and Question queue = 1
   - Data Structures > Question handling — consultation and petition (2026-11-09, proposed: modifiers land on the Fairness bucket) = 3
-  - Data Structures > Government Portrait (Country-level root trait bundle) = 3
+  - Data Structures > Government Portrait (Country-level root trait bundle) = 4
   - Data Structures > Cell Preferences & Propaganda (settled shape 2026-11-01; mechanics partly proposed) = 4
   - Rules = 3

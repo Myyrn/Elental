@@ -4,7 +4,7 @@ import { parseCellKey } from '../../kernel/ids.js'
 import { tick, push, makeStack } from '../../kernel/modifiers.js'
 import { stepRemainingPolity } from './remaining.js'
 import { addOpinionMod } from './cellstate.js'
-import { tickPortrait, reinforcePortraitFromActs } from './portrait.js'
+import { tickPortrait, reinforcePortraitFromActs, judgePortrait } from './portrait.js'
 import { isListed, addressed, factionOf } from '../administration/step.js'
 const sum = a => a.reduce((s, x) => s + x, 0), clamp01 = x => Math.min(1, Math.max(0, x))
 
@@ -97,6 +97,7 @@ export function step5(ctx) {
   for (const c of Object.values(P.cells)) for (const ax of Object.keys(c.prefMods ?? {})) { const st = { baseline: 0, mods: c.prefMods[ax] }; tick(st, ctx); c.prefMods[ax] = st.mods }   // preference modifier stacks decay (pref.modDecay)
   tickPortrait(ctx)                                         // Government Portrait reinforcement stacks decay (pref.modDecay)
   reinforcePortraitFromActs(ctx)                            // this turn's Government acts reinforce their Country's Portrait (after the decay pass: full strength when it lands)
+  judgePortrait(ctx)                                        // outcome term: acts made `portrait.lag` turns ago are judged by what happened to the people they touched; this turn's acts get their `sat0` stamp
   readPolityQueue(ctx)                                      // after the decay pass: a fresh hit lands at full strength and is read from the next turn on
   ctx.bump()
   const qs = ctx.derive.polity.questions(), live = new Set(qs.map(q => q.key))

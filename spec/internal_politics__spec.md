@@ -272,10 +272,15 @@ reinforcePortrait(ctx, country, axis, value): push {id: `portrait.${turn}.${axis
 tickPortrait(ctx) (step 5, with the other stack decays): every stored stack ticks like a prefMods stack
 reinforcePortraitFromActs(ctx) (step 5, after tickPortrait): for each Decision Log entry of THIS turn with actor.kind === 'government' (public or covert):
     loads = e.loads ?? registry type axisLoads;  for each axis with load l ≠ 0:  reinforcePortrait(ctx, e.actor.country, axis, sign(l) × T('portrait.reinforce'))
+judgePortrait(ctx) (step 5, right after reinforcePortraitFromActs; kb rev 4, proposed): for each Government log entry with loads:
+    this turn, no sat0 yet:  e.sat0 = mean satisfaction (three tiers, population-weighted) of e.affected_cells, else of all the Country's cells;  e.stakes = those cells' share of the Country's people   // log entries gain two fields
+    turn − e.turn ≥ T('portrait.lag'), sat0 set, not judged:  e.judged = true;  d = mean now − e.sat0;  |d| < T('portrait.outcomeMin') → nothing
+    else for each axis with load l ≠ 0:  reinforcePortrait(ctx, country, axis, sign(l) × sign(d) × T('portrait.reinforce') × (T('portrait.stakesMin') + (1 − T('portrait.stakesMin')) × e.stakes) × min(1, |d| / T('portrait.outcomeFull')))
 ```
 - **(kb rev 3, confirmed 2026-11-16)** the reinforcement trigger is Government actions/behaviour: each executed Government act, whether visible or not, pushes the Portrait a fixed step toward the pole it acts on; no success/failure term yet. A missing baseline reads as the amalgam, so an AI-run Country's Portrait follows its cells; a worldgen-assigned baseline (written to `portrait[country][axis].baseline` by the scenario) overrides it. The stack reuses the tuning key `pref.modDecay` for decay (a Portrait-specific key is a numbers-pass split); `portrait.reinforce` (placeholder 0.05) is the step.
-- **Not in code**: success/failure and stakes scaling of the step (kb open); the use of the Portrait by AI behaviour (outside this module; `ai_diplomacy` etc. not verified); succession-type baseline changes (Characters, post-alpha). The Portrait is never read by cells: they read the action record (below).
-- Tests: `tests/portrait.test.js` (amalgam default, stored baseline wins, reinforcement pushes and clamps, ticking decays the stack, a turn with a tax rise reinforces the Extraction pole by `portrait.reinforce`).
+- **(spec decision, proposed 2026-12-19)** the outcome term above (kb rev 4); tuning keys `portrait.lag` 3, `portrait.outcomeMin` 0.02, `portrait.outcomeFull` 0.1, `portrait.stakesMin` 0.25 (placeholders). The log entries carry `sat0`, `stakes`, `judged`.
+- **Not in code**: the use of the Portrait by AI behaviour (outside this module; `ai_diplomacy` etc. not verified); succession-type baseline changes (Characters, post-alpha). The Portrait is never read by cells: they read the action record (below).
+- Tests: `tests/portrait_outcome.test.js` (5, written 2026-12-19, not run: stamp, lag, success, failure/threshold/once, stakes); `tests/portrait.test.js` (amalgam default, stored baseline wins, reinforcement pushes and clamps, ticking decays the stack, a turn with a tax rise reinforces the Extraction pole by `portrait.reinforce`).
 
 ### Cell Preferences & Propaganda (settled shape 2026-11-01; mechanics partly proposed)
 Code: `propaganda.js`, `cellstate.js` (`effectivePref`, `prefMods`), `remaining.js` (action types), `portrait.js` (`actionRecord`, `observedPortrait`, `alignment`)
@@ -387,6 +392,6 @@ Code: per-rule notes
   - Data Structures > Compliance (per Actor cell, per need) = 3 / 3
   - Data Structures > Pressure and Question queue = 1 / -
   - Data Structures > Question handling — consultation and petition (2026-11-09, proposed: modifiers land on the Fairness bucket) = 3 / 2
-  - Data Structures > Government Portrait (Country-level root trait bundle) = 3 / 3
+  - Data Structures > Government Portrait (Country-level root trait bundle) = 4 / 4
   - Data Structures > Cell Preferences & Propaganda (settled shape 2026-11-01; mechanics partly proposed) = 4 / -
   - Rules = 3 / -
