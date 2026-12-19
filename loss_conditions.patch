@@ -1,0 +1,302 @@
+From e7b2e506f1935cde41cace421d01aaab784d87c4 Mon Sep 17 00:00:00 2001
+From: Claude <a@b.c>
+Date: Sat, 19 Dec 2026 17:43:01 +0000
+Subject: [PATCH 1/5] countries: player's Country gone, kb Country Lifecycle
+ rev 8
+
+---
+ kb/countries__kb.md | 6 +++---
+ 1 file changed, 3 insertions(+), 3 deletions(-)
+
+diff --git a/kb/countries__kb.md b/kb/countries__kb.md
+index 6d168c5..cdf3c2c 100644
+--- a/kb/countries__kb.md
++++ b/kb/countries__kb.md
+@@ -90,7 +90,7 @@ Confederation  — join / leave
+ ```
+ - **Collapse** has no timer or trigger of its own: it is an outcome of internal armed conflict (War) or a Peace Conference result.
+ - **Merger side effects (confirmed by the designer 2026-12-17)**: the lesser's cells come under the senior's law, and what that takes from them is an ordinary entitlement loss; recognitions the lesser gave to rebels become the senior's (never of the senior's own rebels). Beliefs about the lesser's conduct lapse with it.
+-- **Dissolution by absorption (confirmed by the designer 2026-12-17)**: a Country that holds no province at the Countries step of a turn is dissolved. Its record stays as an emptied shell with no titular Nations; its armies disband, its rebels stand down, its wars end, it leaves every treaty (no breach, no CB), its proposals, claims, CBs and recognitions are dropped, and its Government's debts are written off. It is nobody's counterpart afterwards. **Open**: whether a dissolved player Country ends the game.
++- **Dissolution by absorption (confirmed by the designer 2026-12-17)**: a Country that holds no province at the Countries step of a turn is dissolved. Its record stays as an emptied shell with no titular Nations; its armies disband, its rebels stand down, its wars end, it leaves every treaty (no breach, no CB), its proposals, claims, CBs and recognitions are dropped, and its Government's debts are written off. It is nobody's counterpart afterwards. **The player's Country (designer 2026-12-19)**: when the player's Country is dissolved, or merged away as the lesser, the game does **not** end. A game-over message is posted once; the player may **switch to any living Country** or **keep watching as an observer** (no Country is theirs; the AI plays all of them). There is no hard game over for the player, and choosing is free and costs no turn.
+ - **Merger (settled 2026-11-29, designer)**: a **Treaty kind in Diplomacy** (`kind: 'Merger'`; one party is the **senior**, the other the **lesser**; no axes), proposed and answered like any treaty: each Government's act is gated by the `treaty` Veto holders of its own Country (the "Nations present" are those cells and their stance, no new rule). It is not an enduring treaty: it **executes once** on ratification and leaves a record.
+   - **Required**: (1) the senior holds a **high amount of Leverage over the lesser**; (2) the lesser provides the senior **strategic benefits**; (3) no Dependency forbids the lesser its sovereignty.
+   - **Effects**: the senior takes the lesser's provinces, forces, Ledger and inventory; the titular sets unite (several Nations may be titular, no cap); **the lesser's open wars and obligations pass to the senior**; **Dependency treaties of the lesser are ignored** (they end, with no breach and no CB); the lesser remains as an emptied record flagged as merged (an emptied Country is not deleted). The absorbed cells fall under the survivor's law; any worsening is an entitlement loss (existing rule).
+@@ -143,7 +143,7 @@ for display only.
+ - **2026-11-02 — open**: what recognition changes mechanically and Formation completion criteria; CB generation details (see `diplomacy__kb.md`); `religion` axis (after Faith/Cosmology).
+ - **2026-11-03 — settled**: `standing` is a derived readout; `satisfaction` uses Foreign Standing only; recognition triggers (initial independence goal from a too-large cultural-identity grievance, or Government refusal read from live state); `opinion` = Government-to-Government Foreign Standing; `goals` = declared war goals.
+ - **2026-11-29 — proposed (awaiting the designer's OK)**: alpha forms of `sympathy` (titular + kin share + decaying modifiers), cell Foreign Standing, `opinion`, `satisfaction` (three reported terms, rival offers 0), the Government readout (`institutional` = Weight share holding Council/Veto), derived capital = most populous province. **Open**: rival offers; the Control term of the Government readout; `baseNeedSatisfaction` of Sympathy; coefficients (numbers pass).
+-- **2026-11-29 (later) — settled (designer)**: Merger is a Treaty kind in Diplomacy; the senior inherits the lesser's open wars and obligations; Dependency treaties are ignored unless a Dependency forbids the lesser its sovereignty; Merger requires a high amount of the senior's Leverage over the lesser and the strategic benefits the lesser provides the senior (replaces the proposal of the same morning: a proposal/answer pair, three open questions). **Confirmed by the designer the same evening**: the alpha forms listed under Country Lifecycle (category-count rule for Leverage, three strategic readouts, ForeignPolicy as the sovereignty-forbidding axis, the stance values of the two Governments; no minimum-opinion threshold). **Open**: entitlement loss on the change of law; what happens to the lesser's Reputational Leverage stacks; whether a player-controlled lesser Country ends the player's game.
++- **2026-11-29 (later) — settled (designer)**: Merger is a Treaty kind in Diplomacy; the senior inherits the lesser's open wars and obligations; Dependency treaties are ignored unless a Dependency forbids the lesser its sovereignty; Merger requires a high amount of the senior's Leverage over the lesser and the strategic benefits the lesser provides the senior (replaces the proposal of the same morning: a proposal/answer pair, three open questions). **Confirmed by the designer the same evening**: the alpha forms listed under Country Lifecycle (category-count rule for Leverage, three strategic readouts, ForeignPolicy as the sovereignty-forbidding axis, the stance values of the two Governments; no minimum-opinion threshold). **Open**: entitlement loss on the change of law; what happens to the lesser's Reputational Leverage stacks; whether a player-controlled lesser Country ends the player's game (answered 2026-12-19: no, the player's-Country rule above applies to a merged-away Country too).
+ - **2026-12-03 — bookkeeping (Country Lifecycle rev 5)**: the Government's debts are no longer an open item of the Merger: they are Country-level records (Borrow) and pass to the senior as part of "the lesser's obligations pass to the senior" (the designer's 2026-11-29 rule); a record the senior already owes the same creditor absorbs the incoming one (principal and arrears add up). This is the code's reading of the confirmed rule, not a new decision; **to confirm** if the designer wants the arrears handled differently.
+ - **2026-12-12 — proposed (awaiting the designer's OK)**: Sympathy gains the delivered-need term (Nations, base term); the other alpha forms of 2026-11-29 are unchanged.
+ - **2026-12-16 — built; confirmed by the designer 2026-12-17**: dissolution of a landless Country; rival offers; dissatisfaction in Identity/Autonomy; recognition triggers. These close the open items on rival offers above.
+@@ -152,6 +152,6 @@ for display only.
+   - Data Structures > RelationState (per country-pair, bilateral, no global tension metric) = 2
+   - Data Structures > Sovereignty & Dependency (freeform social-contract model) = 3
+   - Data Structures > Confederation (settled 2026-11-02) = 1
+-  - Data Structures > Country Lifecycle = 7
++  - Data Structures > Country Lifecycle = 8
+   - Data Structures > Government (Triangle retired; Institutional↔Personalistic derived — 2026-11-01) = 2
+   - Rules = 3
+-- 
+2.43.0
+
+
+From 88d80363b04c0069d762a0d2ba3a6adf6d5d7d87 Mon Sep 17 00:00:00 2001
+From: Claude <a@b.c>
+Date: Sat, 19 Dec 2026 17:43:01 +0000
+Subject: [PATCH 2/5] countries: spec Sync 8/8
+
+---
+ spec/countries__spec.md | 12 +++++++++++-
+ 1 file changed, 11 insertions(+), 1 deletion(-)
+
+diff --git a/spec/countries__spec.md b/spec/countries__spec.md
+index 0961688..13a9338 100644
+--- a/spec/countries__spec.md
++++ b/spec/countries__spec.md
+@@ -122,6 +122,16 @@ executeMerger(ctx, {id, senior: S, lesser: L}):
+ - Cells follow their Regions (`regionOwner`), so cell-level debts (`state.economy.obligations`, debtor and creditor are cell keys) and every per-cell state pass to the senior with the provinces. **Government debts (since 2026-11-29, `economics__spec.md`, Credit) are obligations with a `gov:<country>` debtor id; since 2026-12-03 `executeMerger` re-keys them to `gov:<senior>` (`debts` above), so the next debt service no longer drops them.** The absorbed cells fall under the survivor's law (`state.polity.law[S]`). **(2026-12-07)** A re-keyed debt is an ordinary Government debt of the senior from then on: should the senior default on it, automatically or by `defaultDebt`, the creditor cell's Country is compared with the senior as with any debtor, so a creditor of another Country gets the Rights-tier Restitution CB against the senior, and a creditor that the Merger put in the senior's own Country gets none (`diplomacy__spec.md`, Casus Belli; `economics__spec.md`, Credit). Whether the Merger itself should open a CB for a creditor of the lesser is not designed.
+ - **Not coded (open in kb)**: the entitlement loss when the law worsens for the absorbed cells; the lesser's Reputational Leverage stacks (`state.diplomacy.leverage` keys naming L stay as they are); a player-controlled lesser Country (its `isPlayer` flag stays on the shell). (The `proposeTreaty` form has a Merger kind and a Senior field, and `putTerm` offers it in a treaty session, since 2026-12-01: `ui__spec.md`.)
+ 
++- **The player's Country (kb rev 8, designer 2026-12-19; written, not run)**. Code: `countries/lifecycle.js` (`checkPlayer` at the end of `stepLifecycle`, `playerStatus`, `switchPlayer`, `observeOnly`), `client/engineClient.js` (`switchPlayer`, `observe`, query `playerStatus`), `tests/player_loss.test.js`.
++```js
++checkPlayer(ctx) (step 8, after the dissolutions): p = state.player; if p is defunct (dissolved or mergedInto) and no notice {kind:'gameOver', country:p} exists:
++    countries[p].isPlayer = false;  state.notices.push({turn, kind:'gameOver', country:p, cause:'dissolved'|'merged', options:['switch','observe'], text})     // state.player keeps naming p until the player chooses
++playerStatus(ctx) -> { player, status: 'playing'|'lost'|'observer', notice (the last gameOver notice), options: [{id,name}] }     // derived; options = living Countries when not playing
++switchPlayer(state, country) -> {ok}: refuses a dissolved/merged Country; clears every isPlayer, sets countries[country].isPlayer and state.player        // free, any time, orders cleared by the client
++observeOnly(state) -> {ok}: clears every isPlayer, state.player = null          // the AI then plays every Country
++```
++- **(spec decision, proposed)**: the notice is a state record (`state.notices`), not a UI-only message, so a saved game keeps it; `state.player = null` is the observer state; switching is allowed while still playing. The UI card for the choice waits for the UI pass (Message Feed).
++
+ ### Government (Triangle retired; Institutional↔Personalistic derived — 2026-11-01)
+ Code: `countries/module.js` (`governmentReadout`); the Government *record* — Ledger, dials — is Administration's, `state.admin.governments`
+ ```js
+@@ -160,6 +170,6 @@ Code: per-rule notes
+   - Data Structures > RelationState (per country-pair, bilateral, no global tension metric) = 2 / -
+   - Data Structures > Sovereignty & Dependency (freeform social-contract model) = 3 / 3
+   - Data Structures > Confederation (settled 2026-11-02) = 1 / 1
+-  - Data Structures > Country Lifecycle = 7 / 7
++  - Data Structures > Country Lifecycle = 8 / 8
+   - Data Structures > Government (Triangle retired; Institutional↔Personalistic derived — 2026-11-01) = 2 / -
+   - Rules = 3 / -
+-- 
+2.43.0
+
+
+From 106831ea5220eaac258475712ae60c2c8a5e3b40 Mon Sep 17 00:00:00 2001
+From: Claude <a@b.c>
+Date: Sat, 19 Dec 2026 17:43:01 +0000
+Subject: [PATCH 3/5] countries: checkPlayer, playerStatus, switchPlayer,
+ observeOnly, client wiring
+
+---
+ src/client/engineClient.js         |  4 ++++
+ src/modules/countries/lifecycle.js | 26 +++++++++++++++++++++++++-
+ src/modules/countries/module.js    |  4 ++--
+ 3 files changed, 31 insertions(+), 3 deletions(-)
+
+diff --git a/src/client/engineClient.js b/src/client/engineClient.js
+index 38a562e..06abf04 100644
+--- a/src/client/engineClient.js
++++ b/src/client/engineClient.js
+@@ -10,6 +10,7 @@ import { aiOrders } from '../modules/ai/index.js'
+ import { readouts } from './readouts.js'
+ import { adminReadouts } from './readoutsAdmin.js'
+ import { diplomacyReadouts } from './readoutsDiplomacy.js'
++import { playerStatus, switchPlayer, observeOnly } from '../modules/countries/lifecycle.js'
+ const sum = a => a.reduce((s, x) => s + x, 0), READOUTS = { ...readouts, ...adminReadouts, ...diplomacyReadouts }
+ export class EngineClient {
+   constructor() { this.modules = createModules(); this.registry = createRegistry(); this.orders = []; this.history = [] }
+@@ -32,6 +33,8 @@ export class EngineClient {
+   async preflight(viewer = this.state.player) { return preflight(this.state, this.ruleset, this.orders, viewer, { modules: this.modules, registry: this.registry }) }
+   async listActions(actor = { kind: 'government', country: this.state.player }) { return listActions(this.viewCtx(), actor) }
+   /** A plain-JSON snapshot; storage is the caller's (client/saveGames.js). */
++  async switchPlayer(country) { const r = switchPlayer(this.state, country); if (r.ok) { this.orders = []; this.version++; this._view = null } return r }
++  async observe() { const r = observeOnly(this.state); this.orders = []; this.version++; this._view = null; return r }
+   async save() { return makeSnapshot(this) }
+   async load(snapshot) { Object.assign(this, readSnapshot(snapshot)); this.version = (this.version ?? 0) + 1; this._view = null; return this.snapshotMeta() }
+   async rawObject(path = '') { return structuredClone(path.split('.').filter(Boolean).reduce((o, k) => o?.[k], this.state)) }
+@@ -52,6 +55,7 @@ export class EngineClient {
+     if (name === 'occupations') return structuredClone(this.state.war.occupations)
+     if (name === 'government') return structuredClone(this.state.admin.governments[args.country])
+     if (name === 'law') return structuredClone(this.state.polity.law[args.country])
++    if (name === 'playerStatus') return JSON.parse(JSON.stringify(playerStatus(ctx)))
+     if (name === 'history') return this.history
+     if (READOUTS[name]) return JSON.parse(JSON.stringify(READOUTS[name](this, this.viewCtx(), args) ?? null))      // plain JSON by construction (UI Rule 4: nothing live leaks out)
+     throw new Error(`unknown query ${name}`) }
+diff --git a/src/modules/countries/lifecycle.js b/src/modules/countries/lifecycle.js
+index 15f50a5..9bfa885 100644
+--- a/src/modules/countries/lifecycle.js
++++ b/src/modules/countries/lifecycle.js
+@@ -10,4 +10,28 @@ export function stepLifecycle(ctx) {
+     ctx.services.diplomacy?.dissolveCountry(id)
+     ctx.state.commitments = (ctx.state.commitments ?? []).filter(x => !(x.actor?.kind === 'government' && x.actor.country === id))
+     const E = ctx.state.economy; if (E?.obligations) E.obligations = E.obligations.filter(o => o.debtor !== `gov:${id}`)          // a Government that no longer exists owes nothing: the debts are written off
+-    ctx.bump() } }
++    ctx.bump() }
++  checkPlayer(ctx) }
++
++/** The player's Country is gone (dissolved, or merged away as the lesser): never a hard game over (kb Country Lifecycle rev 8, designer 2026-12-19). A `gameOver` notice is posted once (it names the
++ *  cause and the two ways on) and `state.player` keeps naming the lost Country until the player chooses: `switchPlayer` to a living Country, or `observeOnly`. The game itself goes on. */
++function checkPlayer(ctx) {
++  const st = ctx.state, p = st.player; if (!p || !isDefunct(ctx, p)) return
++  const cause = st.countries[p].mergedInto ? 'merged' : 'dissolved'
++  if ((st.notices ??= []).some(n => n.kind === 'gameOver' && n.country === p)) return
++  st.countries[p].isPlayer = false
++  st.notices.push({ turn: st.meta.turn, kind: 'gameOver', country: p, cause, options: ['switch', 'observe'],
++    text: cause === 'merged' ? `${st.countries[p].name ?? p} has been merged into ${st.countries[p].mergedInto}. Your Country no longer exists; choose another nation or keep watching.` : `${st.countries[p].name ?? p} holds no province and has dissolved. Your Country no longer exists; choose another nation or keep watching.` })
++  ctx.bump() }
++/** What the player may do now (derived): playing | lost (a notice is waiting for a choice) | observer; `options` = the living Countries one can switch to. */
++export function playerStatus(ctx) {
++  const st = ctx.state, p = st.player, alive = Object.keys(st.countries).filter(id => !isDefunct(ctx, id)).sort()
++  const status = !p ? 'observer' : isDefunct(ctx, p) ? 'lost' : 'playing'
++  return { player: p ?? null, status, notice: (st.notices ?? []).filter(n => n.kind === 'gameOver').at(-1) ?? null, options: status === 'playing' ? [] : alive.map(id => ({ id, name: st.countries[id].name ?? id })) } }
++/** Take over another living Country (free, no turn cost; also allowed from `playing`). The old Country's AI resumes; the new one's stops. Returns {ok, reason?}. */
++export function switchPlayer(state, country) {
++  const c = state.countries?.[country]; if (!c || c.mergedInto || c.dissolved !== undefined) return { ok: false, reason: 'not a living Country' }
++  for (const o of Object.values(state.countries)) o.isPlayer = false
++  c.isPlayer = true; state.player = country; return { ok: true } }
++/** Watch without playing: no Country is the player's, so the AI plays all of them. */
++export function observeOnly(state) { for (const o of Object.values(state.countries)) o.isPlayer = false; state.player = null; return { ok: true } }
+diff --git a/src/modules/countries/module.js b/src/modules/countries/module.js
+index 6b0bdac..fb965ad 100644
+--- a/src/modules/countries/module.js
++++ b/src/modules/countries/module.js
+@@ -1,7 +1,7 @@
+ // countries/module.js — a thin Countries module: derives, plus step 8 (dissolution of Countries without land, lifecycle.js). kb countries__kb.md rev 2 (2026-11-29, alpha forms proposed); spec countries__spec.md.
+ // A Country stays a record in state.countries, territory lives on provinces, relations in state.diplomacy / state.war; this module only reads them.
+ import { sympathy, foreignStanding, governmentStanding, opinion, satisfaction, cellsOf, dependencyStrain } from './standing.js'
+-import { stepLifecycle, isDefunct } from './lifecycle.js'
++import { stepLifecycle, isDefunct, playerStatus } from './lifecycle.js'
+ const sum = a => a.reduce((s, x) => s + x, 0)
+ const provinces = ctx => ctx.state.world.provinces
+ /** Province ids owned by the Country (sorted). Derived by filtering; nothing stored. */
+@@ -28,4 +28,4 @@ export function governmentReadout(ctx, c) {
+     w += wt; if (hasC) council += wt; if (hasV) veto += wt; if (hasC || hasV) either += wt; grants += ctx.derive.administration.controlGrant(k) }
+   const supply = keys.length ? ctx.derive.administration.controlSupply(c) : 0, institutional = w > 0 ? either / w : 0
+   return { councilShare: w > 0 ? council / w : 0, vetoShare: w > 0 ? veto / w : 0, institutional, personalistic: w > 0 ? 1 - institutional : 0, controlShare: supply > 0 ? Math.min(1, grants / supply) : 0 } }
+-export const countriesModule = { id: 'countries', steps: { 8: stepLifecycle }, derive: { isDefunct, dependencyStrain, territory, population, capital, isEmpty, relationState, sympathy, foreignStanding, governmentStanding, opinion, satisfaction, governmentReadout } }
++export const countriesModule = { id: 'countries', steps: { 8: stepLifecycle }, derive: { isDefunct, playerStatus, dependencyStrain, territory, population, capital, isEmpty, relationState, sympathy, foreignStanding, governmentStanding, opinion, satisfaction, governmentReadout } }
+-- 
+2.43.0
+
+
+From a10419d762a018b21791e44649a0874b5ac1a06b Mon Sep 17 00:00:00 2001
+From: Claude <a@b.c>
+Date: Sat, 19 Dec 2026 17:43:01 +0000
+Subject: [PATCH 4/5] countries: player_loss tests (not run)
+
+---
+ package.json              |  2 +-
+ tests/player_loss.test.js | 31 +++++++++++++++++++++++++++++++
+ 2 files changed, 32 insertions(+), 1 deletion(-)
+ create mode 100644 tests/player_loss.test.js
+
+diff --git a/package.json b/package.json
+index 9ee8d1e..d814864 100644
+--- a/package.json
++++ b/package.json
+@@ -3,7 +3,7 @@
+   "private": true,
+   "type": "module",
+   "scripts": {
+-    "test": "node --test tests/kernel.test.js tests/worldmap.test.js tests/engine.test.js tests/econ_polity.test.js tests/client.test.js tests/behaviour.test.js tests/war.test.js tests/editor.test.js tests/politics_remaining.test.js tests/internal_conflict.test.js tests/internal_peace.test.js tests/countries_lifecycle.test.js tests/observation.test.js tests/nations_autonomy.test.js tests/naval_epidemic.test.js tests/diplomacy.test.js tests/population.test.js tests/ui.test.js tests/espionage.test.js tests/ai_diplomacy.test.js tests/economics_upkeep.test.js tests/economics_zones.test.js tests/polity_queue.test.js tests/portrait.test.js tests/portrait_outcome.test.js tests/administration.test.js tests/worldmap_reorg.test.js tests/worldmap_migration.test.js tests/worldmap_claim.test.js tests/slate_colonize.test.js tests/debate.test.js tests/queue.test.js tests/handling.test.js tests/decision.test.js tests/worldgen_terrain.test.js tests/worldmap_sea.test.js tests/alpha_world.test.js tests/alpha_estates.test.js tests/emergency.test.js tests/countries.test.js tests/emergency_ui.test.js tests/merger.test.js tests/economics_gov.test.js tests/merger_debts.test.js tests/forms_gov.test.js tests/negotiation.test.js tests/negotiation_ui.test.js tests/peace_conference.test.js tests/ai_peace.test.js tests/enact_peace.test.js tests/default_debt.test.js tests/default_cb.test.js tests/govcard_debts.test.js tests/nations.test.js tests/nations_needs.test.js tests/nations_standing.test.js tests/war_showofforce.test.js tests/war_readouts.test.js tests/ai_answer.test.js tests/war_mobilize.test.js tests/war_reinforce.test.js tests/war_armor.test.js tests/war_retinue.test.js tests/war_templates.test.js tests/war_standing.test.js tests/war_generation.test.js tests/war_formation.test.js tests/war_depths.test.js tests/war_tactics.test.js tests/ai_war.test.js tests/war_supply_report.test.js tests/war_gaps.test.js tests/economics_gaps.test.js tests/economics_planning.test.js tests/economics_treasury.test.js tests/economics_ritual.test.js tests/economics_cells.test.js tests/politics_reforms.test.js tests/politics_more.test.js tests/diplomacy_relations.test.js tests/diplomacy_demands.test.js tests/ai_talks.test.js tests/casus_belli.test.js tests/engine_interface.test.js tests/ai_economy.test.js tests/ai_security.test.js tests/ai_relations.test.js tests/economics_alternatives.test.js tests/ai_posture.test.js tests/economics_supply.test.js tests/ai_treasury.test.js tests/ai_policy.test.js tests/ai_formation.test.js",
++    "test": "node --test tests/kernel.test.js tests/worldmap.test.js tests/engine.test.js tests/econ_polity.test.js tests/client.test.js tests/behaviour.test.js tests/war.test.js tests/editor.test.js tests/politics_remaining.test.js tests/internal_conflict.test.js tests/internal_peace.test.js tests/countries_lifecycle.test.js tests/player_loss.test.js tests/observation.test.js tests/nations_autonomy.test.js tests/naval_epidemic.test.js tests/diplomacy.test.js tests/population.test.js tests/ui.test.js tests/espionage.test.js tests/ai_diplomacy.test.js tests/economics_upkeep.test.js tests/economics_zones.test.js tests/polity_queue.test.js tests/portrait.test.js tests/portrait_outcome.test.js tests/administration.test.js tests/worldmap_reorg.test.js tests/worldmap_migration.test.js tests/worldmap_claim.test.js tests/slate_colonize.test.js tests/debate.test.js tests/queue.test.js tests/handling.test.js tests/decision.test.js tests/worldgen_terrain.test.js tests/worldmap_sea.test.js tests/alpha_world.test.js tests/alpha_estates.test.js tests/emergency.test.js tests/countries.test.js tests/emergency_ui.test.js tests/merger.test.js tests/economics_gov.test.js tests/merger_debts.test.js tests/forms_gov.test.js tests/negotiation.test.js tests/negotiation_ui.test.js tests/peace_conference.test.js tests/ai_peace.test.js tests/enact_peace.test.js tests/default_debt.test.js tests/default_cb.test.js tests/govcard_debts.test.js tests/nations.test.js tests/nations_needs.test.js tests/nations_standing.test.js tests/war_showofforce.test.js tests/war_readouts.test.js tests/ai_answer.test.js tests/war_mobilize.test.js tests/war_reinforce.test.js tests/war_armor.test.js tests/war_retinue.test.js tests/war_templates.test.js tests/war_standing.test.js tests/war_generation.test.js tests/war_formation.test.js tests/war_depths.test.js tests/war_tactics.test.js tests/ai_war.test.js tests/war_supply_report.test.js tests/war_gaps.test.js tests/economics_gaps.test.js tests/economics_planning.test.js tests/economics_treasury.test.js tests/economics_ritual.test.js tests/economics_cells.test.js tests/politics_reforms.test.js tests/politics_more.test.js tests/diplomacy_relations.test.js tests/diplomacy_demands.test.js tests/ai_talks.test.js tests/casus_belli.test.js tests/engine_interface.test.js tests/ai_economy.test.js tests/ai_security.test.js tests/ai_relations.test.js tests/economics_alternatives.test.js tests/ai_posture.test.js tests/economics_supply.test.js tests/ai_treasury.test.js tests/ai_policy.test.js tests/ai_formation.test.js",
+     "serve": "python3 serve.py",
+     "headless": "node tools/headless.mjs demo 20",
+     "build:data": "node tools/buildRuleset.mjs && node tools/makeDemo.mjs && node tools/makeAlpha.mjs",
+diff --git a/tests/player_loss.test.js b/tests/player_loss.test.js
+new file mode 100644
+index 0000000..720c2ad
+--- /dev/null
++++ b/tests/player_loss.test.js
+@@ -0,0 +1,31 @@
++// The player's Country is gone: a notice, then switch or observe, never a hard game over (countries__kb: Country Lifecycle rev 8, designer 2026-12-19). Written, not run.
++import test from 'node:test'
++import assert from 'node:assert/strict'
++import { readFileSync } from 'node:fs'
++import { readPackage } from '../src/data/loaders/readPackage.js'
++import { EngineClient } from '../src/client/engineClient.js'
++const readJson = async path => JSON.parse(readFileSync(new URL('../' + path, import.meta.url)))
++const boot = async () => { const c = new EngineClient(); await c.init(await readPackage(readJson, 'scenarios/demo'), await readJson('data/ruleset.json')); return c }
++const lose = c => { for (const p of Object.values(c.state.world.provinces)) if (p.owner === 'vantiria') p.owner = 'kerinia' }
++
++test('while the player holds land the status is playing and no notice exists', async () => {
++  const c = await boot(); const s = await c.query('playerStatus')
++  assert.equal(s.status, 'playing'); assert.equal(s.player, 'vantiria'); assert.equal(s.notice, null); assert.deepEqual(s.options, [])
++})
++test('a dissolved player Country posts one gameOver notice with both ways on; the game goes on', async () => {
++  const c = await boot(); lose(c); await c.endTurn(); await c.endTurn()
++  const s = await c.query('playerStatus'); assert.equal(s.status, 'lost'); assert.equal(s.notice.kind, 'gameOver'); assert.equal(s.notice.cause, 'dissolved'); assert.deepEqual(s.notice.options, ['switch', 'observe'])
++  assert.equal(c.state.notices.filter(n => n.kind === 'gameOver').length, 1); assert.ok(s.options.some(o => o.id === 'kerinia')); assert.ok(!s.options.some(o => o.id === 'vantiria'))
++})
++test('switching: a living Country becomes the player (its AI stops, the old flag clears); a dissolved one is refused', async () => {
++  const c = await boot(); lose(c); await c.endTurn()
++  assert.equal((await c.switchPlayer('vantiria')).ok, false)
++  assert.equal((await c.switchPlayer('kerinia')).ok, true)
++  assert.equal(c.state.player, 'kerinia'); assert.equal(c.state.countries.kerinia.isPlayer, true); assert.equal((await c.query('playerStatus')).status, 'playing')
++  await c.endTurn()
++})
++test('observing: no player, no Country flagged as the player, the turn still resolves', async () => {
++  const c = await boot(); lose(c); await c.endTurn(); await c.observe()
++  const s = await c.query('playerStatus'); assert.equal(s.status, 'observer'); assert.equal(s.player, null)
++  assert.ok(Object.values(c.state.countries).every(k => !k.isPlayer)); await c.endTurn()
++})
+-- 
+2.43.0
+
+
+From 9b962541ef09638fc21feba932772991e18d7e42 Mon Sep 17 00:00:00 2001
+From: Claude <a@b.c>
+Date: Sat, 19 Dec 2026 17:43:01 +0000
+Subject: [PATCH 5/5] countries: changelog, regenerated .outline
+
+---
+ .outline/countries__spec.md.json | 12 ++++++------
+ changelog/2026-12-19.md          |  8 +++++++-
+ 2 files changed, 13 insertions(+), 7 deletions(-)
+
+diff --git a/.outline/countries__spec.md.json b/.outline/countries__spec.md.json
+index 32588db..c6c8713 100644
+--- a/.outline/countries__spec.md.json
++++ b/.outline/countries__spec.md.json
+@@ -1,12 +1,12 @@
+ {"file":"spec/countries__spec.md","headings":[
+-  {"l":1,"t":"Countries — Specification","s":1,"e":166},
+-  {"l":2,"t":"Data Structures","s":5,"e":136},
++  {"l":1,"t":"Countries — Specification","s":1,"e":176},
++  {"l":2,"t":"Data Structures","s":5,"e":146},
+   {"l":3,"t":"Country","s":19,"e":32},
+   {"l":3,"t":"RelationState (per country-pair, bilateral, no global tension metric)","s":33,"e":58},
+   {"l":3,"t":"Sovereignty & Dependency (freeform social-contract model)","s":59,"e":73},
+   {"l":3,"t":"Confederation (settled 2026-11-02)","s":74,"e":78},
+-  {"l":3,"t":"Country Lifecycle","s":79,"e":124},
+-  {"l":3,"t":"Government (Triangle retired; Institutional↔Personalistic derived — 2026-11-01)","s":125,"e":136},
+-  {"l":2,"t":"Rules","s":137,"e":150},
+-  {"l":2,"t":"Status","s":151,"e":166}
++  {"l":3,"t":"Country Lifecycle","s":79,"e":134},
++  {"l":3,"t":"Government (Triangle retired; Institutional↔Personalistic derived — 2026-11-01)","s":135,"e":146},
++  {"l":2,"t":"Rules","s":147,"e":160},
++  {"l":2,"t":"Status","s":161,"e":176}
+ ]}
+diff --git a/changelog/2026-12-19.md b/changelog/2026-12-19.md
+index 31779e5..8a8520e 100644
+--- a/changelog/2026-12-19.md
++++ b/changelog/2026-12-19.md
+@@ -1,6 +1,12 @@
+ # Changelog — 2026-12-19 (partition 2026-12-19; newest entry first; closes at 32 kb; the previous partition is changelog/2026-12-03.md)
+ 
+-## Portrait outcome term: stakes and success/failure — 2026-12-19 (latest)
++## The player's Country is gone: notice, switch or observe — 2026-12-19 (latest)
++
++- Designer: a dissolved player Country triggers a game-over message, with the option to switch to another nation or keep watching as an observer; no hard game over for the player. Same rule for a player Country merged away as the lesser (closes that open item in the Merger text).
++- kb: Countries Country Lifecycle rev 8 (the *Open* line replaced by the rule). Spec: Sync 8 / 8, new block with the code shapes. Code: `countries/lifecycle.js` `checkPlayer` (step 8; one `gameOver` notice in `state.notices`, `state.player` keeps naming the lost Country until the player chooses), derive `countries.playerStatus`, `switchPlayer`, `observeOnly`; `EngineClient.switchPlayer`, `observe`, query `playerStatus`. Observer = `state.player` null and no `isPlayer` flag, so the AI plays every Country. Tests: `tests/player_loss.test.js` (4, in `npm test`), written, **not run** (syntax-checked only).
++- Not done: the UI card for the choice (waits for the UI pass, Message Feed). Next candidate: the Diplomacy Action Catalogue (Impose Tariff, Embargo, Migration Treaty/Ban, Military Access, Demand Disarmament, Ban Fortification are not registered; only `proposeTreaty`, `answerProposal`, `imposeSanction`, `denounceTreaty`, `grantFacilitation`, `recognizeBloc` are).
++
++## Portrait outcome term: stakes and success/failure — 2026-12-19
+ 
+ - Designer: `ai_war_formation.patch` applied; "continue on all other modules, complete all except UI/worldgen, then polish". No test suite run this session. Audit first: the specs' "Not in code" lines are partly stale (per-detachment tactics, the seven-tactic list, Naval, migration presence changes are all in `src/`); only gaps confirmed missing from `src/` are built.
+ - kb: Internal Politics Government Portrait rev 4 (proposed, awaiting OK): acts are judged `portrait.lag` turns later by the change in the touched cells' mean satisfaction; success nudges toward the pole the act acted on, failure the other way; size scaled by stakes (the touched share of the Country's people). Spec Sync 4 / 4.
+-- 
+2.43.0
