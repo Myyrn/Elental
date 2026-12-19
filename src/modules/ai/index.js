@@ -13,4 +13,5 @@ import { aiSecurityOrders } from './aiSecurity.js'
 import { aiRelationsOrders } from './aiRelations.js'
 import { aiPostureOrders } from './aiPosture.js'
 import { aiWelfareOrders } from './aiWelfare.js'
-export const aiOrders = ctx => [...aiGovernOrders(ctx), ...aiEconomyOrders(ctx), ...aiSecurityOrders(ctx), ...aiRelationsOrders(ctx), ...aiPostureOrders(ctx), ...aiWelfareOrders(ctx), ...simpleWarOrders(ctx), ...simpleDiplomacyOrders(ctx), ...(ctx.ruleset.aiDiplomacy?.enabled === true ? [...diplomacyOrders(ctx), ...aiWarOrders(ctx), ...aiPeaceOrders(ctx), ...aiTalkOrders(ctx)] : []), ...aiAnswerOrders(ctx)]
+import { aiTreasuryOrders } from './aiTreasury.js'
+export const aiOrders = ctx => [...aiGovernOrders(ctx), ...aiEconomyOrders(ctx), ...aiSecurityOrders(ctx), ...aiRelationsOrders(ctx), ...aiPostureOrders(ctx), ...aiWelfareOrders(ctx), ...aiTreasuryOrders(ctx), ...simpleWarOrders(ctx), ...simpleDiplomacyOrders(ctx), ...(ctx.ruleset.aiDiplomacy?.enabled === true ? [...diplomacyOrders(ctx), ...aiWarOrders(ctx), ...aiPeaceOrders(ctx), ...aiTalkOrders(ctx)] : []), ...aiAnswerOrders(ctx)]

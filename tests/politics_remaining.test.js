@@ -157,7 +157,7 @@ test('Teaching: moves labour toward the Profile, conserves headcount, never past
   cell.labour = { Agriculture: 900, Teaching: 99, Mining: 1 }; cell.labourCommitted = { Agriculture: 100 }; cell.laborProfile = { Agriculture: 0.5, Mining: 0.3, Culture: 0.1, Teaching: 0.099 }
   s.polity.cells[K('k', 'peasants')] = undefined; delete s.polity.cells[K('k', 'peasants')]
   const total = () => Object.values(cell.labour).reduce((a, b) => a + b, 0), t0 = total(), c = ctxOf(s)
-  const moved = teachCell(c, cell.key); assert.ok(Math.abs(moved - 99 * 0.02) < 1e-9, `moved ${moved}`)
+  const moved = teachCell(c, cell.key); assert.ok(Math.abs(moved - 99 * c.T('teach.rate')) < 1e-9, `moved ${moved}`)
   assert.ok(Math.abs(total() - t0) < 1e-9); assert.equal(cell.labour.Culture ?? 0, 0, 'Culture is extinct country-wide: unreachable')
   for (let i = 0; i < 600; i++) stepTeaching(ctxOf(s))
   assert.ok(Math.abs(cell.labour.Mining - 300) < 1e-6, `Mining ${cell.labour.Mining}`); assert.ok(cell.labour.Agriculture >= 500 - 1e-6 && cell.labour.Agriculture >= 100 - 1e-9)

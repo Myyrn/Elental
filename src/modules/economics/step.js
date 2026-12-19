@@ -10,6 +10,7 @@ import { upkeepInKind, dialPurchases, borrowRoom } from './treasury.js'
 import { capacityOf, spoilage, warehouseUpkeep, tariffOf, collectTariffs } from './trade.js'
 import { poolUnmetFrom } from './upkeep.js'
 import { refocus } from './adapt.js'
+import { applyPriceBands, paySubsidies } from './levers.js'
 const sum = a => a.reduce((s, x) => s + x, 0), clamp01 = x => Math.min(1, Math.max(0, x))
 const cells = ctx => ctx.state.polity.cells, gov = (ctx, c) => ctx.state.admin.governments[c]
 const W = ctx => ctx.derive.worldmap
@@ -236,13 +237,14 @@ function creditClearing(ctx) {                                         // greedy
 function ledgerUpdate(ctx, L0) {
   for (const country of Object.keys(ctx.state.admin.governments)) { const g = gov(ctx, country), start = L0[country]
     const kind = upkeepInKind(ctx, country, g.spendingDial)                              // upkeep paid from the inventory first counts as extra budget
-    const r = resolveAllocation(g.spendingDial ?? { entries: [] }, start + kind, scopeCtx(ctx, country))
+    const lv = ctx.scratch.lever?.[country] ?? { spend: 0, proceeds: 0 }                  // price band purchases and subsidies came off the start-of-turn Ledger first (levers.js)
+    const r = resolveAllocation(g.spendingDial ?? { entries: [] }, Math.max(0, start + kind - lv.spend), scopeCtx(ctx, country))
     for (const row of r.rows) if (typeof row.u === 'string' && row.u.startsWith('item:') && row.grant > 0) { const m = ((ctx.scratch.itemGrants ??= {})[country] ??= {}), id = row.u.slice(5); m[id] = (m[id] ?? 0) + row.grant }   // read by War (standingSubsidy)
     const spent = sum(r.rows.map(x => x.grant)); const mand = r.rows.filter(x => x.mandatory), need = sum(mand.map(x => x.floor))
     g.upkeepFraction = need > 0 ? clamp01(1 - sum(mand.map(x => x.grant)) / need) : 0
     g.poolUnmet = poolUnmetFrom(r.rows)                                 // per-pool upkeep shortfall (kb rev 2); replaces last turn's value, read by produceCCO next turn
     const refund = dialPurchases(ctx, country, r.rows); g.lastRevenue = ctx.scratch.tax[country] ?? 0
-    g.ledger = Math.max(0, start + kind - spent + refund - (ctx.scratch.govService?.[country] ?? 0) + (ctx.scratch.tax[country] ?? 0) + (g.borrowedThisTurn ?? 0)); g.borrowedThisTurn = 0
+    g.ledger = Math.max(0, start + kind - lv.spend + lv.proceeds - spent + refund - (ctx.scratch.govService?.[country] ?? 0) + (ctx.scratch.tax[country] ?? 0) + (g.borrowedThisTurn ?? 0)); g.borrowedThisTurn = 0
     if (ctx.report?.ledger) ctx.report.ledger[country] = { start, inKind: kind, spent, end: g.ledger, upkeepUnmet: g.upkeepFraction,   // read by engine/preview.js
       entries: (g.spendingDial?.entries ?? []).map((e, i) => { const rs = r.rows.filter(x => x.i === i); return { target: e.target, mandatory: !!e.mandatory, floor: sum(rs.map(x => x.floor)), grant: sum(rs.map(x => x.grant)) } }) } } }      // Government debt service comes out of the start-of-turn Ledger too
 
@@ -254,7 +256,7 @@ const friction = (ctx, a, b) => ctx.T('flow.friction') * (1 + (ctx.ruleset.tunin
 export function step3(ctx) {
   ctx.scratch = {}; ctx._grav = null
   const L0 = Object.fromEntries(Object.entries(ctx.state.admin.governments).map(([c, g]) => [c, g.ledger]))
-  production(ctx); landSplit(ctx); requisition(ctx); pricePass(ctx); cascade(ctx); taxation(ctx); collectTariffs(ctx); collectEstateTariffs(ctx); resolveRituals(ctx); debtService(ctx); creditClearing(ctx); stepTeaching(ctx); stepNonMaterial(ctx); ledgerUpdate(ctx, L0); stepDefection(ctx); warehouseUpkeep(ctx); spoilage(ctx)
+  production(ctx); landSplit(ctx); paySubsidies(ctx, L0, k => countryOfCell(ctx, k)); requisition(ctx); pricePass(ctx); applyPriceBands(ctx, { add: (z, g, q) => zoneAdd(ctx, ctx.scratch.zs, z, g, q) }, L0); cascade(ctx); taxation(ctx); collectTariffs(ctx); collectEstateTariffs(ctx); resolveRituals(ctx); debtService(ctx); creditClearing(ctx); stepTeaching(ctx); stepNonMaterial(ctx); ledgerUpdate(ctx, L0); stepDefection(ctx); warehouseUpkeep(ctx); spoilage(ctx)
   ctx.state.economy.lastOutput = ctx.scratch.lastOutput; ctx._grav = null
   for (const p of Object.keys(ctx.state.economy.tradeInfra)) ctx.state.economy.tradeInfra[p] = Math.max(0, ctx.state.economy.tradeInfra[p] - ctx.T('infra.decay'))   // trade infrastructure decays without upkeep
   ctx.state.economy.coinage.lastVolume = Math.max(1e-9, sum(Object.values(cells(ctx)).map(c => c.salesValueBase ?? 0)))

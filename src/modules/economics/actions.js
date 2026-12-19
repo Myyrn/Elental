@@ -5,6 +5,7 @@ import { registerTradeActions } from './trade.js'
 import { registerPlanningActions } from './planning.js'
 import { registerTreasuryActions } from './treasury.js'
 import { registerRitualActions } from './ritual.js'
+import { registerLeverActions } from './levers.js'
 import { registerCellEconomy } from './cellActs.js'
 import { scopeCtx } from '../administration/module.js'
 import { addOpinionMod } from '../polity/cellstate.js'
@@ -63,6 +64,7 @@ export function registerEconomicsActions(reg) {
   registerTradeActions(reg)
   registerPlanningActions(reg)
   registerTreasuryActions(reg)
+  registerLeverActions(reg)
   registerRitualActions(reg)
   registerCellEconomy(reg)
   reg.register({ id: 'governmentSell', module: 'economics', class: 'event', gateDomain: () => null, defaultVisibility: 'public', costs: () => [],

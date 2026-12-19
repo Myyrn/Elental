@@ -6,6 +6,8 @@
 // Spec: economics__spec.md "Supply response".
 import { parseCellKey } from '../../kernel/ids.js'
 import * as D from './derive.js'
+import { postureOf, tierPriorities } from './planning.js'
+import { subsidyOf } from './levers.js'
 const sum = a => a.reduce((s, x) => s + x, 0)
 export const ADAPT_DEFAULTS = { 'refocus.rate': 0.5, 'refocus.cap': 0.15, 'refocus.reach': 0.25, 'refocus.efficiency': 0.6, 'adapt.bound': 0.3, 'adapt.selfRetrain': 0.00002 }
 export const adaptKey = (ctx, k) => ctx.ruleset?.tuning?.[k]?.value ?? ADAPT_DEFAULTS[k]
@@ -15,17 +17,31 @@ const stockAt = (ctx, z, g) => sum((ctx.scratch.zs[z] ?? []).map(p => ctx.state.
  *  Extraction: yield x base value x live scarcity of the best good (as in `derive.extract`); processing: value added of the best recipe per run's labour, only with demand and inputs. */
 export function poolProfit(ctx, key) {
   const sc = ctx.scratch; if (!sc?.signal || !sc.zs) return null
-  const goods = ctx.ruleset.goods, z = D.cellZone(ctx, key), out = {}
+  const goods = ctx.ruleset.goods, z = D.cellZone(ctx, key), out = {}, owner = ctx.derive.worldmap.regionOwner(parseCellKey(key).region), sub = g => subsidyOf(ctx, owner, g)      // a Country's production subsidy counts as profit
   const put = (pool, v) => { out[pool] = Math.max(out[pool] ?? 0, v) }
   for (const p of ctx.derive.worldmap.regionProvinces(parseCellKey(key).region)) { const prov = ctx.state.world.provinces[p]; if (prov.habitability === 'Wasteland') continue
     for (const [g, d] of Object.entries(goods)) { if (d.tier !== 'raw') continue
-      const y = D.resourceYield(ctx, prov, g) * (prov.resourceOverrides?.[g] ?? 1); if (y > 0) put(d.extractPool, ctx.T('prod.k') * y * d.baseValue * sc.signal(p, g)) } }
+      const y = D.resourceYield(ctx, prov, g) * (prov.resourceOverrides?.[g] ?? 1); if (y > 0) put(d.extractPool, ctx.T('prod.k') * y * (d.baseValue * sc.signal(p, g) + sub(g))) } }
   for (const [g, d] of Object.entries(goods)) { if (!d.recipe) continue
     const n = sc.need?.[z]?.[g] ?? 0
     if (n <= 1e-9 || !d.recipe.inputs.every(inp => inp.any.some(a => stockAt(ctx, z, a) > 1e-9))) { put(d.recipe.pool, 0); continue }
     const cost = sum(d.recipe.inputs.map(i => Math.min(...i.any.map(a => goods[a].baseValue)) * i.qty))
-    put(d.recipe.pool, Math.max(0, d.baseValue * D.scarcity(ctx, stockAt(ctx, z, g), n) * d.recipe.outQty - cost) / d.recipe.labourPerRun) }
+    put(d.recipe.pool, Math.max(0, (d.baseValue * D.scarcity(ctx, stockAt(ctx, z, g), n) + sub(g)) * d.recipe.outQty - cost) / d.recipe.labourPerRun) }
   return out }
+
+/** Planning-posture tilt of the profit signal (Government lever, kb Supply response): the signal of a Country at posture p is (1 - p) x the market's relative profit + p x the plan's relative pull,
+ *  both read against the labour-weighted mean (so the blend keeps the mean). The plan's pull of a pool = its planned demand per worker: demand (raw goods) or net need (processed goods) times the goods'
+ *  priority (the Government's named priorities, else the consumption tier's; the same as `blendWeights`), per worker of `weights`. Unchanged at posture 0. */
+export function planned(ctx, key, pi, weights) {
+  const sc = ctx.scratch, owner = ctx.derive.worldmap.regionOwner(parseCellKey(key).region), post = postureOf(ctx, owner); if (!(post > 0) || !sc?.zs) return pi
+  const z = D.cellZone(ctx, key), set = ctx.state.admin.governments[owner]?.planningPriorities ?? {}, base = tierPriorities(ctx), goods = ctx.ruleset.goods, pools = Object.keys(pi)
+  const score = Object.fromEntries(pools.map(p => [p, 0]))
+  for (const [g, d] of Object.entries(goods)) { const pool = d.tier === 'raw' ? d.extractPool : d.recipe?.pool; if (!(pool in score)) continue
+    const q = d.tier === 'raw' ? sc.demand?.[z]?.[g] ?? 0 : sc.need?.[z]?.[g] ?? 0; score[pool] += (set[g] ?? Math.max(base[g] ?? 0.1, sc.mil?.[z]?.[g] ? 3 : 0)) * q }
+  const W = sum(pools.map(p => weights[p] ?? 0)); if (!(W > 0)) return pi
+  const eps = 0.1 * W / pools.length, per = Object.fromEntries(pools.map(p => [p, score[p] / ((weights[p] ?? 0) + eps)]))
+  const pMean = sum(pools.map(p => (weights[p] ?? 0) * per[p])) / W, mMean = sum(pools.map(p => (weights[p] ?? 0) * pi[p])) / W; if (!(pMean > 1e-12) || !(mMean > 1e-12)) return pi
+  return Object.fromEntries(pools.map(p => [p, mMean * ((1 - post) * pi[p] / mMean + post * per[p] / pMean)])) }
 
 /** Pure core of market re-focus. `free[pool]` = uncommitted labour, `pi[pool]` = profit per unit of labour. Returns the change of EFFECTIVE labour per pool (sums to less than 0:
  *  the part lost to inefficiency). Pools paying below the labour-weighted mean release up to `cap` of their labour in proportion to the shortfall x `rate`; pools paying above it take
@@ -49,8 +65,8 @@ export function refocus(ctx) {
   const o = { rate: adaptKey(ctx, 'refocus.rate'), cap: adaptKey(ctx, 'refocus.cap'), reach: adaptKey(ctx, 'refocus.reach'), eff: adaptKey(ctx, 'refocus.efficiency') }
   if (!(o.rate > 0)) return
   for (const [key, c] of Object.entries(ctx.state.polity.cells)) {
-    const pi = poolProfit(ctx, key); if (!pi) return
-    const free = Object.fromEntries(Object.keys(pi).map(p => [p, Math.max(0, (c.labour[p] ?? 0) - (c.labourCommitted?.[p] ?? 0))]))
+    const raw = poolProfit(ctx, key); if (!raw) return
+    const free = Object.fromEntries(Object.keys(raw).map(p => [p, Math.max(0, (c.labour[p] ?? 0) - (c.labourCommitted?.[p] ?? 0))])), pi = planned(ctx, key, raw, free)
     const d = refocusDelta(free, pi, o); if (Object.keys(d).length) ctx.scratch.refocus[key] = d } }
 
 /** Pure core of the market tilt: each producing pool of the profile target is scaled by 1 + bound x clamp(profit / mean - 1, -1, 1), then rescaled so the producing pools keep their total. */
@@ -62,4 +78,4 @@ export function tilt(base, pi, bound) {
   for (const p of pools) out[p] *= tot / t
   return out }
 /** The target Teaching and natural re-skilling move toward: the profile target tilted by this turn's market (unchanged before production has run, e.g. when called outside a turn). */
-export function tiltedTarget(ctx, key, base) { const pi = poolProfit(ctx, key); return pi ? tilt(base, pi, adaptKey(ctx, 'adapt.bound')) : base }
+export function tiltedTarget(ctx, key, base) { const pi = poolProfit(ctx, key); return pi ? tilt(base, planned(ctx, key, pi, base), adaptKey(ctx, 'adapt.bound')) : base }

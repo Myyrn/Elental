@@ -276,7 +276,8 @@ refocus(ctx)  // production, right after ctx.scratch.signal;  per cell: refocusD
 poolLabour(ctx, key, pool) = max(0, free × (1 − 0.5 × strike) + refocus[key][pool])   // derive.js
 tilt(base, pi, bound): out[p] = base[p] × (1 + bound × clamp(pi[p]/mean − 1, −1, 1)) over producing pools of the profile, rescaled to keep their total
 ```
-  Keys (placeholders, `adaptKey` falls back to `ADAPT_DEFAULTS`): `refocus.rate` 0.5, `refocus.cap` 0.15, `refocus.reach` 0.25, `refocus.efficiency` 0.6, `adapt.bound` 0.3, `adapt.selfRetrain` 0.00002. **Not built**: the planning-posture tilt of the signal, the price band and the production subsidy (kb Supply response, Government levers).
+  Government levers (`economics/levers.js`, tests in the same file): `setPriceBand {good, floor, ceiling}` (null both clears) and `setSubsidy {good, perUnit}` are dials, `government.priceBands` / `government.subsidies`; `paySubsidies` runs after `landSplit` and before `requisition`, `applyPriceBands` after `pricePass`, both book `ctx.scratch.lever[country] = {spend, proceeds}`, and `ledgerUpdate` resolves the spending dial on `start + inKind − spend` and adds `proceeds` to the new Ledger. `adapt.planned(ctx, key, pi, weights)` blends the signal toward the plan at the Country's posture. Subsidy enters `poolProfit` as `+ subsidy` per unit.
+  Keys (placeholders, `adaptKey` falls back to `ADAPT_DEFAULTS`): `refocus.rate` 0.5, `refocus.cap` 0.15, `refocus.reach` 0.25, `refocus.efficiency` 0.6, `adapt.bound` 0.3, `adapt.selfRetrain` 0.00002. Levers keys (`LEVER_DEFAULTS`): `band.step` 0.25, `band.budgetShare` 0.2, `subsidy.budgetShare` 0.3. `teach.rate` is 0.25 in the tuning file. **No UI forms yet** for `setPriceBand` and `setSubsidy` (`src/ui/forms.js`).
 
 ## Rules
 Code: per-rule notes
@@ -342,4 +343,4 @@ Supply response: the live parts are `extract` (derive.js), the processing planne
   - Data Structures > Trade-Zone Edges = 1 / -
   - Data Structures > Estate-Tariffs = 3 / 3
   - Data Structures > Warehousing (per province) = 3 / 3
-  - Rules = 5 / 4
+  - Rules = 6 / 6

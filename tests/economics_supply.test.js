@@ -31,7 +31,7 @@ test('poolLabour: re-focus adds or removes effective effort, never below zero', 
   const ctx = { ctx: 0, state: { polity: { cells: { k: { labour: { Woodcraft: 100 }, labourCommitted: {} } } } }, scratch: { refocus: { k: { Woodcraft: 15, Agriculture: -50 } } } }
   close(poolLabour(ctx, 'k', 'Woodcraft'), 115); close(poolLabour(ctx, 'k', 'Agriculture'), 0)
 })
-const cellCtx = (c, tuning = {}) => ({ T: k => ({ 'teach.rate': 0.02 })[k], ruleset: { tuning }, derive: { polity: {}, war: {} }, state: { nations: { affinity: {} }, polity: { cells: { k: c } } } })
+const cellCtx = (c, tuning = {}) => ({ T: k => ({ 'teach.rate': 0.25 })[k], ruleset: { tuning }, derive: { polity: {}, war: {} }, state: { nations: { affinity: {} }, polity: { cells: { k: c } } } })
 test('natural re-skilling: slow, needs no Teachers, conserves headcount, stops at the target, leaves extinct pools and committed labour alone', () => {
   const mk = () => ({ population: 10000, nation: 'v', labour: { Agriculture: 9000, Mining: 0, Culture: 0, Teaching: 0 }, labourCommitted: { Agriculture: 100 }, laborProfile: { Agriculture: 0.7, Mining: 0.2, Culture: 0.1 } })
   const c = mk(), x = cellCtx(c); const moved = teachCell(x, 'k', new Set(['Culture']))
@@ -40,7 +40,7 @@ test('natural re-skilling: slow, needs no Teachers, conserves headcount, stops a
   for (let i = 0; i < 20000; i++) teachCell(x, 'k', new Set(['Culture']))
   assert.ok(Math.abs(c.labour.Mining - 2000) < 1e-6, 'converges to the target, never past'); assert.ok(c.labour.Agriculture >= 100 - 1e-9)
   const t = mk(); t.labour.Teaching = 100; t.laborProfile.Teaching = 0.01; t.labour.Agriculture = 8900
-  const slow = teachCell(cellCtx(t), 'k', new Set()); close(slow, 100 * 0.02); assert.ok(slow > t.flow.reskill, 'Teaching is faster than natural re-skilling')
+  const slow = teachCell(cellCtx(t), 'k', new Set()); close(slow, 100 * 0.25); assert.ok(slow > t.flow.reskill, 'Teaching is faster than natural re-skilling')
 })
 test('natural re-skilling: off at adapt.selfRetrain 0; keys have defaults', () => {
   const c = { population: 10000, nation: 'v', labour: { Agriculture: 9000, Mining: 0 }, laborProfile: { Agriculture: 0.8, Mining: 0.2 } }
@@ -51,4 +51,45 @@ test('engine: turns run with re-focus on, labour stays finite and non-negative, 
   const a = run(makeState({ labour: 300 }), 3), b = run(makeState({ labour: 300 }), 3)
   assert.deepEqual(a, b)
   for (const c of Object.values(a.polity.cells)) for (const v of Object.values(c.labour)) assert.ok(Number.isFinite(v) && v >= 0)
+})
+
+// ---- Government levers (economics/levers.js, adapt.js planned)
+import { registerLeverActions, paySubsidies } from '../src/modules/economics/levers.js'
+import { planned } from '../src/modules/economics/adapt.js'
+const leverCtx = (extra = {}) => ({ ruleset: { tuning: {}, goods: { Grain: { baseValue: 1 }, Gold: { numeraire: true } } },
+  state: { admin: { governments: { a: { ledger: 100, inventory: {} } } }, polity: { cells: { c1: { wealth: 0 }, c2: { wealth: 0 } } }, world: { provinces: { p: { owner: 'a' } } }, economy: { lastMarket: {} } }, scratch: { prod: { c1: { Grain: 10 }, c2: { Grain: 30 } } }, derive: { economics: { zoneOf: () => 'z' } }, ...extra })
+test('levers: price band and subsidy are Government dials with checked parameters; null clears a band', () => {
+  const types = {}; registerLeverActions({ register: t => { types[t.id] = t } }); const c = leverCtx(), order = params => ({ actor: { kind: 'government', country: 'a' }, params })
+  assert.ok(types.setPriceBand.validate(c, order({ good: 'Grain', floor: 1, ceiling: 3 })).ok); assert.ok(!types.setPriceBand.validate(c, order({ good: 'Grain', floor: 4, ceiling: 3 })).ok)
+  assert.ok(!types.setPriceBand.validate(c, order({ good: 'Gold', floor: 1 })).ok, 'not the money metal'); assert.ok(!types.setSubsidy.validate(c, order({ good: 'Grain', perUnit: -1 })).ok)
+  types.setPriceBand.apply(c, order({ good: 'Grain', floor: 1, ceiling: 3 })); assert.deepEqual(c.state.admin.governments.a.priceBands, { Grain: { floor: 1, ceiling: 3 } })
+  types.setPriceBand.apply(c, order({ good: 'Grain', floor: null, ceiling: null })); assert.deepEqual(c.state.admin.governments.a.priceBands, {})
+  types.setSubsidy.apply(c, order({ good: 'Grain', perUnit: 0.5 })); assert.equal(c.state.admin.governments.a.subsidies.Grain, 0.5)
+})
+test('subsidy: paid per unit produced to the producing cells, within a share of the start-of-turn Ledger, pro rata when short', () => {
+  const c = leverCtx(); c.state.admin.governments.a.subsidies = { Grain: 0.5 }
+  paySubsidies(c, { a: 100 }, () => 'a'); close(c.state.polity.cells.c1.wealth, 5); close(c.state.polity.cells.c2.wealth, 15); close(c.scratch.lever.a.spend, 20)
+  const s = leverCtx(); s.state.admin.governments.a.subsidies = { Grain: 0.5 }; paySubsidies(s, { a: 10 }, () => 'a')                                  // share 0.3 x 10 = 3 of 20 due
+  close(s.state.polity.cells.c1.wealth, 5 * 3 / 20); close(s.scratch.lever.a.spend, 3)
+})
+test('price band, in the engine: a floor above the price makes the Government buy (within the budget share), a ceiling below it sells inventory', () => {
+  const play = (setup, n = 2) => { let s = makeState({ labour: 300 }); setup(s.admin.governments.A); for (let i = 0; i < n; i++) s = resolveTurn(s, ruleset, [], { modules, registry }).state; return s.admin.governments.A }
+  const base = play(() => {}), floor = play(g => { g.priceBands = { Grain: { floor: 1000 } } })
+  assert.ok((floor.inventory?.Grain ?? 0) > 0, 'bought Grain under the floor'); assert.ok(!((base.inventory?.Grain ?? 0) > 0))
+  const scarce = { ...ruleset, consumption: { ...ruleset.consumption, subsistence: [{ any: ['Grain'], perCapita: 5 }] } }          // a famine: demand far above stock
+  let s1 = makeState({ labour: 300 }); s1.admin.governments.A.priceBands = { Grain: { ceiling: 0.0001 } }; s1.admin.governments.A.inventory = { Grain: 500 }
+  const sell = resolveTurn(s1, scarce, [], { modules, registry }).state.admin.governments.A
+  assert.ok(sell.inventory.Grain < 500, 'sold inventory over the ceiling')
+})
+test('subsidy and planning posture, in the engine: a subsidy raises producers\' Wealth, the planning tilt runs, both deterministic', () => {
+  const run = (setup) => { let s = makeState({ labour: 300 }); setup(s.admin.governments.A); for (let i = 0; i < 2; i++) s = resolveTurn(s, ruleset, [], { modules, registry }).state; return s }
+  const wealth = s => Object.values(s.polity.cells).reduce((a, c) => a + c.wealth, 0)
+  const none = run(() => {}), sub = run(g => { g.subsidies = { Grain: 2 } })
+  assert.ok(wealth(sub) > wealth(none), 'producers were paid'); assert.ok(sub.admin.governments.A.ledger < none.admin.governments.A.ledger + 1e-9, 'out of the Ledger')
+  const p1 = run(g => { g.planningPosture = 1 }), p2 = run(g => { g.planningPosture = 1 }); assert.deepEqual(p1, p2)
+  for (const c of Object.values(p1.polity.cells)) for (const v of Object.values(c.labour)) assert.ok(Number.isFinite(v) && v >= 0)
+})
+test('planning tilt of the signal: posture 0 returns the market signal untouched', () => {
+  const ctx = { derive: { worldmap: { regionOwner: () => 'a' } }, state: { admin: { governments: { a: { planningPosture: 0 } } } }, scratch: { zs: {} } }, pi = { A: 1, B: 3 }
+  assert.deepEqual(planned(ctx, 'n|e|r1', pi, { A: 1, B: 1 }), pi)
 })

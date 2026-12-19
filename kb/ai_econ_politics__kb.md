@@ -7,16 +7,16 @@ Which actions AI Governments use in alpha, and how they choose the economic, sec
 ### Action use
 AI Governments use the player's registered actions, with the same validation.
 
-- **In use**: `answerAutonomy`, `claimProvince`, `constructTradeInfra`, `proposeAnswer`, `setTaxLaw` (as an answer), `persuade`, `extendDebates`, emergency powers, `fieldUnits`, `orderMove`, `mobilize`, `demobilize`, `mergeArmies`, `setStance`, `setTactic`, `declareWar`, the Peace Conference and Negotiation Session acts, `proposeTreaty`, `recognizeBloc`, `propaganda`, `foreignPropaganda`, `covertInfluence`, `assault`, `sally`, `setGarrisonPriority`, `setObservationAllocation`, `counterIntelligence`, `setStandingShare`, `refitArmor`, `proposePeace` (internal wars), `improveRelations`, `imposeSanction`, `denounceTreaty`, `liftCovert`, `governmentBuy`, `governmentGrant`, `grantWealth`, `setAssimilationPolicy`.
+- **In use**: `answerAutonomy`, `claimProvince`, `constructTradeInfra`, `proposeAnswer`, `setTaxLaw` (as an answer), `persuade`, `extendDebates`, emergency powers, `fieldUnits`, `orderMove`, `mobilize`, `demobilize`, `mergeArmies`, `setStance`, `setTactic`, `declareWar`, the Peace Conference and Negotiation Session acts, `proposeTreaty`, `recognizeBloc`, `propaganda`, `foreignPropaganda`, `covertInfluence`, `assault`, `sally`, `setGarrisonPriority`, `setObservationAllocation`, `counterIntelligence`, `setStandingShare`, `refitArmor`, `proposePeace` (internal wars), `improveRelations`, `imposeSanction`, `denounceTreaty`, `liftCovert`, `governmentBuy`, `governmentGrant`, `borrow`, `setSpendingDial`, `buildWarehouse`, `setBorderPolicy`, `grantWealth`, `setAssimilationPolicy`.
 - **Later: war**: `splitArmy`, `reassignContingent`, `resortArmy`, `setControlAllocation`.
-- **Later: economy and internal politics**: `borrow`, `setSpendingDial`, `buildWarehouse`, `governmentSell`, `setBorderPolicy`, `setTitularNations`, `fundIncentive`, `forgiveDebts`, `directResettlement`, `freeColonization`, `liftFreeColonization`, `liftPropaganda`, `liftExtendDebates`.
-- **Not used by the AI in alpha**: `mint`, `defaultDebt`, `performRitual`, `setPlanningPosture`, `setTariff`, `placeRequisition`, `reformRightsDuties`, `structuralReform`, `setMobilityGap`, `setStandingPersuasion`, `declareConvergence`, `commissionAudit`, `forceTitularNations`, `expel`, `reorganizeRegions`, `setRegionCapital`, `grantFacilitation`, `removeTerm`.
+- **Later: economy and internal politics**: `governmentSell`, `setTitularNations`, `fundIncentive`, `forgiveDebts`, `directResettlement`, `freeColonization`, `liftFreeColonization`, `liftPropaganda`, `liftExtendDebates`.
+- **Not used by the AI in alpha**: `mint`, `defaultDebt`, `performRitual`, `setPlanningPosture`, `setPriceBand`, `setSubsidy`, `setTariff`, `placeRequisition`, `reformRightsDuties`, `structuralReform`, `setMobilityGap`, `setStandingPersuasion`, `declareConvergence`, `commissionAudit`, `forceTitularNations`, `expel`, `reorganizeRegions`, `setRegionCapital`, `grantFacilitation`, `removeTerm`.
 
 `acceptTerms` needs no AI order: the AI signs through the Negotiation Session itself.
 
 ## Rules
 
-Alpha. Rules 1–14 are confirmed (2026-12-17). Each AI Government, once per turn:
+Alpha. Rules 1–14 are confirmed (2026-12-17), Rules 15–18 (2026-12-19). Each AI Government, once per turn:
 
 1. **Autonomy**: answers every open demand. A Nation holding at least a quarter of the Country's people is granted; any other is refused.
 2. **Reserve**: it spends on Rules 3 and 4 only while its Ledger is above a reserve.
@@ -32,6 +32,10 @@ Alpha. Rules 1–14 are confirmed (2026-12-17). Each AI Government, once per tur
 12. **Treaty offers**: see `diplomacy__kb.md`, one alliance per pair.
 13. **Hunger**: every hungry Region gets one turn's subsistence goods from the store, which is refilled from the Region's market with part of the spare Ledger; where neither can be done, the Region gets money.
 14. **Identity unrest**: accommodates one aggrieved non-titular Nation.
+15. **Borrowing** (2026-12-19): when upkeep went unmet last turn or the Ledger is under half the reserve, it borrows up to the reserve, within the borrowing ceiling.
+16. **Standing spending** (2026-12-19): keeps one standing `buy:<food>` item in its spending dial, sized to a tenth of the spare Ledger (the store that Rule 13 draws on); with no spare money the item is dropped. Other dial entries are kept.
+17. **Warehouses** (2026-12-19): while there is spare money, builds capacity in the owned province whose stores are fullest (at least 80%), weighted by its people.
+18. **Border policy** (2026-12-19): half-open (0.5) while at war with anyone, fully open otherwise.
 
 ## Cross-references
 
@@ -41,6 +45,7 @@ Alpha. Rules 1–14 are confirmed (2026-12-17). Each AI Government, once per tur
 ## Status
 - **Settled (designer, 2026-12-17)**: AI Governments are to use far more actions than before.
 - **Confirmed (designer, 2026-12-17)**: the action lists and Rules 1–14.
+- **Confirmed (designer, 2026-12-19)**: Rules 15–18 (borrowing, standing spending, warehouses, border policy). Still later: `governmentSell`, `setTitularNations`, `fundIncentive`, `forgiveDebts`, the resettlement and colonization acts, the lifts.
 - **Rev:**
-  - Data Structures > Action use = 4
-  - Rules = 3
+  - Data Structures > Action use = 5
+  - Rules = 4

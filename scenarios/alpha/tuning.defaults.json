@@ -20,7 +20,7 @@
  "credit.eta": {"value": 0.7, "status": "placeholder"},
  "debt.arrearsLimit": {"value": 0.5, "status": "placeholder"},
  "contrib.beta": {"value": 0.5, "status": "placeholder"},
- "teach.rate": {"value": 0.02, "status": "placeholder"},
+ "teach.rate": {"value": 0.25, "status": "placeholder"},
  "refocus.rate": {"value": 0.5, "status": "placeholder"},
  "refocus.cap": {"value": 0.15, "status": "placeholder"},
  "refocus.reach": {"value": 0.25, "status": "placeholder"},
