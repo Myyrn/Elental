@@ -1,0 +1,340 @@
+From 58079b373280375213b5eb8c735e976c68b108d6 Mon Sep 17 00:00:00 2001
+From: Claude <a@b.c>
+Date: Sat, 19 Dec 2026 17:38:35 +0000
+Subject: [PATCH 1/5] polity: Portrait outcome term, kb rev 4 (proposed)
+
+---
+ kb/internal_politics__kb.md | 6 +++---
+ 1 file changed, 3 insertions(+), 3 deletions(-)
+
+diff --git a/kb/internal_politics__kb.md b/kb/internal_politics__kb.md
+index db3eb30..be27e33 100644
+--- a/kb/internal_politics__kb.md
++++ b/kb/internal_politics__kb.md
+@@ -518,7 +518,7 @@ Portrait(Country) = { axis: {baseline, modifier_stack} }, value ∈ [-1, +1]
+ Baseline: for AI-run Countries derived from the Government's amalgam (settled 2026-11-03); otherwise world-gen assigned; changes only on succession-type triggers
+ (exact list open, pending Characters). Modifier stack: decaying, fed by
+ REINFORCEMENT events (policy aligned to a pole + success → nudge toward
+-that pole; failure → nudge opposite), magnitude scaled by stakes (open).
++that pole; failure → nudge opposite), magnitude scaled by stakes (the Alpha shape below).
+ 
+ | Axis | Pole A | Pole B |
+ |---|---|---|
+@@ -531,7 +531,7 @@ that pole; failure → nudge opposite), magnitude scaled by stakes (open).
+ Read (not written) by Administration by design — no automatic feedback
+ loop from sustained Control/Persuasion use (open to revisiting).
+ 
+-**Alpha shape (2026-11-16, settled)**: stored per Country and axis as `{baseline?, modifier_stack}`. A missing baseline reads as the Country's amalgam (so an AI-run Country's Portrait follows its cells; a worldgen-assigned baseline overrides it). Value = clamp(baseline + stack, −1, +1). **Reinforcement trigger = Government actions/behaviour**: every executed Government act, public or covert, pushes a decaying entry of fixed size onto the Portrait stack toward the pole the act acts on (direction as for the action record, Cell Preferences & Propaganda); there is no success/failure term yet (**open**, with scaling by stakes). The Portrait is what AI behaviour reads; what subjects see is the action record, never the Portrait itself.
++**Alpha shape (2026-11-16, settled)**: stored per Country and axis as `{baseline?, modifier_stack}`. A missing baseline reads as the Country's amalgam (so an AI-run Country's Portrait follows its cells; a worldgen-assigned baseline overrides it). Value = clamp(baseline + stack, −1, +1). **Reinforcement trigger = Government actions/behaviour**: every executed Government act, public or covert, pushes a decaying entry of fixed size onto the Portrait stack toward the pole the act acts on (direction as for the action record, Cell Preferences & Propaganda); the fixed step is the immediate push. **Outcome term (2026-12-19, proposed — awaiting OK; numbers are placeholders)**: each Government act is judged `portrait.lag` turns (3) after it was made, by what happened to the people it touched: the change in their population-weighted mean satisfaction (the three need tiers; every cell of the Country when the act names none) since the act was logged. A rise of `portrait.outcomeMin` (0.02) or more is a **success** and nudges the Portrait a second step toward the pole the act acted on; a fall of that size is a **failure** and nudges it the other way; a smaller change does nothing. Size = `portrait.reinforce` × stakes × min(1, |change| / `portrait.outcomeFull` (0.1)), where stakes = `portrait.stakesMin` (0.25) + (1 − `portrait.stakesMin`) × the touched cells' share of the Country's people (an act on one village weighs little, a Country-wide act in full). An act is judged once; acts without a direction on the axes or without cells to read are never judged. The Portrait is still only read, never fed back by Administration. The Portrait is what AI behaviour reads; what subjects see is the action record, never the Portrait itself.
+ 
+ **Revision (2026-11-01):** AI-run Countries — the Portrait drives default
+ behaviour. Player-run Countries — the Portrait does not constrain; the
+@@ -733,6 +733,6 @@ foreign-policy and Fervor↔Secular overlaps the open Faith/Cosmology bucket).
+   - Data Structures > Compliance (per Actor cell, per need) = 3
+   - Data Structures > Pressure and Question queue = 1
+   - Data Structures > Question handling — consultation and petition (2026-11-09, proposed: modifiers land on the Fairness bucket) = 3
+-  - Data Structures > Government Portrait (Country-level root trait bundle) = 3
++  - Data Structures > Government Portrait (Country-level root trait bundle) = 4
+   - Data Structures > Cell Preferences & Propaganda (settled shape 2026-11-01; mechanics partly proposed) = 4
+   - Rules = 3
+-- 
+2.43.0
+
+
+From 6bc06d4d7075d80c64fd558dd95482684c136fad Mon Sep 17 00:00:00 2001
+From: Claude <a@b.c>
+Date: Sat, 19 Dec 2026 17:38:35 +0000
+Subject: [PATCH 2/5] polity: Portrait outcome term, spec Sync 4/4
+
+---
+ spec/internal_politics__spec.md | 11 ++++++++---
+ 1 file changed, 8 insertions(+), 3 deletions(-)
+
+diff --git a/spec/internal_politics__spec.md b/spec/internal_politics__spec.md
+index 8e7f376..8511a49 100644
+--- a/spec/internal_politics__spec.md
++++ b/spec/internal_politics__spec.md
+@@ -272,10 +272,15 @@ reinforcePortrait(ctx, country, axis, value): push {id: `portrait.${turn}.${axis
+ tickPortrait(ctx) (step 5, with the other stack decays): every stored stack ticks like a prefMods stack
+ reinforcePortraitFromActs(ctx) (step 5, after tickPortrait): for each Decision Log entry of THIS turn with actor.kind === 'government' (public or covert):
+     loads = e.loads ?? registry type axisLoads;  for each axis with load l ≠ 0:  reinforcePortrait(ctx, e.actor.country, axis, sign(l) × T('portrait.reinforce'))
++judgePortrait(ctx) (step 5, right after reinforcePortraitFromActs; kb rev 4, proposed): for each Government log entry with loads:
++    this turn, no sat0 yet:  e.sat0 = mean satisfaction (three tiers, population-weighted) of e.affected_cells, else of all the Country's cells;  e.stakes = those cells' share of the Country's people   // log entries gain two fields
++    turn − e.turn ≥ T('portrait.lag'), sat0 set, not judged:  e.judged = true;  d = mean now − e.sat0;  |d| < T('portrait.outcomeMin') → nothing
++    else for each axis with load l ≠ 0:  reinforcePortrait(ctx, country, axis, sign(l) × sign(d) × T('portrait.reinforce') × (T('portrait.stakesMin') + (1 − T('portrait.stakesMin')) × e.stakes) × min(1, |d| / T('portrait.outcomeFull')))
+ ```
+ - **(kb rev 3, confirmed 2026-11-16)** the reinforcement trigger is Government actions/behaviour: each executed Government act, whether visible or not, pushes the Portrait a fixed step toward the pole it acts on; no success/failure term yet. A missing baseline reads as the amalgam, so an AI-run Country's Portrait follows its cells; a worldgen-assigned baseline (written to `portrait[country][axis].baseline` by the scenario) overrides it. The stack reuses the tuning key `pref.modDecay` for decay (a Portrait-specific key is a numbers-pass split); `portrait.reinforce` (placeholder 0.05) is the step.
+-- **Not in code**: success/failure and stakes scaling of the step (kb open); the use of the Portrait by AI behaviour (outside this module; `ai_diplomacy` etc. not verified); succession-type baseline changes (Characters, post-alpha). The Portrait is never read by cells: they read the action record (below).
+-- Tests: `tests/portrait.test.js` (amalgam default, stored baseline wins, reinforcement pushes and clamps, ticking decays the stack, a turn with a tax rise reinforces the Extraction pole by `portrait.reinforce`).
++- **(spec decision, proposed 2026-12-19)** the outcome term above (kb rev 4); tuning keys `portrait.lag` 3, `portrait.outcomeMin` 0.02, `portrait.outcomeFull` 0.1, `portrait.stakesMin` 0.25 (placeholders). The log entries carry `sat0`, `stakes`, `judged`.
++- **Not in code**: the use of the Portrait by AI behaviour (outside this module; `ai_diplomacy` etc. not verified); succession-type baseline changes (Characters, post-alpha). The Portrait is never read by cells: they read the action record (below).
++- Tests: `tests/portrait_outcome.test.js` (5, written 2026-12-19, not run: stamp, lag, success, failure/threshold/once, stakes); `tests/portrait.test.js` (amalgam default, stored baseline wins, reinforcement pushes and clamps, ticking decays the stack, a turn with a tax rise reinforces the Extraction pole by `portrait.reinforce`).
+ 
+ ### Cell Preferences & Propaganda (settled shape 2026-11-01; mechanics partly proposed)
+ Code: `propaganda.js`, `cellstate.js` (`effectivePref`, `prefMods`), `remaining.js` (action types), `portrait.js` (`actionRecord`, `observedPortrait`, `alignment`)
+@@ -387,6 +392,6 @@ Code: per-rule notes
+   - Data Structures > Compliance (per Actor cell, per need) = 3 / 3
+   - Data Structures > Pressure and Question queue = 1 / -
+   - Data Structures > Question handling — consultation and petition (2026-11-09, proposed: modifiers land on the Fairness bucket) = 3 / 2
+-  - Data Structures > Government Portrait (Country-level root trait bundle) = 3 / 3
++  - Data Structures > Government Portrait (Country-level root trait bundle) = 4 / 4
+   - Data Structures > Cell Preferences & Propaganda (settled shape 2026-11-01; mechanics partly proposed) = 4 / -
+   - Rules = 3 / -
+-- 
+2.43.0
+
+
+From 05e001a3c137b78da2240007c0ef27d888fa78e1 Mon Sep 17 00:00:00 2001
+From: Claude <a@b.c>
+Date: Sat, 19 Dec 2026 17:38:35 +0000
+Subject: [PATCH 3/5] polity: judgePortrait, four tuning keys, rebuilt ruleset
+
+---
+ data/ruleset.json                    | 16 ++++++++++++++++
+ scenarios/alpha/tuning.defaults.json |  4 ++++
+ src/modules/polity/portrait.js       | 23 +++++++++++++++++++++++
+ src/modules/polity/step.js           |  3 ++-
+ 4 files changed, 45 insertions(+), 1 deletion(-)
+
+diff --git a/data/ruleset.json b/data/ruleset.json
+index 15dfdd8..d0311db 100644
+--- a/data/ruleset.json
++++ b/data/ruleset.json
+@@ -1790,6 +1790,22 @@
+    "value": 0.05,
+    "status": "placeholder"
+   },
++  "portrait.lag": {
++   "value": 3,
++   "status": "placeholder"
++  },
++  "portrait.outcomeMin": {
++   "value": 0.02,
++   "status": "placeholder"
++  },
++  "portrait.outcomeFull": {
++   "value": 0.1,
++   "status": "placeholder"
++  },
++  "portrait.stakesMin": {
++   "value": 0.25,
++   "status": "placeholder"
++  },
+   "admin.routineOverhead": {
+    "value": 0.1,
+    "status": "placeholder"
+diff --git a/scenarios/alpha/tuning.defaults.json b/scenarios/alpha/tuning.defaults.json
+index b979da7..7c7419f 100644
+--- a/scenarios/alpha/tuning.defaults.json
++++ b/scenarios/alpha/tuning.defaults.json
+@@ -62,6 +62,10 @@
+  "pref.modDecay": {"value": 0.1, "status": "placeholder"},
+  "edu.rate": {"value": 0.01, "status": "placeholder"},
+  "portrait.reinforce": {"value": 0.05, "status": "placeholder"},
++ "portrait.lag": {"value": 3, "status": "placeholder"},
++ "portrait.outcomeMin": {"value": 0.02, "status": "placeholder"},
++ "portrait.outcomeFull": {"value": 0.1, "status": "placeholder"},
++ "portrait.stakesMin": {"value": 0.25, "status": "placeholder"},
+  "admin.routineOverhead": {"value": 0.1, "status": "placeholder"},
+  "slate.existential": {"value": 10, "status": "placeholder"},
+  "slate.structural": {"value": 5, "status": "placeholder"},
+diff --git a/src/modules/polity/portrait.js b/src/modules/polity/portrait.js
+index d664df5..7da7d3a 100644
+--- a/src/modules/polity/portrait.js
++++ b/src/modules/polity/portrait.js
+@@ -46,4 +46,27 @@ export function reinforcePortraitFromActs(ctx) {
+   for (let i = log.length - 1; i >= 0 && log[i].turn === turn; i--) { const e = log[i]; if (e.actor?.kind !== 'government') continue
+     const loads = loadsOf(ctx, e); if (!loads) continue
+     for (const [ax, l] of Object.entries(loads)) if (l) reinforcePortrait(ctx, e.actor.country, ax, Math.sign(l) * step) } }
++/** Outcome term (kb Government Portrait rev 4, proposed). The Government's own acts are judged `portrait.lag` turns after they were made: the act's log entry carries `sat0`, the
++ *  population-weighted mean satisfaction (three tiers) of the cells it touched when it was logged (all the Country's cells when it names none); `judgePortrait` compares that with now.
++ *  Better by `portrait.outcomeMin` or more = success: the Portrait is nudged a second step toward the pole the act acted on; worse = failure: the same step the other way.
++ *  Size = portrait.reinforce x stakes x min(1, |change| / portrait.outcomeFull); stakes = portrait.stakesMin + (1 - portrait.stakesMin) x the touched cells' share of the Country's people. */
++function satOf(ctx, country, keys) {
++  const cells = ctx.state.polity.cells ?? {}, mine = Object.entries(cells).filter(([k, c]) => c.satisfaction && countryOf(ctx, k) === country)
++  const pick = keys?.length ? mine.filter(([k]) => keys.includes(k)) : mine
++  const w = c => Math.max(0, c.population ?? 0), W = pick.reduce((s, [, c]) => s + w(c), 0), T = mine.reduce((s, [, c]) => s + w(c), 0)
++  if (!(W > 0)) return null
++  const m = pick.reduce((s, [, c]) => s + w(c) * (c.satisfaction.subsistence + c.satisfaction.comfort + c.satisfaction.luxury) / 3, 0) / W
++  return { mean: m, share: T > 0 ? W / T : 1 } }
++export function judgePortrait(ctx) {
++  const turn = ctx.state.meta.turn, log = ctx.state.polity.log ?? [], lag = ctx.T('portrait.lag'), base = ctx.T('portrait.reinforce')
++  const min = ctx.T('portrait.outcomeMin'), full = Math.max(1e-9, ctx.T('portrait.outcomeFull')), sMin = ctx.T('portrait.stakesMin')
++  for (const e of log) {
++    if (e.actor?.kind !== 'government' || e.turn > turn) continue
++    if (e.turn === turn && e.sat0 === undefined) { const r = satOf(ctx, e.actor.country, e.affected_cells); if (r) { e.sat0 = r.mean; e.stakes = r.share } ; continue }
++    if (e.sat0 === undefined || e.judged || turn - e.turn < lag) continue
++    e.judged = true
++    const loads = loadsOf(ctx, e), r = satOf(ctx, e.actor.country, e.affected_cells); if (!loads || !r) continue
++    const d = r.mean - e.sat0; if (Math.abs(d) < min) continue
++    const size = base * (sMin + (1 - sMin) * (e.stakes ?? r.share)) * Math.min(1, Math.abs(d) / full) * Math.sign(d)
++    for (const [ax, l] of Object.entries(loads)) if (l) reinforcePortrait(ctx, e.actor.country, ax, Math.sign(l) * size) } }
+ export const portraitDerive = { actionRecord, observedPortrait, alignment, portrait }
+diff --git a/src/modules/polity/step.js b/src/modules/polity/step.js
+index bd9f850..312eab2 100644
+--- a/src/modules/polity/step.js
++++ b/src/modules/polity/step.js
+@@ -4,7 +4,7 @@ import { parseCellKey } from '../../kernel/ids.js'
+ import { tick, push, makeStack } from '../../kernel/modifiers.js'
+ import { stepRemainingPolity } from './remaining.js'
+ import { addOpinionMod } from './cellstate.js'
+-import { tickPortrait, reinforcePortraitFromActs } from './portrait.js'
++import { tickPortrait, reinforcePortraitFromActs, judgePortrait } from './portrait.js'
+ import { isListed, addressed, factionOf } from '../administration/step.js'
+ const sum = a => a.reduce((s, x) => s + x, 0), clamp01 = x => Math.min(1, Math.max(0, x))
+ 
+@@ -97,6 +97,7 @@ export function step5(ctx) {
+   for (const c of Object.values(P.cells)) for (const ax of Object.keys(c.prefMods ?? {})) { const st = { baseline: 0, mods: c.prefMods[ax] }; tick(st, ctx); c.prefMods[ax] = st.mods }   // preference modifier stacks decay (pref.modDecay)
+   tickPortrait(ctx)                                         // Government Portrait reinforcement stacks decay (pref.modDecay)
+   reinforcePortraitFromActs(ctx)                            // this turn's Government acts reinforce their Country's Portrait (after the decay pass: full strength when it lands)
++  judgePortrait(ctx)                                        // outcome term: acts made `portrait.lag` turns ago are judged by what happened to the people they touched; this turn's acts get their `sat0` stamp
+   readPolityQueue(ctx)                                      // after the decay pass: a fresh hit lands at full strength and is read from the next turn on
+   ctx.bump()
+   const qs = ctx.derive.polity.questions(), live = new Set(qs.map(q => q.key))
+-- 
+2.43.0
+
+
+From f1fecb787a5a091136f32306545bf84111a4b514 Mon Sep 17 00:00:00 2001
+From: Claude <a@b.c>
+Date: Sat, 19 Dec 2026 17:38:35 +0000
+Subject: [PATCH 4/5] polity: portrait_outcome tests (not run)
+
+---
+ package.json                   |  2 +-
+ tests/portrait_outcome.test.js | 52 ++++++++++++++++++++++++++++++++++
+ 2 files changed, 53 insertions(+), 1 deletion(-)
+ create mode 100644 tests/portrait_outcome.test.js
+
+diff --git a/package.json b/package.json
+index 634103c..9ee8d1e 100644
+--- a/package.json
++++ b/package.json
+@@ -3,7 +3,7 @@
+   "private": true,
+   "type": "module",
+   "scripts": {
+-    "test": "node --test tests/kernel.test.js tests/worldmap.test.js tests/engine.test.js tests/econ_polity.test.js tests/client.test.js tests/behaviour.test.js tests/war.test.js tests/editor.test.js tests/politics_remaining.test.js tests/internal_conflict.test.js tests/internal_peace.test.js tests/countries_lifecycle.test.js tests/observation.test.js tests/nations_autonomy.test.js tests/naval_epidemic.test.js tests/diplomacy.test.js tests/population.test.js tests/ui.test.js tests/espionage.test.js tests/ai_diplomacy.test.js tests/economics_upkeep.test.js tests/economics_zones.test.js tests/polity_queue.test.js tests/portrait.test.js tests/administration.test.js tests/worldmap_reorg.test.js tests/worldmap_migration.test.js tests/worldmap_claim.test.js tests/slate_colonize.test.js tests/debate.test.js tests/queue.test.js tests/handling.test.js tests/decision.test.js tests/worldgen_terrain.test.js tests/worldmap_sea.test.js tests/alpha_world.test.js tests/alpha_estates.test.js tests/emergency.test.js tests/countries.test.js tests/emergency_ui.test.js tests/merger.test.js tests/economics_gov.test.js tests/merger_debts.test.js tests/forms_gov.test.js tests/negotiation.test.js tests/negotiation_ui.test.js tests/peace_conference.test.js tests/ai_peace.test.js tests/enact_peace.test.js tests/default_debt.test.js tests/default_cb.test.js tests/govcard_debts.test.js tests/nations.test.js tests/nations_needs.test.js tests/nations_standing.test.js tests/war_showofforce.test.js tests/war_readouts.test.js tests/ai_answer.test.js tests/war_mobilize.test.js tests/war_reinforce.test.js tests/war_armor.test.js tests/war_retinue.test.js tests/war_templates.test.js tests/war_standing.test.js tests/war_generation.test.js tests/war_formation.test.js tests/war_depths.test.js tests/war_tactics.test.js tests/ai_war.test.js tests/war_supply_report.test.js tests/war_gaps.test.js tests/economics_gaps.test.js tests/economics_planning.test.js tests/economics_treasury.test.js tests/economics_ritual.test.js tests/economics_cells.test.js tests/politics_reforms.test.js tests/politics_more.test.js tests/diplomacy_relations.test.js tests/diplomacy_demands.test.js tests/ai_talks.test.js tests/casus_belli.test.js tests/engine_interface.test.js tests/ai_economy.test.js tests/ai_security.test.js tests/ai_relations.test.js tests/economics_alternatives.test.js tests/ai_posture.test.js tests/economics_supply.test.js tests/ai_treasury.test.js tests/ai_policy.test.js tests/ai_formation.test.js",
++    "test": "node --test tests/kernel.test.js tests/worldmap.test.js tests/engine.test.js tests/econ_polity.test.js tests/client.test.js tests/behaviour.test.js tests/war.test.js tests/editor.test.js tests/politics_remaining.test.js tests/internal_conflict.test.js tests/internal_peace.test.js tests/countries_lifecycle.test.js tests/observation.test.js tests/nations_autonomy.test.js tests/naval_epidemic.test.js tests/diplomacy.test.js tests/population.test.js tests/ui.test.js tests/espionage.test.js tests/ai_diplomacy.test.js tests/economics_upkeep.test.js tests/economics_zones.test.js tests/polity_queue.test.js tests/portrait.test.js tests/portrait_outcome.test.js tests/administration.test.js tests/worldmap_reorg.test.js tests/worldmap_migration.test.js tests/worldmap_claim.test.js tests/slate_colonize.test.js tests/debate.test.js tests/queue.test.js tests/handling.test.js tests/decision.test.js tests/worldgen_terrain.test.js tests/worldmap_sea.test.js tests/alpha_world.test.js tests/alpha_estates.test.js tests/emergency.test.js tests/countries.test.js tests/emergency_ui.test.js tests/merger.test.js tests/economics_gov.test.js tests/merger_debts.test.js tests/forms_gov.test.js tests/negotiation.test.js tests/negotiation_ui.test.js tests/peace_conference.test.js tests/ai_peace.test.js tests/enact_peace.test.js tests/default_debt.test.js tests/default_cb.test.js tests/govcard_debts.test.js tests/nations.test.js tests/nations_needs.test.js tests/nations_standing.test.js tests/war_showofforce.test.js tests/war_readouts.test.js tests/ai_answer.test.js tests/war_mobilize.test.js tests/war_reinforce.test.js tests/war_armor.test.js tests/war_retinue.test.js tests/war_templates.test.js tests/war_standing.test.js tests/war_generation.test.js tests/war_formation.test.js tests/war_depths.test.js tests/war_tactics.test.js tests/ai_war.test.js tests/war_supply_report.test.js tests/war_gaps.test.js tests/economics_gaps.test.js tests/economics_planning.test.js tests/economics_treasury.test.js tests/economics_ritual.test.js tests/economics_cells.test.js tests/politics_reforms.test.js tests/politics_more.test.js tests/diplomacy_relations.test.js tests/diplomacy_demands.test.js tests/ai_talks.test.js tests/casus_belli.test.js tests/engine_interface.test.js tests/ai_economy.test.js tests/ai_security.test.js tests/ai_relations.test.js tests/economics_alternatives.test.js tests/ai_posture.test.js tests/economics_supply.test.js tests/ai_treasury.test.js tests/ai_policy.test.js tests/ai_formation.test.js",
+     "serve": "python3 serve.py",
+     "headless": "node tools/headless.mjs demo 20",
+     "build:data": "node tools/buildRuleset.mjs && node tools/makeDemo.mjs && node tools/makeAlpha.mjs",
+diff --git a/tests/portrait_outcome.test.js b/tests/portrait_outcome.test.js
+new file mode 100644
+index 0000000..edeea10
+--- /dev/null
++++ b/tests/portrait_outcome.test.js
+@@ -0,0 +1,52 @@
++// Portrait outcome term (internal_politics__kb: Government Portrait rev 4, proposed). Needs `npm run build:data` (portrait.lag, outcomeMin, outcomeFull, stakesMin).
++import test from 'node:test'
++import assert from 'node:assert/strict'
++import { makeCtx } from '../src/engine/engine.js'
++import { parseCellKey } from '../src/kernel/ids.js'
++import { registerPolityActions } from '../src/modules/polity/actions.js'
++import { judgePortrait } from '../src/modules/polity/portrait.js'
++import { ruleset, modules, registry, makeState } from './fixtures.js'
++registerPolityActions(registry)
++
++const AX = 'extraction_investment'
++const near = (a, b, e = 1e-9) => assert.ok(Math.abs(a - b) < e, `${a} !~ ${b}`)
++const T = k => ruleset.tuning[k].value
++function setup(affected = []) {
++  const base = makeState(), keys = Object.keys(base.polity.cells), turn0 = base.meta.turn
++  const ctx = makeCtx(structuredClone(base), ruleset, { modules, registry, start: base }), s = ctx.state     // the test mutates ctx.state, the live state
++  const mine = keys.filter(k => ctx.derive.worldmap.regionOwner(parseCellKey(k).region) === 'A')
++  for (const k of mine) s.polity.cells[k].satisfaction = { subsistence: 0.5, comfort: 0.5, luxury: 0.5 }
++  s.polity.log = [{ id: 'e1', actor: { kind: 'government', country: 'A' }, action_type: 'setTaxLaw', visibility: 'public', turn: turn0, affected_cells: affected.length ? affected : [], loads: { [AX]: 1 } }]
++  return { s, ctx, mine, turn0 }
++}
++const modsOf = s => s.polity.portrait?.A?.[AX]?.mods ?? []
++
++test('the act made this turn is stamped with sat0 and its stakes, and nothing moves yet', () => {
++  const { s, ctx } = setup(); judgePortrait(ctx)
++  near(s.polity.log[0].sat0, 0.5); assert.ok(s.polity.log[0].stakes > 0); assert.equal(modsOf(s).length, 0)
++})
++test('before portrait.lag turns pass nothing is judged', () => {
++  const { s, ctx, turn0 } = setup(); judgePortrait(ctx)
++  s.meta.turn = turn0 + T('portrait.lag') - 1; judgePortrait(ctx); assert.equal(s.polity.log[0].judged, undefined); assert.equal(modsOf(s).length, 0)
++})
++test('success: satisfaction rose by outcomeFull or more -> a full-size step toward the pole the act acted on', () => {
++  const { s, ctx, mine, turn0 } = setup(); judgePortrait(ctx)
++  for (const k of mine) s.polity.cells[k].satisfaction = { subsistence: 0.5 + T('portrait.outcomeFull'), comfort: 0.5 + T('portrait.outcomeFull'), luxury: 0.5 + T('portrait.outcomeFull') }
++  s.meta.turn = turn0 + T('portrait.lag'); judgePortrait(ctx)
++  const m = modsOf(s); assert.equal(m.length, 1); assert.ok(m[0].value > 0 && m[0].value <= T('portrait.reinforce') + 1e-12); assert.equal(s.polity.log[0].judged, true)
++})
++test('failure: satisfaction fell -> the step goes the other way; a small change below outcomeMin does nothing; an act is judged once', () => {
++  const { s, ctx, mine, turn0 } = setup(); judgePortrait(ctx)
++  for (const k of mine) s.polity.cells[k].satisfaction = { subsistence: 0.4, comfort: 0.4, luxury: 0.4 }
++  s.meta.turn = turn0 + T('portrait.lag'); judgePortrait(ctx); judgePortrait(ctx)
++  const m = modsOf(s); assert.equal(m.length, 1); assert.ok(m[0].value < 0)
++  const w = setup(); judgePortrait(w.ctx)
++  for (const k of w.mine) w.s.polity.cells[k].satisfaction = { subsistence: 0.5 + T('portrait.outcomeMin') / 2, comfort: 0.5, luxury: 0.5 }
++  w.s.meta.turn = w.turn0 + T('portrait.lag'); judgePortrait(w.ctx); assert.equal(modsOf(w.s).length, 0)
++})
++test('stakes: an act that touched one cell moves the Portrait less than a Country-wide act for the same change', () => {
++  const a = setup(); const one = a.mine.slice(0, 1)
++  const b = setup(one)
++  for (const w of [a, b]) { judgePortrait(w.ctx); for (const k of w.mine) w.s.polity.cells[k].satisfaction = { subsistence: 0.5 + T('portrait.outcomeFull'), comfort: 0.5 + T('portrait.outcomeFull'), luxury: 0.5 + T('portrait.outcomeFull') }; w.s.meta.turn = w.turn0 + T('portrait.lag'); judgePortrait(w.ctx) }
++  if (a.mine.length > 1) assert.ok(modsOf(b.s)[0].value < modsOf(a.s)[0].value)
++})
+-- 
+2.43.0
+
+
+From 22802bf23c76b5ca3d283180090222cabaa07bb3 Mon Sep 17 00:00:00 2001
+From: Claude <a@b.c>
+Date: Sat, 19 Dec 2026 17:38:35 +0000
+Subject: [PATCH 5/5] polity: changelog entry, regenerated .outline
+
+---
+ .outline/internal_politics__spec.md.json | 12 ++++++------
+ changelog/2026-12-19.md                  |  9 ++++++++-
+ 2 files changed, 14 insertions(+), 7 deletions(-)
+
+diff --git a/.outline/internal_politics__spec.md.json b/.outline/internal_politics__spec.md.json
+index 6981e4a..3186439 100644
+--- a/.outline/internal_politics__spec.md.json
++++ b/.outline/internal_politics__spec.md.json
+@@ -1,6 +1,6 @@
+ {"file":"spec/internal_politics__spec.md","headings":[
+-  {"l":1,"t":"Internal Politics — Specification","s":1,"e":393},
+-  {"l":2,"t":"Data Structures","s":5,"e":308},
++  {"l":1,"t":"Internal Politics — Specification","s":1,"e":398},
++  {"l":2,"t":"Data Structures","s":5,"e":313},
+   {"l":3,"t":"Actor (base unit)","s":25,"e":30},
+   {"l":3,"t":"Government and Ledger (resource-holder, not a will — settled 2026-11-02)","s":31,"e":36},
+   {"l":3,"t":"Government values and Government-to-Government standing (settled 2026-11-03)","s":37,"e":44},
+@@ -28,8 +28,8 @@
+   {"l":3,"t":"Compliance (per Actor cell, per need)","s":233,"e":242},
+   {"l":3,"t":"Pressure and Question queue","s":243,"e":249},
+   {"l":3,"t":"Question handling — consultation and petition (2026-11-09, proposed: modifiers land on the Fairness bucket)","s":250,"e":266},
+-  {"l":3,"t":"Government Portrait (Country-level root trait bundle)","s":267,"e":279},
+-  {"l":3,"t":"Cell Preferences & Propaganda (settled shape 2026-11-01; mechanics partly proposed)","s":280,"e":308},
+-  {"l":2,"t":"Rules","s":309,"e":344},
+-  {"l":2,"t":"Status","s":345,"e":393}
++  {"l":3,"t":"Government Portrait (Country-level root trait bundle)","s":267,"e":284},
++  {"l":3,"t":"Cell Preferences & Propaganda (settled shape 2026-11-01; mechanics partly proposed)","s":285,"e":313},
++  {"l":2,"t":"Rules","s":314,"e":349},
++  {"l":2,"t":"Status","s":350,"e":398}
+ ]}
+diff --git a/changelog/2026-12-19.md b/changelog/2026-12-19.md
+index bcbe6c6..31779e5 100644
+--- a/changelog/2026-12-19.md
++++ b/changelog/2026-12-19.md
+@@ -1,6 +1,13 @@
+ # Changelog — 2026-12-19 (partition 2026-12-19; newest entry first; closes at 32 kb; the previous partition is changelog/2026-12-03.md)
+ 
+-## AI War Rules 14–16: objectives, splitting, re-sorting — 2026-12-19 (latest)
++## Portrait outcome term: stakes and success/failure — 2026-12-19 (latest)
++
++- Designer: `ai_war_formation.patch` applied; "continue on all other modules, complete all except UI/worldgen, then polish". No test suite run this session. Audit first: the specs' "Not in code" lines are partly stale (per-detachment tactics, the seven-tactic list, Naval, migration presence changes are all in `src/`); only gaps confirmed missing from `src/` are built.
++- kb: Internal Politics Government Portrait rev 4 (proposed, awaiting OK): acts are judged `portrait.lag` turns later by the change in the touched cells' mean satisfaction; success nudges toward the pole the act acted on, failure the other way; size scaled by stakes (the touched share of the Country's people). Spec Sync 4 / 4.
++- Code: `polity/portrait.js` `judgePortrait` (called in step 5 after `reinforcePortraitFromActs`); Decision Log entries gain `sat0`, `stakes`, `judged`. Four tuning keys (`portrait.lag`, `outcomeMin`, `outcomeFull`, `stakesMin`), `data/ruleset.json` rebuilt. Tests: `tests/portrait_outcome.test.js` (5, in `npm test`), written and **not run**; syntax-checked only.
++- Open question for the designer (not built): whether a dissolved player Country ends the game (Countries kb, Dissolution by absorption, *Open*). The engine has no notion of a player Country yet.
++
++## AI War Rules 14–16: objectives, splitting, re-sorting — 2026-12-19
+ 
+ - Designer: back to the war side first; smoke tests come late in development (no smoke run this time). Proposed (awaiting OK): each idle army of a Country with several armies gets its own objective; an army with 2.5 times the strongest enemy's men splits off up to 40% while an objective is free; an idle army that the Default template would sort differently (20% of its men) is re-sorted.
+ - kb: AI War Rules rev 8 (Rules 5 and the Status updated); AI Economics Action use rev 7 (`splitArmy`, `resortArmy` in use; `reassignContingent` and `setControlAllocation` stay later, reasons in the kb). Spec: Sync 8 / 8 and 7 / 7. Code: new `ai/aiFormation.js`; `aiWar.js` plans the front, skips merges between armies with different objectives and adds the formation orders. Tests: `tests/ai_formation.test.js` (4, in `npm test`).
+-- 
+2.43.0
