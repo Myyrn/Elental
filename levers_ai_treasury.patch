@@ -1,0 +1,663 @@
+From 870ba4fcefc5c84571516ead19cfd790b989f16e Mon Sep 17 00:00:00 2001
+From: Claude <a@b.c>
+Date: Sat, 19 Dec 2026 12:31:06 +0000
+Subject: [PATCH 1/5] econ: kb levers built, teach.rate; ai_econ: Rules 15-18
+
+---
+ kb/ai_econ_politics__kb.md | 17 +++++++++++------
+ kb/economics__kb.md        |  8 ++++----
+ 2 files changed, 15 insertions(+), 10 deletions(-)
+
+diff --git a/kb/ai_econ_politics__kb.md b/kb/ai_econ_politics__kb.md
+index 29013e3..a4e0882 100644
+--- a/kb/ai_econ_politics__kb.md
++++ b/kb/ai_econ_politics__kb.md
+@@ -7,16 +7,16 @@ Which actions AI Governments use in alpha, and how they choose the economic, sec
+ ### Action use
+ AI Governments use the player's registered actions, with the same validation.
+ 
+-- **In use**: `answerAutonomy`, `claimProvince`, `constructTradeInfra`, `proposeAnswer`, `setTaxLaw` (as an answer), `persuade`, `extendDebates`, emergency powers, `fieldUnits`, `orderMove`, `mobilize`, `demobilize`, `mergeArmies`, `setStance`, `setTactic`, `declareWar`, the Peace Conference and Negotiation Session acts, `proposeTreaty`, `recognizeBloc`, `propaganda`, `foreignPropaganda`, `covertInfluence`, `assault`, `sally`, `setGarrisonPriority`, `setObservationAllocation`, `counterIntelligence`, `setStandingShare`, `refitArmor`, `proposePeace` (internal wars), `improveRelations`, `imposeSanction`, `denounceTreaty`, `liftCovert`, `governmentBuy`, `governmentGrant`, `grantWealth`, `setAssimilationPolicy`.
++- **In use**: `answerAutonomy`, `claimProvince`, `constructTradeInfra`, `proposeAnswer`, `setTaxLaw` (as an answer), `persuade`, `extendDebates`, emergency powers, `fieldUnits`, `orderMove`, `mobilize`, `demobilize`, `mergeArmies`, `setStance`, `setTactic`, `declareWar`, the Peace Conference and Negotiation Session acts, `proposeTreaty`, `recognizeBloc`, `propaganda`, `foreignPropaganda`, `covertInfluence`, `assault`, `sally`, `setGarrisonPriority`, `setObservationAllocation`, `counterIntelligence`, `setStandingShare`, `refitArmor`, `proposePeace` (internal wars), `improveRelations`, `imposeSanction`, `denounceTreaty`, `liftCovert`, `governmentBuy`, `governmentGrant`, `borrow`, `setSpendingDial`, `buildWarehouse`, `setBorderPolicy`, `grantWealth`, `setAssimilationPolicy`.
+ - **Later: war**: `splitArmy`, `reassignContingent`, `resortArmy`, `setControlAllocation`.
+-- **Later: economy and internal politics**: `borrow`, `setSpendingDial`, `buildWarehouse`, `governmentSell`, `setBorderPolicy`, `setTitularNations`, `fundIncentive`, `forgiveDebts`, `directResettlement`, `freeColonization`, `liftFreeColonization`, `liftPropaganda`, `liftExtendDebates`.
+-- **Not used by the AI in alpha**: `mint`, `defaultDebt`, `performRitual`, `setPlanningPosture`, `setTariff`, `placeRequisition`, `reformRightsDuties`, `structuralReform`, `setMobilityGap`, `setStandingPersuasion`, `declareConvergence`, `commissionAudit`, `forceTitularNations`, `expel`, `reorganizeRegions`, `setRegionCapital`, `grantFacilitation`, `removeTerm`.
++- **Later: economy and internal politics**: `governmentSell`, `setTitularNations`, `fundIncentive`, `forgiveDebts`, `directResettlement`, `freeColonization`, `liftFreeColonization`, `liftPropaganda`, `liftExtendDebates`.
++- **Not used by the AI in alpha**: `mint`, `defaultDebt`, `performRitual`, `setPlanningPosture`, `setPriceBand`, `setSubsidy`, `setTariff`, `placeRequisition`, `reformRightsDuties`, `structuralReform`, `setMobilityGap`, `setStandingPersuasion`, `declareConvergence`, `commissionAudit`, `forceTitularNations`, `expel`, `reorganizeRegions`, `setRegionCapital`, `grantFacilitation`, `removeTerm`.
+ 
+ `acceptTerms` needs no AI order: the AI signs through the Negotiation Session itself.
+ 
+ ## Rules
+ 
+-Alpha. Rules 1–14 are confirmed (2026-12-17). Each AI Government, once per turn:
++Alpha. Rules 1–14 are confirmed (2026-12-17), Rules 15–18 (2026-12-19). Each AI Government, once per turn:
+ 
+ 1. **Autonomy**: answers every open demand. A Nation holding at least a quarter of the Country's people is granted; any other is refused.
+ 2. **Reserve**: it spends on Rules 3 and 4 only while its Ledger is above a reserve.
+@@ -32,6 +32,10 @@ Alpha. Rules 1–14 are confirmed (2026-12-17). Each AI Government, once per tur
+ 12. **Treaty offers**: see `diplomacy__kb.md`, one alliance per pair.
+ 13. **Hunger**: every hungry Region gets one turn's subsistence goods from the store, which is refilled from the Region's market with part of the spare Ledger; where neither can be done, the Region gets money.
+ 14. **Identity unrest**: accommodates one aggrieved non-titular Nation.
++15. **Borrowing** (2026-12-19): when upkeep went unmet last turn or the Ledger is under half the reserve, it borrows up to the reserve, within the borrowing ceiling.
++16. **Standing spending** (2026-12-19): keeps one standing `buy:<food>` item in its spending dial, sized to a tenth of the spare Ledger (the store that Rule 13 draws on); with no spare money the item is dropped. Other dial entries are kept.
++17. **Warehouses** (2026-12-19): while there is spare money, builds capacity in the owned province whose stores are fullest (at least 80%), weighted by its people.
++18. **Border policy** (2026-12-19): half-open (0.5) while at war with anyone, fully open otherwise.
+ 
+ ## Cross-references
+ 
+@@ -41,6 +45,7 @@ Alpha. Rules 1–14 are confirmed (2026-12-17). Each AI Government, once per tur
+ ## Status
+ - **Settled (designer, 2026-12-17)**: AI Governments are to use far more actions than before.
+ - **Confirmed (designer, 2026-12-17)**: the action lists and Rules 1–14.
++- **Confirmed (designer, 2026-12-19)**: Rules 15–18 (borrowing, standing spending, warehouses, border policy). Still later: `governmentSell`, `setTitularNations`, `fundIncentive`, `forgiveDebts`, the resettlement and colonization acts, the lifts.
+ - **Rev:**
+-  - Data Structures > Action use = 4
+-  - Rules = 3
++  - Data Structures > Action use = 5
++  - Rules = 4
+diff --git a/kb/economics__kb.md b/kb/economics__kb.md
+index bb69155..44bb32d 100644
+--- a/kb/economics__kb.md
++++ b/kb/economics__kb.md
+@@ -277,8 +277,8 @@ Government inventory: requisitioned goods go to an abstract Government inventory
+ - *Path 2, natural re-skilling* (slowest): with no Teachers, up to `adapt.selfRetrain` × population of a cell's uncommitted people a turn move toward the same target by the same rules as Teaching (weighted by deficit × Nation affinity, never past the target, extinct pools unreachable, committed labour untouched, headcount kept). It is not credited as contribution. Ordering is a requirement of the numbers pass: Teaching at a real Teacher share is faster than natural re-skilling.
+ - *Market tilt of the target*: the profile target (profile × population) is tilted by the market before either path moves toward it: each producing pool of the profile is scaled by 1 + `adapt.bound` × clamp(pool profit ÷ mean profit − 1, −1, 1), then rescaled so the producing pools keep their total. A pool absent from the Estate's profile is not reached by the tilt (only by re-focus and by Government acts); non-producing pools are untouched.
+ - *Path 3, market re-focus* (no retraining; within the turn): people do what pays more as far as they are able to commit such labour. A pool paying below the mean releases up to `refocus.cap` of its uncommitted labour, in proportion to its shortfall × `refocus.rate`; pools paying above it take the released labour in proportion to their surplus, each at most `refocus.reach` of its own labour (a tenth of the cell's for a pool the cell barely has), and what arrives works at `refocus.efficiency` (the rest is lost). The change is effort for this turn only: no stock changes, nothing is stored, the pools themselves are unchanged. Committed labour never moves.
+-- *Government levers (designer 2026-12-19, confirmed; not built yet)*: (1) the **planning posture** tilts the profit signal of both the tilt and re-focus toward planned goods, in proportion to the posture; (2) a standing **price band** per good: the Government buys below a floor and sells above a ceiling, from the zone market at the derived price, within its Ledger and inventory; (3) a per-unit **production subsidy** per good, paid from the Ledger and counted in the profit signal.
+-- Numbers: `refocus.rate` 0.5, `refocus.cap` 0.15, `refocus.reach` 0.25, `refocus.efficiency` 0.6, `adapt.bound` 0.3, `adapt.selfRetrain` 0.00002 (placeholders; 0 switches the path off). The Teaching rate itself (`teach.rate` 0.02, about 2 people a turn for a cell of 17,500 at the seeded Teacher share) is a numbers-pass item and is too slow to be "the fast path" yet.
++- *Government levers (designer 2026-12-19, confirmed and built 2026-12-19)*: (1) the **planning posture** tilts the profit signal of both the tilt and re-focus toward planned goods, in proportion to the posture; (2) a standing **price band** per good (`setPriceBand`, a dial): in the zone of its capital the Government buys a share (`band.step`) of the surplus (stock over demand) when the price is under the floor, and sells the same share of the shortfall from its inventory when the price is over the ceiling, at the derived price; buying draws on a share of the start-of-turn Ledger (`band.budgetShare`), sales go to the Ledger; (3) a per-unit **production subsidy** per good (`setSubsidy`, a dial): each producing cell of the Country is paid the subsidy per unit it produced, before Requisition, from a share of the start-of-turn Ledger (`subsidy.budgetShare`; pro rata when short), and the subsidy counts as profit in the signal. Both spend before the spending dial, which resolves on what is left, so neither can starve the mandatory upkeep beyond its share. The planning tilt: the signal of a Country at posture p is (1 − p) × the market's relative profit + p × the plan's relative pull (planned demand or net need × goods priority, per worker), both read against the labour-weighted mean.
++- Numbers: `refocus.rate` 0.5, `refocus.cap` 0.15, `refocus.reach` 0.25, `refocus.efficiency` 0.6, `adapt.bound` 0.3, `adapt.selfRetrain` 0.00002, `band.step` 0.25, `band.budgetShare` 0.2, `subsidy.budgetShare` 0.3 (placeholders; 0 switches a path off). `teach.rate` raised from 0.02 to 0.25 (2026-12-19) so that Teaching is the fast path: 100 Teachers move about 25 people a turn, natural re-skilling about 0.35 for a cell of 17,500.
+ 
+ **Government treasury — alpha forms (2026-12-14, numbers delegated; placeholders)**
+ - **Upkeep in kind**: inventory goods of the subsistence and comfort tiers are consumed at the last price up to the mandatory upkeep floors, before the spending dial resolves; what they cover stays in the Ledger.
+@@ -330,7 +330,7 @@ Government inventory: requisitioned goods go to an abstract Government inventory
+ - **2026-12-04 — settled (designer; Credit rev 3, Rule 25); all three proposals confirmed in full 2026-12-07**: the Government's voluntary Default has **no Veto domain** (ungated), and a **foreign creditor's Country gains a Rights-tier CB (Restitution)**, **event-based**, and **the automatic default creates it too**; no reputation consequence beyond it. Code and tests written 2026-12-07 (`polity/step.js` `readPolityQueue` calls Diplomacy's `grantCB`; not run). **Open**: the CB's magnitude (`cb.mag.default`, numbers pass); the form for `defaultDebt` in the UI.
+ - **2026-12-11 — confirmed**: the alpha shape of the cultural delivery above (Non-Material Consumption Channel rev 2); until now non-material needs were never delivered and so never relieved. Spec: economics__spec.md.
+ - **2026-12-12 — confirmed**: Culture workers are credited for the relief their output delivers, as non-market contribution (the kb's rule that Culture contributes the grievance its output relieves); size placeholder, off until the numbers pass.
+-- **2026-12-19 — confirmed (designer) and built**: three paths of labour (Teaching, natural re-skilling, market re-focus) and the market tilt of the target (Skilled Labor Pools rev 2, Rules rev 5, Rules 1 and 26; code `economics/adapt.js`, `teaching.js`). **Confirmed, not built**: the three Government levers (planning-posture tilt, price band, production subsidy). **Open (numbers pass)**: `teach.rate` too slow against the natural path's ordering requirement.
++- **2026-12-19 — confirmed (designer) and built**: three paths of labour (Teaching, natural re-skilling, market re-focus) and the market tilt of the target (Skilled Labor Pools rev 2, Rules rev 5, Rules 1 and 26; code `economics/adapt.js`, `teaching.js`). **Also built 2026-12-19**: the three Government levers (planning-posture tilt, price band, production subsidy; `economics/levers.js`) and `teach.rate` 0.25. **Open (numbers pass)**: all supply-response keys are placeholders.
+ - **Rev:** (tracked = every `###` under Data Structures; `Rules` as one section while it has no `###`; bootstrap 2026-11-13)
+   - Data Structures > Resource Tiers (45 goods, 5 tiers) = 1
+   - Data Structures > Skilled Labor Pools (19, independent, non-fungible) = 2
+@@ -347,4 +347,4 @@ Government inventory: requisitioned goods go to an abstract Government inventory
+   - Data Structures > Trade-Zone Edges = 1
+   - Data Structures > Estate-Tariffs = 3
+   - Data Structures > Warehousing (per province) = 3
+-  - Rules = 5
++  - Rules = 6
+-- 
+2.43.0
+
+
+From 92545f1184f63a7447ef0acf517b94be294fe9a2 Mon Sep 17 00:00:00 2001
+From: Claude <a@b.c>
+Date: Sat, 19 Dec 2026 12:31:06 +0000
+Subject: [PATCH 2/5] econ: spec levers; ai_econ: spec Rules 15-18
+
+---
+ spec/ai_econ_politics__spec.md | 8 +++++---
+ spec/economics__spec.md        | 5 +++--
+ 2 files changed, 8 insertions(+), 5 deletions(-)
+
+diff --git a/spec/ai_econ_politics__spec.md b/spec/ai_econ_politics__spec.md
+index 1e3dea2..2568d03 100644
+--- a/spec/ai_econ_politics__spec.md
++++ b/spec/ai_econ_politics__spec.md
+@@ -13,10 +13,12 @@ Keys: `ai.econ.reserve` 500, `ai.econ.infraLevels` 5, `ai.autonomy.grantShare` 0
+ 
+ Rules 5–8: `src/modules/ai/aiSecurity.js` (`aiSecurityOrders`), opt-in with `aiDiplomacy.enabled`, tests `tests/ai_security.test.js`. Keys: `ai.siege.assaultRatio` 2, `ai.siege.sallyRatio` 1, `ai.econ.counterShare` 0.3 (placeholders). Sizes are head counts: army = sum of its units' `n`, garrison = `garrisonStrength × war.garrison.men`.
+ 
++Rules 15–18: `ai/aiTreasury.js` (`aiTreasuryOrders`), opt-in with `aiPolity.enabled`, tests `tests/ai_treasury.test.js`. Keys: `ai.borrow.floor` 0.5 of the reserve, `ai.standing.share` 0.1 of the spare Ledger, `ai.warehouse.fill` 0.8, `ai.warehouse.amount` 100, `ai.border.war` 0.5 (placeholders; code defaults, not in the tuning file). Borrowing reads `borrowRoom` (treasury.js); the standing item is the dial entry `{ target: { kind: 'item', id: 'buy:Bread' }, floor, priority 5, surplusWeight 0 }`, replaced when it differs by a quarter; the border rule reads `atWar` and `government.borderPolicy` (default 1).
++
+ Rules 9–11: `ai/aiRelations.js`, opt-in with `aiDiplomacy.enabled`. Rules 13–14: `ai/aiWelfare.js`, opt-in with `aiPolity.enabled`. Rule 12: `supersede` in `diplomacy/treaties.js`. Tests `tests/ai_relations.test.js`. Keys: `ai.relations.every` 4, `ai.relations.step` 0.1 goodwill, `ai.relief.grievance` 0.5, `ai.relief.share` 0.25 of the spare Ledger, `ai.identity.grievance` 0.5 (placeholders).
+ 
+ ## Status
+-- **Implemented**: Rules 1–14 (2026-12-17).
++- **Implemented**: Rules 1–14 (2026-12-17), Rules 15–18 (2026-12-19).
+ - **Sync:**
+-  - Data Structures > Action use = 4 / 4
+-  - Rules = 3 / 3
++  - Data Structures > Action use = 5 / 5
++  - Rules = 4 / 4
+diff --git a/spec/economics__spec.md b/spec/economics__spec.md
+index a7f7bdd..f92cbff 100644
+--- a/spec/economics__spec.md
++++ b/spec/economics__spec.md
+@@ -276,7 +276,8 @@ refocus(ctx)  // production, right after ctx.scratch.signal;  per cell: refocusD
+ poolLabour(ctx, key, pool) = max(0, free × (1 − 0.5 × strike) + refocus[key][pool])   // derive.js
+ tilt(base, pi, bound): out[p] = base[p] × (1 + bound × clamp(pi[p]/mean − 1, −1, 1)) over producing pools of the profile, rescaled to keep their total
+ ```
+-  Keys (placeholders, `adaptKey` falls back to `ADAPT_DEFAULTS`): `refocus.rate` 0.5, `refocus.cap` 0.15, `refocus.reach` 0.25, `refocus.efficiency` 0.6, `adapt.bound` 0.3, `adapt.selfRetrain` 0.00002. **Not built**: the planning-posture tilt of the signal, the price band and the production subsidy (kb Supply response, Government levers).
++  Government levers (`economics/levers.js`, tests in the same file): `setPriceBand {good, floor, ceiling}` (null both clears) and `setSubsidy {good, perUnit}` are dials, `government.priceBands` / `government.subsidies`; `paySubsidies` runs after `landSplit` and before `requisition`, `applyPriceBands` after `pricePass`, both book `ctx.scratch.lever[country] = {spend, proceeds}`, and `ledgerUpdate` resolves the spending dial on `start + inKind − spend` and adds `proceeds` to the new Ledger. `adapt.planned(ctx, key, pi, weights)` blends the signal toward the plan at the Country's posture. Subsidy enters `poolProfit` as `+ subsidy` per unit.
++  Keys (placeholders, `adaptKey` falls back to `ADAPT_DEFAULTS`): `refocus.rate` 0.5, `refocus.cap` 0.15, `refocus.reach` 0.25, `refocus.efficiency` 0.6, `adapt.bound` 0.3, `adapt.selfRetrain` 0.00002. Levers keys (`LEVER_DEFAULTS`): `band.step` 0.25, `band.budgetShare` 0.2, `subsidy.budgetShare` 0.3. `teach.rate` is 0.25 in the tuning file. **No UI forms yet** for `setPriceBand` and `setSubsidy` (`src/ui/forms.js`).
+ 
+ ## Rules
+ Code: per-rule notes
+@@ -342,4 +343,4 @@ Supply response: the live parts are `extract` (derive.js), the processing planne
+   - Data Structures > Trade-Zone Edges = 1 / -
+   - Data Structures > Estate-Tariffs = 3 / 3
+   - Data Structures > Warehousing (per province) = 3 / 3
+-  - Rules = 5 / 4
++  - Rules = 6 / 6
+-- 
+2.43.0
+
+
+From 6747bf76a4a220a96a9b3e01f81dc18e313c595c Mon Sep 17 00:00:00 2001
+From: Claude <a@b.c>
+Date: Sat, 19 Dec 2026 12:31:06 +0000
+Subject: [PATCH 3/5] econ: levers.js, planned signal, subsidy in profit,
+ teach.rate 0.25; ai: aiTreasury.js
+
+---
+ data/ruleset.json                    |  2 +-
+ scenarios/alpha/tuning.defaults.json |  2 +-
+ src/modules/ai/aiTreasury.js         | 40 +++++++++++++++++++++++
+ src/modules/ai/index.js              |  3 +-
+ src/modules/economics/actions.js     |  2 ++
+ src/modules/economics/adapt.js       | 28 +++++++++++++----
+ src/modules/economics/levers.js      | 47 ++++++++++++++++++++++++++++
+ src/modules/economics/step.js        |  8 +++--
+ 8 files changed, 120 insertions(+), 12 deletions(-)
+ create mode 100644 src/modules/ai/aiTreasury.js
+ create mode 100644 src/modules/economics/levers.js
+
+diff --git a/data/ruleset.json b/data/ruleset.json
+index 2f73d4f..15dfdd8 100644
+--- a/data/ruleset.json
++++ b/data/ruleset.json
+@@ -1613,7 +1613,7 @@
+    "status": "placeholder"
+   },
+   "teach.rate": {
+-   "value": 0.02,
++   "value": 0.25,
+    "status": "placeholder"
+   },
+   "refocus.rate": {
+diff --git a/scenarios/alpha/tuning.defaults.json b/scenarios/alpha/tuning.defaults.json
+index d9afd2d..b979da7 100644
+--- a/scenarios/alpha/tuning.defaults.json
++++ b/scenarios/alpha/tuning.defaults.json
+@@ -20,7 +20,7 @@
+  "credit.eta": {"value": 0.7, "status": "placeholder"},
+  "debt.arrearsLimit": {"value": 0.5, "status": "placeholder"},
+  "contrib.beta": {"value": 0.5, "status": "placeholder"},
+- "teach.rate": {"value": 0.02, "status": "placeholder"},
++ "teach.rate": {"value": 0.25, "status": "placeholder"},
+  "refocus.rate": {"value": 0.5, "status": "placeholder"},
+  "refocus.cap": {"value": 0.15, "status": "placeholder"},
+  "refocus.reach": {"value": 0.25, "status": "placeholder"},
+diff --git a/src/modules/ai/aiTreasury.js b/src/modules/ai/aiTreasury.js
+new file mode 100644
+index 0000000..8afbda1
+--- /dev/null
++++ b/src/modules/ai/aiTreasury.js
+@@ -0,0 +1,40 @@
++// ai/aiTreasury.js — AI Governments' treasury and border acts: borrowing, a standing food purchase, warehouses, border policy (kb ai_econ_politics Rules 15–18).
++// Opt-in `ruleset.aiPolity.enabled`. Ordinary registered actions, at most one of each kind per Government per turn. Numbers are placeholders.
++import { capacityOf } from '../economics/trade.js'
++import { borrowRoom } from '../economics/treasury.js'
++import { atWar } from '../war/step.js'
++export const AI_TREASURY_DEFAULTS = { 'ai.econ.reserve': 500, 'ai.borrow.floor': 0.5, 'ai.standing.share': 0.1, 'ai.warehouse.fill': 0.8, 'ai.warehouse.amount': 100, 'ai.border.war': 0.5 }
++const key = (ctx, k) => ctx.ruleset?.tuning?.[k]?.value ?? AI_TREASURY_DEFAULTS[k]
++const byId = (a, b) => (a < b ? -1 : 1), FOOD = ['Bread', 'Preserved Food']
++
++export function aiTreasuryOrders(ctx) {
++  if (ctx.ruleset?.aiPolity?.enabled !== true) return []
++  const out = [], turn = ctx.state.meta.turn, P = ctx.state.world.provinces
++  for (const country of Object.keys(ctx.state.countries).sort()) {
++    const co = ctx.state.countries[country], g = ctx.state.admin?.governments?.[country]
++    if (co.isPlayer || co.mergedInto || co.dissolved !== undefined || !g) continue
++    const order = (type, params, tag = type) => ({ id: `ai.${country}.${tag}.${turn}`, actor: { kind: 'government', country }, type, params })
++    const add = o => { const ok = ctx.registry.get(o.type).validate(ctx, { actor: o.actor, params: o.params }).ok; if (ok) out.push(o); return ok }
++    const reserve = key(ctx, 'ai.econ.reserve'), ledger = g.ledger ?? 0, spare = ledger - reserve
++
++    // 15 borrowing: short of money (upkeep went unmet last turn, or the Ledger is under part of the reserve) -> borrow up to the reserve, within the ceiling
++    if ((g.upkeepFraction ?? 0) > 0 || ledger < reserve * key(ctx, 'ai.borrow.floor')) { const amount = Math.min(borrowRoom(ctx, country), reserve - ledger); if (amount > 1e-9) add(order('borrow', { amount })) }
++
++    // 16 standing spending: one standing `buy:<food>` item sized to a share of the spare Ledger keeps the store that Rule 13 draws on filled; none without spare money
++    const food = FOOD.find(f => ctx.ruleset.goods[f]), dial = g.spendingDial ?? { entries: [] }, id = `buy:${food}`
++    if (food) { const have = dial.entries.find(e => e.target?.kind === 'item' && e.target.id === id), want = spare > 0 ? spare * key(ctx, 'ai.standing.share') : 0
++      if (Math.abs((have?.floor ?? 0) - want) > 0.25 * Math.max(want, have?.floor ?? 0, 1e-9) && (have || want > 0)) {
++        const rest = dial.entries.filter(e => e !== have)
++        add(order('setSpendingDial', { entries: want > 0 ? [...rest, { target: { kind: 'item', id }, floor: want, priority: 5, surplusWeight: 0 }] : rest, reserve: dial.reserve ?? 0, sink: dial.sink ?? 'keep' })) } }
++
++    // 17 warehouses: where stores are nearly full, the fullest populous province gets more capacity (while there is spare money)
++    const amount = key(ctx, 'ai.warehouse.amount')
++    if (spare >= amount) { const fill = p => { const cap = capacityOf(ctx, p), s = ctx.state.economy.warehouses[p]?.stock ?? {}; return cap > 0 ? Object.values(s).reduce((a, b) => a + b, 0) / cap : 0 }
++      const full = Object.keys(P).filter(p => P[p].owner === country && fill(p) >= key(ctx, 'ai.warehouse.fill')).sort((a, b) => P[b].population * fill(b) - P[a].population * fill(a) || byId(a, b))
++      for (const province of full) if (add(order('buildWarehouse', { province, amount }))) break }
++
++    // 18 border policy: half-open while at war with anyone, fully open otherwise
++    const enemies = Object.keys(ctx.state.countries).filter(o => o !== country && ctx.state.war && atWar(ctx, country, o)), want = enemies.length ? key(ctx, 'ai.border.war') : 1
++    if (Math.abs((g.borderPolicy ?? 1) - want) > 1e-9) add(order('setBorderPolicy', { openness: want }))
++  }
++  return out }
+diff --git a/src/modules/ai/index.js b/src/modules/ai/index.js
+index f05e8ac..7f2697b 100644
+--- a/src/modules/ai/index.js
++++ b/src/modules/ai/index.js
+@@ -13,4 +13,5 @@ import { aiSecurityOrders } from './aiSecurity.js'
+ import { aiRelationsOrders } from './aiRelations.js'
+ import { aiPostureOrders } from './aiPosture.js'
+ import { aiWelfareOrders } from './aiWelfare.js'
+-export const aiOrders = ctx => [...aiGovernOrders(ctx), ...aiEconomyOrders(ctx), ...aiSecurityOrders(ctx), ...aiRelationsOrders(ctx), ...aiPostureOrders(ctx), ...aiWelfareOrders(ctx), ...simpleWarOrders(ctx), ...simpleDiplomacyOrders(ctx), ...(ctx.ruleset.aiDiplomacy?.enabled === true ? [...diplomacyOrders(ctx), ...aiWarOrders(ctx), ...aiPeaceOrders(ctx), ...aiTalkOrders(ctx)] : []), ...aiAnswerOrders(ctx)]
++import { aiTreasuryOrders } from './aiTreasury.js'
++export const aiOrders = ctx => [...aiGovernOrders(ctx), ...aiEconomyOrders(ctx), ...aiSecurityOrders(ctx), ...aiRelationsOrders(ctx), ...aiPostureOrders(ctx), ...aiWelfareOrders(ctx), ...aiTreasuryOrders(ctx), ...simpleWarOrders(ctx), ...simpleDiplomacyOrders(ctx), ...(ctx.ruleset.aiDiplomacy?.enabled === true ? [...diplomacyOrders(ctx), ...aiWarOrders(ctx), ...aiPeaceOrders(ctx), ...aiTalkOrders(ctx)] : []), ...aiAnswerOrders(ctx)]
+diff --git a/src/modules/economics/actions.js b/src/modules/economics/actions.js
+index 093f143..865ad4a 100644
+--- a/src/modules/economics/actions.js
++++ b/src/modules/economics/actions.js
+@@ -5,6 +5,7 @@ import { registerTradeActions } from './trade.js'
+ import { registerPlanningActions } from './planning.js'
+ import { registerTreasuryActions } from './treasury.js'
+ import { registerRitualActions } from './ritual.js'
++import { registerLeverActions } from './levers.js'
+ import { registerCellEconomy } from './cellActs.js'
+ import { scopeCtx } from '../administration/module.js'
+ import { addOpinionMod } from '../polity/cellstate.js'
+@@ -63,6 +64,7 @@ export function registerEconomicsActions(reg) {
+   registerTradeActions(reg)
+   registerPlanningActions(reg)
+   registerTreasuryActions(reg)
++  registerLeverActions(reg)
+   registerRitualActions(reg)
+   registerCellEconomy(reg)
+   reg.register({ id: 'governmentSell', module: 'economics', class: 'event', gateDomain: () => null, defaultVisibility: 'public', costs: () => [],
+diff --git a/src/modules/economics/adapt.js b/src/modules/economics/adapt.js
+index c3590f1..edbebb9 100644
+--- a/src/modules/economics/adapt.js
++++ b/src/modules/economics/adapt.js
+@@ -6,6 +6,8 @@
+ // Spec: economics__spec.md "Supply response".
+ import { parseCellKey } from '../../kernel/ids.js'
+ import * as D from './derive.js'
++import { postureOf, tierPriorities } from './planning.js'
++import { subsidyOf } from './levers.js'
+ const sum = a => a.reduce((s, x) => s + x, 0)
+ export const ADAPT_DEFAULTS = { 'refocus.rate': 0.5, 'refocus.cap': 0.15, 'refocus.reach': 0.25, 'refocus.efficiency': 0.6, 'adapt.bound': 0.3, 'adapt.selfRetrain': 0.00002 }
+ export const adaptKey = (ctx, k) => ctx.ruleset?.tuning?.[k]?.value ?? ADAPT_DEFAULTS[k]
+@@ -15,18 +17,32 @@ const stockAt = (ctx, z, g) => sum((ctx.scratch.zs[z] ?? []).map(p => ctx.state.
+  *  Extraction: yield x base value x live scarcity of the best good (as in `derive.extract`); processing: value added of the best recipe per run's labour, only with demand and inputs. */
+ export function poolProfit(ctx, key) {
+   const sc = ctx.scratch; if (!sc?.signal || !sc.zs) return null
+-  const goods = ctx.ruleset.goods, z = D.cellZone(ctx, key), out = {}
++  const goods = ctx.ruleset.goods, z = D.cellZone(ctx, key), out = {}, owner = ctx.derive.worldmap.regionOwner(parseCellKey(key).region), sub = g => subsidyOf(ctx, owner, g)      // a Country's production subsidy counts as profit
+   const put = (pool, v) => { out[pool] = Math.max(out[pool] ?? 0, v) }
+   for (const p of ctx.derive.worldmap.regionProvinces(parseCellKey(key).region)) { const prov = ctx.state.world.provinces[p]; if (prov.habitability === 'Wasteland') continue
+     for (const [g, d] of Object.entries(goods)) { if (d.tier !== 'raw') continue
+-      const y = D.resourceYield(ctx, prov, g) * (prov.resourceOverrides?.[g] ?? 1); if (y > 0) put(d.extractPool, ctx.T('prod.k') * y * d.baseValue * sc.signal(p, g)) } }
++      const y = D.resourceYield(ctx, prov, g) * (prov.resourceOverrides?.[g] ?? 1); if (y > 0) put(d.extractPool, ctx.T('prod.k') * y * (d.baseValue * sc.signal(p, g) + sub(g))) } }
+   for (const [g, d] of Object.entries(goods)) { if (!d.recipe) continue
+     const n = sc.need?.[z]?.[g] ?? 0
+     if (n <= 1e-9 || !d.recipe.inputs.every(inp => inp.any.some(a => stockAt(ctx, z, a) > 1e-9))) { put(d.recipe.pool, 0); continue }
+     const cost = sum(d.recipe.inputs.map(i => Math.min(...i.any.map(a => goods[a].baseValue)) * i.qty))
+-    put(d.recipe.pool, Math.max(0, d.baseValue * D.scarcity(ctx, stockAt(ctx, z, g), n) * d.recipe.outQty - cost) / d.recipe.labourPerRun) }
++    put(d.recipe.pool, Math.max(0, (d.baseValue * D.scarcity(ctx, stockAt(ctx, z, g), n) + sub(g)) * d.recipe.outQty - cost) / d.recipe.labourPerRun) }
+   return out }
+ 
++/** Planning-posture tilt of the profit signal (Government lever, kb Supply response): the signal of a Country at posture p is (1 - p) x the market's relative profit + p x the plan's relative pull,
++ *  both read against the labour-weighted mean (so the blend keeps the mean). The plan's pull of a pool = its planned demand per worker: demand (raw goods) or net need (processed goods) times the goods'
++ *  priority (the Government's named priorities, else the consumption tier's; the same as `blendWeights`), per worker of `weights`. Unchanged at posture 0. */
++export function planned(ctx, key, pi, weights) {
++  const sc = ctx.scratch, owner = ctx.derive.worldmap.regionOwner(parseCellKey(key).region), post = postureOf(ctx, owner); if (!(post > 0) || !sc?.zs) return pi
++  const z = D.cellZone(ctx, key), set = ctx.state.admin.governments[owner]?.planningPriorities ?? {}, base = tierPriorities(ctx), goods = ctx.ruleset.goods, pools = Object.keys(pi)
++  const score = Object.fromEntries(pools.map(p => [p, 0]))
++  for (const [g, d] of Object.entries(goods)) { const pool = d.tier === 'raw' ? d.extractPool : d.recipe?.pool; if (!(pool in score)) continue
++    const q = d.tier === 'raw' ? sc.demand?.[z]?.[g] ?? 0 : sc.need?.[z]?.[g] ?? 0; score[pool] += (set[g] ?? Math.max(base[g] ?? 0.1, sc.mil?.[z]?.[g] ? 3 : 0)) * q }
++  const W = sum(pools.map(p => weights[p] ?? 0)); if (!(W > 0)) return pi
++  const eps = 0.1 * W / pools.length, per = Object.fromEntries(pools.map(p => [p, score[p] / ((weights[p] ?? 0) + eps)]))
++  const pMean = sum(pools.map(p => (weights[p] ?? 0) * per[p])) / W, mMean = sum(pools.map(p => (weights[p] ?? 0) * pi[p])) / W; if (!(pMean > 1e-12) || !(mMean > 1e-12)) return pi
++  return Object.fromEntries(pools.map(p => [p, mMean * ((1 - post) * pi[p] / mMean + post * per[p] / pMean)])) }
++
+ /** Pure core of market re-focus. `free[pool]` = uncommitted labour, `pi[pool]` = profit per unit of labour. Returns the change of EFFECTIVE labour per pool (sums to less than 0:
+  *  the part lost to inefficiency). Pools paying below the labour-weighted mean release up to `cap` of their labour in proportion to the shortfall x `rate`; pools paying above it take
+  *  in proportion to the surplus, at most `reach` of their own labour (or of a tenth of the cell's, for a pool the cell barely has) — people can add to a trade, not replace it. */
+@@ -49,8 +65,8 @@ export function refocus(ctx) {
+   const o = { rate: adaptKey(ctx, 'refocus.rate'), cap: adaptKey(ctx, 'refocus.cap'), reach: adaptKey(ctx, 'refocus.reach'), eff: adaptKey(ctx, 'refocus.efficiency') }
+   if (!(o.rate > 0)) return
+   for (const [key, c] of Object.entries(ctx.state.polity.cells)) {
+-    const pi = poolProfit(ctx, key); if (!pi) return
+-    const free = Object.fromEntries(Object.keys(pi).map(p => [p, Math.max(0, (c.labour[p] ?? 0) - (c.labourCommitted?.[p] ?? 0))]))
++    const raw = poolProfit(ctx, key); if (!raw) return
++    const free = Object.fromEntries(Object.keys(raw).map(p => [p, Math.max(0, (c.labour[p] ?? 0) - (c.labourCommitted?.[p] ?? 0))])), pi = planned(ctx, key, raw, free)
+     const d = refocusDelta(free, pi, o); if (Object.keys(d).length) ctx.scratch.refocus[key] = d } }
+ 
+ /** Pure core of the market tilt: each producing pool of the profile target is scaled by 1 + bound x clamp(profit / mean - 1, -1, 1), then rescaled so the producing pools keep their total. */
+@@ -62,4 +78,4 @@ export function tilt(base, pi, bound) {
+   for (const p of pools) out[p] *= tot / t
+   return out }
+ /** The target Teaching and natural re-skilling move toward: the profile target tilted by this turn's market (unchanged before production has run, e.g. when called outside a turn). */
+-export function tiltedTarget(ctx, key, base) { const pi = poolProfit(ctx, key); return pi ? tilt(base, pi, adaptKey(ctx, 'adapt.bound')) : base }
++export function tiltedTarget(ctx, key, base) { const pi = poolProfit(ctx, key); return pi ? tilt(base, planned(ctx, key, pi, base), adaptKey(ctx, 'adapt.bound')) : base }
+diff --git a/src/modules/economics/levers.js b/src/modules/economics/levers.js
+new file mode 100644
+index 0000000..456d81d
+--- /dev/null
++++ b/src/modules/economics/levers.js
+@@ -0,0 +1,47 @@
++// economics/levers.js — the Government's levers on supply (economics__kb "Supply response", Government levers, confirmed 2026-12-19): a standing price band per good
++// (buy below a floor, sell above a ceiling) and a per-unit production subsidy. The third lever, the planning-posture tilt of the profit signal, is in adapt.js.
++// Both levers spend only a share of the start-of-turn Ledger (so they cannot starve the mandatory upkeep): `ctx.scratch.lever[country] = {spend, proceeds}`, read by ledgerUpdate. All numbers are placeholders.
++import { purchase, buyQuote } from './trade.js'
++const sum = a => a.reduce((s, x) => s + x, 0)
++export const LEVER_DEFAULTS = { 'band.step': 0.25, 'band.budgetShare': 0.2, 'subsidy.budgetShare': 0.3 }
++export const leverKey = (ctx, k) => ctx.ruleset?.tuning?.[k]?.value ?? LEVER_DEFAULTS[k]
++const gov = (ctx, c) => ctx.state.admin.governments[c]
++export const subsidyOf = (ctx, country, good) => gov(ctx, country)?.subsidies?.[good] ?? 0
++const book = (ctx, country) => ((ctx.scratch.lever ??= {})[country] ??= { spend: 0, proceeds: 0 })
++const capitalOf = (ctx, country) => ctx.derive.countries?.capital?.(country) ?? Object.entries(ctx.state.world.provinces).filter(([, p]) => p.owner === country).map(([id]) => id).sort()[0]
++
++export function registerLeverActions(reg) {
++  const govOf = (ctx, a) => (a.actor?.kind === 'government' ? gov(ctx, a.actor.country) ?? null : null), no = r => ({ ok: false, reasons: [r] })
++  const known = (ctx, good) => ctx.ruleset.goods[good] && !ctx.ruleset.goods[good].numeraire
++  const num = v => v === null || v === undefined || (typeof v === 'number' && v >= 0)
++  reg.register({ id: 'setPriceBand', module: 'economics', class: 'dial', gateDomain: () => null, defaultVisibility: 'public', costs: () => [],
++    validate: (ctx, a) => { const p = a.params ?? {}
++      if (!govOf(ctx, a)) return no('a Government act'); if (!known(ctx, p.good)) return no('a known good, not the money metal')
++      if (!num(p.floor) || !num(p.ceiling)) return no('floor and ceiling are prices of 0 or more, or null')
++      return p.floor != null && p.ceiling != null && p.floor > p.ceiling ? no('the floor must not exceed the ceiling') : { ok: true } },
++    apply: (ctx, a) => { const g = govOf(ctx, a), { good, floor = null, ceiling = null } = a.params; g.priceBands ??= {}
++      if (floor == null && ceiling == null) delete g.priceBands[good]; else g.priceBands[good] = { floor, ceiling } } })
++  reg.register({ id: 'setSubsidy', module: 'economics', class: 'dial', gateDomain: () => null, defaultVisibility: 'public', costs: () => [],
++    validate: (ctx, a) => (!govOf(ctx, a) ? no('a Government act') : !known(ctx, a.params?.good) ? no('a known good, not the money metal') : a.params.perUnit >= 0 ? { ok: true } : no('the subsidy per unit must be 0 or more')),
++    apply: (ctx, a) => { const g = govOf(ctx, a); g.subsidies ??= {}; if (a.params.perUnit > 0) g.subsidies[a.params.good] = a.params.perUnit; else delete g.subsidies[a.params.good] } })
++}
++
++/** After the price pass: in the zone of its capital the Government buys a share (`band.step`) of the surplus when a good's price is under its floor, and sells a share of the shortfall from
++ *  its inventory when it is over the ceiling, at the derived price. Buying draws on a share of the start-of-turn Ledger (`band.budgetShare`); sales go to the Ledger like `governmentSell`.
++ *  `h` = { stock(zone, good), add(zone, good, qty) } over the zone's warehouses (step.js). */
++export function applyPriceBands(ctx, h, L0) {
++  for (const country of Object.keys(ctx.state.admin.governments).sort()) { const g = gov(ctx, country), bands = g.priceBands; if (!bands || !Object.keys(bands).length) continue
++    const p = capitalOf(ctx, country); if (!p) continue
++    const zone = ctx.derive.economics.zoneOf(p), b = book(ctx, country), room = () => Math.max(0, leverKey(ctx, 'band.budgetShare') * (L0[country] ?? 0) - b.spend), step = leverKey(ctx, 'band.step')
++    for (const good of Object.keys(bands).sort()) { const { floor, ceiling } = bands[good], m = ctx.state.economy.lastMarket?.[zone]?.[good]; if (!m) continue
++      if (floor != null && m.price < floor) { const got = purchase(ctx, country, good, step * Math.max(0, m.stock - m.demand), p, room()); b.spend += got.cost }
++      else if (ceiling != null && m.price > ceiling) { const q = Math.min(g.inventory?.[good] ?? 0, step * Math.max(0, m.demand - m.stock)); if (q > 1e-9) { g.inventory[good] -= q; h.add(zone, good, q); b.proceeds += q * buyQuote(ctx, p, good).price } } } } }
++
++/** Before Requisition: each producing cell of a Country is paid the Country's subsidy per unit it produced, from the Ledger share `subsidy.budgetShare` (pro rata when the share is short). */
++export function paySubsidies(ctx, L0, countryOfCell) {
++  for (const country of Object.keys(ctx.state.admin.governments).sort()) { const g = gov(ctx, country), subs = g.subsidies; if (!subs || !Object.keys(subs).length) continue
++    const dues = []; for (const [k, goods] of Object.entries(ctx.scratch.prod)) if (countryOfCell(k) === country) { const due = sum(Object.entries(goods).map(([good, q]) => (subs[good] ?? 0) * Math.max(0, q))); if (due > 0) dues.push([k, due]) }
++    const total = sum(dues.map(x => x[1])), b = book(ctx, country), cap = Math.max(0, leverKey(ctx, 'subsidy.budgetShare') * (L0[country] ?? 0)), f = total > cap ? cap / total : 1
++    if (!(total > 0)) continue
++    for (const [k, due] of dues) ctx.state.polity.cells[k].wealth += due * f
++    b.spend += total * f } }
+diff --git a/src/modules/economics/step.js b/src/modules/economics/step.js
+index df17d3d..db2d57f 100644
+--- a/src/modules/economics/step.js
++++ b/src/modules/economics/step.js
+@@ -10,6 +10,7 @@ import { upkeepInKind, dialPurchases, borrowRoom } from './treasury.js'
+ import { capacityOf, spoilage, warehouseUpkeep, tariffOf, collectTariffs } from './trade.js'
+ import { poolUnmetFrom } from './upkeep.js'
+ import { refocus } from './adapt.js'
++import { applyPriceBands, paySubsidies } from './levers.js'
+ const sum = a => a.reduce((s, x) => s + x, 0), clamp01 = x => Math.min(1, Math.max(0, x))
+ const cells = ctx => ctx.state.polity.cells, gov = (ctx, c) => ctx.state.admin.governments[c]
+ const W = ctx => ctx.derive.worldmap
+@@ -236,13 +237,14 @@ function creditClearing(ctx) {                                         // greedy
+ function ledgerUpdate(ctx, L0) {
+   for (const country of Object.keys(ctx.state.admin.governments)) { const g = gov(ctx, country), start = L0[country]
+     const kind = upkeepInKind(ctx, country, g.spendingDial)                              // upkeep paid from the inventory first counts as extra budget
+-    const r = resolveAllocation(g.spendingDial ?? { entries: [] }, start + kind, scopeCtx(ctx, country))
++    const lv = ctx.scratch.lever?.[country] ?? { spend: 0, proceeds: 0 }                  // price band purchases and subsidies came off the start-of-turn Ledger first (levers.js)
++    const r = resolveAllocation(g.spendingDial ?? { entries: [] }, Math.max(0, start + kind - lv.spend), scopeCtx(ctx, country))
+     for (const row of r.rows) if (typeof row.u === 'string' && row.u.startsWith('item:') && row.grant > 0) { const m = ((ctx.scratch.itemGrants ??= {})[country] ??= {}), id = row.u.slice(5); m[id] = (m[id] ?? 0) + row.grant }   // read by War (standingSubsidy)
+     const spent = sum(r.rows.map(x => x.grant)); const mand = r.rows.filter(x => x.mandatory), need = sum(mand.map(x => x.floor))
+     g.upkeepFraction = need > 0 ? clamp01(1 - sum(mand.map(x => x.grant)) / need) : 0
+     g.poolUnmet = poolUnmetFrom(r.rows)                                 // per-pool upkeep shortfall (kb rev 2); replaces last turn's value, read by produceCCO next turn
+     const refund = dialPurchases(ctx, country, r.rows); g.lastRevenue = ctx.scratch.tax[country] ?? 0
+-    g.ledger = Math.max(0, start + kind - spent + refund - (ctx.scratch.govService?.[country] ?? 0) + (ctx.scratch.tax[country] ?? 0) + (g.borrowedThisTurn ?? 0)); g.borrowedThisTurn = 0
++    g.ledger = Math.max(0, start + kind - lv.spend + lv.proceeds - spent + refund - (ctx.scratch.govService?.[country] ?? 0) + (ctx.scratch.tax[country] ?? 0) + (g.borrowedThisTurn ?? 0)); g.borrowedThisTurn = 0
+     if (ctx.report?.ledger) ctx.report.ledger[country] = { start, inKind: kind, spent, end: g.ledger, upkeepUnmet: g.upkeepFraction,   // read by engine/preview.js
+       entries: (g.spendingDial?.entries ?? []).map((e, i) => { const rs = r.rows.filter(x => x.i === i); return { target: e.target, mandatory: !!e.mandatory, floor: sum(rs.map(x => x.floor)), grant: sum(rs.map(x => x.grant)) } }) } } }      // Government debt service comes out of the start-of-turn Ledger too
+ 
+@@ -254,7 +256,7 @@ const friction = (ctx, a, b) => ctx.T('flow.friction') * (1 + (ctx.ruleset.tunin
+ export function step3(ctx) {
+   ctx.scratch = {}; ctx._grav = null
+   const L0 = Object.fromEntries(Object.entries(ctx.state.admin.governments).map(([c, g]) => [c, g.ledger]))
+-  production(ctx); landSplit(ctx); requisition(ctx); pricePass(ctx); cascade(ctx); taxation(ctx); collectTariffs(ctx); collectEstateTariffs(ctx); resolveRituals(ctx); debtService(ctx); creditClearing(ctx); stepTeaching(ctx); stepNonMaterial(ctx); ledgerUpdate(ctx, L0); stepDefection(ctx); warehouseUpkeep(ctx); spoilage(ctx)
++  production(ctx); landSplit(ctx); paySubsidies(ctx, L0, k => countryOfCell(ctx, k)); requisition(ctx); pricePass(ctx); applyPriceBands(ctx, { add: (z, g, q) => zoneAdd(ctx, ctx.scratch.zs, z, g, q) }, L0); cascade(ctx); taxation(ctx); collectTariffs(ctx); collectEstateTariffs(ctx); resolveRituals(ctx); debtService(ctx); creditClearing(ctx); stepTeaching(ctx); stepNonMaterial(ctx); ledgerUpdate(ctx, L0); stepDefection(ctx); warehouseUpkeep(ctx); spoilage(ctx)
+   ctx.state.economy.lastOutput = ctx.scratch.lastOutput; ctx._grav = null
+   for (const p of Object.keys(ctx.state.economy.tradeInfra)) ctx.state.economy.tradeInfra[p] = Math.max(0, ctx.state.economy.tradeInfra[p] - ctx.T('infra.decay'))   // trade infrastructure decays without upkeep
+   ctx.state.economy.coinage.lastVolume = Math.max(1e-9, sum(Object.values(cells(ctx)).map(c => c.salesValueBase ?? 0)))
+-- 
+2.43.0
+
+
+From 5c80d68080449df71e099a36569ea86f38163cca Mon Sep 17 00:00:00 2001
+From: Claude <a@b.c>
+Date: Sat, 19 Dec 2026 12:31:06 +0000
+Subject: [PATCH 4/5] econ, ai: tests for levers and AI treasury; Teaching test
+ reads teach.rate
+
+---
+ package.json                     |  2 +-
+ tests/ai_treasury.test.js        | 29 ++++++++++++++++++++
+ tests/economics_supply.test.js   | 45 ++++++++++++++++++++++++++++++--
+ tests/politics_remaining.test.js |  2 +-
+ 4 files changed, 74 insertions(+), 4 deletions(-)
+ create mode 100644 tests/ai_treasury.test.js
+
+diff --git a/package.json b/package.json
+index 936b12a..f9500ec 100644
+--- a/package.json
++++ b/package.json
+@@ -3,7 +3,7 @@
+   "private": true,
+   "type": "module",
+   "scripts": {
+-    "test": "node --test tests/kernel.test.js tests/worldmap.test.js tests/engine.test.js tests/econ_polity.test.js tests/client.test.js tests/behaviour.test.js tests/war.test.js tests/editor.test.js tests/politics_remaining.test.js tests/internal_conflict.test.js tests/internal_peace.test.js tests/countries_lifecycle.test.js tests/observation.test.js tests/nations_autonomy.test.js tests/naval_epidemic.test.js tests/diplomacy.test.js tests/population.test.js tests/ui.test.js tests/espionage.test.js tests/ai_diplomacy.test.js tests/economics_upkeep.test.js tests/economics_zones.test.js tests/polity_queue.test.js tests/portrait.test.js tests/administration.test.js tests/worldmap_reorg.test.js tests/worldmap_migration.test.js tests/worldmap_claim.test.js tests/slate_colonize.test.js tests/debate.test.js tests/queue.test.js tests/handling.test.js tests/decision.test.js tests/worldgen_terrain.test.js tests/worldmap_sea.test.js tests/alpha_world.test.js tests/alpha_estates.test.js tests/emergency.test.js tests/countries.test.js tests/emergency_ui.test.js tests/merger.test.js tests/economics_gov.test.js tests/merger_debts.test.js tests/forms_gov.test.js tests/negotiation.test.js tests/negotiation_ui.test.js tests/peace_conference.test.js tests/ai_peace.test.js tests/enact_peace.test.js tests/default_debt.test.js tests/default_cb.test.js tests/govcard_debts.test.js tests/nations.test.js tests/nations_needs.test.js tests/nations_standing.test.js tests/war_showofforce.test.js tests/war_readouts.test.js tests/ai_answer.test.js tests/war_mobilize.test.js tests/war_reinforce.test.js tests/war_armor.test.js tests/war_retinue.test.js tests/war_templates.test.js tests/war_standing.test.js tests/war_generation.test.js tests/war_formation.test.js tests/war_depths.test.js tests/war_tactics.test.js tests/ai_war.test.js tests/war_supply_report.test.js tests/war_gaps.test.js tests/economics_gaps.test.js tests/economics_planning.test.js tests/economics_treasury.test.js tests/economics_ritual.test.js tests/economics_cells.test.js tests/politics_reforms.test.js tests/politics_more.test.js tests/diplomacy_relations.test.js tests/diplomacy_demands.test.js tests/ai_talks.test.js tests/casus_belli.test.js tests/engine_interface.test.js tests/ai_economy.test.js tests/ai_security.test.js tests/ai_relations.test.js tests/economics_alternatives.test.js tests/ai_posture.test.js tests/economics_supply.test.js",
++    "test": "node --test tests/kernel.test.js tests/worldmap.test.js tests/engine.test.js tests/econ_polity.test.js tests/client.test.js tests/behaviour.test.js tests/war.test.js tests/editor.test.js tests/politics_remaining.test.js tests/internal_conflict.test.js tests/internal_peace.test.js tests/countries_lifecycle.test.js tests/observation.test.js tests/nations_autonomy.test.js tests/naval_epidemic.test.js tests/diplomacy.test.js tests/population.test.js tests/ui.test.js tests/espionage.test.js tests/ai_diplomacy.test.js tests/economics_upkeep.test.js tests/economics_zones.test.js tests/polity_queue.test.js tests/portrait.test.js tests/administration.test.js tests/worldmap_reorg.test.js tests/worldmap_migration.test.js tests/worldmap_claim.test.js tests/slate_colonize.test.js tests/debate.test.js tests/queue.test.js tests/handling.test.js tests/decision.test.js tests/worldgen_terrain.test.js tests/worldmap_sea.test.js tests/alpha_world.test.js tests/alpha_estates.test.js tests/emergency.test.js tests/countries.test.js tests/emergency_ui.test.js tests/merger.test.js tests/economics_gov.test.js tests/merger_debts.test.js tests/forms_gov.test.js tests/negotiation.test.js tests/negotiation_ui.test.js tests/peace_conference.test.js tests/ai_peace.test.js tests/enact_peace.test.js tests/default_debt.test.js tests/default_cb.test.js tests/govcard_debts.test.js tests/nations.test.js tests/nations_needs.test.js tests/nations_standing.test.js tests/war_showofforce.test.js tests/war_readouts.test.js tests/ai_answer.test.js tests/war_mobilize.test.js tests/war_reinforce.test.js tests/war_armor.test.js tests/war_retinue.test.js tests/war_templates.test.js tests/war_standing.test.js tests/war_generation.test.js tests/war_formation.test.js tests/war_depths.test.js tests/war_tactics.test.js tests/ai_war.test.js tests/war_supply_report.test.js tests/war_gaps.test.js tests/economics_gaps.test.js tests/economics_planning.test.js tests/economics_treasury.test.js tests/economics_ritual.test.js tests/economics_cells.test.js tests/politics_reforms.test.js tests/politics_more.test.js tests/diplomacy_relations.test.js tests/diplomacy_demands.test.js tests/ai_talks.test.js tests/casus_belli.test.js tests/engine_interface.test.js tests/ai_economy.test.js tests/ai_security.test.js tests/ai_relations.test.js tests/economics_alternatives.test.js tests/ai_posture.test.js tests/economics_supply.test.js tests/ai_treasury.test.js",
+     "serve": "python3 serve.py",
+     "headless": "node tools/headless.mjs demo 20",
+     "build:data": "node tools/buildRuleset.mjs && node tools/makeDemo.mjs && node tools/makeAlpha.mjs",
+diff --git a/tests/ai_treasury.test.js b/tests/ai_treasury.test.js
+new file mode 100644
+index 0000000..ab74a53
+--- /dev/null
++++ b/tests/ai_treasury.test.js
+@@ -0,0 +1,29 @@
++// AI Governments' treasury and border acts (ai/aiTreasury.js, kb ai_econ_politics Rules 15–18). WRITTEN 2026-12-19. Fake ctx.
++import test from 'node:test'
++import assert from 'node:assert/strict'
++import { aiTreasuryOrders } from '../src/modules/ai/aiTreasury.js'
++const mk = ({ ledger = 1000, upkeepFraction = 0, dial = { entries: [] }, stock = 0, border, war = false, turn = 5, owed = 0 } = {}) => ({
++  ruleset: { aiPolity: { enabled: true }, tuning: {}, goods: { Bread: {} } }, registry: { get: () => ({ validate: () => ({ ok: true }) }) },
++  state: { meta: { turn }, countries: { A: {}, B: {}, P: { isPlayer: true } }, war: { wars: war ? [{ id: 'w', a: 'A', b: 'B', active: true }] : [], blocs: {} },
++    world: { provinces: { p: { owner: 'A', population: 100 }, q: { owner: 'A', population: 10 } } },
++    economy: { warehouses: { p: { capacity: 100, stock: { Bread: stock } }, q: { capacity: 100, stock: {} } }, obligations: owed ? [{ debtor: 'gov:A', principal: owed }] : [] },
++    admin: { governments: { A: { ledger, upkeepFraction, spendingDial: dial, borderPolicy: border, lastRevenue: 0 }, P: { ledger: 0 } } } } })
++const of = c => aiTreasuryOrders(c), by = (c, t) => of(c).filter(o => o.type === t)
++test('AI treasury: borrows up to the reserve when short, inside the ceiling; not otherwise; never for the player', () => {
++  assert.equal(by(mk({ ledger: 100 }), 'borrow')[0].params.amount, 400); assert.equal(by(mk({ ledger: 1000, upkeepFraction: 0.2 }), 'borrow').length, 0, 'ledger above the reserve: nothing to borrow up to')
++  assert.equal(by(mk({ ledger: 300, upkeepFraction: 0.2 }), 'borrow')[0].params.amount, 200); assert.equal(by(mk({ ledger: 300 }), 'borrow').length, 0, 'above half the reserve and upkeep met')
++  assert.equal(by(mk({ ledger: 100, owed: 450 }), 'borrow')[0].params.amount, 50, 'ceiling 500 less 450 owed'); assert.ok(of(mk({ ledger: 100 })).every(o => o.actor.country === 'A'))
++})
++test('AI treasury: one standing food purchase sized to the spare Ledger, kept alongside other dial entries, dropped when there is none', () => {
++  const o = by(mk({ ledger: 1500 }), 'setSpendingDial')[0]; assert.deepEqual(o.params.entries, [{ target: { kind: 'item', id: 'buy:Bread' }, floor: 100, priority: 5, surplusWeight: 0 }])
++  const other = { target: { kind: 'item', id: 'x' }, floor: 3 }, cur = { entries: [other, { target: { kind: 'item', id: 'buy:Bread' }, floor: 100 }], reserve: 7 }
++  assert.equal(by(mk({ ledger: 1500, dial: cur }), 'setSpendingDial').length, 0, 'already right')
++  const drop = by(mk({ ledger: 400, dial: cur }), 'setSpendingDial')[0]; assert.deepEqual(drop.params.entries, [other]); assert.equal(drop.params.reserve, 7)
++  assert.equal(by(mk({ ledger: 400 }), 'setSpendingDial').length, 0)
++})
++test('AI treasury: builds a warehouse where the stores are nearly full and money is spare; border half-open at war, open at peace', () => {
++  assert.equal(by(mk({ ledger: 1500, stock: 90 }), 'buildWarehouse')[0].params.province, 'p'); assert.equal(by(mk({ ledger: 1500, stock: 10 }), 'buildWarehouse').length, 0); assert.equal(by(mk({ ledger: 550, stock: 90 }), 'buildWarehouse').length, 0)
++  assert.equal(by(mk({ war: true }), 'setBorderPolicy')[0].params.openness, 0.5); assert.equal(by(mk({ war: true, border: 0.5 }), 'setBorderPolicy').length, 0)
++  assert.equal(by(mk({ border: 0.5 }), 'setBorderPolicy')[0].params.openness, 1); assert.equal(by(mk(), 'setBorderPolicy').length, 0)
++  const off = mk(); off.ruleset.aiPolity.enabled = false; assert.deepEqual(of(off), [])
++})
+diff --git a/tests/economics_supply.test.js b/tests/economics_supply.test.js
+index 0ee1d10..7464441 100644
+--- a/tests/economics_supply.test.js
++++ b/tests/economics_supply.test.js
+@@ -31,7 +31,7 @@ test('poolLabour: re-focus adds or removes effective effort, never below zero',
+   const ctx = { ctx: 0, state: { polity: { cells: { k: { labour: { Woodcraft: 100 }, labourCommitted: {} } } } }, scratch: { refocus: { k: { Woodcraft: 15, Agriculture: -50 } } } }
+   close(poolLabour(ctx, 'k', 'Woodcraft'), 115); close(poolLabour(ctx, 'k', 'Agriculture'), 0)
+ })
+-const cellCtx = (c, tuning = {}) => ({ T: k => ({ 'teach.rate': 0.02 })[k], ruleset: { tuning }, derive: { polity: {}, war: {} }, state: { nations: { affinity: {} }, polity: { cells: { k: c } } } })
++const cellCtx = (c, tuning = {}) => ({ T: k => ({ 'teach.rate': 0.25 })[k], ruleset: { tuning }, derive: { polity: {}, war: {} }, state: { nations: { affinity: {} }, polity: { cells: { k: c } } } })
+ test('natural re-skilling: slow, needs no Teachers, conserves headcount, stops at the target, leaves extinct pools and committed labour alone', () => {
+   const mk = () => ({ population: 10000, nation: 'v', labour: { Agriculture: 9000, Mining: 0, Culture: 0, Teaching: 0 }, labourCommitted: { Agriculture: 100 }, laborProfile: { Agriculture: 0.7, Mining: 0.2, Culture: 0.1 } })
+   const c = mk(), x = cellCtx(c); const moved = teachCell(x, 'k', new Set(['Culture']))
+@@ -40,7 +40,7 @@ test('natural re-skilling: slow, needs no Teachers, conserves headcount, stops a
+   for (let i = 0; i < 20000; i++) teachCell(x, 'k', new Set(['Culture']))
+   assert.ok(Math.abs(c.labour.Mining - 2000) < 1e-6, 'converges to the target, never past'); assert.ok(c.labour.Agriculture >= 100 - 1e-9)
+   const t = mk(); t.labour.Teaching = 100; t.laborProfile.Teaching = 0.01; t.labour.Agriculture = 8900
+-  const slow = teachCell(cellCtx(t), 'k', new Set()); close(slow, 100 * 0.02); assert.ok(slow > t.flow.reskill, 'Teaching is faster than natural re-skilling')
++  const slow = teachCell(cellCtx(t), 'k', new Set()); close(slow, 100 * 0.25); assert.ok(slow > t.flow.reskill, 'Teaching is faster than natural re-skilling')
+ })
+ test('natural re-skilling: off at adapt.selfRetrain 0; keys have defaults', () => {
+   const c = { population: 10000, nation: 'v', labour: { Agriculture: 9000, Mining: 0 }, laborProfile: { Agriculture: 0.8, Mining: 0.2 } }
+@@ -52,3 +52,44 @@ test('engine: turns run with re-focus on, labour stays finite and non-negative,
+   assert.deepEqual(a, b)
+   for (const c of Object.values(a.polity.cells)) for (const v of Object.values(c.labour)) assert.ok(Number.isFinite(v) && v >= 0)
+ })
++
++// ---- Government levers (economics/levers.js, adapt.js planned)
++import { registerLeverActions, paySubsidies } from '../src/modules/economics/levers.js'
++import { planned } from '../src/modules/economics/adapt.js'
++const leverCtx = (extra = {}) => ({ ruleset: { tuning: {}, goods: { Grain: { baseValue: 1 }, Gold: { numeraire: true } } },
++  state: { admin: { governments: { a: { ledger: 100, inventory: {} } } }, polity: { cells: { c1: { wealth: 0 }, c2: { wealth: 0 } } }, world: { provinces: { p: { owner: 'a' } } }, economy: { lastMarket: {} } }, scratch: { prod: { c1: { Grain: 10 }, c2: { Grain: 30 } } }, derive: { economics: { zoneOf: () => 'z' } }, ...extra })
++test('levers: price band and subsidy are Government dials with checked parameters; null clears a band', () => {
++  const types = {}; registerLeverActions({ register: t => { types[t.id] = t } }); const c = leverCtx(), order = params => ({ actor: { kind: 'government', country: 'a' }, params })
++  assert.ok(types.setPriceBand.validate(c, order({ good: 'Grain', floor: 1, ceiling: 3 })).ok); assert.ok(!types.setPriceBand.validate(c, order({ good: 'Grain', floor: 4, ceiling: 3 })).ok)
++  assert.ok(!types.setPriceBand.validate(c, order({ good: 'Gold', floor: 1 })).ok, 'not the money metal'); assert.ok(!types.setSubsidy.validate(c, order({ good: 'Grain', perUnit: -1 })).ok)
++  types.setPriceBand.apply(c, order({ good: 'Grain', floor: 1, ceiling: 3 })); assert.deepEqual(c.state.admin.governments.a.priceBands, { Grain: { floor: 1, ceiling: 3 } })
++  types.setPriceBand.apply(c, order({ good: 'Grain', floor: null, ceiling: null })); assert.deepEqual(c.state.admin.governments.a.priceBands, {})
++  types.setSubsidy.apply(c, order({ good: 'Grain', perUnit: 0.5 })); assert.equal(c.state.admin.governments.a.subsidies.Grain, 0.5)
++})
++test('subsidy: paid per unit produced to the producing cells, within a share of the start-of-turn Ledger, pro rata when short', () => {
++  const c = leverCtx(); c.state.admin.governments.a.subsidies = { Grain: 0.5 }
++  paySubsidies(c, { a: 100 }, () => 'a'); close(c.state.polity.cells.c1.wealth, 5); close(c.state.polity.cells.c2.wealth, 15); close(c.scratch.lever.a.spend, 20)
++  const s = leverCtx(); s.state.admin.governments.a.subsidies = { Grain: 0.5 }; paySubsidies(s, { a: 10 }, () => 'a')                                  // share 0.3 x 10 = 3 of 20 due
++  close(s.state.polity.cells.c1.wealth, 5 * 3 / 20); close(s.scratch.lever.a.spend, 3)
++})
++test('price band, in the engine: a floor above the price makes the Government buy (within the budget share), a ceiling below it sells inventory', () => {
++  const play = (setup, n = 2) => { let s = makeState({ labour: 300 }); setup(s.admin.governments.A); for (let i = 0; i < n; i++) s = resolveTurn(s, ruleset, [], { modules, registry }).state; return s.admin.governments.A }
++  const base = play(() => {}), floor = play(g => { g.priceBands = { Grain: { floor: 1000 } } })
++  assert.ok((floor.inventory?.Grain ?? 0) > 0, 'bought Grain under the floor'); assert.ok(!((base.inventory?.Grain ?? 0) > 0))
++  const scarce = { ...ruleset, consumption: { ...ruleset.consumption, subsistence: [{ any: ['Grain'], perCapita: 5 }] } }          // a famine: demand far above stock
++  let s1 = makeState({ labour: 300 }); s1.admin.governments.A.priceBands = { Grain: { ceiling: 0.0001 } }; s1.admin.governments.A.inventory = { Grain: 500 }
++  const sell = resolveTurn(s1, scarce, [], { modules, registry }).state.admin.governments.A
++  assert.ok(sell.inventory.Grain < 500, 'sold inventory over the ceiling')
++})
++test('subsidy and planning posture, in the engine: a subsidy raises producers\' Wealth, the planning tilt runs, both deterministic', () => {
++  const run = (setup) => { let s = makeState({ labour: 300 }); setup(s.admin.governments.A); for (let i = 0; i < 2; i++) s = resolveTurn(s, ruleset, [], { modules, registry }).state; return s }
++  const wealth = s => Object.values(s.polity.cells).reduce((a, c) => a + c.wealth, 0)
++  const none = run(() => {}), sub = run(g => { g.subsidies = { Grain: 2 } })
++  assert.ok(wealth(sub) > wealth(none), 'producers were paid'); assert.ok(sub.admin.governments.A.ledger < none.admin.governments.A.ledger + 1e-9, 'out of the Ledger')
++  const p1 = run(g => { g.planningPosture = 1 }), p2 = run(g => { g.planningPosture = 1 }); assert.deepEqual(p1, p2)
++  for (const c of Object.values(p1.polity.cells)) for (const v of Object.values(c.labour)) assert.ok(Number.isFinite(v) && v >= 0)
++})
++test('planning tilt of the signal: posture 0 returns the market signal untouched', () => {
++  const ctx = { derive: { worldmap: { regionOwner: () => 'a' } }, state: { admin: { governments: { a: { planningPosture: 0 } } } }, scratch: { zs: {} } }, pi = { A: 1, B: 3 }
++  assert.deepEqual(planned(ctx, 'n|e|r1', pi, { A: 1, B: 1 }), pi)
++})
+diff --git a/tests/politics_remaining.test.js b/tests/politics_remaining.test.js
+index 7e1832c..a8b830e 100644
+--- a/tests/politics_remaining.test.js
++++ b/tests/politics_remaining.test.js
+@@ -157,7 +157,7 @@ test('Teaching: moves labour toward the Profile, conserves headcount, never past
+   cell.labour = { Agriculture: 900, Teaching: 99, Mining: 1 }; cell.labourCommitted = { Agriculture: 100 }; cell.laborProfile = { Agriculture: 0.5, Mining: 0.3, Culture: 0.1, Teaching: 0.099 }
+   s.polity.cells[K('k', 'peasants')] = undefined; delete s.polity.cells[K('k', 'peasants')]
+   const total = () => Object.values(cell.labour).reduce((a, b) => a + b, 0), t0 = total(), c = ctxOf(s)
+-  const moved = teachCell(c, cell.key); assert.ok(Math.abs(moved - 99 * 0.02) < 1e-9, `moved ${moved}`)
++  const moved = teachCell(c, cell.key); assert.ok(Math.abs(moved - 99 * c.T('teach.rate')) < 1e-9, `moved ${moved}`)
+   assert.ok(Math.abs(total() - t0) < 1e-9); assert.equal(cell.labour.Culture ?? 0, 0, 'Culture is extinct country-wide: unreachable')
+   for (let i = 0; i < 600; i++) stepTeaching(ctxOf(s))
+   assert.ok(Math.abs(cell.labour.Mining - 300) < 1e-6, `Mining ${cell.labour.Mining}`); assert.ok(cell.labour.Agriculture >= 500 - 1e-6 && cell.labour.Agriculture >= 100 - 1e-9)
+-- 
+2.43.0
+
+
+From f41f93273ba47b668631a094bee1369938480ff7 Mon Sep 17 00:00:00 2001
+From: Claude <a@b.c>
+Date: Sat, 19 Dec 2026 12:31:06 +0000
+Subject: [PATCH 5/5] econ: outline, changelog
+
+---
+ .outline/ai_econ_politics__kb.md.json   |  8 ++++----
+ .outline/ai_econ_politics__spec.md.json |  6 +++---
+ .outline/economics__spec.md.json        | 10 +++++-----
+ changelog/2026-12-19.md                 | 10 +++++++++-
+ 4 files changed, 21 insertions(+), 13 deletions(-)
+
+diff --git a/.outline/ai_econ_politics__kb.md.json b/.outline/ai_econ_politics__kb.md.json
+index 6ff000b..c40a9bf 100644
+--- a/.outline/ai_econ_politics__kb.md.json
++++ b/.outline/ai_econ_politics__kb.md.json
+@@ -1,8 +1,8 @@
+ {"file":"kb/ai_econ_politics__kb.md","headings":[
+-  {"l":1,"t":"AI — Economics / Internal Politics — Knowledge Base","s":1,"e":47},
++  {"l":1,"t":"AI — Economics / Internal Politics — Knowledge Base","s":1,"e":52},
+   {"l":2,"t":"Data Structures","s":5,"e":16},
+   {"l":3,"t":"Action use","s":7,"e":16},
+-  {"l":2,"t":"Rules","s":17,"e":35},
+-  {"l":2,"t":"Cross-references","s":36,"e":40},
+-  {"l":2,"t":"Status","s":41,"e":47}
++  {"l":2,"t":"Rules","s":17,"e":39},
++  {"l":2,"t":"Cross-references","s":40,"e":44},
++  {"l":2,"t":"Status","s":45,"e":52}
+ ]}
+diff --git a/.outline/ai_econ_politics__spec.md.json b/.outline/ai_econ_politics__spec.md.json
+index 54c742c..99006a7 100644
+--- a/.outline/ai_econ_politics__spec.md.json
++++ b/.outline/ai_econ_politics__spec.md.json
+@@ -1,7 +1,7 @@
+ {"file":"spec/ai_econ_politics__spec.md","headings":[
+-  {"l":1,"t":"AI — Economics / Internal Politics — Specification","s":1,"e":23},
++  {"l":1,"t":"AI — Economics / Internal Politics — Specification","s":1,"e":25},
+   {"l":2,"t":"Data Structures","s":5,"e":9},
+   {"l":3,"t":"Action use","s":7,"e":9},
+-  {"l":2,"t":"Rules","s":10,"e":17},
+-  {"l":2,"t":"Status","s":18,"e":23}
++  {"l":2,"t":"Rules","s":10,"e":19},
++  {"l":2,"t":"Status","s":20,"e":25}
+ ]}
+diff --git a/.outline/economics__spec.md.json b/.outline/economics__spec.md.json
+index c6a6cf2..f94d9e6 100644
+--- a/.outline/economics__spec.md.json
++++ b/.outline/economics__spec.md.json
+@@ -1,6 +1,6 @@
+ {"file":"spec/economics__spec.md","headings":[
+-  {"l":1,"t":"Economics — Specification","s":1,"e":346},
+-  {"l":2,"t":"Data Structures","s":5,"e":280},
++  {"l":1,"t":"Economics — Specification","s":1,"e":347},
++  {"l":2,"t":"Data Structures","s":5,"e":281},
+   {"l":3,"t":"Resource Tiers (45 goods, 5 tiers)","s":23,"e":27},
+   {"l":3,"t":"Skilled Labor Pools (19, independent, non-fungible)","s":28,"e":37},
+   {"l":3,"t":"Administrative Capability Envelope (per pool — production side)","s":38,"e":52},
+@@ -15,7 +15,7 @@
+   {"l":3,"t":"Trade-Zone Network","s":202,"e":220},
+   {"l":3,"t":"Trade-Zone Edges","s":221,"e":228},
+   {"l":3,"t":"Estate-Tariffs","s":229,"e":236},
+-  {"l":3,"t":"Warehousing (per province)","s":237,"e":280},
+-  {"l":2,"t":"Rules","s":281,"e":310},
+-  {"l":2,"t":"Status","s":311,"e":346}
++  {"l":3,"t":"Warehousing (per province)","s":237,"e":281},
++  {"l":2,"t":"Rules","s":282,"e":311},
++  {"l":2,"t":"Status","s":312,"e":347}
+ ]}
+diff --git a/changelog/2026-12-19.md b/changelog/2026-12-19.md
+index c547de0..27b7edb 100644
+--- a/changelog/2026-12-19.md
++++ b/changelog/2026-12-19.md
+@@ -1,6 +1,14 @@
+ # Changelog — 2026-12-19 (partition 2026-12-19; newest entry first; closes at 32 kb; the previous partition is changelog/2026-12-03.md)
+ 
+-## Supply response: three paths of labour — 2026-12-19 (latest)
++## Government levers, AI treasury acts, faster Teaching — 2026-12-19 (latest)
++
++- Designer: "Confirm your ideas" — the three Government levers, `teach.rate` 0.25 and AI Rules 15–18 are confirmed.
++- kb: Economics Rules rev 6 (levers built, `teach.rate`); AI Economics/Internal Politics Action use rev 5, Rules rev 4 (Rules 15–18: borrowing, standing food purchase, warehouses, border policy). Spec: Sync 6 / 6 and 5 / 5, 4 / 4.
++- Code: new `economics/levers.js` (`setPriceBand`, `setSubsidy`, `applyPriceBands`, `paySubsidies`); `adapt.planned` (planning-posture tilt of the profit signal), subsidy in `poolProfit`; `step.js` hooks and a Ledger line (`ctx.scratch.lever`); new `ai/aiTreasury.js` in `ai/index.js`; `teach.rate` 0.02 → 0.25 (`tuning.defaults.json`, `data/ruleset.json` rebuilt; the Teaching test in `politics_remaining` now reads the key).
++- Tests: `tests/economics_supply.test.js` (12), new `tests/ai_treasury.test.js` (3), both in `npm test`. Run in the sandbox: those two, and `economics_planning`, `economics_alternatives`, `economics_gaps`, `economics_zones`, `econ_polity`, `economics_gov`, `economics_treasury`, `forms_gov`, `engine_interface`, `politics_remaining` (all pass except the Convergence test, which fails the same way without the change). The full suite and an alpha smoke run were not made.
++- Not done: UI forms for `setPriceBand` and `setSubsidy`; AI use of the levers (kb: not used by the AI); `governmentSell`, `setTitularNations`, `fundIncentive` and the other "later" acts.
++
++## Supply response: three paths of labour — 2026-12-19
+ 
+ - Designer decisions: Teaching is no longer the only pool conversion. Labour answers prices by (1) Teaching, fast and directed, (2) natural re-skilling, the slowest, no Teachers, (3) market re-focus, people stay in their pools but work where it pays more as far as they can commit labour. Government levers confirmed: planning posture tilts the signal, a price band per good, a per-unit production subsidy. `war_footing.patch` applied; AI War Rules 12–13 confirmed.
+ - kb: Economics Skilled Labor Pools rev 2, Rules rev 5 (Rules 1 and 26, Supply response rewritten); AI War Rules rev 7 (12–13 confirmed). Spec: Economics Teaching, Supply response, Rules (Sync 2 / 2 and 5 / 4), AI War Sync 7 / 7.
+-- 
+2.43.0
