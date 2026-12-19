@@ -1,0 +1,312 @@
+From 638587e9ee19fcf3f21aedb560e72af0d4577453 Mon Sep 17 00:00:00 2001
+From: Claude <a@b.c>
+Date: Sat, 19 Dec 2026 12:51:09 +0000
+Subject: [PATCH 1/5] econ: kb price pressure, smoke findings; ai_econ: Rules
+ 19-24 confirmed
+
+---
+ kb/ai_econ_politics__kb.md | 18 +++++++++---------
+ kb/economics__kb.md        | 12 ++++++------
+ 2 files changed, 15 insertions(+), 15 deletions(-)
+
+diff --git a/kb/ai_econ_politics__kb.md b/kb/ai_econ_politics__kb.md
+index 9eb5ba0..c337d8b 100644
+--- a/kb/ai_econ_politics__kb.md
++++ b/kb/ai_econ_politics__kb.md
+@@ -16,7 +16,7 @@ AI Governments use the player's registered actions, with the same validation.
+ 
+ ## Rules
+ 
+-Alpha. Rules 1–14 are confirmed (2026-12-17), Rules 15–18 (2026-12-19); Rules 19–24 are proposed (2026-12-19, awaiting OK). Each AI Government, once per turn:
++Alpha. Rules 1–14 are confirmed (2026-12-17), Rules 15–18 (2026-12-19); Rules 19–24 (2026-12-19). Each AI Government, once per turn:
+ 
+ 1. **Autonomy**: answers every open demand. A Nation holding at least a quarter of the Country's people is granted; any other is refused.
+ 2. **Reserve**: it spends on Rules 3 and 4 only while its Ledger is above a reserve.
+@@ -36,12 +36,12 @@ Alpha. Rules 1–14 are confirmed (2026-12-17), Rules 15–18 (2026-12-19); Rule
+ 16. **Standing spending** (2026-12-19): keeps one standing `buy:<food>` item in its spending dial, sized to a tenth of the spare Ledger (the store that Rule 13 draws on); with no spare money the item is dropped. Other dial entries are kept.
+ 17. **Warehouses** (2026-12-19): while there is spare money, builds capacity in the owned province whose stores are fullest (at least 80%), weighted by its people.
+ 18. **Border policy** (2026-12-19): half-open (0.5) while at war with anyone, fully open otherwise.
+-19. **Selling stock** (proposed 2026-12-19): with the Ledger under the reserve, sells half of its most valuable inventory good (not food, which is for Rule 13, nor the money metal) in its capital's market.
+-20. **Titular Nations** (proposed 2026-12-19): a non-titular Nation with at least a quarter of the Country's people and mean identity grievance above 0.5 is added to the titular set (the existing ones stay).
+-21. **Incentive** (proposed 2026-12-19): every fifth turn, with spare money (the sum at most half of it), the scarcest good of the capital's market (price at least 1.5 × base) gets an incentive of 200 for its pool toward the Country's most populous Nation.
+-22. **Debt forgiveness** (proposed 2026-12-19): the most populous Region whose people owe debts and whose subsistence grievance is above 0.7 has them forgiven.
+-23. **Free colonization** (proposed 2026-12-19): with unsettled land of its own that has room for people and a positive spare Ledger, it commits to free colonization (incentive 1 per settler) and lifts it once no such land is left.
+-24. **Lifting extensions** (proposed 2026-12-19): lifts its own debate extension once the question is decided, expired or gone.
++19. **Selling stock** (confirmed 2026-12-19): with the Ledger under the reserve, sells half of its most valuable inventory good (not food, which is for Rule 13, nor the money metal) in its capital's market.
++20. **Titular Nations** (confirmed 2026-12-19): a non-titular Nation with at least a quarter of the Country's people and mean identity grievance above 0.5 is added to the titular set (the existing ones stay).
++21. **Incentive** (confirmed 2026-12-19): every fifth turn, with spare money (the sum at most half of it), the scarcest good of the capital's market (price at least 1.5 × base) gets an incentive of 200 for its pool toward the Country's most populous Nation.
++22. **Debt forgiveness** (confirmed 2026-12-19): the most populous Region whose people owe debts and whose subsistence grievance is above 0.7 has them forgiven.
++23. **Free colonization** (confirmed 2026-12-19): with unsettled land of its own that has room for people and a positive spare Ledger, it commits to free colonization (incentive 1 per settler) and lifts it once no such land is left.
++24. **Lifting extensions** (confirmed 2026-12-19): lifts its own debate extension once the question is decided, expired or gone.
+ 
+ ## Cross-references
+ 
+@@ -51,7 +51,7 @@ Alpha. Rules 1–14 are confirmed (2026-12-17), Rules 15–18 (2026-12-19); Rule
+ ## Status
+ - **Settled (designer, 2026-12-17)**: AI Governments are to use far more actions than before.
+ - **Confirmed (designer, 2026-12-17)**: the action lists and Rules 1–14.
+-- **Confirmed (designer, 2026-12-19)**: Rules 15–18 (borrowing, standing spending, warehouses, border policy). Still later: `directResettlement`, `liftPropaganda`.
++- **Confirmed (designer, 2026-12-19)**: Rules 15–24 (borrowing, standing spending, warehouses, border policy, selling stock, titular Nations, incentive, debt forgiveness, free colonization, lifting extensions). Still later: `directResettlement`, `liftPropaganda`.
+ - **Rev:**
+   - Data Structures > Action use = 6
+-  - Rules = 5
++  - Rules = 6
+diff --git a/kb/economics__kb.md b/kb/economics__kb.md
+index 44bb32d..d91e9e2 100644
+--- a/kb/economics__kb.md
++++ b/kb/economics__kb.md
+@@ -272,12 +272,12 @@ Government inventory: requisitioned goods go to an abstract Government inventory
+ **Supply response (2026-12-17; paths of labour and Government levers confirmed 2026-12-19, designer)**
+ - *Live before 2026-12-19*: within a pool, extraction labour follows each good's live value (base × scarcity); processing labour follows value added and is capped by net need (derived demand, net of stock); the planning posture blends that toward the plan; goods move between zones by price gap within throughput; cells build granaries, hoard, mint and build trade infrastructure; the Government buys, sells, requisitions, sets tariffs, builds infrastructure and warehouses, spends on `buy:<good>` dial items and shifts a Region's labour profile with `fundIncentive`.
+ - *Gap that is closed*: labour used to move between pools only through Teaching toward the Estate's profile, and the profile changed only by Government acts, so a Timber or Fuel shortage could not correct itself.
+-- *Profit signal (derived each turn, never stored)*: a cell's **pool profit** = profit per unit of labour of the best work the pool has in the cell's Region and zone this turn — extraction: yield × base value × live scarcity of the best good; processing: value added of the best recipe per run's labour, and only where there is net need and inputs in stock; 0 where the pool has no work that pays. The cell's **mean profit** is the pool profits weighted by uncommitted labour.
++- *Price pressure (derived each turn, never stored; replaces the raw profit signal, 2026-12-19 smoke run)*: a cell's **pool profit** = profit per unit of labour of the best work the pool has in the cell's Region and zone this turn — extraction: yield × value of the best good; processing: value added of the best recipe per run's labour, live only where there is net need and inputs in stock. A pool's **price pressure** = its live profit (at this turn's scarcity, with the Country's subsidy) ÷ its profit at base prices: 1 = prices as normal, above 1 = its goods are scarce or subsidised, 0 = no work that pays. Static differences in yield or base value cancel, so a glut or an even market moves nobody. Both re-focus and the tilt read the pressure; its **mean** is weighted by uncommitted labour.
+ - *Path 1, Teaching* (fast, directed): unchanged — Teachers × `teach.rate`, toward the target below.
+ - *Path 2, natural re-skilling* (slowest): with no Teachers, up to `adapt.selfRetrain` × population of a cell's uncommitted people a turn move toward the same target by the same rules as Teaching (weighted by deficit × Nation affinity, never past the target, extinct pools unreachable, committed labour untouched, headcount kept). It is not credited as contribution. Ordering is a requirement of the numbers pass: Teaching at a real Teacher share is faster than natural re-skilling.
+-- *Market tilt of the target*: the profile target (profile × population) is tilted by the market before either path moves toward it: each producing pool of the profile is scaled by 1 + `adapt.bound` × clamp(pool profit ÷ mean profit − 1, −1, 1), then rescaled so the producing pools keep their total. A pool absent from the Estate's profile is not reached by the tilt (only by re-focus and by Government acts); non-producing pools are untouched.
+-- *Path 3, market re-focus* (no retraining; within the turn): people do what pays more as far as they are able to commit such labour. A pool paying below the mean releases up to `refocus.cap` of its uncommitted labour, in proportion to its shortfall × `refocus.rate`; pools paying above it take the released labour in proportion to their surplus, each at most `refocus.reach` of its own labour (a tenth of the cell's for a pool the cell barely has), and what arrives works at `refocus.efficiency` (the rest is lost). The change is effort for this turn only: no stock changes, nothing is stored, the pools themselves are unchanged. Committed labour never moves.
+-- *Government levers (designer 2026-12-19, confirmed and built 2026-12-19)*: (1) the **planning posture** tilts the profit signal of both the tilt and re-focus toward planned goods, in proportion to the posture; (2) a standing **price band** per good (`setPriceBand`, a dial): in the zone of its capital the Government buys a share (`band.step`) of the surplus (stock over demand) when the price is under the floor, and sells the same share of the shortfall from its inventory when the price is over the ceiling, at the derived price; buying draws on a share of the start-of-turn Ledger (`band.budgetShare`), sales go to the Ledger; (3) a per-unit **production subsidy** per good (`setSubsidy`, a dial): each producing cell of the Country is paid the subsidy per unit it produced, before Requisition, from a share of the start-of-turn Ledger (`subsidy.budgetShare`; pro rata when short), and the subsidy counts as profit in the signal. Both spend before the spending dial, which resolves on what is left, so neither can starve the mandatory upkeep beyond its share. The planning tilt: the signal of a Country at posture p is (1 − p) × the market's relative profit + p × the plan's relative pull (planned demand or net need × goods priority, per worker), both read against the labour-weighted mean.
++- *Market tilt of the target*: the profile target (profile × population) is tilted by the market before either path moves toward it: each producing pool of the profile is scaled by 1 + `adapt.bound` × clamp(pool pressure ÷ mean pressure − 1, −1, 1), then rescaled so the producing pools keep their total. A pool absent from the Estate's profile is not reached by the tilt (only by re-focus and by Government acts); non-producing pools are untouched.
++- *Path 3, market re-focus* (no retraining; within the turn): people do what pays more as far as they are able to commit such labour. A pool whose pressure is below the mean releases up to `refocus.cap` of its uncommitted labour, in proportion to its shortfall × `refocus.rate`; pools whose pressure is above it take the released labour in proportion to their surplus, each at most `refocus.reach` of its own labour (a tenth of the cell's for a pool the cell barely has), and what arrives works at `refocus.efficiency` (the rest is lost). The change is effort for this turn only: no stock changes, nothing is stored, the pools themselves are unchanged. Committed labour never moves.
++- *Government levers (designer 2026-12-19, confirmed and built 2026-12-19)*: (1) the **planning posture** tilts the profit signal of both the tilt and re-focus toward planned goods, in proportion to the posture; (2) a standing **price band** per good (`setPriceBand`, a dial): in the zone of its capital the Government buys a share (`band.step`) of the surplus (stock over demand) when the price is under the floor, and sells the same share of the shortfall from its inventory when the price is over the ceiling, at the derived price; buying draws on a share of the start-of-turn Ledger (`band.budgetShare`), sales go to the Ledger; (3) a per-unit **production subsidy** per good (`setSubsidy`, a dial): each producing cell of the Country is paid the subsidy per unit it produced, before Requisition, from a share of the start-of-turn Ledger (`subsidy.budgetShare`; pro rata when short), and the subsidy counts as profit (so as pressure) in the signal. Both spend before the spending dial, which resolves on what is left, so neither can starve the mandatory upkeep beyond its share. The planning tilt: the signal of a Country at posture p is (1 − p) × the market's relative pressure + p × the plan's relative pull (planned demand or net need × goods priority, per worker), both read against the labour-weighted mean.
+ - Numbers: `refocus.rate` 0.5, `refocus.cap` 0.15, `refocus.reach` 0.25, `refocus.efficiency` 0.6, `adapt.bound` 0.3, `adapt.selfRetrain` 0.00002, `band.step` 0.25, `band.budgetShare` 0.2, `subsidy.budgetShare` 0.3 (placeholders; 0 switches a path off). `teach.rate` raised from 0.02 to 0.25 (2026-12-19) so that Teaching is the fast path: 100 Teachers move about 25 people a turn, natural re-skilling about 0.35 for a cell of 17,500.
+ 
+ **Government treasury — alpha forms (2026-12-14, numbers delegated; placeholders)**
+@@ -330,7 +330,7 @@ Government inventory: requisitioned goods go to an abstract Government inventory
+ - **2026-12-04 — settled (designer; Credit rev 3, Rule 25); all three proposals confirmed in full 2026-12-07**: the Government's voluntary Default has **no Veto domain** (ungated), and a **foreign creditor's Country gains a Rights-tier CB (Restitution)**, **event-based**, and **the automatic default creates it too**; no reputation consequence beyond it. Code and tests written 2026-12-07 (`polity/step.js` `readPolityQueue` calls Diplomacy's `grantCB`; not run). **Open**: the CB's magnitude (`cb.mag.default`, numbers pass); the form for `defaultDebt` in the UI.
+ - **2026-12-11 — confirmed**: the alpha shape of the cultural delivery above (Non-Material Consumption Channel rev 2); until now non-material needs were never delivered and so never relieved. Spec: economics__spec.md.
+ - **2026-12-12 — confirmed**: Culture workers are credited for the relief their output delivers, as non-market contribution (the kb's rule that Culture contributes the grievance its output relieves); size placeholder, off until the numbers pass.
+-- **2026-12-19 — confirmed (designer) and built**: three paths of labour (Teaching, natural re-skilling, market re-focus) and the market tilt of the target (Skilled Labor Pools rev 2, Rules rev 5, Rules 1 and 26; code `economics/adapt.js`, `teaching.js`). **Also built 2026-12-19**: the three Government levers (planning-posture tilt, price band, production subsidy; `economics/levers.js`) and `teach.rate` 0.25. **Open (numbers pass)**: all supply-response keys are placeholders.
++- **2026-12-19 — confirmed (designer) and built**: three paths of labour (Teaching, natural re-skilling, market re-focus) and the market tilt of the target (Skilled Labor Pools rev 2, Rules rev 5, Rules 1 and 26; code `economics/adapt.js`, `teaching.js`). **Also built 2026-12-19**: the three Government levers (planning-posture tilt, price band, production subsidy; `economics/levers.js`) and `teach.rate` 0.25. **Smoke run 2026-12-19** (alpha, 30 turns, AI on): the raw-profit signal cost subsistence (0.83 against 0.89 with the response off) because static yield differences kept moving people; with price pressure subsistence is 0.97–1.0 and population 467k against 414k. No Timber shortage arose in either run: every good fell to about 0.1 × base by turn 5 (a glut; `Fuel` is not a good id in the alpha ruleset). **Open (numbers pass)**: all supply-response keys are placeholders; the alpha glut.
+ - **Rev:** (tracked = every `###` under Data Structures; `Rules` as one section while it has no `###`; bootstrap 2026-11-13)
+   - Data Structures > Resource Tiers (45 goods, 5 tiers) = 1
+   - Data Structures > Skilled Labor Pools (19, independent, non-fungible) = 2
+@@ -347,4 +347,4 @@ Government inventory: requisitioned goods go to an abstract Government inventory
+   - Data Structures > Trade-Zone Edges = 1
+   - Data Structures > Estate-Tariffs = 3
+   - Data Structures > Warehousing (per province) = 3
+-  - Rules = 6
++  - Rules = 7
+-- 
+2.43.0
+
+
+From 81de7f88d9ae82b151f840d45fbc7231553cffb2 Mon Sep 17 00:00:00 2001
+From: Claude <a@b.c>
+Date: Sat, 19 Dec 2026 12:51:09 +0000
+Subject: [PATCH 2/5] econ: spec poolPressure; ai_econ: sync
+
+---
+ spec/ai_econ_politics__spec.md | 4 ++--
+ spec/economics__spec.md        | 5 +++--
+ 2 files changed, 5 insertions(+), 4 deletions(-)
+
+diff --git a/spec/ai_econ_politics__spec.md b/spec/ai_econ_politics__spec.md
+index 2c72cb1..871c466 100644
+--- a/spec/ai_econ_politics__spec.md
++++ b/spec/ai_econ_politics__spec.md
+@@ -20,7 +20,7 @@ Rules 19–24: `ai/aiPolicy.js` (`aiPolicyOrders`), opt-in with `aiPolity.enable
+ Rules 9–11: `ai/aiRelations.js`, opt-in with `aiDiplomacy.enabled`. Rules 13–14: `ai/aiWelfare.js`, opt-in with `aiPolity.enabled`. Rule 12: `supersede` in `diplomacy/treaties.js`. Tests `tests/ai_relations.test.js`. Keys: `ai.relations.every` 4, `ai.relations.step` 0.1 goodwill, `ai.relief.grievance` 0.5, `ai.relief.share` 0.25 of the spare Ledger, `ai.identity.grievance` 0.5 (placeholders).
+ 
+ ## Status
+-- **Implemented**: Rules 1–14 (2026-12-17), Rules 15–18 (2026-12-19), Rules 19–24 (proposed, 2026-12-19).
++- **Implemented**: Rules 1–14 (2026-12-17), Rules 15–18 (2026-12-19), Rules 19–24 (2026-12-19).
+ - **Sync:**
+   - Data Structures > Action use = 6 / 6
+-  - Rules = 5 / 5
++  - Rules = 6 / 6
+diff --git a/spec/economics__spec.md b/spec/economics__spec.md
+index f92cbff..a83b217 100644
+--- a/spec/economics__spec.md
++++ b/spec/economics__spec.md
+@@ -269,7 +269,8 @@ natural re-skilling (same `convert`, run after Teaching): capacity = T('adapt.se
+ ```
+ - **Supply response** (2026-12-19; kb Rules rev 5, Rules 1 and 26): `economics/adapt.js`, tests `tests/economics_supply.test.js`. Nothing stored; `ctx.scratch.refocus` is rebuilt each turn.
+ ```js
+-poolProfit(ctx, key) = { pool: profit per unit of labour }  // null before production set ctx.scratch.signal/zs/need
++poolProfit(ctx, key, live = true) = { pool: profit per unit of labour }  // live: this turn's scarcity + subsidy; else base prices; null before production set ctx.scratch.signal/zs/need
++poolPressure(ctx, key) = { pool: live / base profit }   // 0 where base is 0; the signal refocus, tilt and planned() read
+   extraction: T('prod.k') × yield × baseValue × signal(p, g), best good over the Region's non-Wasteland provinces;  processing: max(0, baseValue × scarcity(stock, need) × outQty − cheapest inputs) / labourPerRun, 0 without need or inputs
+ refocus(ctx)  // production, right after ctx.scratch.signal;  per cell: refocusDelta(free, pi, {rate, cap, reach, eff}) -> ctx.scratch.refocus[key][pool]
+   mean = Σ free×pi / Σ free;  r = pi/mean;  r<1 gives free × min(cap, rate × (1−r));  r>1 wants (r−1), takes min(M × want/G, reach × max(free, 0.1 × cell labour)) at eff;  gives scaled by taken/M
+@@ -343,4 +344,4 @@ Supply response: the live parts are `extract` (derive.js), the processing planne
+   - Data Structures > Trade-Zone Edges = 1 / -
+   - Data Structures > Estate-Tariffs = 3 / 3
+   - Data Structures > Warehousing (per province) = 3 / 3
+-  - Rules = 6 / 6
++  - Rules = 7 / 7
+-- 
+2.43.0
+
+
+From a4028488d2c8cabb8d12788ab813f8e8fad33a31 Mon Sep 17 00:00:00 2001
+From: Claude <a@b.c>
+Date: Sat, 19 Dec 2026 12:51:09 +0000
+Subject: [PATCH 3/5] econ: poolPressure signal for re-focus and tilt; ui:
+ forms for setPriceBand, setSubsidy
+
+---
+ src/modules/economics/adapt.js | 26 +++++++++++++++-----------
+ src/ui/forms.js                |  6 ++++++
+ 2 files changed, 21 insertions(+), 11 deletions(-)
+
+diff --git a/src/modules/economics/adapt.js b/src/modules/economics/adapt.js
+index edbebb9..1bebac8 100644
+--- a/src/modules/economics/adapt.js
++++ b/src/modules/economics/adapt.js
+@@ -13,21 +13,25 @@ export const ADAPT_DEFAULTS = { 'refocus.rate': 0.5, 'refocus.cap': 0.15, 'refoc
+ export const adaptKey = (ctx, k) => ctx.ruleset?.tuning?.[k]?.value ?? ADAPT_DEFAULTS[k]
+ const stockAt = (ctx, z, g) => sum((ctx.scratch.zs[z] ?? []).map(p => ctx.state.economy.warehouses[p]?.stock?.[g] ?? 0))
+ 
+-/** Profit per unit of labour of each pool that has work in this cell's Region and zone this turn; 0 = the pool has no work that pays (null before production has set the signal).
+- *  Extraction: yield x base value x live scarcity of the best good (as in `derive.extract`); processing: value added of the best recipe per run's labour, only with demand and inputs. */
+-export function poolProfit(ctx, key) {
++/** Profit per unit of labour of each pool that has work in this cell's Region and zone this turn (`live`: at this turn's scarcity, with the Country's subsidy; otherwise at base prices); 0 = the pool has no work that pays
++ *  (null before production has set the signal). Extraction: yield x value of the best good (as in `derive.extract`); processing: value added of the best recipe per run's labour, live only with demand and inputs. */
++export function poolProfit(ctx, key, live = true) {
+   const sc = ctx.scratch; if (!sc?.signal || !sc.zs) return null
+-  const goods = ctx.ruleset.goods, z = D.cellZone(ctx, key), out = {}, owner = ctx.derive.worldmap.regionOwner(parseCellKey(key).region), sub = g => subsidyOf(ctx, owner, g)      // a Country's production subsidy counts as profit
++  const goods = ctx.ruleset.goods, z = D.cellZone(ctx, key), out = {}, owner = ctx.derive.worldmap.regionOwner(parseCellKey(key).region), sub = g => (live ? subsidyOf(ctx, owner, g) : 0)      // a Country's production subsidy counts as profit
+   const put = (pool, v) => { out[pool] = Math.max(out[pool] ?? 0, v) }
+   for (const p of ctx.derive.worldmap.regionProvinces(parseCellKey(key).region)) { const prov = ctx.state.world.provinces[p]; if (prov.habitability === 'Wasteland') continue
+     for (const [g, d] of Object.entries(goods)) { if (d.tier !== 'raw') continue
+-      const y = D.resourceYield(ctx, prov, g) * (prov.resourceOverrides?.[g] ?? 1); if (y > 0) put(d.extractPool, ctx.T('prod.k') * y * (d.baseValue * sc.signal(p, g) + sub(g))) } }
++      const y = D.resourceYield(ctx, prov, g) * (prov.resourceOverrides?.[g] ?? 1); if (y > 0) put(d.extractPool, ctx.T('prod.k') * y * (d.baseValue * (live ? sc.signal(p, g) : 1) + sub(g))) } }
+   for (const [g, d] of Object.entries(goods)) { if (!d.recipe) continue
+-    const n = sc.need?.[z]?.[g] ?? 0
+-    if (n <= 1e-9 || !d.recipe.inputs.every(inp => inp.any.some(a => stockAt(ctx, z, a) > 1e-9))) { put(d.recipe.pool, 0); continue }
+-    const cost = sum(d.recipe.inputs.map(i => Math.min(...i.any.map(a => goods[a].baseValue)) * i.qty))
+-    put(d.recipe.pool, Math.max(0, (d.baseValue * D.scarcity(ctx, stockAt(ctx, z, g), n) + sub(g)) * d.recipe.outQty - cost) / d.recipe.labourPerRun) }
++    const n = sc.need?.[z]?.[g] ?? 0, cost = sum(d.recipe.inputs.map(i => Math.min(...i.any.map(a => goods[a].baseValue)) * i.qty))
++    if (live && (n <= 1e-9 || !d.recipe.inputs.every(inp => inp.any.some(a => stockAt(ctx, z, a) > 1e-9)))) { put(d.recipe.pool, 0); continue }
++    put(d.recipe.pool, Math.max(0, (d.baseValue * (live ? D.scarcity(ctx, stockAt(ctx, z, g), n) : 1) + sub(g)) * d.recipe.outQty - cost) / d.recipe.labourPerRun) }
+   return out }
++/** The signal labour answers: each pool's price pressure = its live profit / its profit at base prices (1 = prices as normal, above 1 = its goods are scarce, 0 = no work that pays). Static differences in yield or
++ *  base value cancel, so a glut or an even market moves nobody; only scarcity, a subsidy or idle work does. */
++export function poolPressure(ctx, key) {
++  const live = poolProfit(ctx, key); if (!live) return null
++  const base = poolProfit(ctx, key, false); return Object.fromEntries(Object.keys(live).map(p => [p, base[p] > 1e-12 ? live[p] / base[p] : 0])) }
+ 
+ /** Planning-posture tilt of the profit signal (Government lever, kb Supply response): the signal of a Country at posture p is (1 - p) x the market's relative profit + p x the plan's relative pull,
+  *  both read against the labour-weighted mean (so the blend keeps the mean). The plan's pull of a pool = its planned demand per worker: demand (raw goods) or net need (processed goods) times the goods'
+@@ -65,7 +69,7 @@ export function refocus(ctx) {
+   const o = { rate: adaptKey(ctx, 'refocus.rate'), cap: adaptKey(ctx, 'refocus.cap'), reach: adaptKey(ctx, 'refocus.reach'), eff: adaptKey(ctx, 'refocus.efficiency') }
+   if (!(o.rate > 0)) return
+   for (const [key, c] of Object.entries(ctx.state.polity.cells)) {
+-    const raw = poolProfit(ctx, key); if (!raw) return
++    const raw = poolPressure(ctx, key); if (!raw) return
+     const free = Object.fromEntries(Object.keys(raw).map(p => [p, Math.max(0, (c.labour[p] ?? 0) - (c.labourCommitted?.[p] ?? 0))])), pi = planned(ctx, key, raw, free)
+     const d = refocusDelta(free, pi, o); if (Object.keys(d).length) ctx.scratch.refocus[key] = d } }
+ 
+@@ -78,4 +82,4 @@ export function tilt(base, pi, bound) {
+   for (const p of pools) out[p] *= tot / t
+   return out }
+ /** The target Teaching and natural re-skilling move toward: the profile target tilted by this turn's market (unchanged before production has run, e.g. when called outside a turn). */
+-export function tiltedTarget(ctx, key, base) { const pi = poolProfit(ctx, key); return pi ? tilt(base, planned(ctx, key, pi, base), adaptKey(ctx, 'adapt.bound')) : base }
++export function tiltedTarget(ctx, key, base) { const pi = poolPressure(ctx, key); return pi ? tilt(base, planned(ctx, key, pi, base), adaptKey(ctx, 'adapt.bound')) : base }
+diff --git a/src/ui/forms.js b/src/ui/forms.js
+index 5a66ac7..d91b0f8 100644
+--- a/src/ui/forms.js
++++ b/src/ui/forms.js
+@@ -97,6 +97,12 @@ export const FORMS = {
+   setTariff: { group: 'Government', title: 'Set the State tariff', fields: () => [num('rate', 'Rate on goods crossing the border (0 to 1)', 0)], build: v => ({ params: { rate: Number(v.rate) } }) },
+   buildWarehouse: { group: 'Government', title: 'Build warehouse capacity', fields: o => [{ name: 'province', label: 'Province', type: 'text', default: o.selectedProvince ?? '' }, num('amount', 'Capacity to add', 100)], build: v => (v.province ? { params: { province: v.province, amount: Number(v.amount) } } : { error: 'no province' }) },
+   governmentBuy: { group: 'Government', title: 'Buy goods for the inventory', fields: o => [{ name: 'good', label: 'Good', type: 'text', default: 'Grain' }, num('qty', 'Quantity', 10), { name: 'province', label: 'Province', type: 'text', default: o.selectedProvince ?? '' }], build: v => (v.province && v.good ? { params: { good: v.good, qty: Number(v.qty), province: v.province } } : { error: 'name a good and a province' }) },
++  setPriceBand: { group: 'Government', title: 'Set a price band', fields: () => [{ name: 'good', label: 'Good', type: 'text', default: 'Grain' }, { name: 'floor', label: 'Floor price: buy below it (blank: none)', type: 'text', default: '' }, { name: 'ceiling', label: 'Ceiling price: sell above it (blank: none; both blank lifts the band)', type: 'text', default: '' }],
++    build: v => { const part = x => (x === undefined || x === null || String(x).trim() === '' ? null : Number(x)), floor = part(v.floor), ceiling = part(v.ceiling)
++      if (!v.good) return { error: 'name a good' }; if ([floor, ceiling].some(x => x !== null && !(x >= 0))) return { error: 'a floor and a ceiling are prices of 0 or more' }
++      if (floor !== null && ceiling !== null && floor > ceiling) return { error: 'the floor must not exceed the ceiling' }; return { params: { good: v.good, floor, ceiling } } } },
++  setSubsidy: { group: 'Government', title: 'Subsidise a good\u2019s production', fields: () => [{ name: 'good', label: 'Good', type: 'text', default: 'Grain' }, num('perUnit', 'Paid per unit produced (0 stops it)', 0.1, { min: 0 })],
++    build: v => (!v.good ? { error: 'name a good' } : !(Number(v.perUnit) >= 0) ? { error: 'the subsidy per unit must be 0 or more' } : { params: { good: v.good, perUnit: Number(v.perUnit) } }) },
+   setTitularNations: { group: 'Government', title: 'Declare the titular Nations', fields: () => [{ name: 'nations', label: 'Nation ids, comma-separated', type: 'text', default: '' }], build: v => { const nations = String(v.nations ?? '').split(',').map(s => s.trim()).filter(Boolean); return nations.length ? { params: { nations } } : { error: 'name at least one Nation' } } },
+   forceTitularNations: { group: 'Diplomacy', title: 'Impose titular Nations on a dependency', help: 'Only where the Dependency ceded culture and language to you. The dependency\u2019s Veto holders cannot refuse; its cells react as to their own Government\u2019s act.', fields: o => [sel('subject', 'Dependency', o.countries), { name: 'nations', label: 'Nation ids, comma-separated', type: 'text', default: '' }], build: v => { const nations = String(v.nations ?? '').split(',').map(s => s.trim()).filter(Boolean); return v.subject && nations.length ? { params: { subject: v.subject, nations } } : { error: 'a dependency and at least one Nation' } } },
+   commissionAudit: { group: 'Government', title: 'Commission an audit', help: 'Spends Observation for one turn to see the escalation of a Region\u2019s Questions as it is.', fields: o => [sel('region', 'Region', o.regions)], build: v => (v.region ? { params: { region: v.region } } : { error: 'no Region' }) },
+-- 
+2.43.0
+
+
+From b8e59250412aaa206afb77e10ea8b8cb401a6bce Mon Sep 17 00:00:00 2001
+From: Claude <a@b.c>
+Date: Sat, 19 Dec 2026 12:51:09 +0000
+Subject: [PATCH 4/5] ui: forms test for the levers
+
+---
+ tests/forms_gov.test.js | 8 ++++++++
+ 1 file changed, 8 insertions(+)
+
+diff --git a/tests/forms_gov.test.js b/tests/forms_gov.test.js
+index 24a0a3c..b914a4f 100644
+--- a/tests/forms_gov.test.js
++++ b/tests/forms_gov.test.js
+@@ -51,3 +51,11 @@ test('help texts corrected 2026-12-07: opening a Peace Conference is ungated, si
+   assert.doesNotMatch(FORMS.openPeaceConference.help, /Opening it is the war-Veto decision/); assert.match(FORMS.openPeaceConference.help, /Opening it only sets the table/)
+   assert.match(FORMS.acceptTerms.help, /gated by the war Veto holders/)
+ })
++
++test('setPriceBand and setSubsidy build the params their actions validate (blank bound = none, both blank lifts)', () => {
++  assert.deepEqual(buildOrder('setPriceBand', { good: 'Grain', floor: '1.5', ceiling: '' }, o).order, { actor: { kind: 'government', country: 'venz' }, type: 'setPriceBand', params: { good: 'Grain', floor: 1.5, ceiling: null } })
++  assert.deepEqual(buildOrder('setPriceBand', { good: 'Grain', floor: '', ceiling: '' }, o).order.params, { good: 'Grain', floor: null, ceiling: null })
++  assert.match(buildOrder('setPriceBand', { good: 'Grain', floor: '4', ceiling: '3' }, o).error, /floor/); assert.match(buildOrder('setPriceBand', { good: 'Grain', floor: '-1' }, o).error, /0 or more/); assert.match(buildOrder('setPriceBand', { good: '' }, o).error, /good/)
++  assert.deepEqual(buildOrder('setSubsidy', { good: 'Grain', perUnit: '0.25' }, o).order.params, { good: 'Grain', perUnit: 0.25 }); assert.match(buildOrder('setSubsidy', { good: 'Grain', perUnit: -1 }, o).error, /0 or more/)
++  for (const t of ['setPriceBand', 'setSubsidy']) { assert.equal(FORMS[t].group, 'Government'); assert.ok(formsIn('Government').some(f => f.id === t)); const r = buildOrder(t, defaults(t, o), o); assert.ok(r.order || r.error, t) }
++})
+-- 
+2.43.0
+
+
+From d6a4018a05a75329f39304c0bdb503a94092630d Mon Sep 17 00:00:00 2001
+From: Claude <a@b.c>
+Date: Sat, 19 Dec 2026 12:51:09 +0000
+Subject: [PATCH 5/5] econ: outline, changelog
+
+---
+ .outline/economics__spec.md.json | 10 +++++-----
+ changelog/2026-12-19.md          | 10 +++++++++-
+ 2 files changed, 14 insertions(+), 6 deletions(-)
+
+diff --git a/.outline/economics__spec.md.json b/.outline/economics__spec.md.json
+index f94d9e6..44d294d 100644
+--- a/.outline/economics__spec.md.json
++++ b/.outline/economics__spec.md.json
+@@ -1,6 +1,6 @@
+ {"file":"spec/economics__spec.md","headings":[
+-  {"l":1,"t":"Economics — Specification","s":1,"e":347},
+-  {"l":2,"t":"Data Structures","s":5,"e":281},
++  {"l":1,"t":"Economics — Specification","s":1,"e":348},
++  {"l":2,"t":"Data Structures","s":5,"e":282},
+   {"l":3,"t":"Resource Tiers (45 goods, 5 tiers)","s":23,"e":27},
+   {"l":3,"t":"Skilled Labor Pools (19, independent, non-fungible)","s":28,"e":37},
+   {"l":3,"t":"Administrative Capability Envelope (per pool — production side)","s":38,"e":52},
+@@ -15,7 +15,7 @@
+   {"l":3,"t":"Trade-Zone Network","s":202,"e":220},
+   {"l":3,"t":"Trade-Zone Edges","s":221,"e":228},
+   {"l":3,"t":"Estate-Tariffs","s":229,"e":236},
+-  {"l":3,"t":"Warehousing (per province)","s":237,"e":281},
+-  {"l":2,"t":"Rules","s":282,"e":311},
+-  {"l":2,"t":"Status","s":312,"e":347}
++  {"l":3,"t":"Warehousing (per province)","s":237,"e":282},
++  {"l":2,"t":"Rules","s":283,"e":312},
++  {"l":2,"t":"Status","s":313,"e":348}
+ ]}
+diff --git a/changelog/2026-12-19.md b/changelog/2026-12-19.md
+index a08f00e..d32cfd0 100644
+--- a/changelog/2026-12-19.md
++++ b/changelog/2026-12-19.md
+@@ -1,6 +1,14 @@
+ # Changelog — 2026-12-19 (partition 2026-12-19; newest entry first; closes at 32 kb; the previous partition is changelog/2026-12-03.md)
+ 
+-## AI Rules 19–24: the remaining economic and internal-politics acts — 2026-12-19 (latest)
++## UI forms for the levers, smoke run, price pressure — 2026-12-19 (latest)
++
++- Designer: "Continue as you proposed" — AI Rules 19–24 are confirmed (AI kb Rules rev 6); UI forms for the two levers came next.
++- UI: `src/ui/forms.js` `setPriceBand` (blank bound = none, both blank lifts) and `setSubsidy`, test in `tests/forms_gov.test.js`.
++- Smoke run (alpha, 30 turns, AI on, `tools/headless.mjs`-style script, supply response on against off): the raw-profit signal lowered subsistence (0.83 against 0.89) because static yield differences kept moving people. Fixed: re-focus and the tilt now read **price pressure** (live profit ÷ profit at base prices; `adapt.poolPressure`). Then subsistence 0.97–1.0, population 467k against 414k at turn 30. Economics kb Rules rev 7, spec Sync 7 / 7.
++- Findings: no Timber shortage arose in either run; every good falls to about 0.1 × base by turn 5, an alpha-wide glut (scarcity or consumption scale; not touched). `Fuel` is not a good id in the alpha ruleset. The smoke run did not exercise the price band, the subsidy or the AI levers.
++- Tests run in the sandbox: `economics_supply` (12), `forms_gov`, the `ai_*` files. The full suite was not run.
++
++## AI Rules 19–24: the remaining economic and internal-politics acts — 2026-12-19
+ 
+ - Designer: "continue with later acts first and only return to UI". Proposed (awaiting OK): selling stock, titular Nations, incentive, debt forgiveness, free colonization with its lift, lifting finished debate extensions.
+ - kb: AI Economics/Internal Politics Action use rev 6, Rules rev 5. Spec: Sync 6 / 6 and 5 / 5. Code: new `ai/aiPolicy.js` (in `ai/index.js`), tests `tests/ai_policy.test.js` (5, added to `npm test`). Run in the sandbox: all `ai_*` test files (51 pass). The full suite and an alpha smoke run were not made.
+-- 
+2.43.0
