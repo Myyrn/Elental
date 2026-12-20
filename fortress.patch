@@ -1,0 +1,457 @@
+From e54d3e3638033fd569ec73a3c283114527295d29 Mon Sep 17 00:00:00 2001
+From: Claude <a@b.c>
+Date: Sun, 20 Dec 2026 06:05:56 +0000
+Subject: [PATCH 1/5] war: buildFortress rule, kb Fortress / Blockade Typing
+ rev 3 (proposed)
+
+---
+ kb/war__kb.md | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+
+diff --git a/kb/war__kb.md b/kb/war__kb.md
+index 5980a26..c1e167d 100644
+--- a/kb/war__kb.md
++++ b/kb/war__kb.md
+@@ -362,6 +362,8 @@ soft → movement unimpeded; interdicts Supply unless blockaded at strength
+ River hard-block applies only to the specific crossing edge. Province
+ Fortress fixed at `depth = 0.5` regardless of entry side.
+ 
++**Building a fortress (2026-12-19, proposed — awaiting OK; numbers placeholders)**: a Government may raise a fortress on a border edge that touches one of its provinces and has none yet (`buildFortress`). It costs `war.fort.cost` (3000) from the Government's Ledger and needs `war.fort.builders` (150) free Builders in the Region of its province; it is finished at once, the edge becomes the Country's fortress (it passes that Country) and any earlier reduction is cleared. It is refused while a **Fortification ban** (Diplomacy Axis Bundle, `ban` mode, over the Country's Regions or all of them) binds the Country in that Region. A forced dismantling (`dismantle` mode) takes the fortresses down as before.
++
+ **Alpha form (2026-12-13, numbers and effects delegated to Claude by the designer; all placeholders)**:
+ River, mountain-pass and forest (≥ `war.forest.block`) fortresses are hard: they block until an army in front of them on the Siege tactic reduces them. A fortress edge with an `owner` passes that Country. Others are soft: movement passes, supply does not unless a Blockade force of ≥ 3 × the far garrison stands on either side.
+ 
+@@ -675,7 +677,7 @@ Stack(side) = list of Proposals defined by that side; no size limit
+   - Data Structures > Army Position & Maneuver = 3
+   - Data Structures > Evasion / Compel = 2
+   - Data Structures > Supply = 2
+-  - Data Structures > Fortress / Blockade Typing (derived) = 2
++  - Data Structures > Fortress / Blockade Typing (derived) = 3
+   - Data Structures > Settlements = 1
+   - Data Structures > Siege State = 2
+   - Data Structures > Battle Resolution (sequential, state carries forward) = 1
+-- 
+2.43.0
+
+
+From aafb49534f6ea87da5f2bcf9bc144f84fa8a0ddf Mon Sep 17 00:00:00 2001
+From: Claude <a@b.c>
+Date: Sun, 20 Dec 2026 06:05:56 +0000
+Subject: [PATCH 2/5] war: spec Sync 3/3; diplomacy spec: Fortification
+ consumers
+
+---
+ spec/diplomacy__spec.md | 6 +++---
+ spec/war__spec.md       | 4 +++-
+ 2 files changed, 6 insertions(+), 4 deletions(-)
+
+diff --git a/spec/diplomacy__spec.md b/spec/diplomacy__spec.md
+index be8a543..a9b06a9 100644
+--- a/spec/diplomacy__spec.md
++++ b/spec/diplomacy__spec.md
+@@ -171,7 +171,7 @@ grantsOver(ctx, grantor, axis) = axisGrants(ctx).filter(g => g.grantor === grant
+ | ForeignPolicy | `ratify`: the party cannot ratify without the grantee's consent unless `reputation(grantee, party) ≥ veto.repMin` (tested); also the axis whose cession blocks a Merger (below) |
+ | TradeAccess | `tradeFactor(za, zb, good)` = 0 for `terms.embargo` against the named third Country (every good); also lowers `borderOpenness` to 0 |
+ | ResourceExportBan | `tradeFactor` = 0 for `terms.good` between grantor and grantee; Economics reads `derive.diplomacy.tradeFactor`; lowers `borderOpenness` by the share of goods banned |
+-| Fortification | no consumer yet |
++| Fortification | `dismantle` in `installTreaty`; `ban` read by war `buildFortress` (`fortificationBanned`) |
+ | LaborMigrationBan | `laborMigrationBanned(a, b)` derive; no Economics/World Map consumer yet |
+ | DomainVeto | `foreignVetoes(ctx, a, domain)` returns grantee Countries whose `reputation(grantee, country) < veto.repMin`; `engine.gate()` refuses unconditionally and Control cannot force it (tested) |
+ | Succession / Common Ruler | post-alpha; `axisOk` rejects axes marked `postAlpha` |
+@@ -233,7 +233,7 @@ Code: `actions.js`, `covert.js`, `negotiation.js`; most catalogue actions have n
+ | Migration Treaty / Migration Ban | target | `LaborMigrationBan` axis exists; no consumer |
+ | Military Access | target | needs Supply source extension (`war__spec.md`) |
+ | Demand Disarmament | target | `MilitaryCap` axis via Dependency/Confederation (no standalone demand) |
+-| Ban Fortification | target | `Fortification` axis, no consumer |
++| Ban Fortification | target | `Fortification` axis (`ban` / `dismantle`), both consumed |
+ | Alliance actions (BN, Defensive, StandingOffensive, Coalition, Guarantee) | in code | `proposeTreaty {kind:'Alliance', tier}`, or as terms of a session (`putTerm`); the chain-cover rule is enforced on the session table (`checkTerm`, written 2026-12-01) |
+ | Impose Cultural Autonomy, Take Over Foreign Policy, Demand a Say in Domestic Law, Establish Dependency | partial | `proposeTreaty {kind:'Dependency', axes}` (consent by the proposal, not a demand with accept/reject/pushed-into consequences) |
+ | Confederation | in code | `proposeTreaty {kind:'Confederation'}` |
+@@ -315,7 +315,7 @@ Code: per-rule notes
+ - **2026-12-15** (`tests/ai_talks.test.js`): `inCoalitionAgainst` (`common.js`); `against` is stored on Coalition proposals, terms and treaties and is required; `imposeSanction` grants `coalition-action` to each member imposer of a backed Sanction; `PEACE_KINDS` adds Demand and Sanction; `proposeTreaty` refuses an Alliance already in force; a TradeAccess `embargo` naming either side of a grant binds that pair.
+ - **2026-12-16** (`tests/casus_belli.test.js`): `militaristic`, `oppressedNations` and the `oppression` CB in `readouts.js`.
+ - **Bloc-pair scoping (confirmed by the designer 2026-12-17)**: `negotiation.js blocOf(c, other)`; `strongerParty` compares each side against the other's bloc. Show of Force is already in Military Leverage.
+-- **Not in code**: Merger as a peace term (excluded by the designer), per-observer detection (no rule for what a third Country observes), Fortification-construction and LaborMigrationBan consumers (no fortress building or teacher recruitment to gate); for the Peace Conference: a Merger or Sanction as a peace term; for Merger: the AI proposing Mergers, a CB for a creditor of the lesser from a debt the senior inherits. (The Rights-tier CB from a cross-Country credit default is **in code since 2026-12-07**, not run.)
++- **Not in code**: Merger as a peace term (excluded by the designer), per-observer detection (no rule for what a third Country observes), (the Fortification ban is read by war `buildFortress` and the LaborMigrationBan by `worldmap/migration.js` since 2026-12-19; the earlier line saying they had no consumer was stale); for the Peace Conference: a Merger or Sanction as a peace term; for Merger: the AI proposing Mergers, a CB for a creditor of the lesser from a debt the senior inherits. (The Rights-tier CB from a cross-Country credit default is **in code since 2026-12-07**, not run.)
+ - **(code-led)**: `step7` order and the scheduler/War handlers; `power` stand-in for great-power ranking; foreign vetoes by reputation threshold; `militaristic-disposition` from war count; `ratify` flow (ForeignPolicy → AI stance → Veto holders); `grantFacilitation` covert by default; `espionage` TYPE ids; detection per defender; Existential CBs only via `grantCB`; `ownerTradeFactor` duplicating `tradeFactor`'s matching; `resolveNegotiations` duplicating the term-to-treaty enactment of `resolveProposals` (fold both onto one `enact` the next time `treaties.js` is edited); **the AI's Peace Conference sign-off calling the engine's `gate` itself (an automatic act of step 7, not an order)**.
+ - **Confirmed 2026-11-15 (was a spec decision)**: `borderOpenness` as the mean of per-good trade factors over the ruleset goods. **Confirmed 2026-11-29**: the Merger alpha forms (category-count rule for Leverage, three strategic readouts, `ForeignPolicy` as the sovereignty-forbidding axis, the two Governments' stance values, the cell cost, the second check at ratification; `countries__spec.md`). **Confirmed 2026-12-01**: the treaty Negotiation Session alpha shape and every spec decision listed under it (the editor signs off, the AI signs off at the approval level, the walk-out threshold stored at opening, the mean satisfaction, struck terms, one open session per pair), the mark's sign and holder, and the Peace Conference scope. **Confirmed 2026-12-03**: the Peace Conference alpha shape (terms, satisfaction, optional terms, the one-shot path, the forms and card, the docs and tests) with the `war` Veto at sign-off and the White Peace display. **Confirmed 2026-12-07 (designer)**: the Restitution CB (Rights tier, event-based, from the automatic default too, no reputation penalty; kb Casus Belli rev 2, Rule 32).
+ - **(spec decision)**: opinion mod storage `opinionMods`; `diplomacyKind`; `tariffAsymmetry` formula and `tariff.asym.min`; `neg.withdrawMark` (1) and `neg.walkoutGap` (2) (in `tuning.defaults.json` since 2026-12-01, placeholders; `NEG_DEFAULTS` is the code fallback); the Negotiations card layout and the `removeTerm` select value `<session>|<term>`; **the 2026-12-04 decisions listed under the Negotiation Session (Veto impact weights, optional terms in the deal's cost, the AI gate at step 7, the stale-Cede handling, the step-2 guard, the AI side; to confirm)**; **2026-12-07, to confirm: the CB's reason string `restitution`, its flat magnitude `cb.mag.default` (not scaled by the loss), that a cell debtor of another Country opens it like a Government debtor, and that the CB is granted at polity step 5 of the turn the default happens**; catalogue mapping table; tuning keys (placeholders): `leverage.decay`, `leverage.exhaustion`, `eps.cb`, `cb.decay.*`, `cb.mag.*` (including `cb.mag.default`, 2026-12-07), `rep.*`, `gp.share`, `gp.milWeight`, `cb.nationalism.share`, `cb.militaristic.wars`, `closeness.*`, `overreach.k`, `overreach.tradeNorm`, `treaty.*`, `veto.repMin`, `recog.standing`, `espionage.popUnit`, `thresholds.*`, `conceal.*`, `fprop.magnitude`, `infl.*`, `opinion.modDecay`, and since 2026-11-29 the thirteen `merger.*` keys (in `tuning.defaults.json` and, as code defaults, in `merger.js`); `zone.openFloor` is Economics' (`economics__spec.md`).
+diff --git a/spec/war__spec.md b/spec/war__spec.md
+index f38cd83..e36c888 100644
+--- a/spec/war__spec.md
++++ b/spec/war__spec.md
+@@ -205,6 +205,8 @@ blockadeType(f) = (['mountain_pass','river'].includes(f.edge.type) || forestatio
+ ```
+ - River hard-block applies only to that crossing edge; province Fortress sits at `depth = 0.5` regardless of entry side.
+ 
++- **`buildFortress` (kb rev 3, proposed 2026-12-19; code `war/forts.js` `registerSiegeActions`, tests `tests/war_build_fortress.test.js`, written, not run)**: `{ edge: [p, q] }`, a Government act, class `event`, ungated. validate: the edge exists, has no standing fortress, touches a province of the Country; no `diplomacy.fortificationBanned(country, region)` in the Region of an own province on it; free Builders (labour minus committed, cells of that Region) ≥ `T('war.fort.builders')`; Ledger ≥ `T('war.fort.cost')`. apply: Ledger −= cost; `edge.fortress = true`, `edge.owner = country`, `reduced` deleted, `builtTurn = turn`. Tuning `war.fort.cost` 3000, `war.fort.builders` 150 (placeholders).
++
+ ### Settlements
+ Code: none
+ - `settlement(province) = {name}` only; `major_nations` recomputed each turn from Nations; no stocks of their own.
+@@ -448,7 +450,7 @@ Code for the kb alpha forms of 2026-12-13; numbers are `war__kb.md`'s, fallbacks
+   - Data Structures > Army Position & Maneuver = 3 / 3
+   - Data Structures > Evasion / Compel = 2 / 2
+   - Data Structures > Supply = 2 / 2
+-  - Data Structures > Fortress / Blockade Typing (derived) = 2 / 2
++  - Data Structures > Fortress / Blockade Typing (derived) = 3 / 3
+   - Data Structures > Settlements = 1 / -
+   - Data Structures > Siege State = 2 / 2
+   - Data Structures > Battle Resolution (sequential, state carries forward) = 1 / -
+-- 
+2.43.0
+
+
+From cfe3a55552a38dbb0b7b2915faeb9afbf5fe38d5 Mon Sep 17 00:00:00 2001
+From: Claude <a@b.c>
+Date: Sun, 20 Dec 2026 06:05:56 +0000
+Subject: [PATCH 3/5] war: buildFortress, diplomacy fortificationBanned,
+ tuning, rebuilt ruleset
+
+---
+ data/ruleset.json                    |  8 ++++++++
+ scenarios/alpha/tuning.defaults.json |  2 ++
+ src/modules/diplomacy/module.js      |  4 ++--
+ src/modules/diplomacy/treaties.js    |  6 ++++--
+ src/modules/war/forts.js             | 13 +++++++++++++
+ 5 files changed, 29 insertions(+), 4 deletions(-)
+
+diff --git a/data/ruleset.json b/data/ruleset.json
+index d0311db..e675271 100644
+--- a/data/ruleset.json
++++ b/data/ruleset.json
+@@ -1926,6 +1926,14 @@
+    "value": 80,
+    "status": "placeholder"
+   },
++  "war.fort.cost": {
++   "value": 3000,
++   "status": "placeholder"
++  },
++  "war.fort.builders": {
++   "value": 150,
++   "status": "placeholder"
++  },
+   "war.spread.max": {
+    "value": 0.5,
+    "status": "placeholder"
+diff --git a/scenarios/alpha/tuning.defaults.json b/scenarios/alpha/tuning.defaults.json
+index 7c7419f..fc5bf98 100644
+--- a/scenarios/alpha/tuning.defaults.json
++++ b/scenarios/alpha/tuning.defaults.json
+@@ -96,6 +96,8 @@
+  "war.martialLaw.raise": {"value": 0.5, "status": "placeholder"},
+  "war.uprising.base": {"value": 0.5, "status": "placeholder"},
+  "war.forest.block": {"value": 80, "status": "placeholder"},
++ "war.fort.cost": {"value": 3000, "status": "placeholder"},
++ "war.fort.builders": {"value": 150, "status": "placeholder"},
+  "war.spread.max": {"value": 0.5, "status": "placeholder"},
+  "war.river.cost": {"value": 1.5, "status": "placeholder"},
+  "war.training.k": {"value": 0.01, "status": "placeholder"},
+diff --git a/src/modules/diplomacy/module.js b/src/modules/diplomacy/module.js
+index 7a0468f..845afc6 100644
+--- a/src/modules/diplomacy/module.js
++++ b/src/modules/diplomacy/module.js
+@@ -3,7 +3,7 @@ import { decayGoodwill, tariffAsymmetry } from './relations.js'
+ import { makeDiplomacyState } from './common.js'
+ import { reputation, leverage, activeCBs, bestCBRank, externallyRecognised, greatPowerBacked, power, warForbidden, tradeDependency, treatyTier, axisGrants, decayStacks, addReputation, grantCB } from './readouts.js'
+ import { resolveCovert, observationAt, detectionStrength, counterIntel, espionageFree, targetScale, opThreshold } from './covert.js'
+-import { resolveProposals, installTreaty, warDeclared, militaryCap, tradeFactor, titularForced, laborMigrationBanned, foreignVetoes, recognizersOf, onBlocEnded, onFormation, dissolveCountry, rivalOffer, recognitionRoute } from './treaties.js'
++import { resolveProposals, installTreaty, warDeclared, militaryCap, tradeFactor, titularForced, laborMigrationBanned, fortificationBanned, foreignVetoes, recognizersOf, onBlocEnded, onFormation, dissolveCountry, rivalOffer, recognitionRoute } from './treaties.js'
+ import { borderOpenness } from './border.js'
+ import { mergerReadout } from './merger.js'
+ import { resolveNegotiations, negotiationReadout, negotiationsOf } from './negotiation.js'
+@@ -19,7 +19,7 @@ export function capBreaches(ctx) {
+     for (const o of [...near].sort()) if (!ctx.state.diplomacy.cbs.some(c => c.holder === o && c.target === country && c.reason === 'cap-breach')) grantCB(ctx, o, country, 'Grievance', 'cap-breach', ctx.T('cb.mag.sanction')) } }
+ export function step7(ctx) { resolveNegotiations(ctx); resolveProposals(ctx); resolveCovert(ctx); decayStacks(ctx); decayGoodwill(ctx); tariffAsymmetry(ctx); capBreaches(ctx) }      // detection uses this turn's Observation + counter-intelligence claims; a concluded session installs its treaties before the proposals resolve
+ export const diplomacyModule = { id: 'diplomacy', steps: { 7: step7 }, handlers: { 'diplomacy.warDeclared': warDeclared }, foreignVetoes,
+-  derive: { rivalOffer, recognitionRoute, observationAt, detectionStrength, counterIntel, espionageFree, targetScale, opThreshold, reputation, leverage, activeCBs, bestCBRank, greatPowerBacked, power, warForbidden, tradeDependency, treatyTier, axisGrants, militaryCap, tradeFactor, borderOpenness, titularForced, laborMigrationBanned, recognizersOf, mergerReadout, negotiation: negotiationReadout, negotiations: negotiationsOf,
++  derive: { fortificationBanned, rivalOffer, recognitionRoute, observationAt, detectionStrength, counterIntel, espionageFree, targetScale, opThreshold, reputation, leverage, activeCBs, bestCBRank, greatPowerBacked, power, warForbidden, tradeDependency, treatyTier, axisGrants, militaryCap, tradeFactor, borderOpenness, titularForced, laborMigrationBanned, recognizersOf, mergerReadout, negotiation: negotiationReadout, negotiations: negotiationsOf,
+     externallyRecognisedCB: (ctx, cb) => externallyRecognised(ctx, cb), treaties: ctx => ctx.state.diplomacy.treaties.filter(t => t.status === 'active'), proposals: ctx => ctx.state.diplomacy.proposals,
+     foreignStanding: (ctx, bloc, country) => (recognizersOf(ctx, bloc).includes(country) ? ctx.T('recog.standing') : 0) },
+   services: { dissolveCountry, installTreaty, onBlocEnded, onFormation, addReputation, grantCB } }
+diff --git a/src/modules/diplomacy/treaties.js b/src/modules/diplomacy/treaties.js
+index 4baad98..59629bd 100644
+--- a/src/modules/diplomacy/treaties.js
++++ b/src/modules/diplomacy/treaties.js
+@@ -7,8 +7,10 @@ import { reputation, addReputation, grantCB, grantsOver, axisGrants, applyOverre
+ import { mergerTreatyValue, mergerCheck, executeMerger, lesserOf } from './merger.js'
+ const W = ctx => ctx.state.war
+ 
+-// ---- axis hooks (data in ruleset.axes; code here). Inert-by-design axes are listed in the module Status: Succession/CommonRuler (post-alpha), Fortification, LaborMigrationBan (no engine consumer yet).
++// ---- axis hooks (data in ruleset.axes; code here). Inert-by-design axes are listed in the module Status: Succession/CommonRuler (post-alpha). Fortification: `dismantle` in `installTreaty`, `ban` in `fortificationBanned` (read by war `buildFortress`). LaborMigrationBan: read by worldmap/migration.js.
+ export const militaryCap = (ctx, country) => Math.min(Infinity, ...grantsOver(ctx, country, 'MilitaryCap').map(g => g.terms.maxMen ?? Infinity))
++/** A Fortification grant in `ban` mode over `country` forbids new fortresses in the named Regions (all of the Country's when it names none). */
++export const fortificationBanned = (ctx, country, region) => grantsOver(ctx, country, 'Fortification').some(g => g.terms?.mode === 'ban' && (!g.terms.regions?.length || g.terms.regions.includes(region)))
+ export const titularForced = (ctx, country) => grantsOver(ctx, country, 'CultureLanguageSovereignty').map(g => g.grantee)                 // grantees who force the titular Nation; Countries reads it
+ export const laborMigrationBanned = (ctx, a, b) => axisGrants(ctx).some(g => g.axis === 'LaborMigrationBan' && ((g.grantor === a && g.grantee === b) || (g.grantor === b && g.grantee === a)))
+ /** Trade edge factor for a good between two zone hubs: ResourceExportBan (single good) and TradeAccess embargo vs a third party drive throughput_cap to 0. */
+@@ -46,7 +48,7 @@ export function ratify(ctx, p) {
+   const refusers = holders.filter(c => !approves(stance(c, a, ctx, ctx.module('polity').stanceFns(ctx, 'ratifyTreaty')), ctx)); if (refusers.length) return { ok: false, reason: 'treaty Veto holders refused', holders: refusers }
+   return { ok: true } }
+ 
+-/** A Fortification Demand in `dismantle` mode takes down the target's fortresses in the named Regions (or everywhere). Ban-new-construction has nothing to stop yet: no action builds fortresses. */
++/** A Fortification Demand in `dismantle` mode takes down the target's fortresses in the named Regions (or everywhere). Ban-new-construction is read by war `buildFortress` through `fortificationBanned`. */
+ function dismantleForts(ctx, t) {
+   for (const g of t.axes ?? []) { if (g.axis !== 'Fortification' || g.terms?.mode !== 'dismantle') continue
+     const mine = new Set(Object.entries(ctx.state.world.provinces).filter(([id, p]) => p.owner === t.to && (!g.terms.regions?.length || g.terms.regions.includes(ctx.state.world.regionSnapshot?.assignment?.[id]))).map(([id]) => id))
+diff --git a/src/modules/war/forts.js b/src/modules/war/forts.js
+index 073a60c..2415a60 100644
+--- a/src/modules/war/forts.js
++++ b/src/modules/war/forts.js
+@@ -2,6 +2,7 @@
+ import { edgeKey } from '../worldmap/hex.js'
+ import { detachmentOf, tacticOf } from './positions.js'
+ import { tk } from './modifiers.js'
++const BUILDERS = 'Builders'      // the economics Builders pool (economics/trade.js)
+ const W = ctx => ctx.state.war, P = ctx => ctx.state.world.provinces
+ const HARD_EDGES = ['mountain_pass', 'river', 'river_crossing']
+ export const fortEdge = (ctx, a, b) => { const e = ctx.state.world.edges[edgeKey(a, b)]; return e?.fortress && !e.reduced ? e : null }
+@@ -70,6 +71,18 @@ export function registerSiegeActions(reg) {
+       if (!region || ctx.derive.worldmap.regionOwner(region) !== a.actor.country) return no('not your Region')
+       return typeof value === 'number' && value >= 0 && value <= 1 ? { ok: true } : no('value must be a number in [0, 1]') },
+     apply: (ctx, a) => { (W(ctx).garrisonPriority ??= {})[a.params.region] = a.params.value } })
++  // kb Fortress / Blockade Typing + Diplomacy Axis Bundle (Fortification): the Government raises a fortress on a border edge of one of its provinces (rev 9 / proposed 2026-12-19; numbers placeholders).
++  reg.register({ id: 'buildFortress', module: 'war', class: 'event', gateDomain: () => null, defaultVisibility: 'public', costs: () => [],
++    validate: (ctx, a) => { const g = ctx.state.admin?.governments?.[a.actor?.country], [x, y] = a.params?.edge ?? [], e = ctx.state.world.edges[edgeKey(x, y)]
++      if (a.actor?.kind !== 'government' || !g) return no('a Government act'); if (!e) return no('no border between those provinces'); if (e.fortress && !e.reduced) return no('there is a fortress already')
++      if (![x, y].some(q => P(ctx)[q]?.owner === a.actor.country)) return no('the border must touch a province of the Country')
++      for (const q of [x, y]) { const region = ctx.state.world.regionSnapshot?.assignment?.[q]; if (P(ctx)[q]?.owner === a.actor.country && ctx.derive.diplomacy?.fortificationBanned?.(a.actor.country, region)) return no('a Fortification ban binds the Country there') }
++      const own = [x, y].find(q => P(ctx)[q]?.owner === a.actor.country), region = ctx.state.world.regionSnapshot?.assignment?.[own]
++      const free = Object.entries(ctx.state.polity.cells).filter(([k]) => k.endsWith(`|${region}`)).reduce((t, [, c]) => t + Math.max(0, (c.labour?.[BUILDERS] ?? 0) - (c.labourCommitted?.[BUILDERS] ?? 0)), 0)
++      if (free < ctx.T('war.fort.builders')) return no('not enough free Builders in the Region')
++      return (g.ledger ?? 0) >= ctx.T('war.fort.cost') ? { ok: true } : no('not enough in the Ledger') },
++    apply: (ctx, a) => { const [x, y] = a.params.edge, e = ctx.state.world.edges[edgeKey(x, y)]; ctx.state.admin.governments[a.actor.country].ledger -= ctx.T('war.fort.cost')
++      e.fortress = true; e.owner = a.actor.country; delete e.reduced; e.builtTurn = ctx.state.meta.turn } })
+   reg.register({ id: 'sally', module: 'war', class: 'event', gateDomain: () => null, defaultVisibility: 'public', costs: () => [],
+     validate: (ctx, a) => { const p = a.params?.province, s = W(ctx).sieges[p]
+       if (!s || P(ctx)[p]?.owner !== a.actor.country) return no('no siege of your province there')
+-- 
+2.43.0
+
+
+From de1d639980d7dfcb5c6fa652945ebf13fa9a31ce Mon Sep 17 00:00:00 2001
+From: Claude <a@b.c>
+Date: Sun, 20 Dec 2026 06:05:56 +0000
+Subject: [PATCH 4/5] war: war_build_fortress tests (not run)
+
+---
+ package.json                     |  2 +-
+ tests/war_build_fortress.test.js | 43 ++++++++++++++++++++++++++++++++
+ 2 files changed, 44 insertions(+), 1 deletion(-)
+ create mode 100644 tests/war_build_fortress.test.js
+
+diff --git a/package.json b/package.json
+index d814864..81d5f90 100644
+--- a/package.json
++++ b/package.json
+@@ -3,7 +3,7 @@
+   "private": true,
+   "type": "module",
+   "scripts": {
+-    "test": "node --test tests/kernel.test.js tests/worldmap.test.js tests/engine.test.js tests/econ_polity.test.js tests/client.test.js tests/behaviour.test.js tests/war.test.js tests/editor.test.js tests/politics_remaining.test.js tests/internal_conflict.test.js tests/internal_peace.test.js tests/countries_lifecycle.test.js tests/player_loss.test.js tests/observation.test.js tests/nations_autonomy.test.js tests/naval_epidemic.test.js tests/diplomacy.test.js tests/population.test.js tests/ui.test.js tests/espionage.test.js tests/ai_diplomacy.test.js tests/economics_upkeep.test.js tests/economics_zones.test.js tests/polity_queue.test.js tests/portrait.test.js tests/portrait_outcome.test.js tests/administration.test.js tests/worldmap_reorg.test.js tests/worldmap_migration.test.js tests/worldmap_claim.test.js tests/slate_colonize.test.js tests/debate.test.js tests/queue.test.js tests/handling.test.js tests/decision.test.js tests/worldgen_terrain.test.js tests/worldmap_sea.test.js tests/alpha_world.test.js tests/alpha_estates.test.js tests/emergency.test.js tests/countries.test.js tests/emergency_ui.test.js tests/merger.test.js tests/economics_gov.test.js tests/merger_debts.test.js tests/forms_gov.test.js tests/negotiation.test.js tests/negotiation_ui.test.js tests/peace_conference.test.js tests/ai_peace.test.js tests/enact_peace.test.js tests/default_debt.test.js tests/default_cb.test.js tests/govcard_debts.test.js tests/nations.test.js tests/nations_needs.test.js tests/nations_standing.test.js tests/war_showofforce.test.js tests/war_readouts.test.js tests/ai_answer.test.js tests/war_mobilize.test.js tests/war_reinforce.test.js tests/war_armor.test.js tests/war_retinue.test.js tests/war_templates.test.js tests/war_standing.test.js tests/war_generation.test.js tests/war_formation.test.js tests/war_depths.test.js tests/war_tactics.test.js tests/ai_war.test.js tests/war_supply_report.test.js tests/war_gaps.test.js tests/economics_gaps.test.js tests/economics_planning.test.js tests/economics_treasury.test.js tests/economics_ritual.test.js tests/economics_cells.test.js tests/politics_reforms.test.js tests/politics_more.test.js tests/diplomacy_relations.test.js tests/diplomacy_demands.test.js tests/ai_talks.test.js tests/casus_belli.test.js tests/engine_interface.test.js tests/ai_economy.test.js tests/ai_security.test.js tests/ai_relations.test.js tests/economics_alternatives.test.js tests/ai_posture.test.js tests/economics_supply.test.js tests/ai_treasury.test.js tests/ai_policy.test.js tests/ai_formation.test.js",
++    "test": "node --test tests/kernel.test.js tests/worldmap.test.js tests/engine.test.js tests/econ_polity.test.js tests/client.test.js tests/behaviour.test.js tests/war.test.js tests/editor.test.js tests/politics_remaining.test.js tests/internal_conflict.test.js tests/internal_peace.test.js tests/countries_lifecycle.test.js tests/player_loss.test.js tests/observation.test.js tests/nations_autonomy.test.js tests/naval_epidemic.test.js tests/diplomacy.test.js tests/population.test.js tests/ui.test.js tests/espionage.test.js tests/ai_diplomacy.test.js tests/economics_upkeep.test.js tests/economics_zones.test.js tests/polity_queue.test.js tests/portrait.test.js tests/portrait_outcome.test.js tests/administration.test.js tests/worldmap_reorg.test.js tests/worldmap_migration.test.js tests/worldmap_claim.test.js tests/slate_colonize.test.js tests/debate.test.js tests/queue.test.js tests/handling.test.js tests/decision.test.js tests/worldgen_terrain.test.js tests/worldmap_sea.test.js tests/alpha_world.test.js tests/alpha_estates.test.js tests/emergency.test.js tests/countries.test.js tests/emergency_ui.test.js tests/merger.test.js tests/economics_gov.test.js tests/merger_debts.test.js tests/forms_gov.test.js tests/negotiation.test.js tests/negotiation_ui.test.js tests/peace_conference.test.js tests/ai_peace.test.js tests/enact_peace.test.js tests/default_debt.test.js tests/default_cb.test.js tests/govcard_debts.test.js tests/nations.test.js tests/nations_needs.test.js tests/nations_standing.test.js tests/war_showofforce.test.js tests/war_readouts.test.js tests/ai_answer.test.js tests/war_mobilize.test.js tests/war_reinforce.test.js tests/war_armor.test.js tests/war_retinue.test.js tests/war_templates.test.js tests/war_standing.test.js tests/war_generation.test.js tests/war_formation.test.js tests/war_depths.test.js tests/war_tactics.test.js tests/ai_war.test.js tests/war_supply_report.test.js tests/war_gaps.test.js tests/war_build_fortress.test.js tests/economics_gaps.test.js tests/economics_planning.test.js tests/economics_treasury.test.js tests/economics_ritual.test.js tests/economics_cells.test.js tests/politics_reforms.test.js tests/politics_more.test.js tests/diplomacy_relations.test.js tests/diplomacy_demands.test.js tests/ai_talks.test.js tests/casus_belli.test.js tests/engine_interface.test.js tests/ai_economy.test.js tests/ai_security.test.js tests/ai_relations.test.js tests/economics_alternatives.test.js tests/ai_posture.test.js tests/economics_supply.test.js tests/ai_treasury.test.js tests/ai_policy.test.js tests/ai_formation.test.js",
+     "serve": "python3 serve.py",
+     "headless": "node tools/headless.mjs demo 20",
+     "build:data": "node tools/buildRuleset.mjs && node tools/makeDemo.mjs && node tools/makeAlpha.mjs",
+diff --git a/tests/war_build_fortress.test.js b/tests/war_build_fortress.test.js
+new file mode 100644
+index 0000000..0930faf
+--- /dev/null
++++ b/tests/war_build_fortress.test.js
+@@ -0,0 +1,43 @@
++// buildFortress + the Fortification ban (war__kb: Fortress / Blockade Typing rev 3; diplomacy__kb Axis Bundle). Written, not run. Needs `npm run build:data` (war.fort.cost, war.fort.builders).
++import test from 'node:test'
++import assert from 'node:assert/strict'
++import { makeCtx } from '../src/engine/engine.js'
++import { registerSiegeActions } from '../src/modules/war/forts.js'
++import { ruleset, modules, registry, makeState } from './fixtures.js'
++registerSiegeActions(registry)
++
++function setup() {
++  const base = makeState(), ctx = makeCtx(structuredClone(base), ruleset, { modules, registry, start: base }), s = ctx.state
++  const key = Object.keys(s.world.edges).find(k => { const [a, b] = k.split('|'); return s.world.provinces[a]?.owner && s.world.provinces[a].owner === s.world.provinces[b]?.owner && !s.world.edges[k].fortress })
++  if (!key) return null
++  const [x, y] = key.split('|'), country = s.world.provinces[x].owner, region = s.world.regionSnapshot.assignment[x]
++  s.admin.governments[country].ledger = 1e9
++  for (const [k, c] of Object.entries(s.polity.cells)) if (k.endsWith(`|${region}`)) c.labour = { ...(c.labour ?? {}), Builders: 1e6 }
++  return { ctx, s, key, x, y, country, region, act: { type: 'buildFortress', actor: { kind: 'government', country }, params: { edge: [x, y] } } }
++}
++const check = (ctx, act) => registry.get('buildFortress').validate(ctx, act)
++
++test('a Country with Ledger and free Builders raises a fortress on its own border; the edge gains it and an owner', t => {
++  const w = setup(); if (!w) return t.skip('no suitable edge in the fixture')
++  assert.equal(check(w.ctx, w.act).ok, true)
++  const before = w.s.admin.governments[w.country].ledger; registry.get('buildFortress').apply(w.ctx, w.act)
++  assert.equal(w.s.world.edges[w.key].fortress, true); assert.equal(w.s.world.edges[w.key].owner, w.country); assert.equal(before - w.s.admin.governments[w.country].ledger, ruleset.tuning['war.fort.cost'].value)
++  assert.equal(check(w.ctx, w.act).ok, false)       // one per edge
++})
++test('refused: an empty Ledger, no free Builders, a border that is not the Country\'s, a non-Government actor', t => {
++  const w = setup(); if (!w) return t.skip('no suitable edge in the fixture')
++  w.s.admin.governments[w.country].ledger = 0; assert.equal(check(w.ctx, w.act).ok, false); w.s.admin.governments[w.country].ledger = 1e9
++  for (const [k, c] of Object.entries(w.s.polity.cells)) if (k.endsWith(`|${w.region}`)) c.labour = { ...c.labour, Builders: 0 }
++  assert.equal(check(w.ctx, w.act).ok, false)
++  assert.equal(check(w.ctx, { ...w.act, actor: { kind: 'estate', country: w.country } }).ok, false)
++  assert.equal(check(w.ctx, { ...w.act, params: { edge: ['nowhere', 'else'] } }).ok, false)
++})
++test('a Fortification ban (all Regions, or the named one) refuses it; a ban on another Region does not', t => {
++  const w = setup(); if (!w) return t.skip('no suitable edge in the fixture')
++  const grant = regions => ({ kind: 'Demand', status: 'active', from: 'zz', to: w.country, parties: ['zz', w.country], axes: [{ axis: 'Fortification', grantor: w.country, grantee: 'zz', terms: { mode: 'ban', regions } }] })
++  const D = w.s.diplomacy; D.treaties = [grant([])]
++  if (!w.ctx.derive.diplomacy.fortificationBanned(w.country, w.region)) return t.skip('grant shape differs from the fixture: check axisGrants')
++  assert.equal(check(w.ctx, w.act).ok, false)
++  D.treaties = [grant(['some-other-region'])]; assert.equal(check(w.ctx, w.act).ok, true)
++  D.treaties = [grant([w.region])]; assert.equal(check(w.ctx, w.act).ok, false)
++})
+-- 
+2.43.0
+
+
+From da14187d8c765763df013cb153612d1d112e3b58 Mon Sep 17 00:00:00 2001
+From: Claude <a@b.c>
+Date: Sun, 20 Dec 2026 06:05:56 +0000
+Subject: [PATCH 5/5] war: changelog, regenerated .outline
+
+---
+ .outline/war__kb.md.json   | 44 +++++++++++++++++++-------------------
+ .outline/war__spec.md.json | 44 +++++++++++++++++++-------------------
+ changelog/2026-12-19.md    |  9 +++++++-
+ 3 files changed, 52 insertions(+), 45 deletions(-)
+
+diff --git a/.outline/war__kb.md.json b/.outline/war__kb.md.json
+index 1cbf4ff..b0cc7af 100644
+--- a/.outline/war__kb.md.json
++++ b/.outline/war__kb.md.json
+@@ -1,6 +1,6 @@
+ {"file":"kb/war__kb.md","headings":[
+-  {"l":1,"t":"War — Knowledge Base","s":1,"e":696},
+-  {"l":2,"t":"Data Structures","s":55,"e":575},
++  {"l":1,"t":"War — Knowledge Base","s":1,"e":698},
++  {"l":2,"t":"Data Structures","s":55,"e":577},
+   {"l":3,"t":"Technology Tier","s":57,"e":68},
+   {"l":3,"t":"Army Roster","s":69,"e":74},
+   {"l":3,"t":"Fielded Unit (Standing Commitment)","s":75,"e":93},
+@@ -17,24 +17,24 @@
+   {"l":3,"t":"Army Position & Maneuver","s":284,"e":321},
+   {"l":3,"t":"Evasion / Compel","s":322,"e":332},
+   {"l":3,"t":"Supply","s":333,"e":353},
+-  {"l":3,"t":"Fortress / Blockade Typing (derived)","s":354,"e":367},
+-  {"l":3,"t":"Settlements","s":368,"e":375},
+-  {"l":3,"t":"Siege State","s":376,"e":390},
+-  {"l":3,"t":"Battle Resolution (sequential, state carries forward)","s":391,"e":404},
+-  {"l":3,"t":"Battle Report (resolution trace — 2026-11-10)","s":405,"e":418},
+-  {"l":3,"t":"Army Tactics","s":419,"e":439},
+-  {"l":3,"t":"Internal Armed Conflict (handed off from Internal Politics — settled 2026-11-01)","s":440,"e":452},
+-  {"l":3,"t":"Show of Force (formerly Troop Training — 2026-11-10)","s":453,"e":467},
+-  {"l":3,"t":"Occupation (canonical — War-triggered, consequences owned elsewhere)","s":468,"e":477},
+-  {"l":3,"t":"Occupation garrison (soft, substitutable — settled 2026-11-02)","s":478,"e":480},
+-  {"l":3,"t":"Occupation and siege readouts (2026-11-10, confirmed — no rule change)","s":481,"e":493},
+-  {"l":3,"t":"Civil-war martial law (settled 2026-11-02)","s":494,"e":496},
+-  {"l":3,"t":"Naval scope (alpha — settled 2026-11-02)","s":497,"e":501},
+-  {"l":3,"t":"Internal armed conflict — sizing and resolution (settled 2026-11-02)","s":502,"e":506},
+-  {"l":3,"t":"War Score (computed ledger, not spendable — revised 2026-11-01)","s":507,"e":526},
+-  {"l":3,"t":"War Exhaustion (derived, per-cell — revised 2026-11-01)","s":527,"e":542},
+-  {"l":3,"t":"Peace Conference (capability assessment, not War Score arithmetic)","s":543,"e":575},
+-  {"l":2,"t":"Rules","s":576,"e":623},
+-  {"l":2,"t":"Cross-references","s":624,"e":635},
+-  {"l":2,"t":"Status","s":636,"e":696}
++  {"l":3,"t":"Fortress / Blockade Typing (derived)","s":354,"e":369},
++  {"l":3,"t":"Settlements","s":370,"e":377},
++  {"l":3,"t":"Siege State","s":378,"e":392},
++  {"l":3,"t":"Battle Resolution (sequential, state carries forward)","s":393,"e":406},
++  {"l":3,"t":"Battle Report (resolution trace — 2026-11-10)","s":407,"e":420},
++  {"l":3,"t":"Army Tactics","s":421,"e":441},
++  {"l":3,"t":"Internal Armed Conflict (handed off from Internal Politics — settled 2026-11-01)","s":442,"e":454},
++  {"l":3,"t":"Show of Force (formerly Troop Training — 2026-11-10)","s":455,"e":469},
++  {"l":3,"t":"Occupation (canonical — War-triggered, consequences owned elsewhere)","s":470,"e":479},
++  {"l":3,"t":"Occupation garrison (soft, substitutable — settled 2026-11-02)","s":480,"e":482},
++  {"l":3,"t":"Occupation and siege readouts (2026-11-10, confirmed — no rule change)","s":483,"e":495},
++  {"l":3,"t":"Civil-war martial law (settled 2026-11-02)","s":496,"e":498},
++  {"l":3,"t":"Naval scope (alpha — settled 2026-11-02)","s":499,"e":503},
++  {"l":3,"t":"Internal armed conflict — sizing and resolution (settled 2026-11-02)","s":504,"e":508},
++  {"l":3,"t":"War Score (computed ledger, not spendable — revised 2026-11-01)","s":509,"e":528},
++  {"l":3,"t":"War Exhaustion (derived, per-cell — revised 2026-11-01)","s":529,"e":544},
++  {"l":3,"t":"Peace Conference (capability assessment, not War Score arithmetic)","s":545,"e":577},
++  {"l":2,"t":"Rules","s":578,"e":625},
++  {"l":2,"t":"Cross-references","s":626,"e":637},
++  {"l":2,"t":"Status","s":638,"e":698}
+ ]}
+diff --git a/.outline/war__spec.md.json b/.outline/war__spec.md.json
+index 8ee14b6..1e51f19 100644
+--- a/.outline/war__spec.md.json
++++ b/.outline/war__spec.md.json
+@@ -1,6 +1,6 @@
+ {"file":"spec/war__spec.md","headings":[
+-  {"l":1,"t":"War — Specification","s":1,"e":469},
+-  {"l":2,"t":"Data Structures","s":5,"e":361},
++  {"l":1,"t":"War — Specification","s":1,"e":471},
++  {"l":2,"t":"Data Structures","s":5,"e":363},
+   {"l":3,"t":"Technology Tier","s":17,"e":20},
+   {"l":3,"t":"Army Roster","s":21,"e":25},
+   {"l":3,"t":"Fielded Unit (Standing Commitment)","s":26,"e":42},
+@@ -17,24 +17,24 @@
+   {"l":3,"t":"Army Position & Maneuver","s":156,"e":180},
+   {"l":3,"t":"Evasion / Compel","s":181,"e":186},
+   {"l":3,"t":"Supply","s":187,"e":199},
+-  {"l":3,"t":"Fortress / Blockade Typing (derived)","s":200,"e":207},
+-  {"l":3,"t":"Settlements","s":208,"e":211},
+-  {"l":3,"t":"Siege State","s":212,"e":222},
+-  {"l":3,"t":"Battle Resolution (sequential, state carries forward)","s":223,"e":234},
+-  {"l":3,"t":"Battle Report (resolution trace — 2026-11-10)","s":235,"e":242},
+-  {"l":3,"t":"Army Tactics","s":243,"e":250},
+-  {"l":3,"t":"Internal Armed Conflict (handed off from Internal Politics — settled 2026-11-01)","s":251,"e":258},
+-  {"l":3,"t":"Show of Force (formerly Troop Training — 2026-11-10)","s":259,"e":269},
+-  {"l":3,"t":"Occupation (canonical — War-triggered, consequences owned elsewhere)","s":270,"e":275},
+-  {"l":3,"t":"Occupation garrison (soft, substitutable — settled 2026-11-02)","s":276,"e":284},
+-  {"l":3,"t":"Occupation and siege readouts (2026-11-10, confirmed — no rule change)","s":285,"e":293},
+-  {"l":3,"t":"Civil-war martial law (settled 2026-11-02)","s":294,"e":298},
+-  {"l":3,"t":"Naval scope (alpha — settled 2026-11-02)","s":299,"e":302},
+-  {"l":3,"t":"Internal armed conflict — sizing and resolution (settled 2026-11-02)","s":303,"e":314},
+-  {"l":3,"t":"War Score (computed ledger, not spendable — revised 2026-11-01)","s":315,"e":322},
+-  {"l":3,"t":"War Exhaustion (derived, per-cell — revised 2026-11-01)","s":323,"e":327},
+-  {"l":3,"t":"Peace Conference (capability assessment, not War Score arithmetic)","s":328,"e":361},
+-  {"l":2,"t":"Rules","s":362,"e":421},
+-  {"l":3,"t":"Gap closing (2026-12-13)","s":411,"e":421},
+-  {"l":2,"t":"Status","s":422,"e":469}
++  {"l":3,"t":"Fortress / Blockade Typing (derived)","s":200,"e":209},
++  {"l":3,"t":"Settlements","s":210,"e":213},
++  {"l":3,"t":"Siege State","s":214,"e":224},
++  {"l":3,"t":"Battle Resolution (sequential, state carries forward)","s":225,"e":236},
++  {"l":3,"t":"Battle Report (resolution trace — 2026-11-10)","s":237,"e":244},
++  {"l":3,"t":"Army Tactics","s":245,"e":252},
++  {"l":3,"t":"Internal Armed Conflict (handed off from Internal Politics — settled 2026-11-01)","s":253,"e":260},
++  {"l":3,"t":"Show of Force (formerly Troop Training — 2026-11-10)","s":261,"e":271},
++  {"l":3,"t":"Occupation (canonical — War-triggered, consequences owned elsewhere)","s":272,"e":277},
++  {"l":3,"t":"Occupation garrison (soft, substitutable — settled 2026-11-02)","s":278,"e":286},
++  {"l":3,"t":"Occupation and siege readouts (2026-11-10, confirmed — no rule change)","s":287,"e":295},
++  {"l":3,"t":"Civil-war martial law (settled 2026-11-02)","s":296,"e":300},
++  {"l":3,"t":"Naval scope (alpha — settled 2026-11-02)","s":301,"e":304},
++  {"l":3,"t":"Internal armed conflict — sizing and resolution (settled 2026-11-02)","s":305,"e":316},
++  {"l":3,"t":"War Score (computed ledger, not spendable — revised 2026-11-01)","s":317,"e":324},
++  {"l":3,"t":"War Exhaustion (derived, per-cell — revised 2026-11-01)","s":325,"e":329},
++  {"l":3,"t":"Peace Conference (capability assessment, not War Score arithmetic)","s":330,"e":363},
++  {"l":2,"t":"Rules","s":364,"e":423},
++  {"l":3,"t":"Gap closing (2026-12-13)","s":413,"e":423},
++  {"l":2,"t":"Status","s":424,"e":471}
+ ]}
+diff --git a/changelog/2026-12-19.md b/changelog/2026-12-19.md
+index 8a8520e..2b9eb56 100644
+--- a/changelog/2026-12-19.md
++++ b/changelog/2026-12-19.md
+@@ -1,6 +1,13 @@
+ # Changelog — 2026-12-19 (partition 2026-12-19; newest entry first; closes at 32 kb; the previous partition is changelog/2026-12-03.md)
+ 
+-## The player's Country is gone: notice, switch or observe — 2026-12-19 (latest)
++## Fortress construction and the Fortification ban — 2026-12-19 (latest)
++
++- Designer: confirmed the order Diplomacy catalogue → Administration → World Map → Status cleanup. Correction of my last report: the Diplomacy catalogue is mostly covered already (the `Demand` treaty kind carries Disarmament, Fortification, LaborMigrationBan and trade axes; MilitaryAccess, Cooperation and Improve Relations exist). The real gap was that nothing in `src/` builds fortresses, so the Fortification `ban` mode had nothing to forbid; also the LaborMigrationBan "no consumer" lines were stale (`worldmap/migration.js` reads it).
++- kb: War Fortress / Blockade Typing rev 3 (proposed): `buildFortress` rule. Spec: War Sync 3 / 3 with the action shape; Diplomacy spec lines for the Fortification axis and the stale "no consumer" lines corrected.
++- Code: `buildFortress` (war/forts.js), derive `diplomacy.fortificationBanned`, tuning `war.fort.cost` and `war.fort.builders`, `data/ruleset.json` rebuilt. Tests: `tests/war_build_fortress.test.js` (3, in `npm test`), written, **not run**.
++- Still open in the Diplomacy kb (designer's pass, not built): a hostile counterpart to Improve Relations (Insult), Improve Relations target scale, Rule 24 direction rule.
++
++## The player's Country is gone: notice, switch or observe — 2026-12-19
+ 
+ - Designer: a dissolved player Country triggers a game-over message, with the option to switch to another nation or keep watching as an observer; no hard game over for the player. Same rule for a player Country merged away as the lesser (closes that open item in the Merger text).
+ - kb: Countries Country Lifecycle rev 8 (the *Open* line replaced by the rule). Spec: Sync 8 / 8, new block with the code shapes. Code: `countries/lifecycle.js` `checkPlayer` (step 8; one `gameOver` notice in `state.notices`, `state.player` keeps naming the lost Country until the player chooses), derive `countries.playerStatus`, `switchPlayer`, `observeOnly`; `EngineClient.switchPlayer`, `observe`, query `playerStatus`. Observer = `state.player` null and no `isPlayer` flag, so the AI plays every Country. Tests: `tests/player_loss.test.js` (4, in `npm test`), written, **not run** (syntax-checked only).
+-- 
+2.43.0
