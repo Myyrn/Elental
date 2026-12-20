@@ -1,0 +1,488 @@
+diff --git a/changelog/2026-12-19.md b/changelog/2026-12-19.md
+index ebe9d28..7b2b810 100644
+--- a/changelog/2026-12-19.md
++++ b/changelog/2026-12-19.md
+@@ -2,3 +2,12 @@
+ 
+-## Status cleanup: stale "Not in code" lines, Sync audit — 2026-12-20 (latest)
++## Nations default labour profile bias; War Mage pool — 2026-12-20 (latest)
++
++- Designer: `status_cleanup.patch` applied; "set the 28 code revs provisional (compare to kb later)"; "continue development" in the confirmed order. Numbers and effects are placeholders chosen by me, per the standing rule.
++- Sync: the 28 audited non-UI sections now read `kb rev / kb rev` in their spec `Sync:` lines (provisional: written, not run; **compare each against its kb text later**): actions (Action envelope, Cell actions, Government spending, Existing actions by module), administration (Government upkeep), countries (Country, RelationState, Government), diplomacy (Government-to-Government standing, Negotiation Session), economics (Contribution valuation, Money, Prices, Trade-Zone Edges), internal_politics (Actor, Government values, Scope syntax, Awareness, Decision Log, Rights checklist, Duties checklist, Wealth flow, Skilled-labour Duty, Pressure and Question queue, Cell Preferences & Propaganda), war (Battle Resolution, Occupation), world_map (Forestation).
++- Nations, kb Nation pool affinity rev 2 (proposed): a cell's starting labour profile = its Estate's template share x the Nation's affinity per pool (missing = 1), renormalised to the template total; affinity never adds a pool the Estate does not work; it sets the starting profile only. Migrants and split cells copy a cell of their own Nation and so inherit it. Spec Sync 2 / 2. Code: `nations/profile.js` (`defaultLaborProfile`), used by `buildState`. No tuning key. Test: `tests/nations_profile.test.js` (3, in `npm test`, run alone: green).
++- War, kb Army Roster rev 2 (proposed): the Mage. A Mage Contingent is Meteomancy/Theurgy labour that fields (`pool` is `Meteomancy/Theurgy`, ruleset `fieldable: true`), so labour, commitment and casualty accounting needed no mapping. Exempt from the 10% minimum; no Cold Weapons (the weapons limit of Mobilize and `fieldUnits` counts the six Army pools only; the plan carries `armedMen`); upkeep Bread, Garments and Processed Reagents 0.01 per man; `ritual` tag, rangedAtk 2.0, joins the ranged exchange; Retinue and Gunpowder never touch it. Design consequence to look at: a mobilized Mage is not performing rituals (the labour is committed). Spec Sync 2 / 2. Code: `war/pools.js` (new), `mobilization.js`, `actions.js`, `combat.js`, schema `fieldable`, `tools/buildRuleset.mjs`, `data/ruleset.json` rebuilt (`npm run build:data` run). Test: `tests/war_mage.test.js` (4, in `npm test`, run alone: green).
++- Not run: the full suite (yours). The demo's cells now start with an affinity-biased profile where the demo package defines `poolAffinity`; tests that assert exact `laborProfile` values on a booted package (`economics_supply`, `politics_reforms`, `politics_remaining`) were not re-checked.
++- Still open in War, from the spec's (target) tags: the tags on Rules 29-45 look stale (those features are in code), so a tag audit comes first; real gaps are `armySpeed` with the Vanguard exempt, the Gunpowder bonus conditional on live ammunition Supply, derived `blockadeType`, Fortress depth 0.5, `fortificationLevel`, Estate/culture/tech trait additions. AI modules next.
++
++## Status cleanup: stale "Not in code" lines, Sync audit — 2026-12-20
+ 
+diff --git a/kb/nations__kb.md b/kb/nations__kb.md
+index b1e7007..d637476 100644
+--- a/kb/nations__kb.md
++++ b/kb/nations__kb.md
+@@ -60,2 +60,10 @@ not a new mechanic. No further non-political traits.
+ 
++**Default labour profile bias (rev 2, proposed 2026-12-20).** A cell's starting
++labour profile is its Estate's template share scaled pool by pool by the Nation's
++affinity (missing = 1), renormalised to the template's total. Affinity only
++re-weights pools the Estate already works: it never adds a pool the template lacks
++(a peasant Estate does not become cavalry). It sets the starting profile only; later
++change is Teaching, re-skilling and market re-focus. Migrants and split cells copy
++a cell of their own Nation, so they inherit the bias.
++
+ ### Assimilation Drift
+@@ -150,2 +158,3 @@ The axis values are the Nation/Country Preference baselines (Internal Politics:
+ - **2026-12-12 — built, awaiting OK (proposed)**: Sympathy's base term (delivered Identity/Autonomy need) and the titular Identity bonus (conditional on that delivery).
++- **2026-12-20 — built, awaiting OK (proposed)**: the default labour profile bias from pool affinity (Nation pool affinity rev 2).
+ - **Rev:** (tracked = every `###` under Data Structures; `Rules` as one section while it has no `###`; bootstrap 2026-11-14)
+@@ -157,3 +166,3 @@ The axis values are the Nation/Country Preference baselines (Internal Politics:
+   - Data Structures > Reaction Temperament = 4
+-  - Data Structures > Nation pool affinity (settled 2026-11-02) = 1
++  - Data Structures > Nation pool affinity (settled 2026-11-02) = 2
+   - Data Structures > Assimilation Drift = 5
+diff --git a/kb/war__kb.md b/kb/war__kb.md
+index c1e167d..81d151e 100644
+--- a/kb/war__kb.md
++++ b/kb/war__kb.md
+@@ -74,2 +74,12 @@ blending artillery/support/disruption into one unit type.
+ 
++**Alpha form of the Mage (2026-12-20, numbers and effects delegated to Claude by the designer; placeholders, proposed)**:
++a Mage Contingent is Meteomancy/Theurgy labour that fields: its `pool` is `Meteomancy/Theurgy` itself (so the
++labour, committed-labour and casualty accounting is the same as for any Contingent), "Mage" is its display
++name. It is exempt from the 10% minimum share, carries no Cold Weapons (the weapons limit of Mobilize and
++`fieldUnits` counts the six Army pools only), and draws Processed Reagents as upkeep (0.01 per man, on top of the
++Bread and Garments of any unit). In battle it is a ranged-class unit with the `ritual` tag: ranged attack 2.0,
++almost no melee, joins the skirmish exchange at full effect, interaction multipliers all 1. A mobilized Mage is
++Meteomancy/Theurgy labour that is not performing rituals (the labour is committed, as for any Contingent).
++Retinue never boosts Mages; no Gunpowder effect.
++
+ ### Fielded Unit (Standing Commitment)
+@@ -664,3 +674,3 @@ Stack(side) = list of Proposals defined by that side; no size limit
+   - Data Structures > Technology Tier = 2
+-  - Data Structures > Army Roster = 1
++  - Data Structures > Army Roster = 2
+   - Data Structures > Fielded Unit (Standing Commitment) = 1
+diff --git a/package.json b/package.json
+index a38c62c..2a4fbdd 100644
+--- a/package.json
++++ b/package.json
+@@ -5,3 +5,3 @@
+   "scripts": {
+-    "test": "node --test tests/kernel.test.js tests/worldmap.test.js tests/engine.test.js tests/econ_polity.test.js tests/client.test.js tests/behaviour.test.js tests/war.test.js tests/editor.test.js tests/politics_remaining.test.js tests/internal_conflict.test.js tests/internal_peace.test.js tests/countries_lifecycle.test.js tests/player_loss.test.js tests/observation.test.js tests/admin_investigate.test.js tests/nations_autonomy.test.js tests/naval_epidemic.test.js tests/diplomacy.test.js tests/population.test.js tests/ui.test.js tests/espionage.test.js tests/ai_diplomacy.test.js tests/economics_upkeep.test.js tests/economics_zones.test.js tests/polity_queue.test.js tests/portrait.test.js tests/portrait_outcome.test.js tests/administration.test.js tests/worldmap_reorg.test.js tests/worldmap_migration.test.js tests/worldmap_claim.test.js tests/slate_colonize.test.js tests/debate.test.js tests/queue.test.js tests/handling.test.js tests/decision.test.js tests/worldgen_terrain.test.js tests/worldmap_sea.test.js tests/worldmap_reverse_fish.test.js tests/alpha_world.test.js tests/alpha_estates.test.js tests/emergency.test.js tests/countries.test.js tests/emergency_ui.test.js tests/merger.test.js tests/economics_gov.test.js tests/merger_debts.test.js tests/forms_gov.test.js tests/negotiation.test.js tests/negotiation_ui.test.js tests/peace_conference.test.js tests/ai_peace.test.js tests/enact_peace.test.js tests/default_debt.test.js tests/default_cb.test.js tests/govcard_debts.test.js tests/nations.test.js tests/nations_needs.test.js tests/nations_standing.test.js tests/war_showofforce.test.js tests/war_readouts.test.js tests/ai_answer.test.js tests/war_mobilize.test.js tests/war_reinforce.test.js tests/war_armor.test.js tests/war_retinue.test.js tests/war_templates.test.js tests/war_standing.test.js tests/war_generation.test.js tests/war_formation.test.js tests/war_depths.test.js tests/war_tactics.test.js tests/ai_war.test.js tests/war_supply_report.test.js tests/war_gaps.test.js tests/war_build_fortress.test.js tests/economics_gaps.test.js tests/economics_planning.test.js tests/economics_treasury.test.js tests/economics_ritual.test.js tests/economics_cells.test.js tests/politics_reforms.test.js tests/politics_more.test.js tests/diplomacy_relations.test.js tests/diplomacy_demands.test.js tests/ai_talks.test.js tests/casus_belli.test.js tests/engine_interface.test.js tests/ai_economy.test.js tests/ai_security.test.js tests/ai_relations.test.js tests/economics_alternatives.test.js tests/ai_posture.test.js tests/economics_supply.test.js tests/ai_treasury.test.js tests/ai_policy.test.js tests/ai_formation.test.js",
++    "test": "node --test tests/kernel.test.js tests/worldmap.test.js tests/engine.test.js tests/econ_polity.test.js tests/client.test.js tests/behaviour.test.js tests/war.test.js tests/editor.test.js tests/politics_remaining.test.js tests/internal_conflict.test.js tests/internal_peace.test.js tests/countries_lifecycle.test.js tests/player_loss.test.js tests/observation.test.js tests/admin_investigate.test.js tests/nations_autonomy.test.js tests/naval_epidemic.test.js tests/diplomacy.test.js tests/population.test.js tests/ui.test.js tests/espionage.test.js tests/ai_diplomacy.test.js tests/economics_upkeep.test.js tests/economics_zones.test.js tests/polity_queue.test.js tests/portrait.test.js tests/portrait_outcome.test.js tests/administration.test.js tests/worldmap_reorg.test.js tests/worldmap_migration.test.js tests/worldmap_claim.test.js tests/slate_colonize.test.js tests/debate.test.js tests/queue.test.js tests/handling.test.js tests/decision.test.js tests/worldgen_terrain.test.js tests/worldmap_sea.test.js tests/worldmap_reverse_fish.test.js tests/alpha_world.test.js tests/alpha_estates.test.js tests/emergency.test.js tests/countries.test.js tests/emergency_ui.test.js tests/merger.test.js tests/economics_gov.test.js tests/merger_debts.test.js tests/forms_gov.test.js tests/negotiation.test.js tests/negotiation_ui.test.js tests/peace_conference.test.js tests/ai_peace.test.js tests/enact_peace.test.js tests/default_debt.test.js tests/default_cb.test.js tests/govcard_debts.test.js tests/nations.test.js tests/nations_profile.test.js tests/war_mage.test.js tests/nations_needs.test.js tests/nations_standing.test.js tests/war_showofforce.test.js tests/war_readouts.test.js tests/ai_answer.test.js tests/war_mobilize.test.js tests/war_reinforce.test.js tests/war_armor.test.js tests/war_retinue.test.js tests/war_templates.test.js tests/war_standing.test.js tests/war_generation.test.js tests/war_formation.test.js tests/war_depths.test.js tests/war_tactics.test.js tests/ai_war.test.js tests/war_supply_report.test.js tests/war_gaps.test.js tests/war_build_fortress.test.js tests/economics_gaps.test.js tests/economics_planning.test.js tests/economics_treasury.test.js tests/economics_ritual.test.js tests/economics_cells.test.js tests/politics_reforms.test.js tests/politics_more.test.js tests/diplomacy_relations.test.js tests/diplomacy_demands.test.js tests/ai_talks.test.js tests/casus_belli.test.js tests/engine_interface.test.js tests/ai_economy.test.js tests/ai_security.test.js tests/ai_relations.test.js tests/economics_alternatives.test.js tests/ai_posture.test.js tests/economics_supply.test.js tests/ai_treasury.test.js tests/ai_policy.test.js tests/ai_formation.test.js",
+     "serve": "python3 serve.py",
+diff --git a/spec/actions__spec.md b/spec/actions__spec.md
+index da6c41f..7c39f94 100644
+--- a/spec/actions__spec.md
++++ b/spec/actions__spec.md
+@@ -376,6 +376,6 @@ Code: `src/engine/engine.js`, `src/kernel/*` (per-rule notes)
+ - **Sync:** (`<section> = <kb rev> / <code rev>`; `-` = no or insufficient code+tests)
+-  - Data Structures > Action envelope = 2 / -
++  - Data Structures > Action envelope = 2 / 2
+   - Data Structures > Lifecycle classes = 3 / -
+   - Data Structures > Allocation Dial (dial subclass — settled 2026-11-03) = 1 / 1
+-  - Data Structures > Cell actions (cells are actors — settled 2026-11-03) = 1 / -
++  - Data Structures > Cell actions (cells are actors — settled 2026-11-03) = 1 / 1
+   - Data Structures > Turn pipeline (simultaneous planning, fixed resolution order) = 3 / 2
+@@ -385,5 +385,5 @@ Code: `src/engine/engine.js`, `src/kernel/*` (per-rule notes)
+   - Data Structures > Decision Log write path = 2 / 2
+-  - Data Structures > Government spending: spending dial, Borrow, Default (settled 2026-11-02; dial revised 2026-11-03) = 1 / -
++  - Data Structures > Government spending: spending dial, Borrow, Default (settled 2026-11-02; dial revised 2026-11-03) = 1 / 1
+   - Data Structures > Determinism and preview = 2 / 2
+-  - Data Structures > Existing actions by module (class shown) = 6 / -
++  - Data Structures > Existing actions by module (class shown) = 6 / 6
+   - Rules = 3 / -
+diff --git a/spec/administration__spec.md b/spec/administration__spec.md
+index 1a70138..498d18a 100644
+--- a/spec/administration__spec.md
++++ b/spec/administration__spec.md
+@@ -268,3 +268,3 @@ Code: per-rule notes
+   - Data Structures > Assembly Queue and Question Resolution Time (2026-11-10) = 6 / 6
+-  - Data Structures > Government upkeep (execution side — settled 2026-11-02) = 1 / -
++  - Data Structures > Government upkeep (execution side — settled 2026-11-02) = 1 / 1
+   - Data Structures > Emergency Powers (settled 2026-11-02) = 1 / 1
+diff --git a/spec/countries__spec.md b/spec/countries__spec.md
+index faa497c..1619afc 100644
+--- a/spec/countries__spec.md
++++ b/spec/countries__spec.md
+@@ -168,4 +168,4 @@ Code: per-rule notes
+ - **Sync:** (`<section> = <kb rev> / <code rev>`; `-` = no or insufficient code+tests; `1` = code and a test file present, names not re-verified; a test file written but never run counts as `-`)
+-  - Data Structures > Country = 2 / -
+-  - Data Structures > RelationState (per country-pair, bilateral, no global tension metric) = 2 / -
++  - Data Structures > Country = 2 / 2
++  - Data Structures > RelationState (per country-pair, bilateral, no global tension metric) = 2 / 2
+   - Data Structures > Sovereignty & Dependency (freeform social-contract model) = 3 / 3
+@@ -173,3 +173,3 @@ Code: per-rule notes
+   - Data Structures > Country Lifecycle = 8 / 8
+-  - Data Structures > Government (Triangle retired; Institutional↔Personalistic derived — 2026-11-01) = 2 / -
++  - Data Structures > Government (Triangle retired; Institutional↔Personalistic derived — 2026-11-01) = 2 / 2
+   - Rules = 3 / -
+diff --git a/spec/diplomacy__spec.md b/spec/diplomacy__spec.md
+index 41a7521..e04d517 100644
+--- a/spec/diplomacy__spec.md
++++ b/spec/diplomacy__spec.md
+@@ -326,6 +326,6 @@ Code: per-rule notes
+   - Data Structures > Great-power backing (derived — replaces "Concert", 2026-11-03) = 1 / 1
+-  - Data Structures > Government-to-Government standing (settled 2026-11-03) = 1 / -
++  - Data Structures > Government-to-Government standing (settled 2026-11-03) = 1 / 1
+   - Data Structures > Leverage (general) = 1 / -
+   - Data Structures > Leverage Categories (readouts settled 2026-11-02; weights by AI-Diplomacy from the Portrait, settled 2026-11-03) = 3 / 3
+-  - Data Structures > Negotiation Session (2026-11-10) = 8 / -
++  - Data Structures > Negotiation Session (2026-11-10) = 8 / 8
+   - Data Structures > Axis Bundle (shared substrate — Sanctions/Dependency/Alliance) = 2 / 2
+diff --git a/spec/economics__spec.md b/spec/economics__spec.md
+index a83b217..bf78067 100644
+--- a/spec/economics__spec.md
++++ b/spec/economics__spec.md
+@@ -336,10 +336,10 @@ Supply response: the live parts are `extract` (derive.js), the processing planne
+   - Data Structures > Non-Material Consumption Channel = 2 / 2
+-  - Data Structures > Contribution valuation (supplies Internal Politics' Fairness bucket — settled 2026-11-02 except ritual catalogue) = 1 / -
++  - Data Structures > Contribution valuation (supplies Internal Politics' Fairness bucket — settled 2026-11-02 except ritual catalogue) = 1 / 1
+   - Data Structures > Land (ownership share — settled 2026-11-02) = 1 / -
+-  - Data Structures > Money (settled 2026-11-02) = 1 / -
++  - Data Structures > Money (settled 2026-11-02) = 1 / 1
+   - Data Structures > Credit (obligation records — settled shape 2026-11-02) = 4 / 4
+-  - Data Structures > Prices (settled shape 2026-11-02) = 1 / -
++  - Data Structures > Prices (settled shape 2026-11-02) = 1 / 1
+   - Data Structures > Resolution order within Economics (settled 2026-11-03) = 2 / 2
+   - Data Structures > Trade-Zone Network = 4 / 4
+-  - Data Structures > Trade-Zone Edges = 1 / -
++  - Data Structures > Trade-Zone Edges = 1 / 1
+   - Data Structures > Estate-Tariffs = 3 / 3
+diff --git a/spec/internal_politics__spec.md b/spec/internal_politics__spec.md
+index 8511a49..6d12580 100644
+--- a/spec/internal_politics__spec.md
++++ b/spec/internal_politics__spec.md
+@@ -367,8 +367,8 @@ Code: per-rule notes
+ - **Sync:** (`<section> = <kb rev> / <code rev>`; `-` = no or insufficient code+tests; `1` = code and a test file present, names not re-verified; revs set on tests written but not yet run green are provisional)
+-  - Data Structures > Actor (base unit) = 1 / -
++  - Data Structures > Actor (base unit) = 1 / 1
+   - Data Structures > Government and Ledger (resource-holder, not a will — settled 2026-11-02) = 1 / -
+-  - Data Structures > Government values and Government-to-Government standing (settled 2026-11-03) = 1 / -
++  - Data Structures > Government values and Government-to-Government standing (settled 2026-11-03) = 1 / 1
+   - Data Structures > Estate Labor Profile (per (Nation, Estate, Region) cell) = 1 / -
+   - Data Structures > Estate Convergence (structural, top-down; per (Nation, Region) cell pair — 2026-11-02) = 1 / 1
+-  - Data Structures > Scope syntax and Region-level Convergence/Mobility/Demotion (settled 2026-11-02; ladder 2026-11-09) = 1 / -
++  - Data Structures > Scope syntax and Region-level Convergence/Mobility/Demotion (settled 2026-11-02; ladder 2026-11-09) = 1 / 1
+   - Data Structures > Existential vs. Secondary needs = 1 / 1
+@@ -377,11 +377,11 @@ Code: per-rule notes
+   - Data Structures > Government benefits (settled shape 2026-11-01) = 1 / -
+-  - Data Structures > Awareness and attributed discontent (settled shape 2026-11-01) = 1 / -
+-  - Data Structures > Decision Log (alpha causal-provenance mechanism — settled shape 2026-11-01) = 1 / -
+-  - Data Structures > Rights checklist (universal, per-cell configurable) = 1 / -
++  - Data Structures > Awareness and attributed discontent (settled shape 2026-11-01) = 1 / 1
++  - Data Structures > Decision Log (alpha causal-provenance mechanism — settled shape 2026-11-01) = 1 / 1
++  - Data Structures > Rights checklist (universal, per-cell configurable) = 1 / 1
+   - Data Structures > Estate Mobility (bottom-up, gradual, individual/family-scale) = 1 / 1
+-  - Data Structures > Duties checklist (universal, per-cell configurable) = 1 / -
+-  - Data Structures > Wealth flow (per Actor, per turn) = 1 / -
++  - Data Structures > Duties checklist (universal, per-cell configurable) = 1 / 1
++  - Data Structures > Wealth flow (per Actor, per turn) = 1 / 1
+   - Data Structures > Prestige (derived, recomputed/turn) = 1 / 1
+   - Data Structures > Duty compliance = 1 / 1
+-  - Data Structures > Skilled-labour Duty — make vs. buy = 1 / -
++  - Data Structures > Skilled-labour Duty — make vs. buy = 1 / 1
+   - Data Structures > Requisition Duty (settled 2026-11-01) = 4 / 4
+@@ -392,6 +392,6 @@ Code: per-rule notes
+   - Data Structures > Compliance (per Actor cell, per need) = 3 / 3
+-  - Data Structures > Pressure and Question queue = 1 / -
++  - Data Structures > Pressure and Question queue = 1 / 1
+   - Data Structures > Question handling — consultation and petition (2026-11-09, proposed: modifiers land on the Fairness bucket) = 3 / 2
+   - Data Structures > Government Portrait (Country-level root trait bundle) = 4 / 4
+-  - Data Structures > Cell Preferences & Propaganda (settled shape 2026-11-01; mechanics partly proposed) = 4 / -
++  - Data Structures > Cell Preferences & Propaganda (settled shape 2026-11-01; mechanics partly proposed) = 4 / 4
+   - Rules = 3 / -
+diff --git a/spec/nations__spec.md b/spec/nations__spec.md
+index 5dc9736..1234a85 100644
+--- a/spec/nations__spec.md
++++ b/spec/nations__spec.md
+@@ -83,6 +83,6 @@ Code: `buildState` copies `reactionTemperament` to `state.nations.temperament` (
+ ### Nation pool affinity (settled 2026-11-02)
+-Code: `state.nations.affinity[nation][pool]` (from `poolAffinity`); `economics/teaching.js`
++Code: `state.nations.affinity[nation][pool]` (from `poolAffinity`); `economics/teaching.js`; `nations/profile.js` (`defaultLaborProfile`)
+ ```js
+ Teaching deficit weight(pool) = deficit(pool) × (state.nations.affinity[nation]?.[pool] ?? 1)           // biases conversion toward the Nation's leanings (economics__spec.md, Teaching)
+-default labour profile bias: not in code (the scenario generator seeds laborProfile; affinity is applied there at most — not verified)
++default labour profile(cell) = defaultLaborProfile(estates[estate].labourShare, affinity[nation])   // nations/profile.js; share[p] × (affinity[p] ?? 1), renormalised to the template total; a pool absent from the template stays absent; used by buildState
+ ```
+@@ -153,3 +153,3 @@ Code: per-rule notes
+ 10. Several titular Nations; Identity bonus needs delivered culture (set exists; effects target).
+-11. Pool affinity biases Teaching (code); default labour profile bias not verified.
++11. Pool affinity biases Teaching and the default labour profile (code, `nations/profile.js`, used by `buildState`).
+ 12. Assimilation transfers to the dominant Nation's cell of the same Estate and Region with pro-rata stocks (target).
+@@ -180,3 +180,3 @@ Code: per-rule notes
+   - Data Structures > Reaction Temperament = 4 / 4
+-  - Data Structures > Nation pool affinity (settled 2026-11-02) = 1 / -
++  - Data Structures > Nation pool affinity (settled 2026-11-02) = 2 / 2
+   - Data Structures > Assimilation Drift = 5 / 5
+diff --git a/spec/war__spec.md b/spec/war__spec.md
+index 4eaa560..c357bcd 100644
+--- a/spec/war__spec.md
++++ b/spec/war__spec.md
+@@ -21,4 +21,4 @@ Code: none
+ ### Army Roster
+-Code: `ctx.ruleset.pools[pool].kind === 'army'`, `pools[pool].combat` (generated by `tools/buildRuleset.mjs` as placeholders)
+-- Six Army pools: Shock Infantry, Pike Infantry, Skirmishers, Cavalry, Artillery, Siege Corps. Mages are drawn on Meteomancy/Theurgy and appear as a Contingent with `pool: 'Mage'` and tag `ritual` **(target; no Mage pool in code)**.
++Code: `ctx.ruleset.pools[pool].kind === 'army'` or `fieldable: true` (`war/pools.js`: `isFieldable`, `needsWeapons`, `isMage`, `fieldablePools`), `pools[pool].combat` (generated by `tools/buildRuleset.mjs` as placeholders)
++- Six Army pools: Shock Infantry, Pike Infantry, Skirmishers, Cavalry, Artillery, Siege Corps. Mages are Meteomancy/Theurgy labour that fields: a Contingent whose `pool` is `Meteomancy/Theurgy` (ruleset `fieldable: true`, `combat.tags ['ritual']`, `rangedAtk` 2.0, upkeep Bread/Garments plus Processed Reagents 0.01), exempt from the minimum share, no Cold Weapons (the weapons limit of `mobilizationPlan` and `fieldUnits` counts `needsWeapons` pools only; the plan carries `armedMen`), in the ranged exchange as a `ritual` unit **(code 2026-12-20; placeholders)**.
+ - Variants are Estate/culture/tech modifiers, never new pools.
+@@ -365,3 +365,3 @@ whitePeace (readout, derived, never stored) = no obligatory term and no accepted
+ Code: per-rule notes
+-1. Roster = six pools (ruleset `kind: 'army'`) + Mage; variants are modifiers. Code: pools only; no Mage.
++1. Roster = six pools (ruleset `kind: 'army'`) + Mage (Meteomancy/Theurgy, `fieldable`); variants are modifiers. Code: both.
+ 2. Units are origin-traced commitments (`unit.originCell`, `cell.labourCommitted`); garrisons are anonymous in loss accounting and draw real labour.
+@@ -429,3 +429,3 @@ Code for the kb alpha forms of 2026-12-13; numbers are `war__kb.md`'s, fallbacks
+ - **2026-12-07**: the three Peace Conference keys moved into `scenarios/alpha/tuning.defaults.json` (**run `npm run build:data`**); the code defaults stay as a fallback.
+-- **Not in code**: everything tagged (target): Mage pool (the alpha Naval scope is in code: `war/naval.js`) (Show of Force, `controlState`/`siegeReadout`/`occupationReadout`, Mobilize/Demobilize/standing share and Reinforcement are in code since 2026-12-12); for the Peace Conference: internal conflicts on the session, concessions in the Rights/Duties vocabulary, a Merger or Sanction as a peace term, the AI in a treaty session; a UI line for `lastProposal.struck`.
++- **Not in code**: everything tagged (target): (the alpha Naval scope is in code: `war/naval.js`; the Mage pool since 2026-12-20) (Show of Force, `controlState`/`siegeReadout`/`occupationReadout`, Mobilize/Demobilize/standing share and Reinforcement are in code since 2026-12-12); for the Peace Conference: internal conflicts on the session, concessions in the Rights/Duties vocabulary, a Merger or Sanction as a peace term, the AI in a treaty session; a UI line for `lastProposal.struck`.
+ - **(code-led, confirmed)**: one unit per pool already in `fieldUnits`; `setTactic` is army-wide with three values (gap against the kb's per-detachment list); supply sources are owned/occupied provinces; `armedRevolt` is the registered name of the kb's armed rung; war-score entry shape `{side, cause, cells, harm, turn}`; `hit()` pair loop by unit size; the one-shot peace flow is receiver-only with a single `terms`; `proposePeace` terms include `cede/treaties/concessions/secede`.
+@@ -437,3 +437,3 @@ Code for the kb alpha forms of 2026-12-13; numbers are `war__kb.md`'s, fallbacks
+   - Data Structures > Technology Tier = 2 / 2
+-  - Data Structures > Army Roster = 1 / -
++  - Data Structures > Army Roster = 2 / 2
+   - Data Structures > Fielded Unit (Standing Commitment) = 1 / -
+@@ -455,3 +455,3 @@ Code for the kb alpha forms of 2026-12-13; numbers are `war__kb.md`'s, fallbacks
+   - Data Structures > Siege State = 2 / 2
+-  - Data Structures > Battle Resolution (sequential, state carries forward) = 1 / -
++  - Data Structures > Battle Resolution (sequential, state carries forward) = 1 / 1
+   - Data Structures > Battle Report (resolution trace — 2026-11-10) = 1 / -
+@@ -460,3 +460,3 @@ Code for the kb alpha forms of 2026-12-13; numbers are `war__kb.md`'s, fallbacks
+   - Data Structures > Show of Force (formerly Troop Training — 2026-11-10) = 1 / 1
+-  - Data Structures > Occupation (canonical — War-triggered, consequences owned elsewhere) = 1 / -
++  - Data Structures > Occupation (canonical — War-triggered, consequences owned elsewhere) = 1 / 1
+   - Data Structures > Occupation garrison (soft, substitutable — settled 2026-11-02) = 1 / 1
+diff --git a/spec/world_map__spec.md b/spec/world_map__spec.md
+index 186d715..fe8700e 100644
+--- a/spec/world_map__spec.md
++++ b/spec/world_map__spec.md
+@@ -232,3 +232,3 @@ Code: per-rule notes
+   - Data Structures > Terrain Types (10) = 1 / 1
+-  - Data Structures > Forestation = 1 / -
++  - Data Structures > Forestation = 1 / 1
+   - Data Structures > Starting population (worldgen anchors, 2026-11-02) = 2 / 2
+diff --git a/src/data/loaders/buildState.js b/src/data/loaders/buildState.js
+index 66da655..f9e083b 100644
+--- a/src/data/loaders/buildState.js
++++ b/src/data/loaders/buildState.js
+@@ -6,2 +6,3 @@ import { edgeKey } from '../../modules/worldmap/hex.js'
+ import { deriveRegions } from '../../modules/worldmap/regions.js'
++import { defaultLaborProfile } from '../../modules/nations/profile.js'
+ const sum = a => a.reduce((s, x) => s + x, 0)
+@@ -17,3 +18,3 @@ export function buildState(pkg, ruleset) {
+       satisfaction: { subsistence: 1, comfort: 1, luxury: 1 }, target: {}, delivered: {}, opinionGovMods: [], prestigeMods: [], fairnessMods: [], cash: 0, pref: { ...(pkg.polity.estates?.[estate]?.prefBaseline ?? {}) }, defiance: {}, hoard: {}, hoardFrac: 0,
+-      laborProfile: { ...(pkg.polity.estates?.[estate]?.labourShare ?? {}) }, prefMods: {}, flags: {} } }
++      laborProfile: defaultLaborProfile(pkg.polity.estates?.[estate]?.labourShare ?? {}, pkg.nations.nations?.[nation]?.poolAffinity), prefMods: {}, flags: {} } }
+   const ownerOfRegion = r => provinces[regs.regions[r]?.provinces[0]]?.owner
+diff --git a/src/data/schemas/index.js b/src/data/schemas/index.js
+index 8b6eaef..e3cf107 100644
+--- a/src/data/schemas/index.js
++++ b/src/data/schemas/index.js
+@@ -38,3 +38,3 @@ export const rulesetSchema = obj({
+     recipe: obj({ pool: ref('pools'), labourPerRun: num({ min: 0, status: 'placeholder' }), inputs: list(obj({ any: list(ref('goods')), qty: num({ min: 0 }) })), outQty: num({ min: 0 }) }) })),
+-  pools: rec(obj({ kind: en(['civil', 'army', 'arcane', 'admin']), placeholder: bool(), envelope: obj({ control: num({ min: 0, status: 'placeholder' }), coordination: num({ min: 0, status: 'placeholder' }), observation: num({ min: 0, status: 'placeholder' }) }), combat: F('any') })),
++  pools: rec(obj({ kind: en(['civil', 'army', 'arcane', 'admin']), placeholder: bool(), fieldable: bool(), envelope: obj({ control: num({ min: 0, status: 'placeholder' }), coordination: num({ min: 0, status: 'placeholder' }), observation: num({ min: 0, status: 'placeholder' }) }), combat: F('any') })),
+   needs: rec(obj({ class: en(['existential', 'secondary']), kind: en(['material', 'nonMaterial', 'fairness']), tier: en(['subsistence', 'comfort', 'luxury']), accum: num({ min: 0, max: 1, status: 'placeholder' }), decay: num({ min: 0, max: 1, status: 'placeholder' }), axisLoads: rec(num({ min: -1, max: 1 })) })),
+diff --git a/src/modules/nations/profile.js b/src/modules/nations/profile.js
+new file mode 100644
+index 0000000..e834900
+--- /dev/null
++++ b/src/modules/nations/profile.js
+@@ -0,0 +1,13 @@
++// Nations: the default labour profile of a cell, biased by the Nation's pool affinity.
++// Spec: nations__spec.md > Data Structures > Nation pool affinity (settled 2026-11-02); kb rev 2.
++
++/** The Estate's template share (`pool -> share`) scaled pool by pool by the Nation's affinity multiplier (missing = 1),
++ *  then renormalised so the profile keeps the template's total. Affinity only re-weights pools the Estate already
++ *  works: a pool with no template share stays at 0 (a peasant Estate does not become cavalry because its Nation leans that way). */
++export function defaultLaborProfile(share = {}, affinity = {}) {
++  const total = Object.values(share).reduce((s, x) => s + x, 0), out = {}
++  let biased = 0
++  for (const [pool, w] of Object.entries(share)) { const v = w * Math.max(0, affinity?.[pool] ?? 1); out[pool] = v; biased += v }
++  if (!(total > 0) || !(biased > 0)) return { ...share }
++  for (const pool of Object.keys(out)) out[pool] *= total / biased
++  return out }
+diff --git a/src/modules/war/actions.js b/src/modules/war/actions.js
+index bfbbb30..382b01f 100644
+--- a/src/modules/war/actions.js
++++ b/src/modules/war/actions.js
+@@ -5,2 +5,3 @@ import { atWar, armyStrength, logScore } from './step.js'
+ import { regionStock, takeRegionStock } from './stock.js'
++import { isFieldable, needsWeapons } from './pools.js'
+ import { registerInternalActions } from './internal.js'
+@@ -29,3 +30,3 @@ export function registerWarActions(reg) {
+     validate: (ctx, a) => { const c = cell(ctx, a.params.originCell), comp = a.params.composition ?? {}; if (!c || ownerOfCell(ctx, c.key) !== a.actor.country) return { ok: false, reasons: ['origin cell must belong to the Country'] }
+-      for (const [pool, n] of Object.entries(comp)) { if (ctx.ruleset.pools[pool]?.kind !== 'army') return { ok: false, reasons: [`${pool} is not an army pool`] }
++      for (const [pool, n] of Object.entries(comp)) { if (!isFieldable(ctx.ruleset.pools[pool])) return { ok: false, reasons: [`${pool} is not an army pool`] }
+         if ((c.labour[pool] ?? 0) - (c.labourCommitted[pool] ?? 0) < n) return { ok: false, reasons: [`not enough ${pool} labour`] } }
+@@ -37,6 +38,6 @@ export function registerWarActions(reg) {
+       if (cap < Infinity && men + sum(Object.values(ctx.state.war.armies).filter(x => x.owner === a.actor.country).map(x => sum(x.units.map(id => ctx.state.war.units[id].n)))) > cap) return { ok: false, reasons: ['MilitaryCap axis: ceiling reached'] }
+-      if (regionStock(ctx, c.region, 'Cold Weapons') < men * ctx.T('war.field.goodsPerMan')) return { ok: false, reasons: ['not enough Cold Weapons in the recruiting Region'] }
++      if (regionStock(ctx, c.region, 'Cold Weapons') < sum(Object.entries(comp).filter(([p]) => needsWeapons(ctx.ruleset.pools[p])).map(([, n]) => n)) * ctx.T('war.field.goodsPerMan')) return { ok: false, reasons: ['not enough Cold Weapons in the recruiting Region'] }
+       return { ok: true } },
+     impact: () => ({ cost: 0.05, relief: 0 }),
+-    apply: (ctx, a) => { const c = cell(ctx, a.params.originCell), men = sum(Object.values(a.params.composition)); takeRegionStock(ctx, c.region, 'Cold Weapons', men * ctx.T('war.field.goodsPerMan'))
++    apply: (ctx, a) => { const c = cell(ctx, a.params.originCell), men = sum(Object.values(a.params.composition)); takeRegionStock(ctx, c.region, 'Cold Weapons', sum(Object.entries(a.params.composition).filter(([p]) => needsWeapons(ctx.ruleset.pools[p])).map(([, n]) => n)) * ctx.T('war.field.goodsPerMan'))
+       const start = a.params.at ?? ctx.derive.worldmap.regionProvinces(c.region).sort((x, y) => ctx.derive.worldmap.presence(y, c.nation) - ctx.derive.worldmap.presence(x, c.nation))[0], id = ctx.nextId('a'), units = []
+diff --git a/src/modules/war/combat.js b/src/modules/war/combat.js
+index 6836fb7..851c33c 100644
+--- a/src/modules/war/combat.js
++++ b/src/modules/war/combat.js
+@@ -46,3 +46,3 @@ export function fight(ctx, A, D, province) {
+   for (let i = 0; i < pairs; i++) {
+-    const a = la[i], d = ld[i], ranged = u => tag(ctx, u) === 'ranged'
++    const a = la[i], d = ld[i], ranged = u => ['ranged', 'ritual'].includes(tag(ctx, u))
+     // 1. skirmish: ranged vs ranged full effect, ranged vs melee-tagged = harassment
+diff --git a/src/modules/war/mobilization.js b/src/modules/war/mobilization.js
+index 959f42e..c2d25c3 100644
+--- a/src/modules/war/mobilization.js
++++ b/src/modules/war/mobilization.js
+@@ -13,2 +13,3 @@ import { armorParamOk } from './armor.js'
+ import { getTemplate, autoSort } from './templates.js'
++import { fieldablePools, needsWeapons } from './pools.js'
+ const sum = a => a.reduce((s, x) => s + x, 0), clamp01 = x => Math.min(1, Math.max(0, x))
+@@ -17,3 +18,3 @@ const TK = (ctx, k) => ctx.ruleset?.tuning?.[k]?.value ?? MOBILIZE_DEFAULTS[k]
+ const cells = ctx => ctx.state.polity.cells
+-const armyPools = ctx => Object.entries(ctx.ruleset.pools).filter(([, v]) => v.kind === 'army').map(([k]) => k)
++const armyPools = fieldablePools            // the six Army pools and the Mage pool (Meteomancy/Theurgy labour that fields)
+ const SCOPES = ['cell', 'region', 'empire']
+@@ -33,3 +34,3 @@ export const covered = (ctx, country, scope) => cellsCovered(scope, scopeCtx(ctx
+  *  Returns {pool: men} for the pools that deploy. */
+-export const MIN_SHARE_EXEMPT = ['Artillery', 'Siege Corps', 'Meteomancy/Theurgy']
++export const MIN_SHARE_EXEMPT = ['Artillery', 'Siege Corps', 'Meteomancy/Theurgy']      // the last is the Mage pool
+ export function generation(ctx, key) {
+@@ -50,7 +51,8 @@ export function mobilizationPlan(ctx, country, scope) {
+   for (const region of Object.keys(byRegion).sort()) {
+-    const owed = byRegion[region].map(k => ({ key: k, pools: levyOwed(ctx, k) })), want = sum(owed.map(o => sum(Object.values(o.pools))))
+-    if (!(want > 0)) continue
+-    const f = gpm > 0 ? Math.min(1, regionStock(ctx, region, 'Cold Weapons') / (want * gpm)) : 1
+-    const parts = []; for (const o of owed) for (const [pool, n] of Object.entries(o.pools)) { const m = Math.floor(n * f); if (m > 0) parts.push({ cell: o.key, pool, n: m }) }
+-    if (parts.length) plan.push({ region, parts, men: sum(parts.map(p => p.n)) }) }
++    const owed = byRegion[region].map(k => ({ key: k, pools: levyOwed(ctx, k) })), armed = p => needsWeapons(ctx.ruleset.pools[p])
++    const want = sum(owed.map(o => sum(Object.entries(o.pools).filter(([p]) => armed(p)).map(([, n]) => n)))), wantAll = sum(owed.map(o => sum(Object.values(o.pools))))
++    if (!(wantAll > 0)) continue
++    const f = gpm > 0 && want > 0 ? Math.min(1, regionStock(ctx, region, 'Cold Weapons') / (want * gpm)) : 1              // Cold Weapons limit the weapon-bearing pools only; Mages are not scaled by it
++    const parts = []; for (const o of owed) for (const [pool, n] of Object.entries(o.pools)) { const m = Math.floor(armed(pool) ? n * f : n); if (m > 0) parts.push({ cell: o.key, pool, n: m }) }
++    if (parts.length) plan.push({ region, parts, men: sum(parts.map(p => p.n)), armedMen: sum(parts.filter(p => armed(p.pool)).map(p => p.n)) }) }
+   return plan }
+@@ -89,3 +91,3 @@ export function registerMobilizationActions(reg) {
+     apply: (ctx, a) => { for (const g of mobilizationPlan(ctx, a.actor.country, a.params.scope)) {
+-      takeRegionStock(ctx, g.region, 'Cold Weapons', g.men * ctx.T('war.field.goodsPerMan'))
++      takeRegionStock(ctx, g.region, 'Cold Weapons', g.armedMen * ctx.T('war.field.goodsPerMan'))
+       const id = ctx.nextId('a'), units = [], start = musterPoint(ctx, g.region, g.parts, a.params.at)
+diff --git a/src/modules/war/pools.js b/src/modules/war/pools.js
+new file mode 100644
+index 0000000..3eca71b
+--- /dev/null
++++ b/src/modules/war/pools.js
+@@ -0,0 +1,8 @@
++// war/pools.js — which labour pools can take the field. Spec: war__spec.md > Data Structures > Army Roster (kb rev 2).
++// Six `kind: 'army'` pools plus Mages: Mages are not a seventh pool, they are Meteomancy/Theurgy labour that fields (`fieldable: true` on that pool's ruleset entry).
++// A Contingent's `pool` is the LABOUR pool it draws on, so `labour`/`labourCommitted` accounting needs no mapping; the kb's "Mage" is the display name of a Meteomancy/Theurgy Contingent.
++export const isFieldable = def => !!def && (def.kind === 'army' || def.fieldable === true)
++export const needsWeapons = def => !!def && def.kind === 'army'                       // Mages carry no Cold Weapons, they draw Processed Reagents as upkeep instead
++export const isMage = def => !!def && def.fieldable === true && def.kind !== 'army'
++export const fieldablePools = ctx => Object.entries(ctx.ruleset.pools).filter(([, v]) => isFieldable(v)).map(([k]) => k)
++export const weaponPoolsOnly = ctx => Object.entries(ctx.ruleset.pools).filter(([, v]) => needsWeapons(v)).map(([k]) => k)
+diff --git a/tests/nations_profile.test.js b/tests/nations_profile.test.js
+new file mode 100644
+index 0000000..4a2dbe9
+--- /dev/null
++++ b/tests/nations_profile.test.js
+@@ -0,0 +1,26 @@
++// Nations: the affinity-biased default labour profile (nations/profile.js, buildState). WRITTEN 2026-12-20.
++import test from 'node:test'
++import assert from 'node:assert/strict'
++import { defaultLaborProfile } from '../src/modules/nations/profile.js'
++
++const sum = o => Object.values(o).reduce((s, x) => s + x, 0)
++
++test('affinity re-weights the Estate template and the profile keeps the template total', () => {
++  const out = defaultLaborProfile({ Cavalry: 0.2, Farming: 0.6, Crafts: 0.2 }, { Cavalry: 2 })
++  assert.ok(Math.abs(sum(out) - 1) < 1e-9)
++  assert.ok(out.Cavalry > 0.2 && out.Farming < 0.6, 'the leaning pool gains, the others give way')
++  assert.ok(Math.abs(out.Cavalry / out.Farming - (0.2 * 2) / 0.6) < 1e-9, 'ratios follow the multipliers')
++})
++
++test('affinity never creates a pool the Estate does not work; no affinity (or all 1) leaves the template unchanged', () => {
++  const share = { Farming: 0.7, Crafts: 0.3 }
++  assert.equal(defaultLaborProfile(share, { Cavalry: 1.3 }).Cavalry, undefined)
++  assert.deepEqual(defaultLaborProfile(share, {}), share); assert.deepEqual(defaultLaborProfile(share, undefined), share)
++  const same = defaultLaborProfile(share, { Farming: 1, Crafts: 1 }); assert.ok(Math.abs(same.Farming - 0.7) < 1e-12)
++})
++
++test('degenerate input: an empty template stays empty; a zero multiplier drops a pool; all-zero falls back to the template', () => {
++  assert.deepEqual(defaultLaborProfile({}, { A: 2 }), {})
++  const z = defaultLaborProfile({ A: 0.5, B: 0.5 }, { A: 0 }); assert.equal(z.A, 0); assert.ok(Math.abs(z.B - 1) < 1e-9)
++  assert.deepEqual(defaultLaborProfile({ A: 1 }, { A: 0 }), { A: 1 })
++})
+diff --git a/tests/war_mage.test.js b/tests/war_mage.test.js
+new file mode 100644
+index 0000000..39af82d
+--- /dev/null
++++ b/tests/war_mage.test.js
+@@ -0,0 +1,52 @@
++// War: the Mage pool = Meteomancy/Theurgy labour that fields (war/pools.js, mobilization.js, combat.js). WRITTEN 2026-12-20; on the demo package.
++import test from 'node:test'
++import assert from 'node:assert/strict'
++import { readFileSync } from 'node:fs'
++import { readPackage } from '../src/data/loaders/readPackage.js'
++import { EngineClient } from '../src/client/engineClient.js'
++import { levyOwed, mobilizationPlan } from '../src/modules/war/mobilization.js'
++import { isFieldable, needsWeapons, isMage, fieldablePools } from '../src/modules/war/pools.js'
++const readJson = async path => JSON.parse(readFileSync(new URL('../' + path, import.meta.url)))
++const boot = async () => { const rs = await readJson('data/ruleset.json'); rs.tuning['mig.rate'] = { value: 0 }; rs.tuning['pop.growth'] = { value: 0 }
++  const c = new EngineClient(); await c.init(await readPackage(readJson, 'scenarios/demo'), rs)
++  c.state.polity.law.vantiria.duties.Levy = [{ scope: { kind: 'empire' }, value: 0.5, declaredTurn: 0, seq: 1 }]; return c }
++const V = { kind: 'government', country: 'vantiria' }, MT = 'Meteomancy/Theurgy'
++const vcells = c => Object.keys(c.state.polity.cells).filter(k => c.ctx().derive.worldmap.regionOwner(c.state.polity.cells[k].region) === 'vantiria').sort()
++
++test('pool predicates: the six Army pools and Meteomancy/Theurgy are fieldable; only the six need Cold Weapons; only Meteomancy/Theurgy is a Mage', async () => {
++  const rs = await readJson('data/ruleset.json'), P = rs.pools
++  assert.equal(isFieldable(P['Cavalry']), true); assert.equal(isFieldable(P[MT]), true); assert.equal(isFieldable(P['Culture']), false); assert.equal(isFieldable(undefined), false)
++  assert.equal(needsWeapons(P['Cavalry']), true); assert.equal(needsWeapons(P[MT]), false)
++  assert.equal(isMage(P[MT]), true); assert.equal(isMage(P['Cavalry']), false)
++  assert.equal(fieldablePools({ ruleset: rs }).length, 7)
++  assert.deepEqual(P[MT].combat.tags, ['ritual']); assert.ok(P[MT].combat.upkeep['Processed Reagents'] > 0, 'Mages draw reagents as upkeep'); assert.equal(rs.war.interaction.ritual.ranged, 1)
++})
++
++test('generation: a cell with Meteomancy/Theurgy labour owes Mages even when they are under the 10% minimum share', async () => {
++  const c = await boot(), k = vcells(c).find(key => Object.keys(levyOwed(c.ctx(), key)).length), cell = c.state.polity.cells[k]
++  for (const p of Object.keys(c.ctx().ruleset.pools)) if (c.ctx().ruleset.pools[p].kind === 'army') cell.labour[p] = 0
++  cell.labour['Shock Infantry'] = 1000; cell.labour[MT] = 50; cell.labourCommitted = {}          // Mages are under 5% of the army-and-mage labour: far under minShare 10%
++  const owed = levyOwed(c.ctx(), k); assert.ok(owed['Shock Infantry'] > 0); assert.ok(owed[MT] > 0, 'exempt from the minimum share'); assert.ok(owed[MT] <= cell.labour[MT], 'never more than its own free labour')
++  cell.labour['Pike Infantry'] = 60; assert.equal(levyOwed(c.ctx(), k)['Pike Infantry'], undefined, 'a plain pool under minShare is still not deployed')
++})
++
++test('plan and mobilize: Cold Weapons limit the armed men only; a Mage Contingent commits Meteomancy/Theurgy labour and takes no weapons', async () => {
++  const c = await boot(), k = vcells(c).find(key => Object.keys(levyOwed(c.ctx(), key)).length), cell = c.state.polity.cells[k], region = cell.region
++  cell.labour[MT] = 400; const x = c.ctx(), plan = mobilizationPlan(x, 'vantiria', { kind: 'cell', nation: cell.nation, estate: cell.estate, region })
++  const g = plan.find(p => p.region === region), mage = g.parts.find(p => p.cell === k && p.pool === MT); assert.ok(mage && mage.n > 0)
++  assert.ok(g.armedMen < g.men && g.armedMen === g.parts.filter(p => p.pool !== MT).reduce((s, p) => s + p.n, 0), 'armedMen leaves the Mages out')
++  for (const p of x.derive.worldmap.regionProvinces(region)) { const s = c.state.economy.warehouses[p]?.stock; if (s) s['Cold Weapons'] = 0 }       // no weapons at all
++  const dry = mobilizationPlan(c.ctx(), 'vantiria', { kind: 'cell', nation: cell.nation, estate: cell.estate, region }), dg = dry.find(p => p.region === region)
++  assert.ok(dg && dg.parts.every(p => p.pool === MT) && dg.armedMen === 0, 'with no Cold Weapons only the Mages deploy')
++  const before = c.state.polity.cells[k].labourCommitted[MT] ?? 0
++  await c.submit({ actor: V, type: 'mobilize', params: { scope: { kind: 'cell', nation: cell.nation, estate: cell.estate, region } } }); const rep = (await c.endTurn()).report
++  assert.equal(rep.rejected.length, 0); const units = Object.values(c.state.war.units).filter(u => u.originCell === k && u.pool === MT)
++  assert.ok(units.length >= 1 && units.every(u => u.n > 0)); assert.ok((c.state.polity.cells[k].labourCommitted[MT] ?? 0) > before)
++})
++
++test('combat and logistics: a ritual unit joins the ranged exchange; its upkeep includes Processed Reagents', async () => {
++  const c = await boot(), x = c.ctx(), unit = { pool: MT, n: 10, army: 'a', originCell: 'x', kind: 'levy' }
++  const { upkeepMult } = await import('../src/modules/war/kinds.js'); assert.equal(upkeepMult(x, unit), 1)
++  const up = x.ruleset.pools[MT].combat.upkeep; assert.ok(up['Processed Reagents'] > 0 && up.Bread > 0)
++  const src = readFileSync(new URL('../src/modules/war/combat.js', import.meta.url), 'utf8'); assert.ok(src.includes("['ranged', 'ritual'].includes(tag(ctx, u))"))
++})
+diff --git a/tools/buildRuleset.mjs b/tools/buildRuleset.mjs
+index cea87c2..cfbceff 100644
+--- a/tools/buildRuleset.mjs
++++ b/tools/buildRuleset.mjs
+@@ -42,4 +42,7 @@ const combat = { 'Shock Infantry': { meleeAtk: 1.0, meleeDef: 0.9, rangedAtk: 0,
+ for (const [k, v] of Object.entries(combat)) pools[k].combat = { ...v, upkeep: { Bread: 0.05, Garments: 0.005 } }
++// Mages: Meteomancy/Theurgy labour that fields (kb war__kb.md Army Roster, alpha form 2026-12-20, placeholders). No Cold Weapons; they draw Processed Reagents as upkeep. Ranged-class fire, fragile.
++pools['Meteomancy/Theurgy'].fieldable = true
++pools['Meteomancy/Theurgy'].combat = { meleeAtk: 0.05, meleeDef: 0.1, rangedAtk: 2.0, speed: 1, tags: ['ritual'], upkeep: { Bread: 0.05, Garments: 0.005, 'Processed Reagents': 0.01 } }
+ const war = { interaction: { mounted: { reach: 0.4, ranged: 1.5, melee: 1, mounted: 1, siege: 1.2 }, melee: { melee: 1, reach: 0.8, mounted: 1, ranged: 1.2, siege: 1.2 }, reach: { melee: 1, reach: 1, mounted: 1.5, ranged: 1, siege: 1 },
+-  ranged: { melee: 1, reach: 1, mounted: 1, ranged: 1, siege: 1 }, siege: { melee: 1, reach: 1, mounted: 1, ranged: 1, siege: 1 } }, harassVsMelee: 0.4 }
++  ranged: { melee: 1, reach: 1, mounted: 1, ranged: 1, siege: 1 }, ritual: { melee: 1, reach: 1, mounted: 1, ranged: 1, siege: 1, ritual: 1 }, siege: { melee: 1, reach: 1, mounted: 1, ranged: 1, siege: 1 } }, harassVsMelee: 0.4 }
+ const needs = {
