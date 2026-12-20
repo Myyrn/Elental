@@ -4,7 +4,7 @@
 import { approves } from '../../kernel/stance.js'
 import { peaceTerms, tableOf, classOf, otherOf } from '../diplomacy/negotiation.js'
 
-export const AI_PEACE_DEFAULTS = { 'ai.peace.cooldown': 3 }
+export const AI_PEACE_DEFAULTS = { 'ai.peace.cooldown': 3, 'ai.peace.soften': 2 }
 export const peaceKey = (ctx, k) => ctx.ruleset?.tuning?.[k]?.value ?? AI_PEACE_DEFAULTS[k]
 const NO_TERMS = { cede: [], treaties: [] }
 const pop = (ctx, p) => ctx.state.world.provinces[p]?.population ?? 0
@@ -30,6 +30,17 @@ export function demands(ctx, cid, enemy, n) {
     if (approves(ctx.derive.war.peaceEvaluation(enemy, cid, peaceTerms(pair, trial)), ctx)) set.push(p) }
   return set }
 
+/** The Cede terms `cid` has on the table `n` that should come off (ai_war__kb Peace Conference, Peace Conference rev 2, PROPOSED 2026-12-20):
+ *  retract = every term whose province `cid` no longer occupies; soften = when the enemy still would not sign the obligatory table and a term of `cid` is at least `ai.peace.soften` turns old,
+ *  the least populous one (ties by id), one per turn. Once terms are gone `demands` puts back only what the enemy would sign, so nothing loops. */
+export function retractions(ctx, cid, enemy, n) {
+  const turn = ctx.state.meta.turn, mine = tableOf(n).filter(t => t.by === cid && t.spec.kind === 'Cede' && classOf(t) === 'obligatory')
+  const held = new Set(occupiedEnemy(ctx, cid, enemy)), lost = mine.filter(t => !held.has(t.spec.province)); if (lost.length) return lost
+  if (!mine.some(t => turn - (t.turn ?? turn) >= peaceKey(ctx, 'ai.peace.soften'))) return []
+  const table = tableOf(n).filter(t => classOf(t) === 'obligatory')
+  if (approves(ctx.derive.war.peaceEvaluation(enemy, cid, peaceTerms(n, table)), ctx)) return []
+  return [[...mine].sort((x, y) => pop(ctx, x.spec.province) - pop(ctx, y.spec.province) || (x.id < y.id ? -1 : 1))[0]] }
+
 export function aiPeaceOrders(ctx) {
   const out = [], turn = ctx.state.meta.turn, N = Object.values(ctx.state.diplomacy?.negotiations ?? {}), C = ctx.state.countries
   for (const w of ctx.state.war.wars) {
@@ -38,6 +49,8 @@ export function aiPeaceOrders(ctx) {
     const sides = [w.a, w.b].filter(c => !C[c].isPlayer && !C[c].mergedInto).sort(), enemyOf = c => (c === w.a ? w.b : w.a)
     if (open) {
       for (const cid of sides) {
+        const off = retractions(ctx, cid, enemyOf(cid), open)
+        if (off.length) { for (const t of off) out.push({ id: `ai.${cid}.peace.retract.${t.id}.${turn}`, actor: gov(cid), type: 'removeTerm', params: { id: open.id, termId: t.id } }); continue }
         if (tableOf(open).some(t => t.by === cid)) continue                                      // proposed already: not asked again
         for (const p of demands(ctx, cid, enemyOf(cid), open)) {
           const order = { id: `ai.${cid}.peace.term.${open.id}.${p}.${turn}`, actor: gov(cid), type: 'putTerm', params: { id: open.id, term: { kind: 'Cede', province: p, recipient: cid, axes: [], class: 'obligatory' } } }

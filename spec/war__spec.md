@@ -33,7 +33,7 @@ Unit = { id, army, originCell: CellKey, pool, n /*count*/, mustered /*ceiling fo
          stance: 'balanced', detachment: 'vanguard'|'center'|'rearguard' }
 Army = { id, owner, units: Id[], position, prev, destination, path[],       // today
          tactic: 'balanced'|'aggressive'|'defensive', stance:'hold', traits:[] }   // today (army-wide)
-Army(target) = { …, entrySide, routeSide, depths: {vanguard, center, rearguard}, tactic: {vanguard, center, rearguard}, src, pathSevered }
+Army = { …, entrySide, routeSide, depths: {vanguard, center, rearguard}, tactic: {vanguard, center, rearguard}, src, pathSevered }
 ```
 - **(spec decision)** The kb's `army.contingents.{vanguard,center,rearguard}` is a derived grouping of `army.units` by `unit.detachment`; `units` stays the flat list.
 - `fieldUnits {originCell, composition: {pool: n}, at?}` (commitment, gate `retinue`, public): validates (origin cell belongs to the Country; pools are army pools; free labour per pool; muster point inside the origin Region; `MilitaryCap` axis; Cold Weapons in the recruiting Region ≥ `men × war.field.goodsPerMan`), then commits `labourCommitted[pool] += n`, takes the goods once from the Region's warehouses, and creates **one unit per pool**. Acquisition today: market purchase of goods only (Requisition override: Economics/polity).
@@ -160,7 +160,7 @@ Code: `graph.js` (`stepAllowed`, `findPath`, `bfsDistance`), `step.js` (`moveArm
 stepAllowed(ctx, a, b, army) -> false | {cost}      // Mountain↔Mountain blocked unless pass; forest hard-block at forestation ≥ war.forest.block unless forest_movement; river crossing costs war.river.cost; hard fortress blocks until reduced
 moveArmies: steps = max(1, floor(speed × (0.5 + infra/100)))          // (code-led) speed = slowest unit of the army; edge quality gates progress
             stop when entering a province with an enemy army or an enemy-controlled province
-armySpeed(target) = min(speed(Center), speed(Rearguard))              // Vanguard exempt (target; code uses the slowest unit)
+armySpeed(target) = min(speed(Center), speed(Rearguard))              // Vanguard exempt (code: `positions.js` `armySpeed`)
 edgeQuality = province.infrastructureLevel × edgeTypeModifier         // gates the ATTACKER on its committed route; defenders use the full network (code: attacker/defender distinction not yet implemented)
 ```
 Since 2026-12-13 (**(spec decisions) confirmed 2026-12-13**, `tests/war_depths.test.js`): `advanceDepths` (`step4`, after `moveArmies`, before `supply` and `clashes`), `spreadOf`, `engagedDetachments` in `positions.js`; `fight()` drops the detachments the gate stops and returns `missed: {A: unitIds, D: unitIds}`; `armyPosition` also returns `spread` and `engaged`; `enterProvince` no longer resets depths.
@@ -366,12 +366,12 @@ Code: per-rule notes
 1. Roster = six pools (ruleset `kind: 'army'`) + Mage (Meteomancy/Theurgy, `fieldable`); variants are modifiers. Code: both.
 2. Units are origin-traced commitments (`unit.originCell`, `cell.labourCommitted`); garrisons are anonymous in loss accounting and draw real labour.
 3. `hit()` deducts Killed from `cell.labour`, `labourCommitted`, `population` permanently.
-4. `chargeBonus`, `armorMitigation`, `armorSpeedPenalty` derived at resolution (target; absent from code).
+4. `chargeBonus`, `armorMitigation`, `armorSpeedPenalty` derived at resolution (code: `armor.js`, `combat.js` `charge`).
 5. Envelope = base × Estate × terrain, then interactions; code today: base × terrain × cohesion × supply × tactic, interactions.
 6. Attacker gated by `edgeQuality` on its route; defender uses the full network (not distinguished in `moveArmies`).
-7. Spread gate checked at battle trigger (target; no depths in code).
+7. Spread gate checked at battle trigger (code: `positions.js` `engagedDetachments`).
 8. Supply upkeep: real draw via `ctx.services.economics.draw`; competes with civilians.
-9. `blockadeType` derived on read (target).
+9. `blockadeType` derived on read (code: `forts.js`).
 10. Fortress depth 0.5; settlements carry no stocks (target).
 11. Battle: skirmish → melee → rout in `fight()`, pairwise, state carried; cohesion persists.
 12. Cohesion bounded [0,1], never reset.
@@ -379,8 +379,8 @@ Code: per-rule notes
 14. War Score: per-cell log (`logScore`), signed total in `warScore`, context only.
 15. Exhaustion = read of the `warHarm` cache (a cached derived value); may spawn a peace Question (polity).
 16. Peace weighs capability (`peaceEvaluation`); WarScore only via `modifier`.
-17. Gunpowder bonus conditional on live ammunition Supply (target).
-18. Show of Force accrues only while armies sit in an adjacent border Region and no war is ongoing (target).
+17. Gunpowder bonus conditional on live ammunition Supply (code: `modifiers.js` `ammoMult`, `u.ammo`).
+18. Show of Force accrues only while armies sit in an adjacent border Region and no war is ongoing (code: `showOfForce.js`).
 19. Show of Force stacks with exhaustion/active-war penalties in Diplomacy's Military readout.
 20. Fielding goods: market purchase of Cold Weapons from the Region's warehouses; Requisition override is Economics/polity.
 21. War harm attributed to the enemy by default (polity attribution).
@@ -391,23 +391,23 @@ Code: per-rule notes
 26. Tactics are dials per detachment (code: per army); Show of Force derived, not an order.
 27. One stance function for declare/continue war.
 28. `stepAllowed` blocks Mountain↔Mountain unless pass (tested); supply BFS uses the same passability **(code-led: supply BFS uses province ownership, not `stepAllowed`)**.
-29. `standing_share` dial and standing units (target).
-30. Standing upkeep paid by origin cells, `war.standing.upkeepMult` (target).
-31. Mobilize scoped cell/Region/Empire by Levy × compliance (target).
-32. Retinue boost on pool generation (target).
+29. `standing_share` dial and standing units (code).
+30. Standing upkeep paid by origin cells, `war.standing.upkeepMult` (code).
+31. Mobilize scoped cell/Region/Empire by Levy × compliance (code).
+32. Retinue boost on pool generation (code).
 33. Peace proposal stacks: in code since 2026-12-02 as the table of a Peace Conference session (obligatory/optional terms of both sides, no size limit, optional ones accepted one by one; tests written, not run); the one-shot `proposePeace` keeps a single `terms`.
-34. Battle Report = derived trace in `TurnReport` (target).
+34. Battle Report = derived trace in `TurnReport` (code).
 35. A Contingent = one pool × one origin cell, never divided (code already creates one unit per pool per `fieldUnits`; Split/sorting absent).
-36. Total obligation divided by pool share; 10% rule (target).
-37. Sorting priority Vanguard → Rearguard → Center, whole Contingents, overflow downward (target).
-38. Sorting templates are player data with no mechanic (target).
-39. Merge conditions and detachment-wise concatenation (target).
-40. Split moves whole Contingents at the same position and depths (target).
-41. Reassign within depth tolerance (target).
-42. Depth tolerance from relative speed (target).
-43. Stance automatic and Balanced per Contingent; tactic per detachment (target).
-44. Detachment roles are strategic; Rearguard duties (target).
-45. (proposed) Reinforcement while supply is unbroken (target).
+36. Total obligation divided by pool share; 10% rule (code).
+37. Sorting priority Vanguard → Rearguard → Center, whole Contingents, overflow downward (code).
+38. Sorting templates are player data with no mechanic (code).
+39. Merge conditions and detachment-wise concatenation (code).
+40. Split moves whole Contingents at the same position and depths (code).
+41. Reassign within depth tolerance (code).
+42. Depth tolerance from relative speed (code).
+43. Stance automatic and Balanced per Contingent; tactic per detachment (code).
+44. Detachment roles are strategic; Rearguard duties (code).
+45. (proposed) Reinforcement while supply is unbroken (code).
 46. **(2026-12-03, confirmed with changes; code 2026-12-04, tests written, not run; 2026-12-04 proposed additions marked)** A Peace Conference on the Negotiation Session: one per active war between two Countries, opened ungated by either party; terms Cede, treaty terms, Demand and Sanction (no Merger), each obligatory (default) or optional; satisfaction = `peaceEvaluation` of the obligatory terms; optional terms accepted one by one by their recipient; **the `war` Veto domain gates signing off (`acceptTerms`), not opening or editing; editing signs nobody off and clears both sign-offs; an AI side signs off only when the same gate would not block it**; a conference with no obligatory and no accepted optional term concludes as a White Peace; conclusion installs the accepted terms through `enactPeace` (a Cede whose province no longer belongs to the ceding party is struck), removes Occupation and ends the war; internal conflicts keep the one-shot path (`negotiation.js`, `module.js`). **(Proposed 2026-12-04)** `enactPeace` carries out a cession only if the province still belongs to the ceding side, on the one-shot path too; AI Countries open and propose with `openPeaceConference` / `putTerm` (`ai/aiPeace.js`).
 
 ### Gap closing (2026-12-13)

@@ -37,7 +37,8 @@ demands(me, enemy, table) = greedy over occupied(me, enemy) not already ceded on
 - **Reading the enemy's evaluation.** `demands` reads the enemy's `peace_evaluation`, the quantity the negotiation meter shows (exact in alpha, `diplomacy__kb.md`); with fog of war it becomes an estimate and this rule is revisited.
 - **Open** a conference when the war is active, not internal, both sides are Countries, the Country is a party, no conference is open for the war, no conference for this war was **withdrawn** within `ai.peace.cooldown` turns (placeholder 3; read from the closed sessions Diplomacy keeps, not stored here), and `weary` or `demands` is not empty. Only one AI side opens per turn (the first by Country id).
 - **Propose** in an open conference of its war (opened by anyone) in which the Country has put no term: put every Cede of `demands` as an obligatory term, one `putTerm` each, on the turn after the session exists (a session is created during resolution, so planning sees it next turn). A conference in which the Country already has a term gets no new order; a weary Country with no demands puts nothing (a white peace).
-- **Not in alpha**: treaty terms or optional terms, softening or retracting a demand, concessions in the Rights/Duties vocabulary, internal wars, the one-shot `proposePeace`, a treaty session.
+- **Retract and soften (rev 2, proposed 2026-12-20; numbers placeholders)**: in an open conference the AI keeps its own Cede terms honest. A term whose province the AI no longer occupies is retracted at once. When the enemy still would not sign the obligatory table and a term of the AI is at least `ai.peace.soften` (2) turns old, the AI withdraws its least populous Cede term, one per turn, until the table is signable or empty. Once terms are gone the AI puts back only demands the enemy would sign (the demand rule above), so the table cannot loop.
+- **Not in alpha**: treaty terms or optional terms, concessions in the Rights/Duties vocabulary, internal wars, the one-shot `proposePeace`, a treaty session.
 
 ## Rules
 1. **Pre-war deployment (confirmed 2026-12-13).** A non-player Country holding a hostile Campaign toward a Country it is not at war with raises one army at a border province (an own province adjacent to the target's), using part of the free Army labour of the most populous peasant cell of that Region. Positioning armies is the action; Show of Force is derived from it (`war__kb.md`), no separate order.
@@ -75,5 +76,5 @@ demands(me, enemy, table) = greedy over occupied(me, enemy) not already ceded on
   - Data Structures > Principles = 2
   - Data Structures > Inputs (read-only) = 1
   - Data Structures > Reserved interface (post-alpha) = 1
-  - Data Structures > Peace Conference (confirmed 2026-12-13) = 1
+  - Data Structures > Peace Conference (confirmed 2026-12-13) = 2
   - Rules = 8
