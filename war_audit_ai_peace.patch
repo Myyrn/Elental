@@ -1,0 +1,334 @@
+diff --git a/.outline/ai_war__kb.md.json b/.outline/ai_war__kb.md.json
+index bff4ffd..04093dc 100644
+--- a/.outline/ai_war__kb.md.json
++++ b/.outline/ai_war__kb.md.json
+@@ -1,4 +1,4 @@
+ {"file":"kb/ai_war__kb.md","headings":[
+-  {"l":1,"t":"AI — War — Knowledge Base","s":1,"e":80},
+-  {"l":2,"t":"Data Structures","s":9,"e":41},
++  {"l":1,"t":"AI — War — Knowledge Base","s":1,"e":81},
++  {"l":2,"t":"Data Structures","s":9,"e":42},
+   {"l":3,"t":"Principles","s":11,"e":15},
+@@ -6,6 +6,6 @@
+   {"l":3,"t":"Reserved interface (post-alpha)","s":23,"e":27},
+-  {"l":3,"t":"Peace Conference (confirmed 2026-12-13)","s":28,"e":41},
+-  {"l":2,"t":"Rules","s":42,"e":60},
+-  {"l":2,"t":"Cross-references","s":61,"e":66},
+-  {"l":2,"t":"Status","s":67,"e":80}
++  {"l":3,"t":"Peace Conference (confirmed 2026-12-13)","s":28,"e":42},
++  {"l":2,"t":"Rules","s":43,"e":61},
++  {"l":2,"t":"Cross-references","s":62,"e":67},
++  {"l":2,"t":"Status","s":68,"e":81}
+ ]}
+diff --git a/.outline/nations__kb.md.json b/.outline/nations__kb.md.json
+index 4050d8a..44e06cc 100644
+--- a/.outline/nations__kb.md.json
++++ b/.outline/nations__kb.md.json
+@@ -1,4 +1,4 @@
+ {"file":"kb/nations__kb.md","headings":[
+-  {"l":1,"t":"Nations — Knowledge Base","s":1,"e":163},
+-  {"l":2,"t":"Data Structures","s":8,"e":112},
++  {"l":1,"t":"Nations — Knowledge Base","s":1,"e":172},
++  {"l":2,"t":"Data Structures","s":8,"e":120},
+   {"l":3,"t":"Nation","s":10,"e":13},
+@@ -9,9 +9,9 @@
+   {"l":3,"t":"Reaction Temperament","s":48,"e":53},
+-  {"l":3,"t":"Nation pool affinity (settled 2026-11-02)","s":54,"e":60},
+-  {"l":3,"t":"Assimilation Drift","s":61,"e":86},
+-  {"l":3,"t":"Statehood Pathway","s":87,"e":94},
+-  {"l":3,"t":"Placeholder world (alpha scenario seed — 2026-11-09)","s":95,"e":112},
+-  {"l":2,"t":"Rules","s":113,"e":127},
+-  {"l":2,"t":"Cross-references","s":128,"e":136},
+-  {"l":2,"t":"Status","s":137,"e":163}
++  {"l":3,"t":"Nation pool affinity (settled 2026-11-02)","s":54,"e":68},
++  {"l":3,"t":"Assimilation Drift","s":69,"e":94},
++  {"l":3,"t":"Statehood Pathway","s":95,"e":102},
++  {"l":3,"t":"Placeholder world (alpha scenario seed — 2026-11-09)","s":103,"e":120},
++  {"l":2,"t":"Rules","s":121,"e":135},
++  {"l":2,"t":"Cross-references","s":136,"e":144},
++  {"l":2,"t":"Status","s":145,"e":172}
+ ]}
+diff --git a/.outline/war__kb.md.json b/.outline/war__kb.md.json
+index b0cc7af..1c9769d 100644
+--- a/.outline/war__kb.md.json
++++ b/.outline/war__kb.md.json
+@@ -1,40 +1,40 @@
+ {"file":"kb/war__kb.md","headings":[
+-  {"l":1,"t":"War — Knowledge Base","s":1,"e":698},
+-  {"l":2,"t":"Data Structures","s":55,"e":577},
++  {"l":1,"t":"War — Knowledge Base","s":1,"e":708},
++  {"l":2,"t":"Data Structures","s":55,"e":587},
+   {"l":3,"t":"Technology Tier","s":57,"e":68},
+-  {"l":3,"t":"Army Roster","s":69,"e":74},
+-  {"l":3,"t":"Fielded Unit (Standing Commitment)","s":75,"e":93},
+-  {"l":3,"t":"Levy, Standing Army and Mobilization (2026-11-10)","s":94,"e":113},
+-  {"l":3,"t":"Retinue Right and military contribution (2026-11-10)","s":114,"e":121},
+-  {"l":3,"t":"Contingents and Army Composition (2026-11-10)","s":122,"e":203},
+-  {"l":3,"t":"Reinforcement (proposed — 2026-11-11)","s":204,"e":218},
+-  {"l":3,"t":"Garrison (Recurring Claim — distinct from field units)","s":219,"e":229},
+-  {"l":3,"t":"Combat Envelope","s":230,"e":240},
+-  {"l":3,"t":"Traits & Interactions (sparse tags)","s":241,"e":251},
+-  {"l":3,"t":"Estate / Nation Modifiers","s":252,"e":264},
+-  {"l":3,"t":"Armor","s":265,"e":273},
+-  {"l":3,"t":"Terrain Combat Modifier","s":274,"e":283},
+-  {"l":3,"t":"Army Position & Maneuver","s":284,"e":321},
+-  {"l":3,"t":"Evasion / Compel","s":322,"e":332},
+-  {"l":3,"t":"Supply","s":333,"e":353},
+-  {"l":3,"t":"Fortress / Blockade Typing (derived)","s":354,"e":369},
+-  {"l":3,"t":"Settlements","s":370,"e":377},
+-  {"l":3,"t":"Siege State","s":378,"e":392},
+-  {"l":3,"t":"Battle Resolution (sequential, state carries forward)","s":393,"e":406},
+-  {"l":3,"t":"Battle Report (resolution trace — 2026-11-10)","s":407,"e":420},
+-  {"l":3,"t":"Army Tactics","s":421,"e":441},
+-  {"l":3,"t":"Internal Armed Conflict (handed off from Internal Politics — settled 2026-11-01)","s":442,"e":454},
+-  {"l":3,"t":"Show of Force (formerly Troop Training — 2026-11-10)","s":455,"e":469},
+-  {"l":3,"t":"Occupation (canonical — War-triggered, consequences owned elsewhere)","s":470,"e":479},
+-  {"l":3,"t":"Occupation garrison (soft, substitutable — settled 2026-11-02)","s":480,"e":482},
+-  {"l":3,"t":"Occupation and siege readouts (2026-11-10, confirmed — no rule change)","s":483,"e":495},
+-  {"l":3,"t":"Civil-war martial law (settled 2026-11-02)","s":496,"e":498},
+-  {"l":3,"t":"Naval scope (alpha — settled 2026-11-02)","s":499,"e":503},
+-  {"l":3,"t":"Internal armed conflict — sizing and resolution (settled 2026-11-02)","s":504,"e":508},
+-  {"l":3,"t":"War Score (computed ledger, not spendable — revised 2026-11-01)","s":509,"e":528},
+-  {"l":3,"t":"War Exhaustion (derived, per-cell — revised 2026-11-01)","s":529,"e":544},
+-  {"l":3,"t":"Peace Conference (capability assessment, not War Score arithmetic)","s":545,"e":577},
+-  {"l":2,"t":"Rules","s":578,"e":625},
+-  {"l":2,"t":"Cross-references","s":626,"e":637},
+-  {"l":2,"t":"Status","s":638,"e":698}
++  {"l":3,"t":"Army Roster","s":69,"e":84},
++  {"l":3,"t":"Fielded Unit (Standing Commitment)","s":85,"e":103},
++  {"l":3,"t":"Levy, Standing Army and Mobilization (2026-11-10)","s":104,"e":123},
++  {"l":3,"t":"Retinue Right and military contribution (2026-11-10)","s":124,"e":131},
++  {"l":3,"t":"Contingents and Army Composition (2026-11-10)","s":132,"e":213},
++  {"l":3,"t":"Reinforcement (proposed — 2026-11-11)","s":214,"e":228},
++  {"l":3,"t":"Garrison (Recurring Claim — distinct from field units)","s":229,"e":239},
++  {"l":3,"t":"Combat Envelope","s":240,"e":250},
++  {"l":3,"t":"Traits & Interactions (sparse tags)","s":251,"e":261},
++  {"l":3,"t":"Estate / Nation Modifiers","s":262,"e":274},
++  {"l":3,"t":"Armor","s":275,"e":283},
++  {"l":3,"t":"Terrain Combat Modifier","s":284,"e":293},
++  {"l":3,"t":"Army Position & Maneuver","s":294,"e":331},
++  {"l":3,"t":"Evasion / Compel","s":332,"e":342},
++  {"l":3,"t":"Supply","s":343,"e":363},
++  {"l":3,"t":"Fortress / Blockade Typing (derived)","s":364,"e":379},
++  {"l":3,"t":"Settlements","s":380,"e":387},
++  {"l":3,"t":"Siege State","s":388,"e":402},
++  {"l":3,"t":"Battle Resolution (sequential, state carries forward)","s":403,"e":416},
++  {"l":3,"t":"Battle Report (resolution trace — 2026-11-10)","s":417,"e":430},
++  {"l":3,"t":"Army Tactics","s":431,"e":451},
++  {"l":3,"t":"Internal Armed Conflict (handed off from Internal Politics — settled 2026-11-01)","s":452,"e":464},
++  {"l":3,"t":"Show of Force (formerly Troop Training — 2026-11-10)","s":465,"e":479},
++  {"l":3,"t":"Occupation (canonical — War-triggered, consequences owned elsewhere)","s":480,"e":489},
++  {"l":3,"t":"Occupation garrison (soft, substitutable — settled 2026-11-02)","s":490,"e":492},
++  {"l":3,"t":"Occupation and siege readouts (2026-11-10, confirmed — no rule change)","s":493,"e":505},
++  {"l":3,"t":"Civil-war martial law (settled 2026-11-02)","s":506,"e":508},
++  {"l":3,"t":"Naval scope (alpha — settled 2026-11-02)","s":509,"e":513},
++  {"l":3,"t":"Internal armed conflict — sizing and resolution (settled 2026-11-02)","s":514,"e":518},
++  {"l":3,"t":"War Score (computed ledger, not spendable — revised 2026-11-01)","s":519,"e":538},
++  {"l":3,"t":"War Exhaustion (derived, per-cell — revised 2026-11-01)","s":539,"e":554},
++  {"l":3,"t":"Peace Conference (capability assessment, not War Score arithmetic)","s":555,"e":587},
++  {"l":2,"t":"Rules","s":588,"e":635},
++  {"l":2,"t":"Cross-references","s":636,"e":647},
++  {"l":2,"t":"Status","s":648,"e":708}
+ ]}
+diff --git a/changelog/2026-12-19.md b/changelog/2026-12-19.md
+index 7b2b810..d44bc34 100644
+--- a/changelog/2026-12-19.md
++++ b/changelog/2026-12-19.md
+@@ -2,3 +2,12 @@
+ 
+-## Nations default labour profile bias; War Mage pool — 2026-12-20 (latest)
++## War spec tag audit; AI peace retract and soften — 2026-12-20 (latest)
++
++- Designer: `nations_mage.patch` applied; "continue" in the confirmed order (War targets, then AI modules).
++- War spec audit: checked each `(target)` tag against `src/`. 22 were stale and now read `(code)` with the file: Rule 4 (`armor.js`, `combat.js` charge), 7 (`positions.js` `engagedDetachments`), 9 (`forts.js` `blockadeType`), 17 (`modifiers.js` `ammoMult`), 18 (`showOfForce.js`), 29-32, 34, 36-45, the `Army` shape and `armySpeed` (Vanguard exempt, `positions.js`). No kb change, no code revs touched.
++- Still open in War, after the audit: Rule 10 (Fortress at depth 0.5: no code consumes a fortress position; it only matters if a garrison is to be paired with the attacker's detachments by depth, which is a combat decision, so left for you), `fortificationLevel`, the Estate/culture/tech trait additions, `blockadeType` mentioned in Rule 23 sea lanes (not checked).
++- AI-War, kb Peace Conference rev 2 (proposed): in an open conference the AI retracts Cede terms whose province it no longer occupies, and when the enemy still would not sign, withdraws its least populous Cede term, one per turn, once a term is at least `ai.peace.soften` (2, code fallback, not in `tuning.defaults.json`) turns old. Code `ai/aiPeace.js` (`retractions`, `removeTerm` orders). Spec Sync `2 / -` (unchanged code column). Test `tests/ai_peace_soften.test.js` (3) and the existing `tests/ai_peace.test.js` (10) run alone: green.
++- Not run: the full suite (yours). `.outline/` regenerated for ai_war, nations and war kb.
++- Next: AI-Diplomacy (Secure value formula is open in the kb; Tariff Exemption in the alliance squeeze not built), then the remaining Rules of AI-Economy/Politics, then the polishing pass.
++
++## Nations default labour profile bias; War Mage pool — 2026-12-20
+ 
+diff --git a/kb/ai_war__kb.md b/kb/ai_war__kb.md
+index 03dafb0..45cc4f7 100644
+--- a/kb/ai_war__kb.md
++++ b/kb/ai_war__kb.md
+@@ -39,3 +39,4 @@ demands(me, enemy, table) = greedy over occupied(me, enemy) not already ceded on
+ - **Propose** in an open conference of its war (opened by anyone) in which the Country has put no term: put every Cede of `demands` as an obligatory term, one `putTerm` each, on the turn after the session exists (a session is created during resolution, so planning sees it next turn). A conference in which the Country already has a term gets no new order; a weary Country with no demands puts nothing (a white peace).
+-- **Not in alpha**: treaty terms or optional terms, softening or retracting a demand, concessions in the Rights/Duties vocabulary, internal wars, the one-shot `proposePeace`, a treaty session.
++- **Retract and soften (rev 2, proposed 2026-12-20; numbers placeholders)**: in an open conference the AI keeps its own Cede terms honest. A term whose province the AI no longer occupies is retracted at once. When the enemy still would not sign the obligatory table and a term of the AI is at least `ai.peace.soften` (2) turns old, the AI withdraws its least populous Cede term, one per turn, until the table is signable or empty. Once terms are gone the AI puts back only demands the enemy would sign (the demand rule above), so the table cannot loop.
++- **Not in alpha**: treaty terms or optional terms, concessions in the Rights/Duties vocabulary, internal wars, the one-shot `proposePeace`, a treaty session.
+ 
+@@ -77,3 +78,3 @@ demands(me, enemy, table) = greedy over occupied(me, enemy) not already ceded on
+   - Data Structures > Reserved interface (post-alpha) = 1
+-  - Data Structures > Peace Conference (confirmed 2026-12-13) = 1
++  - Data Structures > Peace Conference (confirmed 2026-12-13) = 2
+   - Rules = 8
+diff --git a/package.json b/package.json
+index 2a4fbdd..5b5b984 100644
+--- a/package.json
++++ b/package.json
+@@ -5,3 +5,3 @@
+   "scripts": {
+-    "test": "node --test tests/kernel.test.js tests/worldmap.test.js tests/engine.test.js tests/econ_polity.test.js tests/client.test.js tests/behaviour.test.js tests/war.test.js tests/editor.test.js tests/politics_remaining.test.js tests/internal_conflict.test.js tests/internal_peace.test.js tests/countries_lifecycle.test.js tests/player_loss.test.js tests/observation.test.js tests/admin_investigate.test.js tests/nations_autonomy.test.js tests/naval_epidemic.test.js tests/diplomacy.test.js tests/population.test.js tests/ui.test.js tests/espionage.test.js tests/ai_diplomacy.test.js tests/economics_upkeep.test.js tests/economics_zones.test.js tests/polity_queue.test.js tests/portrait.test.js tests/portrait_outcome.test.js tests/administration.test.js tests/worldmap_reorg.test.js tests/worldmap_migration.test.js tests/worldmap_claim.test.js tests/slate_colonize.test.js tests/debate.test.js tests/queue.test.js tests/handling.test.js tests/decision.test.js tests/worldgen_terrain.test.js tests/worldmap_sea.test.js tests/worldmap_reverse_fish.test.js tests/alpha_world.test.js tests/alpha_estates.test.js tests/emergency.test.js tests/countries.test.js tests/emergency_ui.test.js tests/merger.test.js tests/economics_gov.test.js tests/merger_debts.test.js tests/forms_gov.test.js tests/negotiation.test.js tests/negotiation_ui.test.js tests/peace_conference.test.js tests/ai_peace.test.js tests/enact_peace.test.js tests/default_debt.test.js tests/default_cb.test.js tests/govcard_debts.test.js tests/nations.test.js tests/nations_profile.test.js tests/war_mage.test.js tests/nations_needs.test.js tests/nations_standing.test.js tests/war_showofforce.test.js tests/war_readouts.test.js tests/ai_answer.test.js tests/war_mobilize.test.js tests/war_reinforce.test.js tests/war_armor.test.js tests/war_retinue.test.js tests/war_templates.test.js tests/war_standing.test.js tests/war_generation.test.js tests/war_formation.test.js tests/war_depths.test.js tests/war_tactics.test.js tests/ai_war.test.js tests/war_supply_report.test.js tests/war_gaps.test.js tests/war_build_fortress.test.js tests/economics_gaps.test.js tests/economics_planning.test.js tests/economics_treasury.test.js tests/economics_ritual.test.js tests/economics_cells.test.js tests/politics_reforms.test.js tests/politics_more.test.js tests/diplomacy_relations.test.js tests/diplomacy_demands.test.js tests/ai_talks.test.js tests/casus_belli.test.js tests/engine_interface.test.js tests/ai_economy.test.js tests/ai_security.test.js tests/ai_relations.test.js tests/economics_alternatives.test.js tests/ai_posture.test.js tests/economics_supply.test.js tests/ai_treasury.test.js tests/ai_policy.test.js tests/ai_formation.test.js",
++    "test": "node --test tests/kernel.test.js tests/worldmap.test.js tests/engine.test.js tests/econ_polity.test.js tests/client.test.js tests/behaviour.test.js tests/war.test.js tests/editor.test.js tests/politics_remaining.test.js tests/internal_conflict.test.js tests/internal_peace.test.js tests/countries_lifecycle.test.js tests/player_loss.test.js tests/observation.test.js tests/admin_investigate.test.js tests/nations_autonomy.test.js tests/naval_epidemic.test.js tests/diplomacy.test.js tests/population.test.js tests/ui.test.js tests/espionage.test.js tests/ai_diplomacy.test.js tests/economics_upkeep.test.js tests/economics_zones.test.js tests/polity_queue.test.js tests/portrait.test.js tests/portrait_outcome.test.js tests/administration.test.js tests/worldmap_reorg.test.js tests/worldmap_migration.test.js tests/worldmap_claim.test.js tests/slate_colonize.test.js tests/debate.test.js tests/queue.test.js tests/handling.test.js tests/decision.test.js tests/worldgen_terrain.test.js tests/worldmap_sea.test.js tests/worldmap_reverse_fish.test.js tests/alpha_world.test.js tests/alpha_estates.test.js tests/emergency.test.js tests/countries.test.js tests/emergency_ui.test.js tests/merger.test.js tests/economics_gov.test.js tests/merger_debts.test.js tests/forms_gov.test.js tests/negotiation.test.js tests/negotiation_ui.test.js tests/peace_conference.test.js tests/ai_peace.test.js tests/ai_peace_soften.test.js tests/enact_peace.test.js tests/default_debt.test.js tests/default_cb.test.js tests/govcard_debts.test.js tests/nations.test.js tests/nations_profile.test.js tests/war_mage.test.js tests/nations_needs.test.js tests/nations_standing.test.js tests/war_showofforce.test.js tests/war_readouts.test.js tests/ai_answer.test.js tests/war_mobilize.test.js tests/war_reinforce.test.js tests/war_armor.test.js tests/war_retinue.test.js tests/war_templates.test.js tests/war_standing.test.js tests/war_generation.test.js tests/war_formation.test.js tests/war_depths.test.js tests/war_tactics.test.js tests/ai_war.test.js tests/war_supply_report.test.js tests/war_gaps.test.js tests/war_build_fortress.test.js tests/economics_gaps.test.js tests/economics_planning.test.js tests/economics_treasury.test.js tests/economics_ritual.test.js tests/economics_cells.test.js tests/politics_reforms.test.js tests/politics_more.test.js tests/diplomacy_relations.test.js tests/diplomacy_demands.test.js tests/ai_talks.test.js tests/casus_belli.test.js tests/engine_interface.test.js tests/ai_economy.test.js tests/ai_security.test.js tests/ai_relations.test.js tests/economics_alternatives.test.js tests/ai_posture.test.js tests/economics_supply.test.js tests/ai_treasury.test.js tests/ai_policy.test.js tests/ai_formation.test.js",
+     "serve": "python3 serve.py",
+diff --git a/spec/ai_war__spec.md b/spec/ai_war__spec.md
+index 00e1440..43a19b9 100644
+--- a/spec/ai_war__spec.md
++++ b/spec/ai_war__spec.md
+@@ -57,3 +57,3 @@ Code: `src/modules/ai/aiWar.js` (Rules 1, 3), `src/modules/ai/simpleWar.js` (Rul
+ 7. **War declaration.** Owned by AI-Diplomacy (Strike Campaign → Declare War, goals proportionate to the CB; see `ai_diplomacy__spec.md`). AI-War emits no `declareWar`.
+-8. **Peace (2026-12-04, confirmed 2026-12-13).** `aiPeaceOrders`: open a Peace Conference when weary or when `demands` is not empty (no open conference, no withdrawn one within the cooldown); in an open conference put the `demands` the Country has not yet put, as obligatory Cede terms; nothing else (the Peace Conference section above).
++8. **Peace (2026-12-04, confirmed 2026-12-13).** `aiPeaceOrders`: open a Peace Conference when weary or when `demands` is not empty (no open conference, no withdrawn one within the cooldown); in an open conference put the `demands` the Country has not yet put, as obligatory Cede terms; nothing else but retraction and softening: `retractions(ctx, cid, enemy, n)` emits `removeTerm {id, termId}` (ids `ai.<country>.peace.retract.<termId>.<turn>`) for each own Cede term whose province is no longer occupied, else, when the enemy would not sign the obligatory table and a term is at least `ai.peace.soften` (fallback 2) turns old, for the least populous own Cede term (one per turn); tests `tests/ai_peace_soften.test.js` (the Peace Conference section above).
+ 9. **Mobilize** (2026-12-13). `mobilizeOrder`: at war, own armies exist, own men < `ai.war.mobilize.ratio` × men of the enemy Countries' armies; for each Region of own provinces bordering enemy-controlled ones (provinces sorted by id), the first valid `mobilize {scope: {kind: 'region', region}, at}`. `AI_WAR_DEFAULTS` holds the fallback ratio 1.
+@@ -70,3 +70,3 @@ Rules 14–16: `src/modules/ai/aiFormation.js` (`objectives`, `planFront`, `sort
+ - **(spec decision)**: 0.3 labour fraction and 'peasants' cell choice copied from `simpleWar.js`; "no army" guard in Rule 1. **(spec decision, 2026-12-04, confirmed 2026-12-13)**: the proposal is planned the turn after the session exists; one `putTerm` per province; a Country with any term of its own on the table is not asked again; `ai.peace.cooldown` (placeholder 3; in the tuning file since 2026-12-07); the first AI side by id opens; hypothetical terms are built with `peaceTerms` over a pair `{a: cid, b: enemy}` when no session exists yet.
+-- **Not in code**: softening or retracting a demand, treaty and optional terms in the AI's proposal, concessions in internal peace offers, detachment reassignment (`reassignContingent` stays unused; army splitting and re-sorting are in code since 2026-12-19, Rules 14–16), fog-of-war estimate of the enemy's evaluation.
++- **Not in code**: treaty and optional terms in the AI's proposal, concessions in internal peace offers, detachment reassignment (`reassignContingent` stays unused; army splitting and re-sorting are in code since 2026-12-19, Rules 14–16), fog-of-war estimate of the enemy's evaluation.
+ - **Sync:** (`<section> = <kb rev> / <code rev>`)
+@@ -75,3 +75,3 @@ Rules 14–16: `src/modules/ai/aiFormation.js` (`objectives`, `planFront`, `sort
+   - Data Structures > Reserved interface (post-alpha) = 1 / -
+-  - Data Structures > Peace Conference (confirmed 2026-12-13) = 1 / -
++  - Data Structures > Peace Conference (confirmed 2026-12-13) = 2 / -
+   - Rules = 8 / 8
+diff --git a/spec/war__spec.md b/spec/war__spec.md
+index c357bcd..4dd788d 100644
+--- a/spec/war__spec.md
++++ b/spec/war__spec.md
+@@ -35,3 +35,3 @@ Army = { id, owner, units: Id[], position, prev, destination, path[],       // t
+          tactic: 'balanced'|'aggressive'|'defensive', stance:'hold', traits:[] }   // today (army-wide)
+-Army(target) = { …, entrySide, routeSide, depths: {vanguard, center, rearguard}, tactic: {vanguard, center, rearguard}, src, pathSevered }
++Army = { …, entrySide, routeSide, depths: {vanguard, center, rearguard}, tactic: {vanguard, center, rearguard}, src, pathSevered }
+ ```
+@@ -162,3 +162,3 @@ moveArmies: steps = max(1, floor(speed × (0.5 + infra/100)))          // (code-
+             stop when entering a province with an enemy army or an enemy-controlled province
+-armySpeed(target) = min(speed(Center), speed(Rearguard))              // Vanguard exempt (target; code uses the slowest unit)
++armySpeed(target) = min(speed(Center), speed(Rearguard))              // Vanguard exempt (code: `positions.js` `armySpeed`)
+ edgeQuality = province.infrastructureLevel × edgeTypeModifier         // gates the ATTACKER on its committed route; defenders use the full network (code: attacker/defender distinction not yet implemented)
+@@ -368,8 +368,8 @@ Code: per-rule notes
+ 3. `hit()` deducts Killed from `cell.labour`, `labourCommitted`, `population` permanently.
+-4. `chargeBonus`, `armorMitigation`, `armorSpeedPenalty` derived at resolution (target; absent from code).
++4. `chargeBonus`, `armorMitigation`, `armorSpeedPenalty` derived at resolution (code: `armor.js`, `combat.js` `charge`).
+ 5. Envelope = base × Estate × terrain, then interactions; code today: base × terrain × cohesion × supply × tactic, interactions.
+ 6. Attacker gated by `edgeQuality` on its route; defender uses the full network (not distinguished in `moveArmies`).
+-7. Spread gate checked at battle trigger (target; no depths in code).
++7. Spread gate checked at battle trigger (code: `positions.js` `engagedDetachments`).
+ 8. Supply upkeep: real draw via `ctx.services.economics.draw`; competes with civilians.
+-9. `blockadeType` derived on read (target).
++9. `blockadeType` derived on read (code: `forts.js`).
+ 10. Fortress depth 0.5; settlements carry no stocks (target).
+@@ -381,4 +381,4 @@ Code: per-rule notes
+ 16. Peace weighs capability (`peaceEvaluation`); WarScore only via `modifier`.
+-17. Gunpowder bonus conditional on live ammunition Supply (target).
+-18. Show of Force accrues only while armies sit in an adjacent border Region and no war is ongoing (target).
++17. Gunpowder bonus conditional on live ammunition Supply (code: `modifiers.js` `ammoMult`, `u.ammo`).
++18. Show of Force accrues only while armies sit in an adjacent border Region and no war is ongoing (code: `showOfForce.js`).
+ 19. Show of Force stacks with exhaustion/active-war penalties in Diplomacy's Military readout.
+@@ -393,19 +393,19 @@ Code: per-rule notes
+ 28. `stepAllowed` blocks Mountain↔Mountain unless pass (tested); supply BFS uses the same passability **(code-led: supply BFS uses province ownership, not `stepAllowed`)**.
+-29. `standing_share` dial and standing units (target).
+-30. Standing upkeep paid by origin cells, `war.standing.upkeepMult` (target).
+-31. Mobilize scoped cell/Region/Empire by Levy × compliance (target).
+-32. Retinue boost on pool generation (target).
++29. `standing_share` dial and standing units (code).
++30. Standing upkeep paid by origin cells, `war.standing.upkeepMult` (code).
++31. Mobilize scoped cell/Region/Empire by Levy × compliance (code).
++32. Retinue boost on pool generation (code).
+ 33. Peace proposal stacks: in code since 2026-12-02 as the table of a Peace Conference session (obligatory/optional terms of both sides, no size limit, optional ones accepted one by one; tests written, not run); the one-shot `proposePeace` keeps a single `terms`.
+-34. Battle Report = derived trace in `TurnReport` (target).
++34. Battle Report = derived trace in `TurnReport` (code).
+ 35. A Contingent = one pool × one origin cell, never divided (code already creates one unit per pool per `fieldUnits`; Split/sorting absent).
+-36. Total obligation divided by pool share; 10% rule (target).
+-37. Sorting priority Vanguard → Rearguard → Center, whole Contingents, overflow downward (target).
+-38. Sorting templates are player data with no mechanic (target).
+-39. Merge conditions and detachment-wise concatenation (target).
+-40. Split moves whole Contingents at the same position and depths (target).
+-41. Reassign within depth tolerance (target).
+-42. Depth tolerance from relative speed (target).
+-43. Stance automatic and Balanced per Contingent; tactic per detachment (target).
+-44. Detachment roles are strategic; Rearguard duties (target).
+-45. (proposed) Reinforcement while supply is unbroken (target).
++36. Total obligation divided by pool share; 10% rule (code).
++37. Sorting priority Vanguard → Rearguard → Center, whole Contingents, overflow downward (code).
++38. Sorting templates are player data with no mechanic (code).
++39. Merge conditions and detachment-wise concatenation (code).
++40. Split moves whole Contingents at the same position and depths (code).
++41. Reassign within depth tolerance (code).
++42. Depth tolerance from relative speed (code).
++43. Stance automatic and Balanced per Contingent; tactic per detachment (code).
++44. Detachment roles are strategic; Rearguard duties (code).
++45. (proposed) Reinforcement while supply is unbroken (code).
+ 46. **(2026-12-03, confirmed with changes; code 2026-12-04, tests written, not run; 2026-12-04 proposed additions marked)** A Peace Conference on the Negotiation Session: one per active war between two Countries, opened ungated by either party; terms Cede, treaty terms, Demand and Sanction (no Merger), each obligatory (default) or optional; satisfaction = `peaceEvaluation` of the obligatory terms; optional terms accepted one by one by their recipient; **the `war` Veto domain gates signing off (`acceptTerms`), not opening or editing; editing signs nobody off and clears both sign-offs; an AI side signs off only when the same gate would not block it**; a conference with no obligatory and no accepted optional term concludes as a White Peace; conclusion installs the accepted terms through `enactPeace` (a Cede whose province no longer belongs to the ceding party is struck), removes Occupation and ends the war; internal conflicts keep the one-shot path (`negotiation.js`, `module.js`). **(Proposed 2026-12-04)** `enactPeace` carries out a cession only if the province still belongs to the ceding side, on the one-shot path too; AI Countries open and propose with `openPeaceConference` / `putTerm` (`ai/aiPeace.js`).
+diff --git a/src/modules/ai/aiPeace.js b/src/modules/ai/aiPeace.js
+index 5dde69a..116122f 100644
+--- a/src/modules/ai/aiPeace.js
++++ b/src/modules/ai/aiPeace.js
+@@ -6,3 +6,3 @@ import { peaceTerms, tableOf, classOf, otherOf } from '../diplomacy/negotiation.
+ 
+-export const AI_PEACE_DEFAULTS = { 'ai.peace.cooldown': 3 }
++export const AI_PEACE_DEFAULTS = { 'ai.peace.cooldown': 3, 'ai.peace.soften': 2 }
+ export const peaceKey = (ctx, k) => ctx.ruleset?.tuning?.[k]?.value ?? AI_PEACE_DEFAULTS[k]
+@@ -32,2 +32,13 @@ export function demands(ctx, cid, enemy, n) {
+ 
++/** The Cede terms `cid` has on the table `n` that should come off (ai_war__kb Peace Conference, Peace Conference rev 2, PROPOSED 2026-12-20):
++ *  retract = every term whose province `cid` no longer occupies; soften = when the enemy still would not sign the obligatory table and a term of `cid` is at least `ai.peace.soften` turns old,
++ *  the least populous one (ties by id), one per turn. Once terms are gone `demands` puts back only what the enemy would sign, so nothing loops. */
++export function retractions(ctx, cid, enemy, n) {
++  const turn = ctx.state.meta.turn, mine = tableOf(n).filter(t => t.by === cid && t.spec.kind === 'Cede' && classOf(t) === 'obligatory')
++  const held = new Set(occupiedEnemy(ctx, cid, enemy)), lost = mine.filter(t => !held.has(t.spec.province)); if (lost.length) return lost
++  if (!mine.some(t => turn - (t.turn ?? turn) >= peaceKey(ctx, 'ai.peace.soften'))) return []
++  const table = tableOf(n).filter(t => classOf(t) === 'obligatory')
++  if (approves(ctx.derive.war.peaceEvaluation(enemy, cid, peaceTerms(n, table)), ctx)) return []
++  return [[...mine].sort((x, y) => pop(ctx, x.spec.province) - pop(ctx, y.spec.province) || (x.id < y.id ? -1 : 1))[0]] }
++
+ export function aiPeaceOrders(ctx) {
+@@ -40,2 +51,4 @@ export function aiPeaceOrders(ctx) {
+       for (const cid of sides) {
++        const off = retractions(ctx, cid, enemyOf(cid), open)
++        if (off.length) { for (const t of off) out.push({ id: `ai.${cid}.peace.retract.${t.id}.${turn}`, actor: gov(cid), type: 'removeTerm', params: { id: open.id, termId: t.id } }); continue }
+         if (tableOf(open).some(t => t.by === cid)) continue                                      // proposed already: not asked again
+diff --git a/tests/ai_peace_soften.test.js b/tests/ai_peace_soften.test.js
+new file mode 100644
+index 0000000..bea54ac
+--- /dev/null
++++ b/tests/ai_peace_soften.test.js
+@@ -0,0 +1,39 @@
++// AI peace: retracting and softening its own demands in an open Peace Conference (ai/aiPeace.js `retractions`; ai_war__kb Peace Conference rev 2). WRITTEN 2026-12-20.
++// Same stub ctx as tests/ai_peace.test.js: B (the player) signs while the population it cedes is small enough (1 - 0.004 x pop >= stance.approve 0.5, i.e. at most 125).
++import test from 'node:test'
++import assert from 'node:assert/strict'
++import { aiPeaceOrders, retractions } from '../src/modules/ai/aiPeace.js'
++import { registerNegotiationActions } from '../src/modules/diplomacy/negotiation.js'
++
++let counter = 0
++const types = {}; registerNegotiationActions({ register: t => { types[t.id] = t } })
++const mk = ({ pops = { pA: 100, pB: 90, pC: 20 }, occupied = ['pA', 'pB', 'pC'], turn = 10 } = {}) => {
++  const provinces = {}; for (const [p, n] of Object.entries(pops)) provinces[p] = { owner: 'B', population: n }
++  const ctx = { T: k => ({ 'stance.approve': 0.5 })[k] ?? 0, nextId: p => `${p}${++counter}`, bump() {}, ruleset: { axes: {}, tuning: {} },
++    state: { meta: { turn }, countries: { A: { isPlayer: false }, B: { isPlayer: true } }, world: { provinces },
++      war: { wars: [{ id: 'w1', a: 'A', b: 'B', active: true }], armies: {}, units: {}, blocs: {}, occupations: Object.fromEntries(occupied.map(p => [p, { occupier: 'A' }])) },
++      diplomacy: { treaties: [], proposals: [], leverage: {}, cbs: [], claims: [], negotiations: {} } } }
++  ctx.derive = { war: { peaceEvaluation: (side, other, t) => (side === 'A' ? 1 : 1 - 0.004 * t.cede.filter(c => c.from === 'B').reduce((s, c) => s + (provinces[c.province]?.population ?? 0), 0)) } }
++  ctx.registry = { get: id => types[id] }; return ctx }
++const A = { kind: 'government', country: 'A' }
++const open = (ctx, provs, at = 10) => { const n = { id: 'ng1', a: 'A', b: 'B', kind: 'peace', war: 'w1', state: 'open', opened: at, terms: { a: [], b: [] }, accepted: { a: false, b: false }, optIn: {} }
++  provs.forEach((p, i) => n.terms.a.push({ id: `t${i}`, by: 'A', spec: { kind: 'Cede', province: p, recipient: 'A', axes: [], class: 'obligatory' }, turn: at })); ctx.state.diplomacy.negotiations.ng1 = n; return n }
++
++test('retract: a Cede term whose province the AI no longer occupies comes off, at once', () => {
++  const ctx = mk({ occupied: ['pA'] }), n = open(ctx, ['pA', 'pC'])
++  const off = retractions(ctx, 'A', 'B', n); assert.deepEqual(off.map(t => t.spec.province), ['pC'])
++  const orders = aiPeaceOrders(ctx); assert.deepEqual(orders.map(o => [o.type, o.params.termId]), [['removeTerm', 't1']])
++  assert.equal(types.removeTerm.validate(ctx, orders[0]).ok, true); types.removeTerm.apply(ctx, orders[0]); assert.deepEqual(ctx.state.diplomacy.negotiations.ng1.terms.a.map(t => t.spec.province), ['pA'])
++})
++
++test('soften: a table the enemy still would not sign loses the least populous term, one per turn, once it is old enough', () => {
++  const ctx = mk({ turn: 10 }), n = open(ctx, ['pA', 'pB', 'pC'], 9)            // 210 people ceded: B would not sign; the terms are 1 turn old (< 2)
++  assert.deepEqual(retractions(ctx, 'A', 'B', n), [], 'too young')
++  ctx.state.meta.turn = 11; const off = retractions(ctx, 'A', 'B', n); assert.deepEqual(off.map(t => t.spec.province), ['pC'], 'least populous first')
++  assert.equal(aiPeaceOrders(ctx).filter(o => o.type === 'removeTerm').length, 1)
++})
++
++test('no softening once the enemy would sign the table; and a conference where the AI put nothing is left alone', () => {
++  const ctx = mk({ turn: 20 }), n = open(ctx, ['pA'], 9); assert.deepEqual(retractions(ctx, 'A', 'B', n), [], '100 people: B signs')
++  const ctx2 = mk(), n2 = open(ctx2, []); assert.deepEqual(retractions(ctx2, 'A', 'B', n2), [])
++})
