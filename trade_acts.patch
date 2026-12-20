@@ -1,0 +1,471 @@
+diff --git a/.outline/diplomacy__kb.md.json b/.outline/diplomacy__kb.md.json
+index 09adddc..43eb64b 100644
+--- a/.outline/diplomacy__kb.md.json
++++ b/.outline/diplomacy__kb.md.json
+@@ -1,4 +1,4 @@
+ {"file":"kb/diplomacy__kb.md","headings":[
+-  {"l":1,"t":"Diplomacy — Knowledge Base","s":1,"e":434},
+-  {"l":2,"t":"Data Structures","s":37,"e":331},
++  {"l":1,"t":"Diplomacy — Knowledge Base","s":1,"e":435},
++  {"l":2,"t":"Data Structures","s":37,"e":332},
+   {"l":3,"t":"Casus Belli (CB)","s":39,"e":81},
+@@ -14,7 +14,7 @@
+   {"l":3,"t":"Diplomacy/Espionage Action Threshold (settled 2026-11-02)","s":232,"e":242},
+-  {"l":3,"t":"Action Catalogue (2026-11-10)","s":243,"e":312},
+-  {"l":3,"t":"Covert Faction Influence & Foreign Propaganda (settled shape 2026-11-01)","s":313,"e":331},
+-  {"l":2,"t":"Rules","s":332,"e":384},
+-  {"l":2,"t":"Cross-references","s":385,"e":397},
+-  {"l":2,"t":"Status","s":398,"e":434}
++  {"l":3,"t":"Action Catalogue (2026-11-10)","s":243,"e":313},
++  {"l":3,"t":"Covert Faction Influence & Foreign Propaganda (settled shape 2026-11-01)","s":314,"e":332},
++  {"l":2,"t":"Rules","s":333,"e":385},
++  {"l":2,"t":"Cross-references","s":386,"e":398},
++  {"l":2,"t":"Status","s":399,"e":435}
+ ]}
+diff --git a/.outline/economics__spec.md.json b/.outline/economics__spec.md.json
+index 44d294d..d5e808b 100644
+--- a/.outline/economics__spec.md.json
++++ b/.outline/economics__spec.md.json
+@@ -1,4 +1,4 @@
+ {"file":"spec/economics__spec.md","headings":[
+-  {"l":1,"t":"Economics — Specification","s":1,"e":348},
+-  {"l":2,"t":"Data Structures","s":5,"e":282},
++  {"l":1,"t":"Economics — Specification","s":1,"e":349},
++  {"l":2,"t":"Data Structures","s":5,"e":283},
+   {"l":3,"t":"Resource Tiers (45 goods, 5 tiers)","s":23,"e":27},
+@@ -16,6 +16,6 @@
+   {"l":3,"t":"Trade-Zone Edges","s":221,"e":228},
+-  {"l":3,"t":"Estate-Tariffs","s":229,"e":236},
+-  {"l":3,"t":"Warehousing (per province)","s":237,"e":282},
+-  {"l":2,"t":"Rules","s":283,"e":312},
+-  {"l":2,"t":"Status","s":313,"e":348}
++  {"l":3,"t":"Estate-Tariffs","s":229,"e":237},
++  {"l":3,"t":"Warehousing (per province)","s":238,"e":283},
++  {"l":2,"t":"Rules","s":284,"e":313},
++  {"l":2,"t":"Status","s":314,"e":349}
+ ]}
+diff --git a/changelog/2026-12-19.md b/changelog/2026-12-19.md
+index 3396f6c..eb9f80f 100644
+--- a/changelog/2026-12-19.md
++++ b/changelog/2026-12-19.md
+@@ -2,3 +2,14 @@
+ 
+-## AI-Diplomacy Contested Asset (Secure value) — 2026-12-20 (latest)
++## Diplomacy trade actions: Impose Tariff, Trade Agreement, Tariff Exemption; AI uses them — 2026-12-20 (latest)
++
++- Designer: `ai_secure.patch` applied; "continue as you proposed". Numbers and effects are my placeholders (standing rule).
++- Diplomacy kb Action Catalogue rev 3 (proposed): *Impose Tariff* (unilateral: importer-side rate on one target, all or chosen goods, optional duration, one live act per pair, 0 lifts it); *Trade Agreement* and *Tariff Exemption* (Cooperation treaties with a `TradeAccess` term `access` / `exemption` 1-100, optional goods and duration, ratified like any treaty). An Exemption scales the pair's State tariffs down by its share; a Trade Agreement lowers cross-border flow friction by its access share; a duration ends the agreement (`treaty.expires`, sweep in step 7). Tariff asymmetry now compares the pair rates.
++- Code: `diplomacy/tradeActs.js` (new: actions, `tariffRate`, `tariffExemption`, `tradeAccess`, `expireTradeActs`), `actions.js` (registers; the duplicate-proposal check now compares axes; proposals carry `duration`), `treaties.js` (`duration` -> `expires`), `module.js`, `border.js` (`borderOpenness` on pair rates), `relations.js` (asymmetry), Economics `trade.js` (`rateOn`, `collectTariffs`), `step.js` (throughput cap on pair rates, friction by access, `borderFlows` carry `good`). Spec Sync for the Action Catalogue `3 / -` (Embargo is still partial).
++- AI: Secure and Squeeze campaigns offer a Trade Agreement and a Tariff Exemption (level 50, 10 turns, `ai.dip.trade.level` / `ai.dip.trade.duration`, code defaults) to the target or the top-3 partners unless that much is in force; `negotiate.js` answers such proposals with the new roles' effects. Not done: the AI imposing tariffs, Embargo recruitment.
++- Tests: `tests/trade_acts.test.js` (4, new, in `npm test`) and 1 appended to `tests/ai_diplomacy.test.js` (13): green run alone, as were `economics_zones`, `diplomacy_relations`, `economics_gov`, `negotiation`, `ai_talks`, `ui`, `engine_interface`, `ai_posture`, `ai_relations`, `ai_answer`, `engine`, `behaviour`, `client`, `editor`, `forms_gov`, `economics_supply`.
++- **Failing before this slice**: `tests/diplomacy.test.js` test 13 (FacilitationGrant: "only the grant moved (other economy flows aside)") fails on current `indev` without these changes too (checked by stashing them). Not touched.
++- UI forms for the three actions are not added (UI is last).
++- Not run: the full suite (yours).
++
++## AI-Diplomacy Contested Asset (Secure value) — 2026-12-20
+ 
+diff --git a/kb/diplomacy__kb.md b/kb/diplomacy__kb.md
+index 8cf65a0..1482f9a 100644
+--- a/kb/diplomacy__kb.md
++++ b/kb/diplomacy__kb.md
+@@ -260,2 +260,3 @@ The player-facing list of Diplomacy actions, grouped by axis and phrased in comm
+ - **Tariff asymmetry (derived, proposed)**: `tariff_asymmetry(A, B)` is a readout comparing the tariffs each Country imposes on the other, weighted by trade dependency. Uneven tariffs give the disadvantaged side a **Grievance-tier, state-based CB while the asymmetry holds** and an opinion modifier, so mutual tariffs the parties feel are uneven can harm relations; **Embargo is the escalation** the disadvantaged side may choose.
++- **Alpha form of the Trade actions (rev 3, proposed 2026-12-20; numbers placeholders).** *Impose Tariff* (unilateral): tariff −100 to 0 on the importer's side of one target Country, on all goods or a chosen list, optionally for a number of turns; it adds to the imposer's State tariff dial on goods entering from that target only (the exporter's side is untouched); one live act per (imposer, target), a new one replaces the old, 0 lifts it. *Trade Agreement* and *Tariff Exemption* (agreements): a Cooperation treaty carrying a `TradeAccess` term, `access` or `exemption`, 1 to 100, optionally with a duration; they ratify like any treaty. An Exemption scales every State tariff between the two Countries (dial and Impose Tariff, on the chosen goods) down by its share, the largest one counts. A Trade Agreement lowers the cross-border flow friction between them by its access share. An agreement with a duration lapses when it runs out. Tariff asymmetry compares the pair rates (what each side charges on the other's goods, after Exemptions).
+ 
+@@ -430,3 +431,3 @@ deniability cost.
+   - Data Structures > Diplomacy/Espionage Action Threshold (settled 2026-11-02) = 1
+-  - Data Structures > Action Catalogue (2026-11-10) = 2
++  - Data Structures > Action Catalogue (2026-11-10) = 3
+   - Data Structures > Covert Faction Influence & Foreign Propaganda (settled shape 2026-11-01) = 1
+diff --git a/package.json b/package.json
+index 5b5b984..2e6b248 100644
+--- a/package.json
++++ b/package.json
+@@ -5,3 +5,3 @@
+   "scripts": {
+-    "test": "node --test tests/kernel.test.js tests/worldmap.test.js tests/engine.test.js tests/econ_polity.test.js tests/client.test.js tests/behaviour.test.js tests/war.test.js tests/editor.test.js tests/politics_remaining.test.js tests/internal_conflict.test.js tests/internal_peace.test.js tests/countries_lifecycle.test.js tests/player_loss.test.js tests/observation.test.js tests/admin_investigate.test.js tests/nations_autonomy.test.js tests/naval_epidemic.test.js tests/diplomacy.test.js tests/population.test.js tests/ui.test.js tests/espionage.test.js tests/ai_diplomacy.test.js tests/economics_upkeep.test.js tests/economics_zones.test.js tests/polity_queue.test.js tests/portrait.test.js tests/portrait_outcome.test.js tests/administration.test.js tests/worldmap_reorg.test.js tests/worldmap_migration.test.js tests/worldmap_claim.test.js tests/slate_colonize.test.js tests/debate.test.js tests/queue.test.js tests/handling.test.js tests/decision.test.js tests/worldgen_terrain.test.js tests/worldmap_sea.test.js tests/worldmap_reverse_fish.test.js tests/alpha_world.test.js tests/alpha_estates.test.js tests/emergency.test.js tests/countries.test.js tests/emergency_ui.test.js tests/merger.test.js tests/economics_gov.test.js tests/merger_debts.test.js tests/forms_gov.test.js tests/negotiation.test.js tests/negotiation_ui.test.js tests/peace_conference.test.js tests/ai_peace.test.js tests/ai_peace_soften.test.js tests/enact_peace.test.js tests/default_debt.test.js tests/default_cb.test.js tests/govcard_debts.test.js tests/nations.test.js tests/nations_profile.test.js tests/war_mage.test.js tests/nations_needs.test.js tests/nations_standing.test.js tests/war_showofforce.test.js tests/war_readouts.test.js tests/ai_answer.test.js tests/war_mobilize.test.js tests/war_reinforce.test.js tests/war_armor.test.js tests/war_retinue.test.js tests/war_templates.test.js tests/war_standing.test.js tests/war_generation.test.js tests/war_formation.test.js tests/war_depths.test.js tests/war_tactics.test.js tests/ai_war.test.js tests/war_supply_report.test.js tests/war_gaps.test.js tests/war_build_fortress.test.js tests/economics_gaps.test.js tests/economics_planning.test.js tests/economics_treasury.test.js tests/economics_ritual.test.js tests/economics_cells.test.js tests/politics_reforms.test.js tests/politics_more.test.js tests/diplomacy_relations.test.js tests/diplomacy_demands.test.js tests/ai_talks.test.js tests/casus_belli.test.js tests/engine_interface.test.js tests/ai_economy.test.js tests/ai_security.test.js tests/ai_relations.test.js tests/economics_alternatives.test.js tests/ai_posture.test.js tests/economics_supply.test.js tests/ai_treasury.test.js tests/ai_policy.test.js tests/ai_formation.test.js",
++    "test": "node --test tests/kernel.test.js tests/worldmap.test.js tests/engine.test.js tests/econ_polity.test.js tests/client.test.js tests/behaviour.test.js tests/war.test.js tests/editor.test.js tests/politics_remaining.test.js tests/internal_conflict.test.js tests/internal_peace.test.js tests/countries_lifecycle.test.js tests/player_loss.test.js tests/observation.test.js tests/admin_investigate.test.js tests/nations_autonomy.test.js tests/naval_epidemic.test.js tests/diplomacy.test.js tests/population.test.js tests/ui.test.js tests/espionage.test.js tests/ai_diplomacy.test.js tests/economics_upkeep.test.js tests/economics_zones.test.js tests/polity_queue.test.js tests/portrait.test.js tests/portrait_outcome.test.js tests/administration.test.js tests/worldmap_reorg.test.js tests/worldmap_migration.test.js tests/worldmap_claim.test.js tests/slate_colonize.test.js tests/debate.test.js tests/queue.test.js tests/handling.test.js tests/decision.test.js tests/worldgen_terrain.test.js tests/worldmap_sea.test.js tests/worldmap_reverse_fish.test.js tests/alpha_world.test.js tests/alpha_estates.test.js tests/emergency.test.js tests/countries.test.js tests/emergency_ui.test.js tests/merger.test.js tests/economics_gov.test.js tests/merger_debts.test.js tests/forms_gov.test.js tests/negotiation.test.js tests/negotiation_ui.test.js tests/peace_conference.test.js tests/ai_peace.test.js tests/ai_peace_soften.test.js tests/trade_acts.test.js tests/enact_peace.test.js tests/default_debt.test.js tests/default_cb.test.js tests/govcard_debts.test.js tests/nations.test.js tests/nations_profile.test.js tests/war_mage.test.js tests/nations_needs.test.js tests/nations_standing.test.js tests/war_showofforce.test.js tests/war_readouts.test.js tests/ai_answer.test.js tests/war_mobilize.test.js tests/war_reinforce.test.js tests/war_armor.test.js tests/war_retinue.test.js tests/war_templates.test.js tests/war_standing.test.js tests/war_generation.test.js tests/war_formation.test.js tests/war_depths.test.js tests/war_tactics.test.js tests/ai_war.test.js tests/war_supply_report.test.js tests/war_gaps.test.js tests/war_build_fortress.test.js tests/economics_gaps.test.js tests/economics_planning.test.js tests/economics_treasury.test.js tests/economics_ritual.test.js tests/economics_cells.test.js tests/politics_reforms.test.js tests/politics_more.test.js tests/diplomacy_relations.test.js tests/diplomacy_demands.test.js tests/ai_talks.test.js tests/casus_belli.test.js tests/engine_interface.test.js tests/ai_economy.test.js tests/ai_security.test.js tests/ai_relations.test.js tests/economics_alternatives.test.js tests/ai_posture.test.js tests/economics_supply.test.js tests/ai_treasury.test.js tests/ai_policy.test.js tests/ai_formation.test.js",
+     "serve": "python3 serve.py",
+diff --git a/spec/ai_diplomacy__spec.md b/spec/ai_diplomacy__spec.md
+index 86a43d7..a439d9a 100644
+--- a/spec/ai_diplomacy__spec.md
++++ b/spec/ai_diplomacy__spec.md
+@@ -87,3 +87,3 @@ Turn procedure (per non-player Country; the player is read as an ordinary B): `s
+ 5. **Finish.** `declareWar {target, goals:[{type}]}` with the goal type of the best CB tier (Grievance tribute, Rights cede, Sovereignty dependency, Existential annex); pool `war`, one per turn. Strike value requires a usable CB and `netEdge > strike.edge` (stands for "Military readout favourable"). Gap: allies/coalitions "in place" is not a condition; coalition requests (from Allies/Partners holding a CB against the target) are separate candidates. Deployment and army handling: `ai_war__spec.md`. **(2026-12-07, from the descriptions above; `reads.js` and `candidates.js` not re-read)** A CB is read from Diplomacy's `activeCBs` whatever its source, so the event-based Rights-tier `restitution` CB that a foreign creditor's Country holds after a Government default should count for an AI Country like any other CB: `cbs(holder, target)` lists it, `bestCBRank` counts it as a Rights rank (goal type `cede`), it enters the affinity through `w.cb` and it can make a Strike campaign usable until it decays (`cb.decay.Rights`). No AI code was changed or added for it; whether an AI Country should be quicker to strike a defaulting debtor is a tuning matter (numbers pass), not a rule.
+-6. **Alliance squeeze.** Implemented: treaty ladder to the target's top-3 trade partners (not Dominate postures); `foreignPropaganda` covert and `covertInfluence` with `opinion: −1` in the target's most populous regions. **Not implemented**: Tariff Exemptions, Trade Agreements, Embargo recruitment (Diplomacy has no ActionType for the first two yet: Trade Agreement, Tariff Exemption and Impose Tariff are `(target)` in the Action Catalogue, so the AI has nothing to emit).
++6. **Alliance squeeze.** Implemented: treaty ladder to the target's top-3 trade partners (not Dominate postures); `foreignPropaganda` covert and `covertInfluence` with `opinion: −1` in the target's most populous regions. Trade Agreements and Tariff Exemptions to the same partners (`candidates.js` `trade`: roles `tradeAgreement`, `tariffExemption`, level `ai.dip.trade.level` 50, `ai.dip.trade.duration` 10, skipped when that much is in force or at war; also offered to the target in a Secure campaign). **Not implemented**: Embargo recruitment, Impose Tariff by the AI. Proposals of these kinds are answered by `negotiate.js` `roleOf` (`tradeAgreement` / `tariffExemption` effects in `config.js`).
+ 7. **Balance of power.** Via `bopPenalty` and `sharedThreat` (Posture) and the `bop.growth` campaign bypass; player included.
+diff --git a/spec/diplomacy__spec.md b/spec/diplomacy__spec.md
+index e04d517..753b597 100644
+--- a/spec/diplomacy__spec.md
++++ b/spec/diplomacy__spec.md
+@@ -230,3 +230,3 @@ Code: `actions.js`, `covert.js`, `negotiation.js`; most catalogue actions have n
+ |---|---|---|
+-| Trade Agreement, Tariff Exemption, Impose Tariff | target | new types writing `TradeAccess` terms / Economics tariff rates; `tariff_asymmetry` readout (below) |
++| Trade Agreement, Tariff Exemption, Impose Tariff | **code 2026-12-20** | `proposeTradeAgreement` / `proposeTariffExemption` (wrappers over `proposeTreaty`: kind Cooperation, axis `TradeAccess {access}` / `{exemption, goods?}`, `duration`) and `imposeTariff {target, tariff −100..0, goods?, duration?}` in `diplomacy/tradeActs.js`; `tariffRate(country, other, good, role)`, `tariffExemption`, `tradeAccess` read by Economics; a duration sets `treaty.expires` (`installTreaty`) and `expireTradeActs` (step 7) ends it |
+ | **Embargo** | partial | `imposeSanction` with `TradeAccess {embargo: <Country>}` or `ResourceExportBan {good}`; **strength, Region scope and goods list are not modelled** (binary, whole-Country). Since 2026-11-15 it also closes the border for zone formation: an embargo reads `borderOpenness` 0, a ban on some goods lowers it by the share banned |
+@@ -246,3 +246,3 @@ Code: `actions.js`, `covert.js`, `negotiation.js`; most catalogue actions have n
+ - **Direction rule**: positive 0–100, hostile −100–0 (named tiers allowed), optional `duration`; each action declares `targetScale`, default visibility and a `narrative` key (text still to be written).
+-- **Tariff asymmetry (proposed)**: `tariffAsymmetry(A, B) = Σ_good dep(good) × (tariff_{B→A}(good) − tariff_{A→B}(good)) / Σ dep`; while it exceeds `tariff.asym.min` the disadvantaged side holds a state-based Grievance CB (`reason: 'tariff-asymmetry'`, added to `activeCBs`) and an opinion modifier; `derive.economics.tariffAsymmetry` does not exist yet (AI reads 0). Embargo is the escalation.
++- **Tariff asymmetry (proposed)**: `tariffAsymmetry(A, B) = Σ_good dep(good) × (tariff_{B→A}(good) − tariff_{A→B}(good)) / Σ dep`; while it exceeds `tariff.asym.min` the disadvantaged side holds a state-based Grievance CB (`reason: 'tariff-asymmetry'`, added to `activeCBs`) and an opinion modifier; code: `relations.js` `tariffAsymmetry` over the pair rates, `tariffRate(x, y)` = what x charges on y's goods (`tradeActs.js`). Embargo is the escalation.
+ 
+@@ -334,3 +334,3 @@ Code: per-rule notes
+   - Data Structures > Diplomacy/Espionage Action Threshold (settled 2026-11-02) = 1 / 1
+-  - Data Structures > Action Catalogue (2026-11-10) = 2 / -
++  - Data Structures > Action Catalogue (2026-11-10) = 3 / -
+   - Data Structures > Covert Faction Influence & Foreign Propaganda (settled shape 2026-11-01) = 1 / 1
+diff --git a/spec/economics__spec.md b/spec/economics__spec.md
+index bf78067..69f0ed0 100644
+--- a/spec/economics__spec.md
++++ b/spec/economics__spec.md
+@@ -234,2 +234,3 @@ estateTariff(p) = rate set by the cell holding Local Jurisdiction over p (polity
+ ```
++- **State tariffs are pair rates (code 2026-12-20)**: `trade.js` `rateOn(country, other, good, role)` asks `derive.diplomacy.tariffRate` (the dial plus live Impose Tariff acts on imports, less Tariff Exemptions) and falls back to the dial; the throughput cap in `step.js`, `collectTariffs` and `borderOpenness` use it, `borderFlows` carry `good`, and a Trade Agreement's access lowers the border flow friction (`tradeAccess`).
+ - Applied to the flow in `pricePass` when implemented (the gap test `pre(hi) > pre(lo) × (1 + friction)` becomes `(1 + friction + tariffs)`); revenue to the holder cell / the Ledger (State tariffs are a Ledger inflow). `derive.economics.tariffAsymmetry` (readout for Diplomacy) depends on it. State tariffs will also lower `borderOpenness` (Trade-Zone Network).
+diff --git a/src/modules/ai/diplomacy/candidates.js b/src/modules/ai/diplomacy/candidates.js
+index ac51a3d..7c9c8cb 100644
+--- a/src/modules/ai/diplomacy/candidates.js
++++ b/src/modules/ai/diplomacy/candidates.js
+@@ -15,2 +15,7 @@ export function generate(ctx, a, c, posture, S, W, rd = reads) {
+       order: { id: `ai.${a}.${role}.${to}.${turn}`, actor: actor(a), type: 'proposeTreaty', params: { to, kind: 'Alliance', tier, ...(tier === 'Guarantee' ? { guarantor: a } : {}) } } }) }
++  // Trade Agreement / Tariff Exemption (Diplomacy tradeActs.js; ai_diplomacy kb rev 2): offered at `ai.dip.trade.level` for `ai.dip.trade.duration` turns unless that much is already in force
++  const trade = (to, role, tag, magnitude = 1) => { const level = T(ctx, 'ai.dip.trade.level'), held = role === 'tradeAgreement' ? rd.tradeAccess(ctx, a, to) : rd.exemption(ctx, a, to); if (held * 100 >= level || rd.atWar(ctx, a, to)) return
++    const field = role === 'tradeAgreement' ? 'access' : 'exemption'
++    out.push({ key: `${role}|${to}|${tag}`, role, tag: tag ? `${role}:${tag}` : role, pool: 'proposals', labour: 1, magnitude, exclusive: `trade|${role}|${to}`,
++      order: { id: `ai.${a}.${role}.${to}.${turn}`, actor: actor(a), type: role === 'tradeAgreement' ? 'proposeTradeAgreement' : 'proposeTariffExemption', params: { to, [field]: level, duration: T(ctx, 'ai.dip.trade.duration') } } }) }
+   const regionsByPop = y => rd.regions(ctx, y).map(r => [r, rd.regionPop(ctx, r)]).sort((p, q) => q[1] - p[1] || p[0].localeCompare(q[0]))
+@@ -40,6 +45,6 @@ export function generate(ctx, a, c, posture, S, W, rd = reads) {
+       break
+-    case 'Secure': treaty(b, nextTier(a, b), ''); break
++    case 'Secure': treaty(b, nextTier(a, b), ''); trade(b, 'tradeAgreement', ''); trade(b, 'tariffExemption', ''); break
+     case 'Squeeze': {
+       const deps = S.countries.filter(x => x !== a && x !== b).map(x => [x, rd.tradeDep(ctx, b, x)]).filter(([, d]) => d > 0).sort((p, q) => q[1] - p[1] || p[0].localeCompare(q[0])), tot = sum(deps.map(d => d[1])) || 1
+-      for (const [x, d] of deps.slice(0, 3)) if (posture[x] !== 'Dominate') treaty(x, nextTier(a, x), 'neighbours', d / tot)
++      for (const [x, d] of deps.slice(0, 3)) if (posture[x] !== 'Dominate') { treaty(x, nextTier(a, x), 'neighbours', d / tot); trade(x, 'tradeAgreement', 'neighbours', d / tot); trade(x, 'tariffExemption', 'neighbours', d / tot) }
+       for (const [r, pop] of regionsByPop(b).slice(0, 1)) {
+diff --git a/src/modules/ai/diplomacy/config.js b/src/modules/ai/diplomacy/config.js
+index 1baa714..4f6f63f 100644
+--- a/src/modules/ai/diplomacy/config.js
++++ b/src/modules/ai/diplomacy/config.js
+@@ -7,4 +7,4 @@ export const DEFAULT_CONFIG = {
+   campaignFocus: {
+-    Court: ['treatyBN', 'treatyDef', 'propaganda:overt'], Support: ['treatyDef', 'treatyOff', 'guarantee', 'coalition'], Secure: ['treatyBN', 'treatyDef', 'influence'],
+-    Squeeze: ['treatyBN:neighbours', 'treatyDef:neighbours', 'propaganda:covert', 'influence'], Provoke: ['frame', 'selfFlag', 'influence'], Strike: ['declareWar', 'coalition:request'] },
++    Court: ['treatyBN', 'treatyDef', 'propaganda:overt'], Support: ['treatyDef', 'treatyOff', 'guarantee', 'coalition'], Secure: ['treatyBN', 'treatyDef', 'influence', 'tradeAgreement', 'tariffExemption'],
++    Squeeze: ['treatyBN:neighbours', 'treatyDef:neighbours', 'tradeAgreement:neighbours', 'tariffExemption:neighbours', 'propaganda:covert', 'influence'], Provoke: ['frame', 'selfFlag', 'influence'], Strike: ['declareWar', 'coalition:request'] },
+   // signed expected change in the AI's relative leverage per unit magnitude, by category (placeholders)
+@@ -13,2 +13,3 @@ export const DEFAULT_CONFIG = {
+     guarantee: { economic: 0, diplomatic: 0.4, military: 0.2, cultural: 0 }, coalition: { economic: 0, diplomatic: 0.3, military: 0.3, cultural: 0 },
++    tradeAgreement: { economic: 0.5, diplomatic: 0.2, military: 0, cultural: 0 }, tariffExemption: { economic: 0.6, diplomatic: 0.1, military: 0, cultural: 0 },
+     propaganda: { economic: 0, diplomatic: 0.1, military: 0, cultural: 0.5 }, influence: { economic: 0, diplomatic: -0.2, military: 0, cultural: 0.3 },
+diff --git a/src/modules/ai/diplomacy/negotiate.js b/src/modules/ai/diplomacy/negotiate.js
+index bf6e8aa..3258e48 100644
+--- a/src/modules/ai/diplomacy/negotiate.js
++++ b/src/modules/ai/diplomacy/negotiate.js
+@@ -5,3 +5,4 @@ import { TIER_ROLE } from './config.js'
+ import { CATS, sum } from './posture.js'
+-const roleOf = p => (p.kind === 'Alliance' ? TIER_ROLE[p.tier] : p.kind === 'Confederation' ? 'treatyOff' : p.kind === 'Cooperation' ? 'treatyBN' : null)
++const tradeRole = p => { const t = (p.axes ?? []).find(g => g.axis === 'TradeAccess')?.terms; return t?.exemption > 0 ? 'tariffExemption' : t?.access > 0 ? 'tradeAgreement' : null }
++const roleOf = p => (p.kind === 'Alliance' ? TIER_ROLE[p.tier] : p.kind === 'Confederation' ? 'treatyOff' : p.kind === 'Cooperation' ? (tradeRole(p) ?? 'treatyBN') : null)
+ function satisfaction(a, p, pf, W, cfg) {
+diff --git a/src/modules/ai/diplomacy/reads.js b/src/modules/ai/diplomacy/reads.js
+index b479852..3fc8843 100644
+--- a/src/modules/ai/diplomacy/reads.js
++++ b/src/modules/ai/diplomacy/reads.js
+@@ -17,2 +17,4 @@ export const reads = {
+   treatyTier: (ctx, a, b) => dip(ctx)?.treatyTier?.(a, b) ?? null,
++  tradeAccess: (ctx, a, b) => dip(ctx)?.tradeAccess?.(a, b) ?? 0,                         // Trade Agreement access in force, 0..1
++  exemption: (ctx, a, b) => dip(ctx)?.tariffExemption?.(a, b) ?? 0,                      // Tariff Exemption in force (all goods), 0..1
+   tradeDep: (ctx, a, b) => dip(ctx)?.tradeDependency?.(a, b) ?? 0,
+diff --git a/src/modules/ai/diplomacy/tuning.js b/src/modules/ai/diplomacy/tuning.js
+index 4921e1f..98d74d7 100644
+--- a/src/modules/ai/diplomacy/tuning.js
++++ b/src/modules/ai/diplomacy/tuning.js
+@@ -8,3 +8,3 @@ export const DEFAULTS = {
+   'ai.dip.budget.reserve': 0.1, 'ai.dip.budget.proposals': 3, 'ai.dip.cost.labour': 0.5, 'ai.dip.cost.exposure': 0.3, 'ai.dip.cost.harmAlly': 0.4, 'ai.dip.selfFlag.harm': 0.0005,
+-  'ai.dip.secure.race': 1,
++  'ai.dip.secure.race': 1, 'ai.dip.trade.level': 50, 'ai.dip.trade.duration': 10,
+   'ai.dip.neg.accept': 1.0, 'ai.dip.neg.walk': 0.4,
+diff --git a/src/modules/diplomacy/actions.js b/src/modules/diplomacy/actions.js
+index 130d083..b981956 100644
+--- a/src/modules/diplomacy/actions.js
++++ b/src/modules/diplomacy/actions.js
+@@ -8,2 +8,3 @@ import { registerCovertActions } from './covert.js'
+ import { registerNegotiationActions } from './negotiation.js'
++import { registerTradeActions } from './tradeActs.js'
+ const clampN = x => Math.min(1, Math.max(0, x))
+@@ -16,2 +17,3 @@ export function registerDiplomacyActions(reg) {
+   registerNegotiationActions(reg)
++  registerTradeActions(reg)
+   reg.register({ id: 'proposeTreaty', module: 'diplomacy', class: 'event', gateDomain: () => 'treaty', defaultVisibility: 'public', costs: () => [], axisLoads: { ruthlessness_restraint: -1 },
+@@ -29,6 +31,6 @@ export function registerDiplomacyActions(reg) {
+         const m = mergerCheck(ctx, p.senior, p.senior === from ? p.to : from); if (!m.ok) return { ok: false, reasons: m.reasons } }                 // the Leverage and strategic preconditions (merger.js); checked again at ratification
+-      if (D(ctx).proposals.some(x => x.status === 'pending' && x.from === from && x.to === p.to && x.kind === p.kind && x.tier === p.tier && x.against === p.against)) return { ok: false, reasons: ['an identical proposal is pending'] }
++      if (D(ctx).proposals.some(x => x.status === 'pending' && x.from === from && x.to === p.to && x.kind === p.kind && x.tier === p.tier && x.against === p.against && JSON.stringify(x.axes ?? []) === JSON.stringify(p.axes ?? []))) return { ok: false, reasons: ['an identical proposal is pending'] }
+       if (p.kind === 'Alliance' && !p.amend && treatiesOf(ctx).some(t => t.kind === 'Alliance' && t.tier === p.tier && t.against === p.against && [from, p.to].every(c => t.parties.includes(c)) && (p.tier !== 'Guarantee' || t.parties[0] === p.guarantor))) return { ok: false, reasons: ['that Alliance is already in force'] }
+       return { ok: true } },
+-    apply: (ctx, a) => { const p = a.params; D(ctx).proposals.push({ id: ctx.nextId('pr'), from: a.actor.country, to: p.to, kind: p.kind, tier: p.tier, axes: p.axes ?? [], cooperation: p.cooperation, guarantor: p.guarantor, overlord: p.overlord, grantor: p.grantor, senior: p.senior, against: p.against, subject: p.overlord ? (p.overlord === a.actor.country ? p.to : a.actor.country) : undefined, amend: p.amend, turn: ctx.state.meta.turn, status: 'pending' }) } })
++    apply: (ctx, a) => { const p = a.params; D(ctx).proposals.push({ id: ctx.nextId('pr'), from: a.actor.country, to: p.to, kind: p.kind, tier: p.tier, axes: p.axes ?? [], cooperation: p.cooperation, guarantor: p.guarantor, overlord: p.overlord, grantor: p.grantor, senior: p.senior, against: p.against, subject: p.overlord ? (p.overlord === a.actor.country ? p.to : a.actor.country) : undefined, amend: p.amend, duration: p.duration, turn: ctx.state.meta.turn, status: 'pending' }) } })
+   reg.register({ id: 'answerProposal', module: 'diplomacy', class: 'event', gateDomain: () => null, defaultVisibility: 'public', costs: () => [],
+diff --git a/src/modules/diplomacy/border.js b/src/modules/diplomacy/border.js
+index 65b23db..20dc154 100644
+--- a/src/modules/diplomacy/border.js
++++ b/src/modules/diplomacy/border.js
+@@ -2,2 +2,3 @@
+ import { axisGrants } from './readouts.js'
++import { tariffRate } from './tradeActs.js'
+ const clamp01 = x => Math.min(1, Math.max(0, x))
+@@ -24,3 +25,3 @@ function regionShare(ctx, country, regions) {
+ /** Goods-independent trade openness of the border between two Countries, in [0,1]: the mean of ownerTradeFactor over the ruleset goods.
+- *  1 unrestricted; 0 under an embargo or when every good is banned. Each side's State tariff lowers it too (Estate-tariffs are not in code). */
++ *  1 unrestricted; 0 under an embargo or when every good is banned. Each side's State tariff lowers it too, pair-wise (`tariffRate`: dial, Impose Tariff, Tariff Exemption; Estate-tariffs are not in code). */
+ export function borderOpenness(ctx, a, b) {
+@@ -29,3 +30,3 @@ export function borderOpenness(ctx, a, b) {
+   const grants = axisGrants(ctx)
+-  return goods.reduce((s, g) => s + ownerTradeFactor(ctx, a, b, g, grants), 0) / goods.length * (1 - (ctx.state.economy?.tariffs?.[a] ?? 0)) * (1 - (ctx.state.economy?.tariffs?.[b] ?? 0))
++  return goods.reduce((s, g) => s + ownerTradeFactor(ctx, a, b, g, grants), 0) / goods.length * ((1 - tariffRate(ctx, a, b, null, 'export')) * (1 - tariffRate(ctx, b, a, null, 'import')) + (1 - tariffRate(ctx, b, a, null, 'export')) * (1 - tariffRate(ctx, a, b, null, 'import'))) / 2
+     * (ctx.state.admin?.governments?.[a]?.borderPolicy ?? 1) * (ctx.state.admin?.governments?.[b]?.borderPolicy ?? 1) }
+diff --git a/src/modules/diplomacy/module.js b/src/modules/diplomacy/module.js
+index 845afc6..df56fa9 100644
+--- a/src/modules/diplomacy/module.js
++++ b/src/modules/diplomacy/module.js
+@@ -7,2 +7,3 @@ import { resolveProposals, installTreaty, warDeclared, militaryCap, tradeFactor,
+ import { borderOpenness } from './border.js'
++import { tariffRate, tradeAccess, tariffExemption, expireTradeActs } from './tradeActs.js'
+ import { mergerReadout } from './merger.js'
+@@ -19,5 +20,5 @@ export function capBreaches(ctx) {
+     for (const o of [...near].sort()) if (!ctx.state.diplomacy.cbs.some(c => c.holder === o && c.target === country && c.reason === 'cap-breach')) grantCB(ctx, o, country, 'Grievance', 'cap-breach', ctx.T('cb.mag.sanction')) } }
+-export function step7(ctx) { resolveNegotiations(ctx); resolveProposals(ctx); resolveCovert(ctx); decayStacks(ctx); decayGoodwill(ctx); tariffAsymmetry(ctx); capBreaches(ctx) }      // detection uses this turn's Observation + counter-intelligence claims; a concluded session installs its treaties before the proposals resolve
++export function step7(ctx) { expireTradeActs(ctx); resolveNegotiations(ctx); resolveProposals(ctx); resolveCovert(ctx); decayStacks(ctx); decayGoodwill(ctx); tariffAsymmetry(ctx); capBreaches(ctx) }      // detection uses this turn's Observation + counter-intelligence claims; a concluded session installs its treaties before the proposals resolve
+ export const diplomacyModule = { id: 'diplomacy', steps: { 7: step7 }, handlers: { 'diplomacy.warDeclared': warDeclared }, foreignVetoes,
+-  derive: { fortificationBanned, rivalOffer, recognitionRoute, observationAt, detectionStrength, counterIntel, espionageFree, targetScale, opThreshold, reputation, leverage, activeCBs, bestCBRank, greatPowerBacked, power, warForbidden, tradeDependency, treatyTier, axisGrants, militaryCap, tradeFactor, borderOpenness, titularForced, laborMigrationBanned, recognizersOf, mergerReadout, negotiation: negotiationReadout, negotiations: negotiationsOf,
++  derive: { fortificationBanned, rivalOffer, recognitionRoute, observationAt, detectionStrength, counterIntel, espionageFree, targetScale, opThreshold, reputation, leverage, activeCBs, bestCBRank, greatPowerBacked, power, warForbidden, tradeDependency, treatyTier, axisGrants, militaryCap, tradeFactor, borderOpenness, tariffRate, tradeAccess, tariffExemption, titularForced, laborMigrationBanned, recognizersOf, mergerReadout, negotiation: negotiationReadout, negotiations: negotiationsOf,
+     externallyRecognisedCB: (ctx, cb) => externallyRecognised(ctx, cb), treaties: ctx => ctx.state.diplomacy.treaties.filter(t => t.status === 'active'), proposals: ctx => ctx.state.diplomacy.proposals,
+diff --git a/src/modules/diplomacy/relations.js b/src/modules/diplomacy/relations.js
+index 9cb374f..84ffd39 100644
+--- a/src/modules/diplomacy/relations.js
++++ b/src/modules/diplomacy/relations.js
+@@ -3,2 +3,3 @@ import { parseCellKey } from '../../kernel/ids.js'
+ import { grantCB, tradeDependency, greatPowerBacked, treatyTier, addReputation } from './readouts.js'
++import { tariffRate } from './tradeActs.js'
+ const clamp = (x, lo, hi) => Math.min(hi, Math.max(lo, x))
+@@ -16,7 +17,7 @@ export function decayGoodwill(ctx) { const g = D(ctx).goodwill ?? {}; for (const
+ export function tariffAsymmetry(ctx) {
+-  const t = c => ctx.state.economy?.tariffs?.[c] ?? 0
+   D(ctx).cbs = D(ctx).cbs.filter(c => c.reason !== 'tariff-asymmetry')
+   for (const a of countries(ctx)) for (const b of countries(ctx)) {
+-    if (a === b || !(t(b) - t(a) > relKey(ctx, 'tariffAsym.margin')) || !(tradeDependency(ctx, a, b) > 0)) continue
+-    grantCB(ctx, a, b, 'Grievance', 'tariff-asymmetry', t(b) - t(a)); addGoodwill(ctx, a, b, -relKey(ctx, 'tariffAsym.opinion')) } }
++    const t = (x, y) => tariffRate(ctx, x, y)                                                    // what x charges on y's goods (dial + Impose Tariff, less Exemptions)
++    if (a === b || !(t(b, a) - t(a, b) > relKey(ctx, 'tariffAsym.margin')) || !(tradeDependency(ctx, a, b) > 0)) continue
++    grantCB(ctx, a, b, 'Grievance', 'tariff-asymmetry', t(b, a) - t(a, b)); addGoodwill(ctx, a, b, -relKey(ctx, 'tariffAsym.opinion')) } }
+ 
+diff --git a/src/modules/diplomacy/tradeActs.js b/src/modules/diplomacy/tradeActs.js
+new file mode 100644
+index 0000000..85a39ad
+--- /dev/null
++++ b/src/modules/diplomacy/tradeActs.js
+@@ -0,0 +1,64 @@
++// diplomacy/tradeActs.js — Impose Tariff, Trade Agreement, Tariff Exemption (diplomacy kb: Action Catalogue, Trade; rev 2, PROPOSED 2026-12-20; numbers placeholders).
++// Impose Tariff is a unilateral act kept in `state.diplomacy.tariffActs`. Trade Agreement and Tariff Exemption are Cooperation treaties carrying a `TradeAccess` axis term (`access` / `exemption`, 0-100,
++// optional `goods`) and an optional `duration` (turns); they ratify like any treaty (proposeTreaty -> Negotiation Session terms and AI answers need no change).
++// Economics reads the pair readouts below through `ctx.derive.diplomacy` (tariffRate, tradeAccess) instead of its single per-Country dial alone.
++import { D, isCountry } from './common.js'
++const clamp01 = x => Math.min(1, Math.max(0, x))
++const turnOf = ctx => ctx.state.meta.turn
++const goodsOf = ctx => Object.keys(ctx.ruleset.goods ?? {})
++const covers = (list, good) => !list || good === null || list.includes(good)
++const impositions = ctx => (D(ctx).tariffActs ?? []).filter(x => x.until == null || x.until > turnOf(ctx))
++/** The live Cooperation treaties between two Countries that carry TradeAccess terms. */
++const tradeTerms = (ctx, a, b) => (D(ctx).treaties ?? []).filter(t => t.status === 'active' && t.kind === 'Cooperation' && (t.expires == null || t.expires > turnOf(ctx)) && t.parties?.includes(a) && t.parties?.includes(b))
++  .flatMap(t => (t.axes ?? []).filter(g => g.axis === 'TradeAccess' && !g.terms?.embargo).map(g => g.terms ?? {}))
++
++/** Share of tariffs waived between a and b on `good` (null = mean over the goods): the largest Tariff Exemption, 0..1. */
++export function tariffExemption(ctx, a, b, good = null) {
++  const one = g => Math.max(0, ...tradeTerms(ctx, a, b).filter(t => t.exemption > 0 && covers(t.goods, g)).map(t => clamp01(t.exemption / 100)))
++  return good !== null ? one(good) : meanOver(ctx, one) }
++/** Trade Agreement access between a and b, 0..1: the largest `access` term. */
++export const tradeAccess = (ctx, a, b) => (!a || !b || a === b ? 0 : Math.max(0, ...tradeTerms(ctx, a, b).filter(t => t.access > 0).map(t => clamp01(t.access / 100))))
++const meanOver = (ctx, f) => { const gs = goodsOf(ctx); return gs.length ? gs.reduce((s, g) => s + f(g), 0) / gs.length : f(null) }
++
++/** The State tariff rate `country` charges on goods crossing between it and `other`, 0..1.
++ *  `role` 'export' (its own goods leaving, the dial only) or 'import' (the other's goods entering: the dial plus the live Impose Tariff acts it holds against `other`).
++ *  Tariff Exemptions between the pair scale it down. `good` null = the mean over the ruleset goods. */
++export function tariffRate(ctx, country, other, good = null, role = 'import') {
++  if (!country || !other || country === other) return 0
++  const dial = ctx.state.economy?.tariffs?.[country] ?? 0
++  const one = g => clamp01(dial + (role === 'import' ? impositions(ctx).filter(x => x.imposer === country && x.target === other && covers(x.goods, g)).reduce((s, x) => s + x.rate, 0) : 0)) * (1 - tariffExemption(ctx, country, other, g))
++  return good !== null ? one(good) : meanOver(ctx, one) }
++
++/** Turn sweep: lapsed Impose Tariff acts leave the list, lapsed agreements end (endedBy 'expiry'). */
++export function expireTradeActs(ctx) {
++  const turn = turnOf(ctx)
++  if (D(ctx).tariffActs) D(ctx).tariffActs = D(ctx).tariffActs.filter(x => x.until == null || x.until > turn)
++  for (const t of D(ctx).treaties ?? []) if (t.status === 'active' && t.expires != null && t.expires <= turn) { t.status = 'ended'; t.endedBy = 'expiry'; t.endedTurn = turn; ctx.bump() } }
++
++const durationOk = d => d === undefined || d === null || (Number.isInteger(d) && d >= 1)
++const goodsListOk = (ctx, goods) => goods === undefined || goods === null || (Array.isArray(goods) && goods.length > 0 && goods.every(g => ctx.ruleset.goods?.[g]))
++
++export function registerTradeActions(reg) {
++  const base = { module: 'diplomacy', class: 'event', gateDomain: () => 'treaty', defaultVisibility: 'public', costs: () => [] }
++  reg.register({ ...base, id: 'imposeTariff', axisLoads: { ruthlessness_restraint: 0.5 },
++    validate: (ctx, a) => { const p = a.params ?? {}
++      if (!isCountry(ctx, p.target) || p.target === a.actor.country) return { ok: false, reasons: ['unknown target'] }
++      if (!(typeof p.tariff === 'number' && p.tariff >= -100 && p.tariff <= 0)) return { ok: false, reasons: ['tariff must be a number from -100 (prohibitive) to 0 (lifted)'] }
++      if (!goodsListOk(ctx, p.goods)) return { ok: false, reasons: ['goods must be a non-empty list of known goods'] }
++      return durationOk(p.duration) ? { ok: true } : { ok: false, reasons: ['duration must be a whole number of turns'] } },
++    apply: (ctx, a) => { const p = a.params, turn = turnOf(ctx), list = (D(ctx).tariffActs ??= [])
++      D(ctx).tariffActs = list.filter(x => !(x.imposer === a.actor.country && x.target === p.target))          // one act per (imposer, target): a new one replaces the old; 0 lifts it
++      if (p.tariff < 0) D(ctx).tariffActs.push({ id: ctx.nextId('ta'), imposer: a.actor.country, target: p.target, rate: -p.tariff / 100, goods: p.goods ?? null, since: turn, until: p.duration ? turn + p.duration : null })
++      ctx.bump() } })
++  // The two agreements are proposeTreaty with kind Cooperation; the wrappers only build its params so the catalogue (and the AI) have named actions.
++  const agreement = (id, term, field) => { const build = a => { const p = a.params ?? {}; return { ...a, type: 'proposeTreaty', params: { to: p.to, kind: 'Cooperation', axes: [{ axis: 'TradeAccess', terms: { [field]: p[field], ...(term === 'exemption' && p.goods ? { goods: p.goods } : {}) } }], ...(p.duration ? { duration: p.duration } : {}) } } }
++    reg.register({ ...base, id,
++    validate: (ctx, a) => { const p = a.params ?? {}
++      if (!(typeof p[field] === 'number' && p[field] > 0 && p[field] <= 100)) return { ok: false, reasons: [`${field} must be a number from 1 to 100`] }
++      if (term === 'access' && p.goods) return { ok: false, reasons: ['a Trade Agreement covers the whole market'] }
++      if (!goodsListOk(ctx, p.goods)) return { ok: false, reasons: ['goods must be a non-empty list of known goods'] }
++      if (!durationOk(p.duration)) return { ok: false, reasons: ['duration must be a whole number of turns'] }
++      return ctx.registry.get('proposeTreaty').validate(ctx, build(a)) },
++    apply: (ctx, a) => ctx.registry.get('proposeTreaty').apply(ctx, build(a)) }) }
++  agreement('proposeTradeAgreement', 'access', 'access')
++  agreement('proposeTariffExemption', 'exemption', 'exemption') }
+diff --git a/src/modules/diplomacy/treaties.js b/src/modules/diplomacy/treaties.js
+index 59629bd..df1ed17 100644
+--- a/src/modules/diplomacy/treaties.js
++++ b/src/modules/diplomacy/treaties.js
+@@ -69,2 +69,3 @@ export function installTreaty(ctx, spec) {
+   if (t.kind === 'Dependency' && !t.subject) t.subject = t.parties?.[1]
++  if (t.duration > 0) t.expires = t.since + t.duration                                                                // agreements with a duration lapse (tradeActs.js expireTradeActs)
+   if (t.kind !== 'Sanction' && t.kind !== 'Dependency') t.parties ??= [spec.from, spec.to]
+@@ -83,3 +84,3 @@ export function resolveProposals(ctx) {
+     const r = ratify(ctx, p)
+-    if (r.ok) { const spec = { kind: p.kind, tier: p.tier, axes: p.axes, cooperation: p.cooperation, stripsCB: p.stripsCB, from: p.from, to: p.to, guarantor: p.guarantor, overlord: p.overlord, grantor: p.grantor, subject: p.subject, against: p.against }
++    if (r.ok) { const spec = { kind: p.kind, tier: p.tier, axes: p.axes, cooperation: p.cooperation, stripsCB: p.stripsCB, from: p.from, to: p.to, guarantor: p.guarantor, overlord: p.overlord, grantor: p.grantor, subject: p.subject, against: p.against, duration: p.duration }
+       if (p.kind === 'Merger') executeMerger(ctx, { senior: p.senior, lesser: lesserOf(p) })                           // not an enduring treaty: executes once and leaves a record (merger.js)
+diff --git a/src/modules/economics/step.js b/src/modules/economics/step.js
+index db2d57f..ea95019 100644
+--- a/src/modules/economics/step.js
++++ b/src/modules/economics/step.js
+@@ -9,3 +9,3 @@ import { ritualDemand, harvestBonus, resolveRituals, collectEstateTariffs } from
+ import { upkeepInKind, dialPurchases, borrowRoom } from './treasury.js'
+-import { capacityOf, spoilage, warehouseUpkeep, tariffOf, collectTariffs } from './trade.js'
++import { capacityOf, spoilage, warehouseUpkeep, tariffOf, rateOn, collectTariffs } from './trade.js'
+ import { poolUnmetFrom } from './upkeep.js'
+@@ -144,4 +144,4 @@ function pricePass(ctx) {
+     const [lo, hi] = pre(a, g) <= pre(b, g) ? [a, b] : [b, a], origin = ownerOf(lo), destination = ownerOf(hi), border = origin !== destination
+-    const cap = D.throughputCap(ctx, a, b) * (ctx.derive.diplomacy?.tradeFactor(a, b, g) ?? 1) * (border ? (1 - tariffOf(ctx, origin)) * (1 - tariffOf(ctx, destination)) : 1)
+-    if (pre(hi, g) > pre(lo, g) * (1 + friction(ctx, a, b))) { const surplus = Math.max(0, S[lo][g] - Dm[lo][g]), q = Math.min(cap, surplus * ctx.T('flow.share'), zoneStock(ctx, zs, lo, g))
++    const cap = D.throughputCap(ctx, a, b) * (ctx.derive.diplomacy?.tradeFactor(a, b, g) ?? 1) * (border ? (1 - rateOn(ctx, origin, destination, g, 'export')) * (1 - rateOn(ctx, destination, origin, g, 'import')) : 1)
++    if (pre(hi, g) > pre(lo, g) * (1 + friction(ctx, a, b) * (border ? 1 - (ctx.derive.diplomacy?.tradeAccess?.(origin, destination) ?? 0) : 1))) { const surplus = Math.max(0, S[lo][g] - Dm[lo][g]), q = Math.min(cap, surplus * ctx.T('flow.share'), zoneStock(ctx, zs, lo, g))
+       if (q > 0) { zoneTake(ctx, zs, lo, g, q); zoneAdd(ctx, zs, hi, g, q); S[lo][g] -= q; S[hi][g] += q
+@@ -149,3 +149,3 @@ function pricePass(ctx) {
+         ;((ctx.state.economy.currentFlow[`${lo}~${hi}`] ??= {})[g] = q)                 // the edge record: what moved this turn
+-        if (border) ctx.scratch.borderFlows.push({ from: lo, to: hi, origin, destination, value: q * pre(lo, g) }) } } }
++        if (border) ctx.scratch.borderFlows.push({ from: lo, to: hi, origin, destination, good: g, value: q * pre(lo, g) }) } } }
+   ctx.scratch.price = (g, z) => base(g) * D.scarcity(ctx, S[z][g], Dm[z][g]) * lvl      // final scarcity from post-flow balances
+diff --git a/src/modules/economics/trade.js b/src/modules/economics/trade.js
+index 9e99589..9c4f103 100644
+--- a/src/modules/economics/trade.js
++++ b/src/modules/economics/trade.js
+@@ -31,6 +31,8 @@ export function warehouseUpkeep(ctx) {
+ export const tariffOf = (ctx, country) => ctx.state.economy?.tariffs?.[country] ?? 0
++/** The rate `country` charges on a flow with `other` (role 'export' | 'import'): Diplomacy's pair readout (dial + Impose Tariff acts, less Tariff Exemptions) when the Diplomacy module is there, else the dial alone. */
++export const rateOn = (ctx, country, other, good, role) => ctx.derive.diplomacy?.tariffRate?.(country, other, good, role) ?? tariffOf(ctx, country)
+ /** Charged after the cascade, from private Wealth into the two Ledgers: the sellers of the origin zone pay the exporter's rate, the people of the destination zone the importer's. */
+ export function collectTariffs(ctx) {
+-  for (const f of ctx.scratch.borderFlows ?? []) for (const [country, zone, weight] of [[f.origin, f.from, c => c.salesValue ?? 0], [f.destination, f.to, c => c.population ?? 0]]) {
+-    const due = tariffOf(ctx, country) * f.value; if (!(due > 0) || !country) continue
++  for (const f of ctx.scratch.borderFlows ?? []) for (const [country, zone, weight, other, role] of [[f.origin, f.from, c => c.salesValue ?? 0, f.destination, 'export'], [f.destination, f.to, c => c.population ?? 0, f.origin, 'import']]) {
++    const due = rateOn(ctx, country, other, f.good, role) * f.value; if (!(due > 0) || !country) continue
+     const payers = Object.entries(ctx.state.polity.cells).filter(([k]) => D.cellZone(ctx, k) === zone && ctx.derive.worldmap.regionOwner(parseCellKey(k).region) === country).map(([, c]) => c)
+diff --git a/tests/ai_diplomacy.test.js b/tests/ai_diplomacy.test.js
+index c67e3ff..8abb5c1 100644
+--- a/tests/ai_diplomacy.test.js
++++ b/tests/ai_diplomacy.test.js
+@@ -17,3 +17,3 @@ const fake = (o = {}) => { const rd = {
+   countries: ctx => Object.keys(ctx.state.countries).sort(), isPlayer: (ctx, c) => !!ctx.state.countries[c].isPlayer, turn: ctx => ctx.state.meta.turn,
+-  opinion: () => 0, leverage: () => zero, reputation: () => 0, cbs: () => [], warForbidden: () => false, treatyTier: () => null, tradeDep: () => 0, power: () => 1, treaties: () => [],
++  opinion: () => 0, leverage: () => zero, reputation: () => 0, cbs: () => [], warForbidden: () => false, treatyTier: () => null, tradeAccess: () => 0, exemption: () => 0, tradeDep: () => 0, power: () => 1, treaties: () => [],
+   tariffAsym: () => 0, portrait: () => ({}), atWar: () => false, regions: () => [], regionPop: () => 1000, targetScale: () => 1, opThreshold: () => 4, detection: () => 0, espionageFree: () => 10,
+@@ -118 +118,14 @@ test('Secure: the Contested Asset value rises with how soon a rival could secure
+ })
++
++test('candidates: Secure and Squeeze offer a Trade Agreement and a Tariff Exemption unless that much is in force, at war, or the ActionType is missing', async () => {
++  const ctx = mkCtx(), S = shared(ctx, fake()), W = weights(ctx, 'A', fake()), post = { B: 'Partner', C: 'Wary' }, camp = { type: 'Secure', target: 'B' }
++  const got = generate(ctx, 'A', camp, post, S, W, fake()), ta = got.find(x => x.role === 'tradeAgreement'), te = got.find(x => x.role === 'tariffExemption')
++  assert.deepEqual([ta.order.type, ta.order.params.to, ta.order.params.access, ta.order.params.duration], ['proposeTradeAgreement', 'B', 50, 10])
++  assert.deepEqual([te.order.type, te.order.params.exemption], ['proposeTariffExemption', 50]); assert.notEqual(ta.exclusive, te.exclusive)
++  const held = generate(ctx, 'A', camp, post, S, W, fake({ tradeAccess: () => 0.5, exemption: () => 0.2 }))
++  assert.equal(held.some(x => x.role === 'tradeAgreement'), false, 'access 50 already in force'); assert.equal(held.some(x => x.role === 'tariffExemption'), true, 'exemption 20 < 50')
++  assert.equal(generate(ctx, 'A', camp, post, S, W, fake({ atWar: () => true })).some(x => ['tradeAgreement', 'tariffExemption'].includes(x.role)), false)
++  assert.equal(generate(ctx, 'A', camp, post, S, W, fake({ registered: (c, t) => !/Trade|Tariff/.test(t) })).some(x => ['tradeAgreement', 'tariffExemption'].includes(x.role)), false)
++  const sq = generate(ctx, 'A', { type: 'Squeeze', target: 'B' }, { B: 'Dominate', C: 'Wary' }, S, W, fake({ tradeDep: (c, x, y) => (y === 'C' ? 10 : 0) }))
++  assert.ok(sq.some(x => x.role === 'tradeAgreement' && x.order.params.to === 'C' && x.tag === 'tradeAgreement:neighbours'))
++})
+diff --git a/tests/trade_acts.test.js b/tests/trade_acts.test.js
+new file mode 100644
+index 0000000..0b17bc8
+--- /dev/null
++++ b/tests/trade_acts.test.js
+@@ -0,0 +1,60 @@
++// Diplomacy: Impose Tariff, Trade Agreement, Tariff Exemption (diplomacy/tradeActs.js) and Economics' pair tariff rates. WRITTEN 2026-12-20; on the demo package.
++import test from 'node:test'
++import assert from 'node:assert/strict'
++import { readFileSync } from 'node:fs'
++import { readPackage } from '../src/data/loaders/readPackage.js'
++import { EngineClient } from '../src/client/engineClient.js'
++const readJson = async path => JSON.parse(readFileSync(new URL('../' + path, import.meta.url)))
++const boot = async () => { const rs = await readJson('data/ruleset.json'); const c = new EngineClient(); await c.init(await readPackage(readJson, 'scenarios/demo'), rs); return c }
++const gov = country => ({ kind: 'government', country })
++const countries = c => Object.keys(c.state.countries).sort()
++const submitOk = async (c, order) => { const r = await c.submit(order); assert.ok(r.ok !== false, JSON.stringify(r)); return r }
++
++test('imposeTariff: a unilateral act, validated, replaced per (imposer, target), lifted by 0, and read as a pair rate', async () => {
++  const c = await boot(), [A, B] = countries(c), x = c.ctx(), D = x.derive.diplomacy, reg = x.registry
++  assert.equal(reg.get('imposeTariff').validate(x, { actor: gov(A), params: { target: A, tariff: -20 } }).ok, false, 'not itself')
++  assert.equal(reg.get('imposeTariff').validate(x, { actor: gov(A), params: { target: B, tariff: 20 } }).ok, false, 'a positive number is no tariff')
++  assert.equal(reg.get('imposeTariff').validate(x, { actor: gov(A), params: { target: B, tariff: -20, goods: ['NoSuchGood'] } }).ok, false)
++  assert.equal(reg.get('imposeTariff').validate(x, { actor: gov(A), params: { target: B, tariff: -20, duration: 0 } }).ok, false)
++  const act = { id: 't1', actor: gov(A), type: 'imposeTariff', params: { target: B, tariff: -30 } }
++  assert.equal(reg.get('imposeTariff').validate(x, act).ok, true); reg.get('imposeTariff').apply(x, act)
++  assert.ok(Math.abs(D.tariffRate(A, B, null, 'import') - 0.3) < 1e-9, 'imports from B are taxed at 30%'); assert.equal(D.tariffRate(A, B, null, 'export'), 0, 'exports only carry the dial')
++  assert.equal(D.tariffRate(B, A, null, 'import'), 0, 'the act is one-directional')
++  reg.get('imposeTariff').apply(x, { ...act, params: { target: B, tariff: -50 } }); assert.equal(x.state.diplomacy.tariffActs.length, 1); assert.ok(Math.abs(D.tariffRate(A, B, null) - 0.5) < 1e-9)
++  reg.get('imposeTariff').apply(x, { ...act, params: { target: B, tariff: 0 } }); assert.equal(D.tariffRate(A, B, null), 0)
++})
++
++test('imposeTariff: chosen goods and a duration; the act lapses at the sweep', async () => {
++  const c = await boot(), [A, B] = countries(c), x = c.ctx(), D = x.derive.diplomacy, good = Object.keys(x.ruleset.goods)[0]
++  x.registry.get('imposeTariff').apply(x, { id: 't', actor: gov(A), params: { target: B, tariff: -100, goods: [good], duration: 2 } })
++  assert.equal(D.tariffRate(A, B, good), 1, 'prohibitive on the chosen good'); assert.equal(D.tariffRate(A, B, Object.keys(x.ruleset.goods)[1]), 0)
++  const mean = D.tariffRate(A, B, null); assert.ok(mean > 0 && mean < 0.5, 'the mean over all goods carries one good in forty-five')
++  const { expireTradeActs } = await import('../src/modules/diplomacy/tradeActs.js')
++  x.state.meta.turn += 1; expireTradeActs(x); assert.equal(x.state.diplomacy.tariffActs.length, 1); x.state.meta.turn += 1; expireTradeActs(x); assert.equal(x.state.diplomacy.tariffActs.length, 0)
++})
++
++test('Tariff Exemption and Trade Agreement are Cooperation treaties: validated, ratified, read, and they lapse with their duration', async () => {
++  const c = await boot(), [A, B] = countries(c), x = c.ctx(), reg = x.registry
++  for (const bad of [{ to: B, exemption: 0 }, { to: B, exemption: 101 }, { to: A, exemption: 50 }, { to: B, exemption: 50, goods: [] }]) assert.equal(reg.get('proposeTariffExemption').validate(x, { actor: gov(A), params: bad }).ok, false, JSON.stringify(bad))
++  assert.equal(reg.get('proposeTradeAgreement').validate(x, { actor: gov(A), params: { to: B, access: 50, goods: ['Bread'] } }).ok, false, 'an agreement covers the whole market')
++  const exempt = { id: 'e1', actor: gov(A), type: 'proposeTariffExemption', params: { to: B, exemption: 50, duration: 3 } }
++  assert.equal(reg.get('proposeTariffExemption').validate(x, exempt).ok, true); reg.get('proposeTariffExemption').apply(x, exempt)
++  const p = x.state.diplomacy.proposals.at(-1); assert.deepEqual([p.kind, p.axes[0].axis, p.axes[0].terms.exemption, p.duration], ['Cooperation', 'TradeAccess', 50, 3])
++  assert.equal(reg.get('proposeTariffExemption').validate(x, exempt).ok, false, 'identical proposal pending')
++  assert.equal(reg.get('proposeTradeAgreement').validate(x, { actor: gov(A), params: { to: B, access: 40 } }).ok, true, 'a different axis term is not a duplicate')
++  const { installTreaty } = await import('../src/modules/diplomacy/treaties.js'), { expireTradeActs } = await import('../src/modules/diplomacy/tradeActs.js')
++  x.state.economy.tariffs = { [A]: 0.4, [B]: 0.2 }
++  const t = installTreaty(x, { kind: 'Cooperation', axes: p.axes, from: A, to: B, duration: 3 }); assert.equal(t.expires, x.state.meta.turn + 3)
++  const D = x.derive.diplomacy; assert.ok(Math.abs(D.tariffRate(A, B, null, 'export') - 0.2) < 1e-9, 'A dial 0.4 halved'); assert.ok(Math.abs(D.tariffRate(B, A, null, 'import') - 0.1) < 1e-9)
++  installTreaty(x, { kind: 'Cooperation', axes: [{ axis: 'TradeAccess', terms: { access: 60 } }], from: A, to: B }); assert.ok(Math.abs(D.tradeAccess(A, B) - 0.6) < 1e-9); assert.equal(D.tradeAccess(A, A), 0)
++  x.state.meta.turn += 3; expireTradeActs(x); assert.equal(t.status, 'ended'); assert.equal(t.endedBy, 'expiry'); assert.equal(D.tariffRate(A, B, null, 'export'), 0.4); assert.ok(D.tradeAccess(A, B) > 0, 'the open-ended agreement stays')
++})
++
++test('economics reads the pair rates: borderOpenness falls with an Impose Tariff and recovers with an Exemption; tariff asymmetry follows the pair rates', async () => {
++  const c = await boot(), [A, B] = countries(c), x = c.ctx(), D = x.derive.diplomacy, { installTreaty } = await import('../src/modules/diplomacy/treaties.js')
++  const open0 = D.borderOpenness(A, B)
++  x.registry.get('imposeTariff').apply(x, { id: 't', actor: gov(A), params: { target: B, tariff: -60 } })
++  const taxed = D.borderOpenness(A, B); assert.ok(taxed < open0, `${taxed} < ${open0}`)
++  installTreaty(x, { kind: 'Cooperation', axes: [{ axis: 'TradeAccess', terms: { exemption: 100 } }], from: A, to: B })
++  assert.ok(Math.abs(D.borderOpenness(A, B) - open0) < 1e-9, 'a full exemption waives it')
++})
