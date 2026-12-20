@@ -41,6 +41,8 @@ contested_value(asset, A, R) = A's valuation of the asset (from ground-truth sto
 ```
 Assets include Regions and provinces, trade edges and partners, and unaligned Countries as allies. Rivals are any Countries, the player included. Formula and numbers: numbers pass.
 
+**Alpha form (rev 2, proposed 2026-12-20; numbers placeholders).** The Secure campaign's value for a target is the target's trade-dependency share (A's valuation; the strategic-position term stays open) times `1 + ai.dip.secure.race × reach`, where `reach` is how soon the best-placed rival could secure it, from readouts only: for each other Country R, 0.4 × the mean of R's Economic and Military leverage over the target (each against the largest seen), plus 0.3 × R's trade dependency over the target (against the largest), plus 0.3 if R already holds a treaty with the target (alliance access); `reach` is the largest over the rivals, the player included. With no rival near, the value is the old trade share. Border contact is not read yet.
+
 ### Action Score
 ```
 score(action, target) = Σ_category weight × expected_gain  −  cost (labour, reputation, CB risk)
@@ -80,6 +82,6 @@ The Decision Log is read as evidence (what has already been tried, what worked, 
   - Data Structures > Posture(A → B) (derived) = 1
   - Data Structures > Campaign (stored, cached intent) = 1
   - Data Structures > Leverage weights (decision-time) = 1
-  - Data Structures > Contested Asset (derived readout) = 1
+  - Data Structures > Contested Asset (derived readout) = 2
   - Data Structures > Action Score = 1
   - Rules = 3

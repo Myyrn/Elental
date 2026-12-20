@@ -106,3 +106,13 @@ test('agent: deterministic, does not mutate state, and persists only through the
   writeCache(ctx, 'A', r1.cache); assert.equal(ctx.state.ai.diplomacy.posture['A|B'].value, 'Partner')
   const off = mkCtx(); off.ruleset.aiDiplomacy = {}; assert.deepEqual(diplomacyOrders(off, rd), [])
 })
+
+test('Secure: the Contested Asset value rises with how soon a rival could secure the target (rivalReach), and is the old trade share when no rival is near', async () => {
+  const { rivalReach, typeValue } = await import('../src/modules/ai/diplomacy/campaign.js')
+  const lev = (c, a, b) => (a === 'C' && b === 'B' ? { economic: 1, military: 1, diplomatic: 0, cultural: 0 } : a === 'D' && b === 'B' ? { economic: 0, military: 0, diplomatic: 0, cultural: 0 } : { economic: 0, military: 0, diplomatic: 0, cultural: 0 })
+  const calm = campCtx(40), none = typeValue(calm.ctx, 'A', 'B', 'Secure', { B: 'Partner', C: 'Wary' }, calm.S, calm.W, calm.rd)
+  assert.ok(Math.abs(none - 0.4) < 1e-9, 'no rival near: the trade share as before'); assert.equal(rivalReach(calm.ctx, 'A', 'B', calm.S, calm.rd), 0)
+  const hot = campCtx(40, { leverage: lev, treatyTier: (c, a, b) => (a === 'C' && b === 'B' ? 'Defensive' : null) }), reach = rivalReach(hot.ctx, 'A', 'B', hot.S, hot.rd)
+  assert.ok(reach > 0.6 && reach <= 1, `a rival with leverage and a treaty: ${reach}`)
+  const v = typeValue(hot.ctx, 'A', 'B', 'Secure', { B: 'Partner', C: 'Wary' }, hot.S, hot.W, hot.rd); assert.ok(v > none && v <= 1, `${v} > ${none}`)
+})
