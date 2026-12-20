@@ -259,7 +259,7 @@ index 186d715..fe8700e 100644
    - Data Structures > Terrain Types (10) = 1 / 1
 -  - Data Structures > Forestation = 1 / -
 +  - Data Structures > Forestation = 1 / 1
-   - Data Structures > Starting population (worldgen anchors, 2026-11-02) = 2 / 2
+   - Data Structures > Starting population (worldgen anchors, 2026-11-10) = 2 / 2
 diff --git a/src/data/loaders/buildState.js b/src/data/loaders/buildState.js
 index 66da655..f9e083b 100644
 --- a/src/data/loaders/buildState.js
