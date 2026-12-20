@@ -7,8 +7,10 @@ import { reputation, addReputation, grantCB, grantsOver, axisGrants, applyOverre
 import { mergerTreatyValue, mergerCheck, executeMerger, lesserOf } from './merger.js'
 const W = ctx => ctx.state.war
 
-// ---- axis hooks (data in ruleset.axes; code here). Inert-by-design axes are listed in the module Status: Succession/CommonRuler (post-alpha), Fortification, LaborMigrationBan (no engine consumer yet).
+// ---- axis hooks (data in ruleset.axes; code here). Inert-by-design axes are listed in the module Status: Succession/CommonRuler (post-alpha). Fortification: `dismantle` in `installTreaty`, `ban` in `fortificationBanned` (read by war `buildFortress`). LaborMigrationBan: read by worldmap/migration.js.
 export const militaryCap = (ctx, country) => Math.min(Infinity, ...grantsOver(ctx, country, 'MilitaryCap').map(g => g.terms.maxMen ?? Infinity))
+/** A Fortification grant in `ban` mode over `country` forbids new fortresses in the named Regions (all of the Country's when it names none). */
+export const fortificationBanned = (ctx, country, region) => grantsOver(ctx, country, 'Fortification').some(g => g.terms?.mode === 'ban' && (!g.terms.regions?.length || g.terms.regions.includes(region)))
 export const titularForced = (ctx, country) => grantsOver(ctx, country, 'CultureLanguageSovereignty').map(g => g.grantee)                 // grantees who force the titular Nation; Countries reads it
 export const laborMigrationBanned = (ctx, a, b) => axisGrants(ctx).some(g => g.axis === 'LaborMigrationBan' && ((g.grantor === a && g.grantee === b) || (g.grantor === b && g.grantee === a)))
 /** Trade edge factor for a good between two zone hubs: ResourceExportBan (single good) and TradeAccess embargo vs a third party drive throughput_cap to 0. */
@@ -46,7 +48,7 @@ export function ratify(ctx, p) {
   const refusers = holders.filter(c => !approves(stance(c, a, ctx, ctx.module('polity').stanceFns(ctx, 'ratifyTreaty')), ctx)); if (refusers.length) return { ok: false, reason: 'treaty Veto holders refused', holders: refusers }
   return { ok: true } }
 
-/** A Fortification Demand in `dismantle` mode takes down the target's fortresses in the named Regions (or everywhere). Ban-new-construction has nothing to stop yet: no action builds fortresses. */
+/** A Fortification Demand in `dismantle` mode takes down the target's fortresses in the named Regions (or everywhere). Ban-new-construction is read by war `buildFortress` through `fortificationBanned`. */
 function dismantleForts(ctx, t) {
   for (const g of t.axes ?? []) { if (g.axis !== 'Fortification' || g.terms?.mode !== 'dismantle') continue
     const mine = new Set(Object.entries(ctx.state.world.provinces).filter(([id, p]) => p.owner === t.to && (!g.terms.regions?.length || g.terms.regions.includes(ctx.state.world.regionSnapshot?.assignment?.[id]))).map(([id]) => id))

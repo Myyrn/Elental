@@ -96,6 +96,8 @@
  "war.martialLaw.raise": {"value": 0.5, "status": "placeholder"},
  "war.uprising.base": {"value": 0.5, "status": "placeholder"},
  "war.forest.block": {"value": 80, "status": "placeholder"},
+ "war.fort.cost": {"value": 3000, "status": "placeholder"},
+ "war.fort.builders": {"value": 150, "status": "placeholder"},
  "war.spread.max": {"value": 0.5, "status": "placeholder"},
  "war.river.cost": {"value": 1.5, "status": "placeholder"},
  "war.training.k": {"value": 0.01, "status": "placeholder"},

@@ -362,6 +362,8 @@ soft → movement unimpeded; interdicts Supply unless blockaded at strength
 River hard-block applies only to the specific crossing edge. Province
 Fortress fixed at `depth = 0.5` regardless of entry side.
 
+**Building a fortress (2026-12-19, proposed — awaiting OK; numbers placeholders)**: a Government may raise a fortress on a border edge that touches one of its provinces and has none yet (`buildFortress`). It costs `war.fort.cost` (3000) from the Government's Ledger and needs `war.fort.builders` (150) free Builders in the Region of its province; it is finished at once, the edge becomes the Country's fortress (it passes that Country) and any earlier reduction is cleared. It is refused while a **Fortification ban** (Diplomacy Axis Bundle, `ban` mode, over the Country's Regions or all of them) binds the Country in that Region. A forced dismantling (`dismantle` mode) takes the fortresses down as before.
+
 **Alpha form (2026-12-13, numbers and effects delegated to Claude by the designer; all placeholders)**:
 River, mountain-pass and forest (≥ `war.forest.block`) fortresses are hard: they block until an army in front of them on the Siege tactic reduces them. A fortress edge with an `owner` passes that Country. Others are soft: movement passes, supply does not unless a Blockade force of ≥ 3 × the far garrison stands on either side.
 
@@ -675,7 +677,7 @@ Stack(side) = list of Proposals defined by that side; no size limit
   - Data Structures > Army Position & Maneuver = 3
   - Data Structures > Evasion / Compel = 2
   - Data Structures > Supply = 2
-  - Data Structures > Fortress / Blockade Typing (derived) = 2
+  - Data Structures > Fortress / Blockade Typing (derived) = 3
   - Data Structures > Settlements = 1
   - Data Structures > Siege State = 2
   - Data Structures > Battle Resolution (sequential, state carries forward) = 1

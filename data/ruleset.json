@@ -1926,6 +1926,14 @@
    "value": 80,
    "status": "placeholder"
   },
+  "war.fort.cost": {
+   "value": 3000,
+   "status": "placeholder"
+  },
+  "war.fort.builders": {
+   "value": 150,
+   "status": "placeholder"
+  },
   "war.spread.max": {
    "value": 0.5,
    "status": "placeholder"

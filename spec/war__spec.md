@@ -205,6 +205,8 @@ blockadeType(f) = (['mountain_pass','river'].includes(f.edge.type) || forestatio
 ```
 - River hard-block applies only to that crossing edge; province Fortress sits at `depth = 0.5` regardless of entry side.
 
+- **`buildFortress` (kb rev 3, proposed 2026-12-19; code `war/forts.js` `registerSiegeActions`, tests `tests/war_build_fortress.test.js`, written, not run)**: `{ edge: [p, q] }`, a Government act, class `event`, ungated. validate: the edge exists, has no standing fortress, touches a province of the Country; no `diplomacy.fortificationBanned(country, region)` in the Region of an own province on it; free Builders (labour minus committed, cells of that Region) ≥ `T('war.fort.builders')`; Ledger ≥ `T('war.fort.cost')`. apply: Ledger −= cost; `edge.fortress = true`, `edge.owner = country`, `reduced` deleted, `builtTurn = turn`. Tuning `war.fort.cost` 3000, `war.fort.builders` 150 (placeholders).
+
 ### Settlements
 Code: none
 - `settlement(province) = {name}` only; `major_nations` recomputed each turn from Nations; no stocks of their own.
@@ -448,7 +450,7 @@ Code for the kb alpha forms of 2026-12-13; numbers are `war__kb.md`'s, fallbacks
   - Data Structures > Army Position & Maneuver = 3 / 3
   - Data Structures > Evasion / Compel = 2 / 2
   - Data Structures > Supply = 2 / 2
-  - Data Structures > Fortress / Blockade Typing (derived) = 2 / 2
+  - Data Structures > Fortress / Blockade Typing (derived) = 3 / 3
   - Data Structures > Settlements = 1 / -
   - Data Structures > Siege State = 2 / 2
   - Data Structures > Battle Resolution (sequential, state carries forward) = 1 / -
