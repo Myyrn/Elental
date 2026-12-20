@@ -104,7 +104,7 @@ covert action there**, alongside counter-intelligence Espionage (two ways of
 noticing: official observation vs. counterintelligence). Tiers, sender
 attribution and false flags: `diplomacy__kb.md`.
 
-**Stamps and audits (confirmed by the designer 2026-12-17)**: a Question the Government is attending to is always known. Off the slate, its escalation (rung, momentum) is **live** when the Observation on its Region reaches `observe.liveThresholdPerPop` × population, **estimated** (rung only) from `observe.estimateFraction` of that, otherwise **stale** (what was last seen live) or **unknown**. The Question and its cell's need stay listed. An **audit** of one of the Country's Regions (covert, ungated) spends that threshold of Observation for one turn and shows the Region live. Investigating a rumor is not built (there are no rumors). Stamps are presentation: nothing in the simulation reads them.
+**Stamps and audits (confirmed by the designer 2026-12-17)**: a Question the Government is attending to is always known. Off the slate, its escalation (rung, momentum) is **live** when the Observation on its Region reaches `observe.liveThresholdPerPop` × population, **estimated** (rung only) from `observe.estimateFraction` of that, otherwise **stale** (what was last seen live) or **unknown**. The Question and its cell's need stay listed. An **audit** of one of the Country's Regions (covert, ungated) spends that threshold of Observation for one turn and shows the Region live. **Investigating a lead (2026-12-19, proposed — awaiting OK; numbers placeholders)**: there are no rumor objects; a rumor is a lead about one cell, and the Government **looks into that cell** (`investigateCell`, covert, ungated). It spends `observe.liveThresholdPerPop` × the cell's population of Observation for one turn and shows that cell's Questions live (and only that cell: a Region audit shows the whole Region). One look per cell per turn; not while the cell's Region is being audited. The cell card shows how much of the cell the Government sees (live / estimated / unseen), still presentation only. Stamps are presentation: nothing in the simulation reads them.
 
 ### Question Active Slate (attention commitment — revised 2026-11-02)
 ```
@@ -120,7 +120,7 @@ Diplomacy/Espionage actions (breadth, not depth: more Coordination than the
 threshold buys nothing extra). The number of Questions handled at once
 **emerges** from available Coordination; there is no slot-count formula.
 Existential Questions can crowd lower tiers out of attention entirely — but
-never out of existence. Off-slate Questions keep accumulating and their
+never out of existence. **Existential Questions bypass the queue cap (2026-12-19, proposed — awaiting OK)**: an existential Question on the slate whose assembly has no free slot is still debated, as a Government-held debate outside the slots; it does not take a slot from the others, and the bound is the Coordination its slate threshold already costs. Off-slate Questions keep accumulating and their
 factions may escalate on their own (Internal Politics, Faction escalation
 state). This is the module's core pacing mechanism, and makes "escalate an
 external Question to bump weaker internal ones" a legible but risky tool:
@@ -298,9 +298,9 @@ The cost lands as the usual decaying Opinion/Fairness modifier. When crisis seve
 - **Rev:** (tracked = every `###` under Data Structures; `Rules` as one section while it has no `###`; bootstrap 2026-11-12)
   - Data Structures > Control Allocation (settled; Allocation Dial semantics settled 2026-11-03) = 1
   - Data Structures > Observation Allocation (settled 2026-11-01; detection settled 2026-11-02) = 2
-  - Data Structures > Question Active Slate (attention commitment — revised 2026-11-02) = 5
+  - Data Structures > Question Active Slate (attention commitment — revised 2026-11-02) = 6
   - Data Structures > Assembly Queue and Question Resolution Time (2026-11-10) = 6
   - Data Structures > Government upkeep (execution side — settled 2026-11-02) = 1
   - Data Structures > Emergency Powers (settled 2026-11-02) = 1
-  - Data Structures > Administration actions (execution layer; classes per `actions__kb.md`) = 5
+  - Data Structures > Administration actions (execution layer; classes per `actions__kb.md`) = 6
   - Rules = 7
