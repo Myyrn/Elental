@@ -1,0 +1,425 @@
+From 610bb95f0c15a229397d1a1a5eb66190d42c26eb Mon Sep 17 00:00:00 2001
+From: Claude <a@b.c>
+Date: Sun, 20 Dec 2026 06:29:05 +0000
+Subject: [PATCH 1/5] worldmap: reverse step, settle payment, Arctic Fish
+ coastal rule; kb rev 5 and 2 (proposed)
+
+---
+ kb/world_map__kb.md | 7 +++++--
+ 1 file changed, 5 insertions(+), 2 deletions(-)
+
+diff --git a/kb/world_map__kb.md b/kb/world_map__kb.md
+index 45b5691..272ed37 100644
+--- a/kb/world_map__kb.md
++++ b/kb/world_map__kb.md
+@@ -77,6 +77,8 @@ the favor table.
+ | Taiga | Timber (forestation-driven), Hides ×5, Fish ×3 |
+ | Sea (incl. lake) | Fish (yield **open**; unreachable while no Nation can settle water) |
+ 
++**Coastal only (2026-12-19, proposed)**: Arctic Fish counts only in a province whose `water_source` is `coastal`; elsewhere in Arctic its Fish yield is the baseline, without the favor.
++
+ ### Edges (not hex attributes)
+ ```
+ edge = { hex_A, hex_B, type: river | mountain_pass | sea_lane, fortress: bool }
+@@ -93,6 +95,7 @@ World Map owns the province population stock; nothing here is a stored rate. **R
+ - **Epidemics (confirmed 2026-12-17)**: at step 1 a province may suffer an outbreak with probability `epidemic.rate` × urbanization × (1 − sanitation) × (1 − Medicine cover of its Region); intensity decays each turn and removes `epidemic.mortality` × intensity of the population in the growth step. Urbanization is also an awareness input (`aware.urban`). Urbanization and sanitation are worldgen/scenario values; nothing changes them yet. Both rate and awareness weight are 0 (off) until the numbers pass.
+ - **Gradual migration** is derived: pull between adjacent provinces along existing edges = the difference in need satisfaction, scaled by movement permissions (Movement autonomy Right and laws). Cross-Country movement is gated by Diplomacy's LaborMigrationBan axis. Migrants join the same Estate cell in the destination Region, carrying pro-rata stocks (as in the Region-split rule), and keep their Nation identity. **(2026-11-19)** Need satisfaction is read at **Region level** (the Nation's cells in the Region, population-weighted), since cells are per Region: migration is therefore a Region-to-Region effect, plus a **frontier pull** toward unsettled provinces (which also acts inside one Region); a Movement autonomy Right that is false blocks gradual migration (forcing is the resettlement Event); a province receives people only up to its density ceiling, and only if it belongs to a Region (unowned land has no cell to hold them).
+ - **Settlement** (Wasteland → Frontier → Settled) has three routes: (1) **gradual migration** into the province; (2) **cell action** — cells are actors, so a cell may settle frontier out of necessity or opportunity, paid from its own Wealth and labour, permitted unless a law forbids it ("undecided" means allowed; Rights checklist: Settlement; a forbidding law bites through `involuntary_compliance`); (3) **Government action**, in two forms: (a) a **free-colonization policy** — lifted restrictions plus incentive spend (Wealth) that raises the pull, compelling no one; **a standing commitment (2026-11-19)**, paid per arrival and lifted by an Event; (b) **direct resettlement** (2026-11-09): an Event that moves the population of **cells, Nations or Estates** (any scope filter) into a target province, carrying pro-rata stocks; overriding Movement autonomy is entitlement loss (forced through Control). A province moves Wasteland → Frontier → Settled as its population grows past two thresholds (numbers pass); a cell's own settling is spent from its Wealth, not paid to anyone. Settlement is of **owned** provinces only; unowned land is first claimed (below).
++- **Reverse step and the colonization payment (2026-12-19, proposed — awaiting OK; numbers placeholders)**: a **Settled** province whose people fall below `settle.reverseShare` (0.4) of the most it has had since it was Settled (famine, plague, war, flight) becomes **Claimed/Frontier** again, keeping its owner; it is Settled again by the usual threshold. Wasteland is never reached from here. A cell's own `settle` arrival in unsettled land is paid per settler by the owner's standing free-colonization commitment, like a gradual-migration arrival.
+ - **Claiming unowned land (settled 2026-12-17)**: an unowned land province that borders the claimant joins that neighbouring Region as **frontier**, paid in Wealth and Builders labour (the Builders hired receive the money). (a) **Government action**: claims a province bordering its territory, paying from its Ledger. (b) **Cell action**, autonomous: where the Government allows Settlement to the cell (Estate or Nation-Estate scope), the cell may claim a province bordering its own Region, pay from its own Wealth and move a cohort there, when grievance is high enough or the move looks profitable (land scarcity at home; a low standing in the Region adds to either, as colonizing can be better than staying lowest). Numbers are placeholders.
+ - **Expulsion (2026-11-09)**: an Event removing the population of cells / a Nation / an Estate from the Country across a border into a destination Country's province; destination gating by Diplomacy's LaborMigrationBan; the expelled lose a Government-chosen share of their stocks (confiscated to the Government inventory); maximal entitlement loss for the cells, a public Decision Log entry (awareness-driven discontent for others) and a kin-state appeal CB if the Nation has a kin Country. **(settled 2026-11-19)** the destination province must border the expelling Country's territory; the confiscated share of wealth goes to the Government's ledger and of goods to its inventory; a kin Country is any Country whose titular Nations include the expelled Nation; the CB is a Rights-tier CB against the expelling Country. Both resettlement and expulsion are drafts with preview and gating, **applied once at end of turn** (with the Region pass), each re-validated against the state it then finds.
+ 
+@@ -182,9 +185,9 @@ Water provinces (sea and lake) carry population, owner and warehouse fields like
+   - Data Structures > Terrain Types (10) = 1
+   - Data Structures > Forestation = 1
+   - Data Structures > Starting population (worldgen anchors, 2026-11-10) = 2
+-  - Data Structures > Resource Extraction = 1
++  - Data Structures > Resource Extraction = 2
+   - Data Structures > Edges (not hex attributes) = 2
+-  - Data Structures > Population dynamics (settled shape 2026-11-02) = 4
++  - Data Structures > Population dynamics (settled shape 2026-11-02) = 5
+   - Data Structures > Region (administrative region, 2026-11-09) = 1
+   - Data Structures > Megaregion (derived, scale-conditional) = 1
+   - Data Structures > Water provinces and water source (substrate summary) = 1
+-- 
+2.43.0
+
+
+From aacfa979da9dbd01212b990567449a30bbce1194 Mon Sep 17 00:00:00 2001
+From: Claude <a@b.c>
+Date: Sun, 20 Dec 2026 06:29:05 +0000
+Subject: [PATCH 2/5] worldmap: spec Sync 5/5 and 2/2
+
+---
+ spec/world_map__spec.md | 10 +++++++---
+ 1 file changed, 7 insertions(+), 3 deletions(-)
+
+diff --git a/spec/world_map__spec.md b/spec/world_map__spec.md
+index d27e0b6..186d715 100644
+--- a/spec/world_map__spec.md
++++ b/spec/world_map__spec.md
+@@ -80,6 +80,8 @@ yield(g) = T('yield.baseline') + (ruleset.terrain[terrain].favor[g] ?? 0)
+ ```
+ - Full formula and extraction pools: `economics__spec.md` (Warehousing section). The favor table is `ruleset.terrain.<terrain>.favor` data (kb multipliers; Fish for Arctic "coastal only" is **not enforced in code**; Sea Fish is a placeholder that nothing reaches while water stays unsettled and Wasteland).
+ 
++- **Coastal only (kb rev 2, proposed 2026-12-19; written, not run)**: terrain field `coastalOnly: [good]` (schema, optional; Arctic: `['Fish']`); `resourceYield` adds the terrain `favor` for such a good only when `prov.waterSource === 'coastal'`.
++
+ ### Edges (not hex attributes)
+ Code: `state.world.edges` (`{a, b, type, fortress, bridge?}` keyed by `edgeKey`), `worldmap/hex.js` (`edgeKey`, `edgePassable`), `war/graph.js`
+ ```js
+@@ -135,6 +137,8 @@ apply: queueMove → state.world.pendingMoves;  step 8: planForcedMove again on
+ - Placeholder keys (new 2026-11-19): `mig.rate` 0.02, `mig.frontierPull` 0.1, `settle.frontierMin` 20, `settle.settledMin` 500, `settle.cohort` 0.05, `settle.costPerCap` 0.5, `settle.crowdK` 1, `force.opinionHit` 1.5, `cb.mag.expel` 1, `colonize.pullK` 1, `colonize.costPerSettler` 1. **After adding them run `npm run build:data`** (a turn reads `mig.rate` in step 8).
+ - Tests: `tests/population.test.js` (growth, bounds, invariants; names not re-verified); `tests/worldmap_migration.test.js` (2026-11-19, **not yet run**: the pull and its invariants, autonomy and `LaborMigrationBan` blocks, promotion and the water flag, `settle`, planning and executing a resettlement, Expulsion with confiscation, opinion hit and kin CB, a resettlement through a real turn, a queued order that stopped holding, determinism, the step-8 wiring); `tests/slate_colonize.test.js` (2026-11-19, **not yet run**: free colonization pull, payment, lapse and lifting).
+ 
++- **Reverse step, settle payment (kb rev 5, proposed 2026-12-19; written, not run; `tests/worldmap_reverse_fish.test.js`)**: `demoteSettled(ctx)` (`migration.js`, called in `step8` after `applyPendingMoves`): for each province, `habitability === 'Settled'`: `peak = max(peakPop ?? population, population)`; `population < T('settle.reverseShare') × peak` → `'Claimed/Frontier'`, `peakPop` deleted; else `peakPop = peak`; a non-Settled province drops its `peakPop`. `peakPop` is state. `runSettle` pays, when the province was unsettled before the arrival: `min(ledger, moved × colonizeIncentive(owner) × T('colonize.costPerSettler'))` through `payArrivals`; the result carries `paid`. Tuning `settle.reverseShare` 0.4.
++
+ ### Region (administrative region, 2026-11-09)
+ Code: `worldmap/regions.js` (`deriveRegions`, `splitShares`, `splitCell`, `mergeCells`, `RECORDS`, `EXTENSIVE`), `worldmap/reorg.js` (`applyReorg`, `retargetLaws`, `regionCapitalOf`), `worldmap/actions.js` (`reorganizeRegions`, `setRegionCapital`), `worldmap/module.js` (`step8`, `rekeyCells`, derive `regionCapital`)
+ ```js
+@@ -208,7 +212,7 @@ Code: per-rule notes
+ - **Implemented 2026-11-25/27 (slice 3c), tests written and run ONLY in my sandbox against stubs, not in the repository** (revs below provisional): the terrain generator (`worldgen/terrain.js`, 8 tests), **the data model**: `src/data/terrainRules.js` (ten terrains with Sea, `capability`, `traversal`, density ceilings with Grassland 10× Taiga), `buildRuleset.mjs` using it, the schema (`waterBody`, `terrain.water`, `capability`, `traversal`), the validators (every hex a province, water invariants, Sea required), `war/graph.js` `landBlocked`, the demo world in the new model (`makeDemo.mjs`: sea and lake are Sea provinces), `worldgen/world.js` (the `world.json` document from generated terrain, `anchorsOf`), the Sea colour in the renderer; tests `tests/worldgen_terrain.test.js` and `tests/worldmap_sea.test.js` (13 tests).
+ - **Implemented, no direct test**: `step8` re-keying through the ownership path, `regionOwner`/`cellProvShare`, forestation movement block in `war/graph.js`.
+ - **Claiming** (2026-12-17): tests `tests/worldmap_claim.test.js`. **(spec decision, pending OK)**: the money goes to the Builders; the motive formula and thresholds; keys `claim.cost` 50, `claim.builders` 10, `claim.statusK` 0.4, `claim.motiveMin` 0.5. No AI Government claim and no UI form yet.
+-- **Not in code**: a reverse Settled → Frontier step, free-colonization payment for `settle` arrivals, advisory development readout, Megaregion (past alpha scale), anything that changes `urbanization`/`sanitation`, Fish "coastal only" rule; the Reorganization gaps listed under Region; the Government's self-interest side of gating for resettlement and Expulsion.
++- **Not in code**: advisory development readout, Megaregion (past alpha scale), anything that changes `urbanization`/`sanitation`; the Reorganization gaps listed under Region; the Government's self-interest side of gating for resettlement and Expulsion.
+ - **Risks to check first when the suite and `npm run headless` run** (also in the changelog of 2026-11-27): (1) trade zones — unowned water provinces pull only toward each other (`openness(null, null)` is 1), so each connected sea forms its own empty zone hub and `zoneEdges` gain edges between sea zones and land zones; (2) code that iterates `state.world.provinces` and assumes land (economics, population, war supply and occupation, the UI province card); (3) the Editor's map tools and generators (not read) still assume that a water hex has no province, and `tests/editor.test.js` may fail; (4) a test that counts the demo's provinces (140 now) or reads the old surface model; (5) a reduced test ruleset without Sea now fails the validator (`seaTerrain`).
+ - **Stale elsewhere**: `scenario_schemas__spec.md` §2 (9 terrains, the old water rules); `modules__spec.md` World Map text is superseded by this file; `actions__kb.md` may still list `freeColonization` under Economics; `data/ruleset.json` and the demo package in the repository are stale until `npm run build:data` is run and committed.
+ - **(code-led)**: Regions are re-derived automatically after an ownership change (snapshot-and-drift) and also changed by Reorganization Events; `mergeCells` keeps the first cell's intensive fields except grievance; the ownership-change test misses newly owned unowned provinces; ids `r<n>` assigned by derivation order and by `applyReorg` from the same `next` counter; presence and population are mixed freely in units (presence is only a weight in the fixtures, people in real data: a move treats them as the same unit).
+@@ -228,9 +232,9 @@ Code: per-rule notes
+   - Data Structures > Terrain Types (10) = 1 / 1
+   - Data Structures > Forestation = 1 / -
+   - Data Structures > Starting population (worldgen anchors, 2026-11-10) = 2 / 2
+-  - Data Structures > Resource Extraction = 1 / -
++  - Data Structures > Resource Extraction = 2 / 2
+   - Data Structures > Edges (not hex attributes) = 2 / 1
+-  - Data Structures > Population dynamics (settled shape 2026-11-02) = 4 / 4
++  - Data Structures > Population dynamics (settled shape 2026-11-02) = 5 / 5
+   - Data Structures > Region (administrative region, 2026-11-09) = 1 / 1
+   - Data Structures > Megaregion (derived, scale-conditional) = 1 / -
+   - Data Structures > Water provinces and water source (substrate summary) = 1 / 1
+-- 
+2.43.0
+
+
+From 8ad53d9c2a687e0d4b7cbc3bfbf12b23bb183e1f Mon Sep 17 00:00:00 2001
+From: Claude <a@b.c>
+Date: Sun, 20 Dec 2026 06:29:05 +0000
+Subject: [PATCH 3/5] worldmap: demoteSettled, settle payment, coastalOnly,
+ tuning, rebuilt ruleset
+
+---
+ data/ruleset.json                    |  9 ++++++++-
+ scenarios/alpha/tuning.defaults.json |  1 +
+ src/data/schemas/index.js            |  2 +-
+ src/data/terrainRules.js             |  2 +-
+ src/modules/economics/derive.js      |  3 ++-
+ src/modules/worldmap/migration.js    | 18 ++++++++++++++++--
+ src/modules/worldmap/module.js       |  3 ++-
+ 7 files changed, 31 insertions(+), 7 deletions(-)
+
+diff --git a/data/ruleset.json b/data/ruleset.json
+index e675271..7391439 100644
+--- a/data/ruleset.json
++++ b/data/ruleset.json
+@@ -94,7 +94,10 @@
+     "Fish": 4,
+     "Hides": 3,
+     "Precious Metal Ore": 2
+-   }
++   },
++   "coastalOnly": [
++    "Fish"
++   ]
+   },
+   "Taiga": {
+    "forestMin": 50,
+@@ -2462,6 +2465,10 @@
+    "value": 0.05,
+    "status": "placeholder"
+   },
++  "settle.reverseShare": {
++   "value": 0.4,
++   "status": "placeholder"
++  },
+   "settle.costPerCap": {
+    "value": 0.5,
+    "status": "placeholder"
+diff --git a/scenarios/alpha/tuning.defaults.json b/scenarios/alpha/tuning.defaults.json
+index fc5bf98..a9a9e05 100644
+--- a/scenarios/alpha/tuning.defaults.json
++++ b/scenarios/alpha/tuning.defaults.json
+@@ -230,6 +230,7 @@
+  "settle.frontierMin": {"value": 20, "status": "placeholder"},
+  "settle.settledMin": {"value": 500, "status": "placeholder"},
+  "settle.cohort": {"value": 0.05, "status": "placeholder"},
++ "settle.reverseShare": {"value": 0.4, "status": "placeholder"},
+  "settle.costPerCap": {"value": 0.5, "status": "placeholder"},
+  "settle.crowdK": {"value": 1, "status": "placeholder"},
+  "force.opinionHit": {"value": 1.5, "status": "placeholder"},
+diff --git a/src/data/schemas/index.js b/src/data/schemas/index.js
+index 5b61180..8b6eaef 100644
+--- a/src/data/schemas/index.js
++++ b/src/data/schemas/index.js
+@@ -29,7 +29,7 @@ export const relationsSchema = obj({ claims: list(F('any')), treaties: list(F('a
+ export const scenarioSchema = obj({ startTurn: int({ min: 0 }), playerCountry: ref('countries', { required: true }), options: F('any') })
+ export const rulesetSchema = obj({
+   version: int(), status: str(),
+-  terrain: rec(obj({ forestMin: int({ min: 0, max: 100 }), forestMax: int({ min: 0, max: 100 }), arableCeiling: num({ min: 0, max: 1, status: 'placeholder' }), popDensityCeiling: num({ min: 0, status: 'placeholder' }), favor: rec(num({ min: 0 })), combat: rec(num({ min: 0 })),
++  terrain: rec(obj({ forestMin: int({ min: 0, max: 100 }), forestMax: int({ min: 0, max: 100 }), arableCeiling: num({ min: 0, max: 1, status: 'placeholder' }), popDensityCeiling: num({ min: 0, status: 'placeholder' }), favor: rec(num({ min: 0 })), coastalOnly: list(str()), combat: rec(num({ min: 0 })),
+     water: bool({ doc: 'Sea: a water province (open sea or lake, see province.waterBody)' }) })),
+   capability: F('any', { doc: 'settleSea / settleLake: may people settle water provinces (worldmap/migration.js canSettle)' }),
+   traversal: F('any', { doc: 'per water kind (Sea, Lake): {land: false} = armies on foot cannot enter (war/graph.js); {sea: true} = ships and sea lanes' }),
+diff --git a/src/data/terrainRules.js b/src/data/terrainRules.js
+index 3af1302..9b7d235 100644
+--- a/src/data/terrainRules.js
++++ b/src/data/terrainRules.js
+@@ -9,7 +9,7 @@ export const terrain = {
+   Grassland: { forestMin: 10, forestMax: 70, arableCeiling: 0.9, popDensityCeiling: 1.0, favor: { Grain: 6, Livestock: 5, Wool: 2 } },   // forest ceiling: kb flags for correction
+   Wetland: { forestMin: 20, forestMax: 70, arableCeiling: 0.4, popDensityCeiling: 0.6, favor: { Fish: 5, Fiber: 5, Salt: 3, Herbs: 3, 'Iron Ore': 2 } },
+   Jungle: { forestMin: 60, forestMax: 100, arableCeiling: 0.2, popDensityCeiling: 0.3, favor: { Herbs: 8, 'Magical Reagents': 5, Fiber: 4 } },
+-  Arctic: { forestMin: 0, forestMax: 15, arableCeiling: 0.02, popDensityCeiling: 0.03, favor: { Fish: 4, Hides: 3, 'Precious Metal Ore': 2 } },
++  Arctic: { forestMin: 0, forestMax: 15, arableCeiling: 0.02, popDensityCeiling: 0.03, favor: { Fish: 4, Hides: 3, 'Precious Metal Ore': 2 }, coastalOnly: ['Fish'] },
+   Taiga: { forestMin: 50, forestMax: 90, arableCeiling: 0.2, popDensityCeiling: 0.1, favor: { Hides: 5, Fish: 3 } },    // designer 2026-11-25: Grassland carries 10x the people of Taiga (ceilings 1.0 vs 0.1; starting anchors 10,000 vs 1,000)
+   Sea: { forestMin: 0, forestMax: 0, arableCeiling: 0, popDensityCeiling: 0, water: true, favor: { Fish: 4 } },           // Sea and lake hexes; Fish yield is open in the kb (placeholder)
+ }
+diff --git a/src/modules/economics/derive.js b/src/modules/economics/derive.js
+index 7e10411..da05402 100644
+--- a/src/modules/economics/derive.js
++++ b/src/modules/economics/derive.js
+@@ -10,7 +10,8 @@ export const labourAt = (ctx, p, pool) => {
+   return sum(Object.keys(ctx.state.polity.cells).filter(k => parseCellKey(k).region === region).map(k => poolLabour(ctx, k, pool) * W(ctx).cellProvShare(k, p))) }
+ export function resourceYield(ctx, prov, good) {
+   if (good === 'Timber') return ctx.T('yield.timberPerForest') * prov.forestation
+-  return ctx.T('yield.baseline') + (ctx.ruleset.terrain[prov.terrain]?.favor?.[good] ?? 0) }
++  const t = ctx.ruleset.terrain[prov.terrain], favored = !(t?.coastalOnly ?? []).includes(good) || prov.waterSource === 'coastal'      // Arctic Fish: the favor counts only on the coast (kb World Map Resource Extraction)
++  return ctx.T('yield.baseline') + (favored ? t?.favor?.[good] ?? 0 : 0) }
+ export function extract(ctx, p, good) {                           // pool labour is SPLIT across the goods that pool can extract here: labour follows value (yield x base value)^theta
+   const prov = ctx.state.world.provinces[p]; if (prov.habitability === 'Wasteland') return 0           // Wasteland yields nothing
+   const pool = ctx.ruleset.goods[good].extractPool, y = g => resourceYield(ctx, prov, g) * (prov.resourceOverrides?.[g] ?? 1)
+diff --git a/src/modules/worldmap/migration.js b/src/modules/worldmap/migration.js
+index 020208b..9dfe875 100644
+--- a/src/modules/worldmap/migration.js
++++ b/src/modules/worldmap/migration.js
+@@ -28,7 +28,7 @@ export function canSettle(ctx, p) {
+ const canReceive = (ctx, p) => !!ctx.state.world.regionSnapshot.assignment[p] && canSettle(ctx, p)
+ const openForSettling = (ctx, q) => { const pr = ctx.state.world.provinces[q]; return !!pr && pr.habitability !== 'Settled' && canReceive(ctx, q) }
+ 
+-/** Wasteland -> Claimed/Frontier -> Settled by the people living there (absolute counts; no reverse step yet). */
++/** Wasteland -> Claimed/Frontier -> Settled by the people living there (absolute counts); the reverse step is `demoteSettled`. */
+ function promote(ctx, q) {
+   const pr = ctx.state.world.provinces[q]; if (!pr || pr.habitability === 'Settled') return
+   if (pr.habitability === 'Wasteland' && pr.population >= ctx.T('settle.frontierMin')) pr.habitability = 'Claimed/Frontier'
+@@ -160,8 +160,22 @@ export const queueMove = (ctx, m) => { (ctx.state.world.pendingMoves ??= []).pus
+ function runSettle(ctx, m) {
+   const c = ctx.state.polity.cells[m.cell]; if (!c || !checkSettle(ctx, m.cell, m).ok) return null
+   const amount = Math.min(m.amount, c.population), cost = Math.min(c.wealth, ctx.T('settle.costPerCap') * amount); c.wealth -= cost
++  const unsettled = ctx.state.world.provinces[m.province].habitability !== 'Settled'      // read before the move: the arrival may settle it
+   const r = moveCohort(ctx, c, amount, m.province); if (!(r.moved > 0)) { c.wealth += cost; return null }
+-  return { kind: 'settle', cell: m.cell, province: m.province, moved: r.moved, cost } }
++  // a standing free-colonization commitment of the owner pays each settler who arrives in unsettled land, also by a cell's own `settle` (kb World Map rev 8, proposed 2026-12-19)
++  const owner = ctx.state.world.provinces[m.province].owner, g = ctx.state.admin?.governments?.[owner], incentive = unsettled ? colonizeIncentive(ctx, owner) : 0; let paid = 0
++  if (g && incentive > 0) { paid = Math.min(g.ledger, r.moved * incentive * ctx.T('colonize.costPerSettler')); if (!(paid > 0) || !payArrivals(ctx, g, ctx.state.world.regionSnapshot.assignment[m.province], c.nation, paid)) paid = 0 }
++  return { kind: 'settle', cell: m.cell, province: m.province, moved: r.moved, cost, paid } }
++
++/** The reverse step (kb World Map rev 8, proposed 2026-12-19): a Settled province whose people have fallen below `settle.reverseShare` of the most it has had since it was Settled (famine, plague, war, flight)
++ *  drops back to Claimed/Frontier. `peakPop` is state (a seed starts at its own population, so no scenario flips on turn 1); the new Frontier starts a new peak when it is Settled again. Wasteland is never reached from here. */
++export function demoteSettled(ctx) {
++  const share = ctx.T('settle.reverseShare'); let changed = false
++  for (const pr of Object.values(ctx.state.world.provinces)) {
++    if (pr.habitability !== 'Settled') { if (pr.peakPop !== undefined) delete pr.peakPop; continue }
++    const peak = Math.max(pr.peakPop ?? pr.population, pr.population)
++    if (peak > 0 && pr.population < share * peak) { pr.habitability = 'Claimed/Frontier'; delete pr.peakPop; changed = true } else pr.peakPop = peak }
++  if (changed) ctx.bump?.() }
+ function runForced(ctx, m) {
+   const plan = planForcedMove(ctx, m.country, m.kind, m.params); if (!plan.ok) return null
+   const st = ctx.state, gov = st.admin?.governments?.[m.country], share = m.params.share ?? 1, conf = m.kind === 'expel' ? (m.params.confiscate ?? 0) : 0, moved = []
+diff --git a/src/modules/worldmap/module.js b/src/modules/worldmap/module.js
+index f9c411a..6e14bc0 100644
+--- a/src/modules/worldmap/module.js
++++ b/src/modules/worldmap/module.js
+@@ -5,7 +5,7 @@ import { deriveRegions, splitCell, mergeCells } from './regions.js'
+ import { applyReorg, retargetLaws, regionCapitalOf } from './reorg.js'
+ import { stepPopulation } from './population.js'
+ import { stepEpidemics } from './epidemic.js'
+-import { stepMigration, applyPendingMoves } from './migration.js'
++import { stepMigration, applyPendingMoves, demoteSettled } from './migration.js'
+ const sum = a => a.reduce((s, x) => s + x, 0)
+ /** Re-key every polity cell when the province -> Region assignment changes (World Map Rule 7): per-cell stocks split/sum by the Nation's presence share over the old Region's provinces. */
+ function rekeyCells(ctx, oldAssignment, newAssignment) {
+@@ -30,6 +30,7 @@ export function step8(ctx) {
+   stepPopulation(ctx)                                        // natural growth/decrease first, so the Region pass splits the current stocks
+   stepMigration(ctx)                                         // derived pull between Regions and toward unsettled land (World Map: Population dynamics)
+   applyPendingMoves(ctx)                                     // queued `settle`, `directResettlement` and `expel` orders, each re-validated
++  demoteSettled(ctx)                                         // the reverse step: a Settled province that lost most of its people becomes Frontier again
+   const w = ctx.state.world
+   for (const r of w.pendingReorg ?? []) {                    // each queued event applies once; one that no longer holds (re-validated against the current state) is dropped whole
+     const res = applyReorg(w, r.country, r.ops); if (!res.ok) continue
+-- 
+2.43.0
+
+
+From 365e9b19f586aa6bb9498030acbf278e1ef90a67 Mon Sep 17 00:00:00 2001
+From: Claude <a@b.c>
+Date: Sun, 20 Dec 2026 06:29:05 +0000
+Subject: [PATCH 4/5] worldmap: worldmap_reverse_fish tests (not run)
+
+---
+ package.json                        |  2 +-
+ tests/worldmap_reverse_fish.test.js | 33 +++++++++++++++++++++++++++++
+ 2 files changed, 34 insertions(+), 1 deletion(-)
+ create mode 100644 tests/worldmap_reverse_fish.test.js
+
+diff --git a/package.json b/package.json
+index e1c44fd..a38c62c 100644
+--- a/package.json
++++ b/package.json
+@@ -3,7 +3,7 @@
+   "private": true,
+   "type": "module",
+   "scripts": {
+-    "test": "node --test tests/kernel.test.js tests/worldmap.test.js tests/engine.test.js tests/econ_polity.test.js tests/client.test.js tests/behaviour.test.js tests/war.test.js tests/editor.test.js tests/politics_remaining.test.js tests/internal_conflict.test.js tests/internal_peace.test.js tests/countries_lifecycle.test.js tests/player_loss.test.js tests/observation.test.js tests/admin_investigate.test.js tests/nations_autonomy.test.js tests/naval_epidemic.test.js tests/diplomacy.test.js tests/population.test.js tests/ui.test.js tests/espionage.test.js tests/ai_diplomacy.test.js tests/economics_upkeep.test.js tests/economics_zones.test.js tests/polity_queue.test.js tests/portrait.test.js tests/portrait_outcome.test.js tests/administration.test.js tests/worldmap_reorg.test.js tests/worldmap_migration.test.js tests/worldmap_claim.test.js tests/slate_colonize.test.js tests/debate.test.js tests/queue.test.js tests/handling.test.js tests/decision.test.js tests/worldgen_terrain.test.js tests/worldmap_sea.test.js tests/alpha_world.test.js tests/alpha_estates.test.js tests/emergency.test.js tests/countries.test.js tests/emergency_ui.test.js tests/merger.test.js tests/economics_gov.test.js tests/merger_debts.test.js tests/forms_gov.test.js tests/negotiation.test.js tests/negotiation_ui.test.js tests/peace_conference.test.js tests/ai_peace.test.js tests/enact_peace.test.js tests/default_debt.test.js tests/default_cb.test.js tests/govcard_debts.test.js tests/nations.test.js tests/nations_needs.test.js tests/nations_standing.test.js tests/war_showofforce.test.js tests/war_readouts.test.js tests/ai_answer.test.js tests/war_mobilize.test.js tests/war_reinforce.test.js tests/war_armor.test.js tests/war_retinue.test.js tests/war_templates.test.js tests/war_standing.test.js tests/war_generation.test.js tests/war_formation.test.js tests/war_depths.test.js tests/war_tactics.test.js tests/ai_war.test.js tests/war_supply_report.test.js tests/war_gaps.test.js tests/war_build_fortress.test.js tests/economics_gaps.test.js tests/economics_planning.test.js tests/economics_treasury.test.js tests/economics_ritual.test.js tests/economics_cells.test.js tests/politics_reforms.test.js tests/politics_more.test.js tests/diplomacy_relations.test.js tests/diplomacy_demands.test.js tests/ai_talks.test.js tests/casus_belli.test.js tests/engine_interface.test.js tests/ai_economy.test.js tests/ai_security.test.js tests/ai_relations.test.js tests/economics_alternatives.test.js tests/ai_posture.test.js tests/economics_supply.test.js tests/ai_treasury.test.js tests/ai_policy.test.js tests/ai_formation.test.js",
++    "test": "node --test tests/kernel.test.js tests/worldmap.test.js tests/engine.test.js tests/econ_polity.test.js tests/client.test.js tests/behaviour.test.js tests/war.test.js tests/editor.test.js tests/politics_remaining.test.js tests/internal_conflict.test.js tests/internal_peace.test.js tests/countries_lifecycle.test.js tests/player_loss.test.js tests/observation.test.js tests/admin_investigate.test.js tests/nations_autonomy.test.js tests/naval_epidemic.test.js tests/diplomacy.test.js tests/population.test.js tests/ui.test.js tests/espionage.test.js tests/ai_diplomacy.test.js tests/economics_upkeep.test.js tests/economics_zones.test.js tests/polity_queue.test.js tests/portrait.test.js tests/portrait_outcome.test.js tests/administration.test.js tests/worldmap_reorg.test.js tests/worldmap_migration.test.js tests/worldmap_claim.test.js tests/slate_colonize.test.js tests/debate.test.js tests/queue.test.js tests/handling.test.js tests/decision.test.js tests/worldgen_terrain.test.js tests/worldmap_sea.test.js tests/worldmap_reverse_fish.test.js tests/alpha_world.test.js tests/alpha_estates.test.js tests/emergency.test.js tests/countries.test.js tests/emergency_ui.test.js tests/merger.test.js tests/economics_gov.test.js tests/merger_debts.test.js tests/forms_gov.test.js tests/negotiation.test.js tests/negotiation_ui.test.js tests/peace_conference.test.js tests/ai_peace.test.js tests/enact_peace.test.js tests/default_debt.test.js tests/default_cb.test.js tests/govcard_debts.test.js tests/nations.test.js tests/nations_needs.test.js tests/nations_standing.test.js tests/war_showofforce.test.js tests/war_readouts.test.js tests/ai_answer.test.js tests/war_mobilize.test.js tests/war_reinforce.test.js tests/war_armor.test.js tests/war_retinue.test.js tests/war_templates.test.js tests/war_standing.test.js tests/war_generation.test.js tests/war_formation.test.js tests/war_depths.test.js tests/war_tactics.test.js tests/ai_war.test.js tests/war_supply_report.test.js tests/war_gaps.test.js tests/war_build_fortress.test.js tests/economics_gaps.test.js tests/economics_planning.test.js tests/economics_treasury.test.js tests/economics_ritual.test.js tests/economics_cells.test.js tests/politics_reforms.test.js tests/politics_more.test.js tests/diplomacy_relations.test.js tests/diplomacy_demands.test.js tests/ai_talks.test.js tests/casus_belli.test.js tests/engine_interface.test.js tests/ai_economy.test.js tests/ai_security.test.js tests/ai_relations.test.js tests/economics_alternatives.test.js tests/ai_posture.test.js tests/economics_supply.test.js tests/ai_treasury.test.js tests/ai_policy.test.js tests/ai_formation.test.js",
+     "serve": "python3 serve.py",
+     "headless": "node tools/headless.mjs demo 20",
+     "build:data": "node tools/buildRuleset.mjs && node tools/makeDemo.mjs && node tools/makeAlpha.mjs",
+diff --git a/tests/worldmap_reverse_fish.test.js b/tests/worldmap_reverse_fish.test.js
+new file mode 100644
+index 0000000..f9c20b5
+--- /dev/null
++++ b/tests/worldmap_reverse_fish.test.js
+@@ -0,0 +1,33 @@
++// The reverse Settled -> Frontier step and the Arctic Fish coastal rule (world_map__kb rev 8, proposed 2026-12-19). Written, not run. The `settle` arrival payment has no test of its own yet.
++import test from 'node:test'
++import assert from 'node:assert/strict'
++import { makeCtx } from '../src/engine/engine.js'
++import { demoteSettled } from '../src/modules/worldmap/migration.js'
++import { resourceYield } from '../src/modules/economics/derive.js'
++import { ruleset, modules, registry, makeState } from './fixtures.js'
++const mk = () => { const base = makeState(), ctx = makeCtx(structuredClone(base), ruleset, { modules, registry, start: base }); return { ctx, s: ctx.state } }
++const pick = s => Object.values(s.world.provinces).find(p => p.habitability === 'Settled' && p.population > 0)
++
++test('a seeded Settled province keeps its status (its peak is its own population)', () => {
++  const { ctx, s } = mk(), p = pick(s); if (!p) return
++  demoteSettled(ctx); assert.equal(p.habitability, 'Settled'); assert.equal(p.peakPop, p.population)
++})
++test('after losing more than 1 - settle.reverseShare of its peak a Settled province is Frontier again, owner kept; a small dip does nothing', () => {
++  const { ctx, s } = mk(), p = pick(s); if (!p) return
++  const share = ruleset.tuning['settle.reverseShare'].value, owner = p.owner, peak = p.population
++  demoteSettled(ctx); p.population = peak * (share + 0.05); demoteSettled(ctx); assert.equal(p.habitability, 'Settled')
++  p.population = peak * (share - 0.05); demoteSettled(ctx)
++  assert.equal(p.habitability, 'Claimed/Frontier'); assert.equal(p.owner, owner); assert.equal(p.peakPop, undefined)
++})
++test('Frontier and Wasteland provinces are never touched by the reverse step', () => {
++  const { ctx, s } = mk(), q = Object.values(s.world.provinces).find(p => p.habitability !== 'Settled'); if (!q) return
++  const h = q.habitability; q.population = 0; demoteSettled(ctx); assert.equal(q.habitability, h)
++})
++test('Arctic Fish: the favor counts only on a coastal province; other goods and terrains are unchanged', () => {
++  const { ctx } = mk(), fav = ruleset.terrain.Arctic.favor.Fish, base = ctx.T('yield.baseline')
++  assert.deepEqual(ruleset.terrain.Arctic.coastalOnly, ['Fish'])
++  assert.equal(resourceYield(ctx, { terrain: 'Arctic', waterSource: 'coastal', forestation: 0 }, 'Fish'), base + fav)
++  assert.equal(resourceYield(ctx, { terrain: 'Arctic', waterSource: 'none', forestation: 0 }, 'Fish'), base)
++  assert.equal(resourceYield(ctx, { terrain: 'Arctic', waterSource: 'none', forestation: 0 }, 'Hides'), base + ruleset.terrain.Arctic.favor.Hides)
++  assert.equal(resourceYield(ctx, { terrain: 'Wetland', waterSource: 'none', forestation: 0 }, 'Fish'), base + ruleset.terrain.Wetland.favor.Fish)
++})
+-- 
+2.43.0
+
+
+From bf2cd9666088a06ad34ac4c0de823763cc6fedc0 Mon Sep 17 00:00:00 2001
+From: Claude <a@b.c>
+Date: Sun, 20 Dec 2026 06:29:05 +0000
+Subject: [PATCH 5/5] worldmap: changelog, regenerated .outline
+
+---
+ .outline/world_map__kb.md.json   | 22 +++++++++++-----------
+ .outline/world_map__spec.md.json | 20 ++++++++++----------
+ changelog/2026-12-19.md          |  9 ++++++++-
+ 3 files changed, 29 insertions(+), 22 deletions(-)
+
+diff --git a/.outline/world_map__kb.md.json b/.outline/world_map__kb.md.json
+index 6950592..1b3b5aa 100644
+--- a/.outline/world_map__kb.md.json
++++ b/.outline/world_map__kb.md.json
+@@ -1,18 +1,18 @@
+ {"file":"kb/world_map__kb.md","headings":[
+-  {"l":1,"t":"World Map — Knowledge Base","s":1,"e":192},
+-  {"l":2,"t":"Data Structures","s":8,"e":131},
++  {"l":1,"t":"World Map — Knowledge Base","s":1,"e":195},
++  {"l":2,"t":"Data Structures","s":8,"e":134},
+   {"l":3,"t":"Grid","s":10,"e":15},
+   {"l":3,"t":"Province (hex)","s":16,"e":29},
+   {"l":3,"t":"Terrain Types (10)","s":30,"e":34},
+   {"l":3,"t":"Forestation","s":35,"e":51},
+   {"l":3,"t":"Starting population (worldgen anchors, 2026-11-10)","s":52,"e":61},
+-  {"l":3,"t":"Resource Extraction","s":62,"e":79},
+-  {"l":3,"t":"Edges (not hex attributes)","s":80,"e":89},
+-  {"l":3,"t":"Population dynamics (settled shape 2026-11-02)","s":90,"e":98},
+-  {"l":3,"t":"Region (administrative region, 2026-11-09)","s":99,"e":117},
+-  {"l":3,"t":"Megaregion (derived, scale-conditional)","s":118,"e":121},
+-  {"l":3,"t":"Water provinces and water source (substrate summary)","s":122,"e":131},
+-  {"l":2,"t":"Rules","s":132,"e":154},
+-  {"l":2,"t":"Cross-references","s":155,"e":165},
+-  {"l":2,"t":"Status","s":166,"e":192}
++  {"l":3,"t":"Resource Extraction","s":62,"e":81},
++  {"l":3,"t":"Edges (not hex attributes)","s":82,"e":91},
++  {"l":3,"t":"Population dynamics (settled shape 2026-11-02)","s":92,"e":101},
++  {"l":3,"t":"Region (administrative region, 2026-11-09)","s":102,"e":120},
++  {"l":3,"t":"Megaregion (derived, scale-conditional)","s":121,"e":124},
++  {"l":3,"t":"Water provinces and water source (substrate summary)","s":125,"e":134},
++  {"l":2,"t":"Rules","s":135,"e":157},
++  {"l":2,"t":"Cross-references","s":158,"e":168},
++  {"l":2,"t":"Status","s":169,"e":195}
+ ]}
+diff --git a/.outline/world_map__spec.md.json b/.outline/world_map__spec.md.json
+index c4cbbd1..f72fd61 100644
+--- a/.outline/world_map__spec.md.json
++++ b/.outline/world_map__spec.md.json
+@@ -1,17 +1,17 @@
+ {"file":"spec/world_map__spec.md","headings":[
+-  {"l":1,"t":"World Map — Specification","s":1,"e":238},
+-  {"l":2,"t":"Data Structures","s":5,"e":181},
++  {"l":1,"t":"World Map — Specification","s":1,"e":242},
++  {"l":2,"t":"Data Structures","s":5,"e":185},
+   {"l":3,"t":"Grid","s":23,"e":32},
+   {"l":3,"t":"Province (hex)","s":33,"e":44},
+   {"l":3,"t":"Terrain Types (10)","s":45,"e":58},
+   {"l":3,"t":"Forestation","s":59,"e":67},
+   {"l":3,"t":"Starting population (worldgen anchors, 2026-11-10)","s":68,"e":75},
+-  {"l":3,"t":"Resource Extraction","s":76,"e":82},
+-  {"l":3,"t":"Edges (not hex attributes)","s":83,"e":92},
+-  {"l":3,"t":"Population dynamics (settled shape 2026-11-02)","s":93,"e":137},
+-  {"l":3,"t":"Region (administrative region, 2026-11-09)","s":138,"e":174},
+-  {"l":3,"t":"Megaregion (derived, scale-conditional)","s":175,"e":177},
+-  {"l":3,"t":"Water provinces and water source (substrate summary)","s":178,"e":181},
+-  {"l":2,"t":"Rules","s":182,"e":203},
+-  {"l":2,"t":"Status","s":204,"e":238}
++  {"l":3,"t":"Resource Extraction","s":76,"e":84},
++  {"l":3,"t":"Edges (not hex attributes)","s":85,"e":94},
++  {"l":3,"t":"Population dynamics (settled shape 2026-11-02)","s":95,"e":141},
++  {"l":3,"t":"Region (administrative region, 2026-11-09)","s":142,"e":178},
++  {"l":3,"t":"Megaregion (derived, scale-conditional)","s":179,"e":181},
++  {"l":3,"t":"Water provinces and water source (substrate summary)","s":182,"e":185},
++  {"l":2,"t":"Rules","s":186,"e":207},
++  {"l":2,"t":"Status","s":208,"e":242}
+ ]}
+diff --git a/changelog/2026-12-19.md b/changelog/2026-12-19.md
+index cd258df..a00a8a5 100644
+--- a/changelog/2026-12-19.md
++++ b/changelog/2026-12-19.md
+@@ -1,6 +1,13 @@
+ # Changelog — 2026-12-19 (partition 2026-12-19; newest entry first; closes at 32 kb; the previous partition is changelog/2026-12-03.md)
+ 
+-## Administration: existential bypass and cell investigation — 2026-12-19 (latest)
++## World Map: reverse Settled → Frontier, settle payment, Arctic Fish coastal rule — 2026-12-19 (latest)
++
++- Designer: `admin_investigate.patch` applied; "continue". Audit first: the free-colonization payment for gradual migration is already built; only the cell's own `settle` arrivals were unpaid.
++- kb: World Map Population dynamics rev 5 (reverse step: a Settled province below `settle.reverseShare` 0.4 of its own peak since it was Settled becomes Frontier again; `settle` arrivals paid by the standing commitment) and Resource Extraction rev 2 (Arctic Fish counts only on the coast), both proposed. Spec Sync 5 / 5 and 2 / 2; the three "Not in code" items are removed.
++- Design choice to look at: the reverse threshold is relative to the province's own peak (`peakPop`, state), not an absolute count, so no seeded scenario flips on turn 1 (12 of the demo's 112 Settled provinces are under 300 people).
++- Code: `migration.js` (`demoteSettled`, `runSettle` pays and returns `paid`), `module.js` step 8, `economics/derive.js` `resourceYield`, schema field `coastalOnly`, `terrainRules.js` Arctic, tuning `settle.reverseShare`, `data/ruleset.json` rebuilt. Tests: `tests/worldmap_reverse_fish.test.js` (4, in `npm test`), written, **not run**; the `settle` payment has no test of its own.
++
++## Administration: existential bypass and cell investigation — 2026-12-19
+ 
+ - Designer: `fortress.patch` applied; "continue as proposed". The kb said "there are no rumors", so I chose the smallest shape that matches the Informational action: a rumor is a lead about one cell, and the Government looks into that cell.
+ - kb: Administration Question Active Slate rev 6 (existential Questions bypass the queue cap) and Administration actions rev 6 (`investigateCell`), both proposed. Spec Sync 6 / 6 for both; the two "Open"/"Not in code" lines for them are removed.
+-- 
+2.43.0
