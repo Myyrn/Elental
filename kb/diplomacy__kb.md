@@ -258,6 +258,7 @@ The player-facing list of Diplomacy actions, grouped by axis and phrased in comm
 - **Embargo replaces "Trade Sanctions"** (they were the same thing). It writes a `Sanction` with the TradeAccess or ResourceExportBan axis: strength scales `throughput_cap` toward 0 on the affected edges and goods; a single chosen good at full strength is the old ResourceExportBan. Imposers are ad hoc or great-power-backed as before. Region-targeted embargoes scale their threshold by those Regions' own parameters. An Embargo also lowers the border's **openness** (Axis Bundle) — to 0 for the whole market at full strength.
 - **Tariffs replace the Sanction tiers.** Tariff mechanics (rates on goods crossing the border) are Economics' (`economics__kb.md`); this action only sets them diplomatically **(proposed alignment with Economics' Estate-Tariffs/zone tolls)**.
 - **Tariff asymmetry (derived, proposed)**: `tariff_asymmetry(A, B)` is a readout comparing the tariffs each Country imposes on the other, weighted by trade dependency. Uneven tariffs give the disadvantaged side a **Grievance-tier, state-based CB while the asymmetry holds** and an opinion modifier, so mutual tariffs the parties feel are uneven can harm relations; **Embargo is the escalation** the disadvantaged side may choose.
+- **Alpha form of the Trade actions (rev 3, proposed 2026-12-20; numbers placeholders).** *Impose Tariff* (unilateral): tariff −100 to 0 on the importer's side of one target Country, on all goods or a chosen list, optionally for a number of turns; it adds to the imposer's State tariff dial on goods entering from that target only (the exporter's side is untouched); one live act per (imposer, target), a new one replaces the old, 0 lifts it. *Trade Agreement* and *Tariff Exemption* (agreements): a Cooperation treaty carrying a `TradeAccess` term, `access` or `exemption`, 1 to 100, optionally with a duration; they ratify like any treaty. An Exemption scales every State tariff between the two Countries (dial and Impose Tariff, on the chosen goods) down by its share, the largest one counts. A Trade Agreement lowers the cross-border flow friction between them by its access share. An agreement with a duration lapses when it runs out. Tariff asymmetry compares the pair rates (what each side charges on the other's goods, after Exemptions).
 
 **People (LaborMigrationBan)**
 | Action | Kind | Parameters |
@@ -428,6 +429,6 @@ deniability cost.
   - Data Structures > Sanction / Dependency / Alliance = 3
   - Data Structures > Cooperation / Facilitation Grant = 1
   - Data Structures > Diplomacy/Espionage Action Threshold (settled 2026-11-02) = 1
-  - Data Structures > Action Catalogue (2026-11-10) = 2
+  - Data Structures > Action Catalogue (2026-11-10) = 3
   - Data Structures > Covert Faction Influence & Foreign Propaganda (settled shape 2026-11-01) = 1
   - Rules = 11

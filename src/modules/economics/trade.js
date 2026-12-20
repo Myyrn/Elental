@@ -29,10 +29,12 @@ export function warehouseUpkeep(ctx) {
 
 // ---- State tariffs: one rate per Country on goods crossing its border between zones
 export const tariffOf = (ctx, country) => ctx.state.economy?.tariffs?.[country] ?? 0
+/** The rate `country` charges on a flow with `other` (role 'export' | 'import'): Diplomacy's pair readout (dial + Impose Tariff acts, less Tariff Exemptions) when the Diplomacy module is there, else the dial alone. */
+export const rateOn = (ctx, country, other, good, role) => ctx.derive.diplomacy?.tariffRate?.(country, other, good, role) ?? tariffOf(ctx, country)
 /** Charged after the cascade, from private Wealth into the two Ledgers: the sellers of the origin zone pay the exporter's rate, the people of the destination zone the importer's. */
 export function collectTariffs(ctx) {
-  for (const f of ctx.scratch.borderFlows ?? []) for (const [country, zone, weight] of [[f.origin, f.from, c => c.salesValue ?? 0], [f.destination, f.to, c => c.population ?? 0]]) {
-    const due = tariffOf(ctx, country) * f.value; if (!(due > 0) || !country) continue
+  for (const f of ctx.scratch.borderFlows ?? []) for (const [country, zone, weight, other, role] of [[f.origin, f.from, c => c.salesValue ?? 0, f.destination, 'export'], [f.destination, f.to, c => c.population ?? 0, f.origin, 'import']]) {
+    const due = rateOn(ctx, country, other, f.good, role) * f.value; if (!(due > 0) || !country) continue
     const payers = Object.entries(ctx.state.polity.cells).filter(([k]) => D.cellZone(ctx, k) === zone && ctx.derive.worldmap.regionOwner(parseCellKey(k).region) === country).map(([, c]) => c)
     const tw = sum(payers.map(weight)); if (!(tw > 0)) continue
     let got = 0; for (const c of payers) { const x = Math.min(c.wealth, due * weight(c) / tw); c.wealth -= x; got += x }

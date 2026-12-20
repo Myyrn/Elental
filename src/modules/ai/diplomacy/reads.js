@@ -15,6 +15,8 @@ export const reads = {
   bestCBRank: (ctx, a, b) => Math.max(0, ...reads.cbs(ctx, a, b).map(c => TIER_RANK[c.tier] ?? 0)),
   warForbidden: (ctx, a, b) => !!dip(ctx)?.warForbidden?.(a, b),
   treatyTier: (ctx, a, b) => dip(ctx)?.treatyTier?.(a, b) ?? null,
+  tradeAccess: (ctx, a, b) => dip(ctx)?.tradeAccess?.(a, b) ?? 0,                         // Trade Agreement access in force, 0..1
+  exemption: (ctx, a, b) => dip(ctx)?.tariffExemption?.(a, b) ?? 0,                      // Tariff Exemption in force (all goods), 0..1
   tradeDep: (ctx, a, b) => dip(ctx)?.tradeDependency?.(a, b) ?? 0,
   power: (ctx, c) => dip(ctx)?.power?.(c) ?? 1,
   treaties: (ctx, c) => (dip(ctx)?.treaties?.() ?? []).filter(t => partiesOf(t).includes(c)),

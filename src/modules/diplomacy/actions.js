@@ -6,6 +6,7 @@ import { denounce, recognize, militaryCap, recognitionRoute } from './treaties.j
 import { mergerCheck, mergerCellCost } from './merger.js'
 import { registerCovertActions } from './covert.js'
 import { registerNegotiationActions } from './negotiation.js'
+import { registerTradeActions } from './tradeActs.js'
 const clampN = x => Math.min(1, Math.max(0, x))
 const axisOk = (ctx, axes) => (axes ?? []).every(g => ctx.ruleset.axes?.[g.axis] && !ctx.ruleset.axes[g.axis].postAlpha)
 const party = (ctx, id) => isCountry(ctx, id) || !!ctx.state.war.blocs?.[id]
@@ -14,6 +15,7 @@ export function registerDiplomacyActions(reg) {
   registerRelationActions(reg)
   registerCovertActions(reg)
   registerNegotiationActions(reg)
+  registerTradeActions(reg)
   reg.register({ id: 'proposeTreaty', module: 'diplomacy', class: 'event', gateDomain: () => 'treaty', defaultVisibility: 'public', costs: () => [], axisLoads: { ruthlessness_restraint: -1 },
     validate: (ctx, a) => { const p = a.params ?? {}, from = a.actor.country
       if (!KINDS.includes(p.kind) || p.kind === 'Sanction') return { ok: false, reasons: ['kind must be Dependency, Alliance, Confederation, Cooperation, Merger, MilitaryAccess or Demand (a Sanction is imposed)'] }
@@ -27,10 +29,10 @@ export function registerDiplomacyActions(reg) {
       if (p.kind === 'Merger') { if (![from, p.to].includes(p.senior)) return { ok: false, reasons: ['the senior must be a party'] }
         if ((p.axes ?? []).length) return { ok: false, reasons: ['a Merger carries no axes'] }
         const m = mergerCheck(ctx, p.senior, p.senior === from ? p.to : from); if (!m.ok) return { ok: false, reasons: m.reasons } }                 // the Leverage and strategic preconditions (merger.js); checked again at ratification
-      if (D(ctx).proposals.some(x => x.status === 'pending' && x.from === from && x.to === p.to && x.kind === p.kind && x.tier === p.tier && x.against === p.against)) return { ok: false, reasons: ['an identical proposal is pending'] }
+      if (D(ctx).proposals.some(x => x.status === 'pending' && x.from === from && x.to === p.to && x.kind === p.kind && x.tier === p.tier && x.against === p.against && JSON.stringify(x.axes ?? []) === JSON.stringify(p.axes ?? []))) return { ok: false, reasons: ['an identical proposal is pending'] }
       if (p.kind === 'Alliance' && !p.amend && treatiesOf(ctx).some(t => t.kind === 'Alliance' && t.tier === p.tier && t.against === p.against && [from, p.to].every(c => t.parties.includes(c)) && (p.tier !== 'Guarantee' || t.parties[0] === p.guarantor))) return { ok: false, reasons: ['that Alliance is already in force'] }
       return { ok: true } },
-    apply: (ctx, a) => { const p = a.params; D(ctx).proposals.push({ id: ctx.nextId('pr'), from: a.actor.country, to: p.to, kind: p.kind, tier: p.tier, axes: p.axes ?? [], cooperation: p.cooperation, guarantor: p.guarantor, overlord: p.overlord, grantor: p.grantor, senior: p.senior, against: p.against, subject: p.overlord ? (p.overlord === a.actor.country ? p.to : a.actor.country) : undefined, amend: p.amend, turn: ctx.state.meta.turn, status: 'pending' }) } })
+    apply: (ctx, a) => { const p = a.params; D(ctx).proposals.push({ id: ctx.nextId('pr'), from: a.actor.country, to: p.to, kind: p.kind, tier: p.tier, axes: p.axes ?? [], cooperation: p.cooperation, guarantor: p.guarantor, overlord: p.overlord, grantor: p.grantor, senior: p.senior, against: p.against, subject: p.overlord ? (p.overlord === a.actor.country ? p.to : a.actor.country) : undefined, amend: p.amend, duration: p.duration, turn: ctx.state.meta.turn, status: 'pending' }) } })
   reg.register({ id: 'answerProposal', module: 'diplomacy', class: 'event', gateDomain: () => null, defaultVisibility: 'public', costs: () => [],
     validate: (ctx, a) => (D(ctx).proposals.some(p => p.id === a.params?.id && p.to === a.actor.country && p.status === 'pending') ? { ok: true } : { ok: false, reasons: ['no such pending proposal to you'] }),
     apply: (ctx, a) => { const p = D(ctx).proposals.find(x => x.id === a.params.id); if (a.params.accept) p.accepted = true; else { p.status = 'rejected'; p.reason = 'declined by recipient' } } })

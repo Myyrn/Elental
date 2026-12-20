@@ -228,7 +228,7 @@ applyThreshold(committed, need) → {met} binary; below threshold: nothing happe
 Code: `actions.js`, `covert.js`, `negotiation.js`; most catalogue actions have no ActionType yet
 | Catalogue action | Status | Type id / mapping |
 |---|---|---|
-| Trade Agreement, Tariff Exemption, Impose Tariff | target | new types writing `TradeAccess` terms / Economics tariff rates; `tariff_asymmetry` readout (below) |
+| Trade Agreement, Tariff Exemption, Impose Tariff | **code 2026-12-20** | `proposeTradeAgreement` / `proposeTariffExemption` (wrappers over `proposeTreaty`: kind Cooperation, axis `TradeAccess {access}` / `{exemption, goods?}`, `duration`) and `imposeTariff {target, tariff −100..0, goods?, duration?}` in `diplomacy/tradeActs.js`; `tariffRate(country, other, good, role)`, `tariffExemption`, `tradeAccess` read by Economics; a duration sets `treaty.expires` (`installTreaty`) and `expireTradeActs` (step 7) ends it |
 | **Embargo** | partial | `imposeSanction` with `TradeAccess {embargo: <Country>}` or `ResourceExportBan {good}`; **strength, Region scope and goods list are not modelled** (binary, whole-Country). Since 2026-11-15 it also closes the border for zone formation: an embargo reads `borderOpenness` 0, a ban on some goods lowers it by the share banned |
 | Migration Treaty / Migration Ban | target | `LaborMigrationBan` axis exists; no consumer |
 | Military Access | target | needs Supply source extension (`war__spec.md`) |
@@ -244,7 +244,7 @@ Code: `actions.js`, `covert.js`, `negotiation.js`; most catalogue actions have n
 | Declare War / Propose Peace | War's | `war__spec.md`; the multi-term Peace Conference is `openPeaceConference` (Negotiation Session; alpha shape confirmed 2026-12-03) |
 - **Kinds (proposed)**: agreement / unilateral act / demand; encoded as `ActionType.diplomacyKind` (spec decision) with `demand` resolving through `ratify`-like accept / reject (`rep` and CB consequences) / pushed-by-Leverage; none of this is in code.
 - **Direction rule**: positive 0–100, hostile −100–0 (named tiers allowed), optional `duration`; each action declares `targetScale`, default visibility and a `narrative` key (text still to be written).
-- **Tariff asymmetry (proposed)**: `tariffAsymmetry(A, B) = Σ_good dep(good) × (tariff_{B→A}(good) − tariff_{A→B}(good)) / Σ dep`; while it exceeds `tariff.asym.min` the disadvantaged side holds a state-based Grievance CB (`reason: 'tariff-asymmetry'`, added to `activeCBs`) and an opinion modifier; `derive.economics.tariffAsymmetry` does not exist yet (AI reads 0). Embargo is the escalation.
+- **Tariff asymmetry (proposed)**: `tariffAsymmetry(A, B) = Σ_good dep(good) × (tariff_{B→A}(good) − tariff_{A→B}(good)) / Σ dep`; while it exceeds `tariff.asym.min` the disadvantaged side holds a state-based Grievance CB (`reason: 'tariff-asymmetry'`, added to `activeCBs`) and an opinion modifier; code: `relations.js` `tariffAsymmetry` over the pair rates, `tariffRate(x, y)` = what x charges on y's goods (`tradeActs.js`). Embargo is the escalation.
 
 ### Covert Faction Influence & Foreign Propaganda (settled shape 2026-11-01)
 Code: `covert.js` (`writeIntoCells`, `detect`, `consequences`, `resolveCovert`, `registerCovertActions`)
@@ -332,6 +332,6 @@ Code: per-rule notes
   - Data Structures > Sanction / Dependency / Alliance = 3 / 3
   - Data Structures > Cooperation / Facilitation Grant = 1 / 1
   - Data Structures > Diplomacy/Espionage Action Threshold (settled 2026-11-02) = 1 / 1
-  - Data Structures > Action Catalogue (2026-11-10) = 2 / -
+  - Data Structures > Action Catalogue (2026-11-10) = 3 / -
   - Data Structures > Covert Faction Influence & Foreign Propaganda (settled shape 2026-11-01) = 1 / 1
   - Rules = 11 / 11

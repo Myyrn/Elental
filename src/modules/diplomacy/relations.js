@@ -1,6 +1,7 @@
 // diplomacy/relations.js — Improve Relations, the tariff-asymmetry CB, the kin-state appeal and the coalition-demand mark (diplomacy kb). All numbers are placeholders.
 import { parseCellKey } from '../../kernel/ids.js'
 import { grantCB, tradeDependency, greatPowerBacked, treatyTier, addReputation } from './readouts.js'
+import { tariffRate } from './tradeActs.js'
 const clamp = (x, lo, hi) => Math.min(hi, Math.max(lo, x))
 export const RELATIONS_DEFAULTS = { 'relations.costPerPoint': 500, 'relations.cap': 0.3, 'relations.decay': 0.1, 'tariffAsym.margin': 0.05, 'tariffAsym.opinion': 0.01,
   'kin.grievance': 0.3, 'rep.coalitionReject': 0.1 }
@@ -14,11 +15,11 @@ export function decayGoodwill(ctx) { const g = D(ctx).goodwill ?? {}; for (const
 
 // ---- tariff asymmetry: the disadvantaged side holds a Grievance CB while it lasts (state-based: rewritten each turn)
 export function tariffAsymmetry(ctx) {
-  const t = c => ctx.state.economy?.tariffs?.[c] ?? 0
   D(ctx).cbs = D(ctx).cbs.filter(c => c.reason !== 'tariff-asymmetry')
   for (const a of countries(ctx)) for (const b of countries(ctx)) {
-    if (a === b || !(t(b) - t(a) > relKey(ctx, 'tariffAsym.margin')) || !(tradeDependency(ctx, a, b) > 0)) continue
-    grantCB(ctx, a, b, 'Grievance', 'tariff-asymmetry', t(b) - t(a)); addGoodwill(ctx, a, b, -relKey(ctx, 'tariffAsym.opinion')) } }
+    const t = (x, y) => tariffRate(ctx, x, y)                                                    // what x charges on y's goods (dial + Impose Tariff, less Exemptions)
+    if (a === b || !(t(b, a) - t(a, b) > relKey(ctx, 'tariffAsym.margin')) || !(tradeDependency(ctx, a, b) > 0)) continue
+    grantCB(ctx, a, b, 'Grievance', 'tariff-asymmetry', t(b, a) - t(a, b)); addGoodwill(ctx, a, b, -relKey(ctx, 'tariffAsym.opinion')) } }
 
 // ---- a rejected demand that great powers stood behind marks the refuser with those supporters only
 export function coalitionRejection(ctx, p) {

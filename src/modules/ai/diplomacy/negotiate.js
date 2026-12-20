@@ -3,7 +3,8 @@ import { reads } from './reads.js'
 import { T } from './tuning.js'
 import { TIER_ROLE } from './config.js'
 import { CATS, sum } from './posture.js'
-const roleOf = p => (p.kind === 'Alliance' ? TIER_ROLE[p.tier] : p.kind === 'Confederation' ? 'treatyOff' : p.kind === 'Cooperation' ? 'treatyBN' : null)
+const tradeRole = p => { const t = (p.axes ?? []).find(g => g.axis === 'TradeAccess')?.terms; return t?.exemption > 0 ? 'tariffExemption' : t?.access > 0 ? 'tradeAgreement' : null }
+const roleOf = p => (p.kind === 'Alliance' ? TIER_ROLE[p.tier] : p.kind === 'Confederation' ? 'treatyOff' : p.kind === 'Cooperation' ? (tradeRole(p) ?? 'treatyBN') : null)
 function satisfaction(a, p, pf, W, cfg) {
   if (p.kind === 'Dependency') return p.subject === a ? -1 : pf * 0.8
   const role = roleOf(p), eff = role && cfg.effects[role]; return eff ? pf * sum(CATS.map(k => W[k] * (eff[k] ?? 0))) : 0 }

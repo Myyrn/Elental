@@ -15,7 +15,7 @@ const RANK = { Grievance: 1, Rights: 2, Sovereignty: 3, Existential: 4 }
 const CONCEAL = { act: { low: 2, medium: 5, high: 10 }, sender: { low: 4, medium: 9, high: 16 } }
 const fake = (o = {}) => { const rd = {
   countries: ctx => Object.keys(ctx.state.countries).sort(), isPlayer: (ctx, c) => !!ctx.state.countries[c].isPlayer, turn: ctx => ctx.state.meta.turn,
-  opinion: () => 0, leverage: () => zero, reputation: () => 0, cbs: () => [], warForbidden: () => false, treatyTier: () => null, tradeDep: () => 0, power: () => 1, treaties: () => [],
+  opinion: () => 0, leverage: () => zero, reputation: () => 0, cbs: () => [], warForbidden: () => false, treatyTier: () => null, tradeAccess: () => 0, exemption: () => 0, tradeDep: () => 0, power: () => 1, treaties: () => [],
   tariffAsym: () => 0, portrait: () => ({}), atWar: () => false, regions: () => [], regionPop: () => 1000, targetScale: () => 1, opThreshold: () => 4, detection: () => 0, espionageFree: () => 10,
   conceal: (ctx, which, level) => (level ? CONCEAL[which][level] : 20), hasCommitment: () => false, inboundProposals: () => [], registered: () => true, validate: () => true, ...o }
   rd.bestCBRank = o.bestCBRank ?? ((ctx, a, b) => Math.max(0, ...rd.cbs(ctx, a, b).map(c => RANK[c.tier] ?? 0)))
@@ -115,4 +115,17 @@ test('Secure: the Contested Asset value rises with how soon a rival could secure
   const hot = campCtx(40, { leverage: lev, treatyTier: (c, a, b) => (a === 'C' && b === 'B' ? 'Defensive' : null) }), reach = rivalReach(hot.ctx, 'A', 'B', hot.S, hot.rd)
   assert.ok(reach > 0.6 && reach <= 1, `a rival with leverage and a treaty: ${reach}`)
   const v = typeValue(hot.ctx, 'A', 'B', 'Secure', { B: 'Partner', C: 'Wary' }, hot.S, hot.W, hot.rd); assert.ok(v > none && v <= 1, `${v} > ${none}`)
+})
+
+test('candidates: Secure and Squeeze offer a Trade Agreement and a Tariff Exemption unless that much is in force, at war, or the ActionType is missing', async () => {
+  const ctx = mkCtx(), S = shared(ctx, fake()), W = weights(ctx, 'A', fake()), post = { B: 'Partner', C: 'Wary' }, camp = { type: 'Secure', target: 'B' }
+  const got = generate(ctx, 'A', camp, post, S, W, fake()), ta = got.find(x => x.role === 'tradeAgreement'), te = got.find(x => x.role === 'tariffExemption')
+  assert.deepEqual([ta.order.type, ta.order.params.to, ta.order.params.access, ta.order.params.duration], ['proposeTradeAgreement', 'B', 50, 10])
+  assert.deepEqual([te.order.type, te.order.params.exemption], ['proposeTariffExemption', 50]); assert.notEqual(ta.exclusive, te.exclusive)
+  const held = generate(ctx, 'A', camp, post, S, W, fake({ tradeAccess: () => 0.5, exemption: () => 0.2 }))
+  assert.equal(held.some(x => x.role === 'tradeAgreement'), false, 'access 50 already in force'); assert.equal(held.some(x => x.role === 'tariffExemption'), true, 'exemption 20 < 50')
+  assert.equal(generate(ctx, 'A', camp, post, S, W, fake({ atWar: () => true })).some(x => ['tradeAgreement', 'tariffExemption'].includes(x.role)), false)
+  assert.equal(generate(ctx, 'A', camp, post, S, W, fake({ registered: (c, t) => !/Trade|Tariff/.test(t) })).some(x => ['tradeAgreement', 'tariffExemption'].includes(x.role)), false)
+  const sq = generate(ctx, 'A', { type: 'Squeeze', target: 'B' }, { B: 'Dominate', C: 'Wary' }, S, W, fake({ tradeDep: (c, x, y) => (y === 'C' ? 10 : 0) }))
+  assert.ok(sq.some(x => x.role === 'tradeAgreement' && x.order.params.to === 'C' && x.tag === 'tradeAgreement:neighbours'))
 })
