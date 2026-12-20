@@ -374,16 +374,16 @@ Code: `src/engine/engine.js`, `src/kernel/*` (per-rule notes)
 - **Types table verified 2026-11-13** against `src/modules/{polity,war,diplomacy,ai}` and `src/modules/index.js`: every polity and cell row now reads `code` or `target`; no `not verified` rows remain. Rows marked `code` for war and diplomacy were confirmed in the 2026-11-12 pass (war re-read 2026-11-13: `fieldUnits`, `orderMove`, `setTactic`, `declareWar`, `proposePeace`, `armedRevolt`). **World Map rows added 2026-11-17/18 and 2026-11-19, Administration rows 2026-11-21, 2026-11-24 and 2026-11-29/30, Economics and Merger rows 2026-11-29/30, the Negotiation Session rows 2026-12-04** from the registrations or the changelogs of those days.
 - **Tracked-section note**: kb headings carry dates in parentheses; a heading is an address, so a rename needs `Sync:` and every pointer updated.
 - **Sync:** (`<section> = <kb rev> / <code rev>`; `-` = no or insufficient code+tests)
-  - Data Structures > Action envelope = 2 / -
+  - Data Structures > Action envelope = 2 / 2
   - Data Structures > Lifecycle classes = 3 / -
   - Data Structures > Allocation Dial (dial subclass — settled 2026-11-03) = 1 / 1
-  - Data Structures > Cell actions (cells are actors — settled 2026-11-03) = 1 / -
+  - Data Structures > Cell actions (cells are actors — settled 2026-11-03) = 1 / 1
   - Data Structures > Turn pipeline (simultaneous planning, fixed resolution order) = 3 / 2
   - Data Structures > War declaration timing (settled 2026-11-02) = 1 / 1
   - Data Structures > Gating (derived, never stored) = 2 / 1
   - Data Structures > Shared pools = 1 / -
   - Data Structures > Decision Log write path = 2 / 2
-  - Data Structures > Government spending: spending dial, Borrow, Default (settled 2026-11-02; dial revised 2026-11-03) = 1 / -
+  - Data Structures > Government spending: spending dial, Borrow, Default (settled 2026-11-02; dial revised 2026-11-03) = 1 / 1
   - Data Structures > Determinism and preview = 2 / 2
-  - Data Structures > Existing actions by module (class shown) = 6 / -
+  - Data Structures > Existing actions by module (class shown) = 6 / 6
   - Rules = 3 / -

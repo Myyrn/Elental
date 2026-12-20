@@ -44,7 +44,7 @@ export function fight(ctx, A, D, province) {
   const round = (step, actions, casualties_A = 0, casualties_B = 0) => ({ step, actions, stance_A: main(la), stance_B: main(ld), matchup_A: 'neutral', matchup_B: 'neutral', casualties_A, casualties_B })
   const skirmish = round('skirmish', 'ranged exchange'), melee = round('melee', 'paired duels'), edge = { A: 0, B: 0 }
   for (let i = 0; i < pairs; i++) {
-    const a = la[i], d = ld[i], ranged = u => tag(ctx, u) === 'ranged'
+    const a = la[i], d = ld[i], ranged = u => ['ranged', 'ritual'].includes(tag(ctx, u))
     // 1. skirmish: ranged vs ranged full effect, ranged vs melee-tagged = harassment
     const harass = u => (ranged(u) ? 1 : ctx.ruleset.war.harassVsMelee)
     const sa = power(ctx, a, A, terrain, 'ranged') * flank(flankA, a) * harass(d), sd = power(ctx, d, D, terrain, 'ranged') * flank(flankD, d) * harass(a)

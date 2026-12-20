@@ -36,7 +36,7 @@ export const rulesetSchema = obj({
   goods: rec(obj({ tier: en(['raw', 'semi', 'light', 'heavy', 'transport'], { required: true }), baseValue: num({ min: 0, status: 'placeholder', unit: 'numeraire', doc: 'Refined Precious Metals = 1' }), extractPool: ref('pools'),
     perishable: bool(), decayRate: num({ min: 0, max: 1, status: 'placeholder' }), numeraire: bool(), postAlpha: bool(),
     recipe: obj({ pool: ref('pools'), labourPerRun: num({ min: 0, status: 'placeholder' }), inputs: list(obj({ any: list(ref('goods')), qty: num({ min: 0 }) })), outQty: num({ min: 0 }) }) })),
-  pools: rec(obj({ kind: en(['civil', 'army', 'arcane', 'admin']), placeholder: bool(), envelope: obj({ control: num({ min: 0, status: 'placeholder' }), coordination: num({ min: 0, status: 'placeholder' }), observation: num({ min: 0, status: 'placeholder' }) }), combat: F('any') })),
+  pools: rec(obj({ kind: en(['civil', 'army', 'arcane', 'admin']), placeholder: bool(), fieldable: bool(), envelope: obj({ control: num({ min: 0, status: 'placeholder' }), coordination: num({ min: 0, status: 'placeholder' }), observation: num({ min: 0, status: 'placeholder' }) }), combat: F('any') })),
   needs: rec(obj({ class: en(['existential', 'secondary']), kind: en(['material', 'nonMaterial', 'fairness']), tier: en(['subsistence', 'comfort', 'luxury']), accum: num({ min: 0, max: 1, status: 'placeholder' }), decay: num({ min: 0, max: 1, status: 'placeholder' }), axisLoads: rec(num({ min: -1, max: 1 })) })),
   consumption: rec(list(obj({ any: list(ref('goods')), perCapita: num({ min: 0, status: 'placeholder' }) }))),
   rights: F('any'), duties: F('any'), axes: F('any'), cb: F('any'), rituals: F('any'), worldgen: F('any'), war: F('any'),

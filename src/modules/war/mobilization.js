@@ -11,11 +11,12 @@ import { regionStock, takeRegionStock } from './stock.js'
 import { unitKind } from './kinds.js'
 import { armorParamOk } from './armor.js'
 import { getTemplate, autoSort } from './templates.js'
+import { fieldablePools, needsWeapons } from './pools.js'
 const sum = a => a.reduce((s, x) => s + x, 0), clamp01 = x => Math.min(1, Math.max(0, x))
 export const MOBILIZE_DEFAULTS = { 'war.levy.default': 0, 'war.contingent.minShare': 0.1 }
 const TK = (ctx, k) => ctx.ruleset?.tuning?.[k]?.value ?? MOBILIZE_DEFAULTS[k]
 const cells = ctx => ctx.state.polity.cells
-const armyPools = ctx => Object.entries(ctx.ruleset.pools).filter(([, v]) => v.kind === 'army').map(([k]) => k)
+const armyPools = fieldablePools            // the six Army pools and the Mage pool (Meteomancy/Theurgy labour that fields)
 const SCOPES = ['cell', 'region', 'empire']
 
 export function standingShare(ctx, key) {
@@ -31,7 +32,7 @@ export const covered = (ctx, country, scope) => cellsCovered(scope, scopeCtx(ctx
  *  contribution(cell, p)  = mobilized_total x pool_share; a Contingent exists iff contribution >= war.contingent.minShare x mobilized_total, or p is exempt (Artillery, Siege Corps, Mages)
  *  A share under the threshold is simply not deployed: those people stay in production. A pool cannot give more than its own free labour.
  *  Returns {pool: men} for the pools that deploy. */
-export const MIN_SHARE_EXEMPT = ['Artillery', 'Siege Corps', 'Meteomancy/Theurgy']
+export const MIN_SHARE_EXEMPT = ['Artillery', 'Siege Corps', 'Meteomancy/Theurgy']      // the last is the Mage pool
 export function generation(ctx, key) {
   const c = cells(ctx)[key], pools = armyPools(ctx), duty = clamp01(Number(ctx.derive.polity.duty(key, 'Levy', TK(ctx, 'war.levy.default'))) || 0), inv = ctx.derive.polity.compliance(key).involuntary * (1 - (c.defiance?.duty ?? 0))
   const lab = Object.fromEntries(pools.map(p => [p, Math.max(0, c.labour[p] ?? 0)])), free = Object.fromEntries(pools.map(p => [p, Math.max(0, (c.labour[p] ?? 0) - (c.labourCommitted?.[p] ?? 0))]))
@@ -48,11 +49,12 @@ export function mobilizationPlan(ctx, country, scope) {
   const byRegion = {}; for (const k of covered(ctx, country, scope)) { const r = cells(ctx)[k].region; (byRegion[r] ??= []).push(k) }
   const gpm = ctx.T('war.field.goodsPerMan'), plan = []
   for (const region of Object.keys(byRegion).sort()) {
-    const owed = byRegion[region].map(k => ({ key: k, pools: levyOwed(ctx, k) })), want = sum(owed.map(o => sum(Object.values(o.pools))))
-    if (!(want > 0)) continue
-    const f = gpm > 0 ? Math.min(1, regionStock(ctx, region, 'Cold Weapons') / (want * gpm)) : 1
-    const parts = []; for (const o of owed) for (const [pool, n] of Object.entries(o.pools)) { const m = Math.floor(n * f); if (m > 0) parts.push({ cell: o.key, pool, n: m }) }
-    if (parts.length) plan.push({ region, parts, men: sum(parts.map(p => p.n)) }) }
+    const owed = byRegion[region].map(k => ({ key: k, pools: levyOwed(ctx, k) })), armed = p => needsWeapons(ctx.ruleset.pools[p])
+    const want = sum(owed.map(o => sum(Object.entries(o.pools).filter(([p]) => armed(p)).map(([, n]) => n)))), wantAll = sum(owed.map(o => sum(Object.values(o.pools))))
+    if (!(wantAll > 0)) continue
+    const f = gpm > 0 && want > 0 ? Math.min(1, regionStock(ctx, region, 'Cold Weapons') / (want * gpm)) : 1              // Cold Weapons limit the weapon-bearing pools only; Mages are not scaled by it
+    const parts = []; for (const o of owed) for (const [pool, n] of Object.entries(o.pools)) { const m = Math.floor(armed(pool) ? n * f : n); if (m > 0) parts.push({ cell: o.key, pool, n: m }) }
+    if (parts.length) plan.push({ region, parts, men: sum(parts.map(p => p.n)), armedMen: sum(parts.filter(p => armed(p.pool)).map(p => p.n)) }) }
   return plan }
 
 function musterPoint(ctx, region, parts, at) {
@@ -87,7 +89,7 @@ export function registerMobilizationActions(reg) {
       return { ok: true } },
     impact: () => ({ cost: 0.05, relief: 0 }),
     apply: (ctx, a) => { for (const g of mobilizationPlan(ctx, a.actor.country, a.params.scope)) {
-      takeRegionStock(ctx, g.region, 'Cold Weapons', g.men * ctx.T('war.field.goodsPerMan'))
+      takeRegionStock(ctx, g.region, 'Cold Weapons', g.armedMen * ctx.T('war.field.goodsPerMan'))
       const id = ctx.nextId('a'), units = [], start = musterPoint(ctx, g.region, g.parts, a.params.at)
       for (const p of g.parts) { const c = cells(ctx)[p.cell], standing = Math.round(p.n * standingShare(ctx, p.cell))
         for (const [kind, n] of [['standing', standing], ['levy', p.n - standing]]) { if (!(n > 0)) continue

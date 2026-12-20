@@ -4,6 +4,7 @@ import { seedFrom } from '../../kernel/rng.js'
 import { cellKey } from '../../kernel/ids.js'
 import { edgeKey } from '../../modules/worldmap/hex.js'
 import { deriveRegions } from '../../modules/worldmap/regions.js'
+import { defaultLaborProfile } from '../../modules/nations/profile.js'
 const sum = a => a.reduce((s, x) => s + x, 0)
 export function buildState(pkg, ruleset) {
   const w = pkg.world, provinces = {}
@@ -15,7 +16,7 @@ export function buildState(pkg, ruleset) {
   for (const [key, c] of Object.entries(pkg.polity.cells)) { const [nation, estate, region] = key.split('|')
     cells[key] = { key, nation, estate, region, population: c.population, wealth: c.wealth, labour: { ...c.labour }, labourCommitted: {}, grievance: {},
       satisfaction: { subsistence: 1, comfort: 1, luxury: 1 }, target: {}, delivered: {}, opinionGovMods: [], prestigeMods: [], fairnessMods: [], cash: 0, pref: { ...(pkg.polity.estates?.[estate]?.prefBaseline ?? {}) }, defiance: {}, hoard: {}, hoardFrac: 0,
-      laborProfile: { ...(pkg.polity.estates?.[estate]?.labourShare ?? {}) }, prefMods: {}, flags: {} } }
+      laborProfile: defaultLaborProfile(pkg.polity.estates?.[estate]?.labourShare ?? {}, pkg.nations.nations?.[nation]?.poolAffinity), prefMods: {}, flags: {} } }
   const ownerOfRegion = r => provinces[regs.regions[r]?.provinces[0]]?.owner
   const law = {}, governments = {}
   for (const [cid, cl] of Object.entries(pkg.polity.countryLaws)) { const t = structuredClone(pkg.polity.lawTemplates[cl.template]); law[cid] = { rights: t.rights ?? {}, duties: t.duties ?? {}, requisitions: t.requisitions ?? [] }

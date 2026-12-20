@@ -40,8 +40,11 @@ const combat = { 'Shock Infantry': { meleeAtk: 1.0, meleeDef: 0.9, rangedAtk: 0,
   Skirmishers: { meleeAtk: 0.3, meleeDef: 0.4, rangedAtk: 0.8, speed: 1, tags: ['ranged'] }, Cavalry: { meleeAtk: 1.2, meleeDef: 0.7, rangedAtk: 0, speed: 3, tags: ['mounted'] },
   Artillery: { meleeAtk: 0.1, meleeDef: 0.2, rangedAtk: 3.0, speed: 1, tags: ['ranged'] }, 'Siege Corps': { meleeAtk: 0.2, meleeDef: 0.3, rangedAtk: 0, speed: 1, tags: ['siege'], siege: 2 } }
 for (const [k, v] of Object.entries(combat)) pools[k].combat = { ...v, upkeep: { Bread: 0.05, Garments: 0.005 } }
+// Mages: Meteomancy/Theurgy labour that fields (kb war__kb.md Army Roster, alpha form 2026-12-20, placeholders). No Cold Weapons; they draw Processed Reagents as upkeep. Ranged-class fire, fragile.
+pools['Meteomancy/Theurgy'].fieldable = true
+pools['Meteomancy/Theurgy'].combat = { meleeAtk: 0.05, meleeDef: 0.1, rangedAtk: 2.0, speed: 1, tags: ['ritual'], upkeep: { Bread: 0.05, Garments: 0.005, 'Processed Reagents': 0.01 } }
 const war = { interaction: { mounted: { reach: 0.4, ranged: 1.5, melee: 1, mounted: 1, siege: 1.2 }, melee: { melee: 1, reach: 0.8, mounted: 1, ranged: 1.2, siege: 1.2 }, reach: { melee: 1, reach: 1, mounted: 1.5, ranged: 1, siege: 1 },
-  ranged: { melee: 1, reach: 1, mounted: 1, ranged: 1, siege: 1 }, siege: { melee: 1, reach: 1, mounted: 1, ranged: 1, siege: 1 } }, harassVsMelee: 0.4 }
+  ranged: { melee: 1, reach: 1, mounted: 1, ranged: 1, siege: 1 }, ritual: { melee: 1, reach: 1, mounted: 1, ranged: 1, siege: 1, ritual: 1 }, siege: { melee: 1, reach: 1, mounted: 1, ranged: 1, siege: 1 } }, harassVsMelee: 0.4 }
 const needs = {
   subsistence: { class: 'existential', kind: 'material', tier: 'subsistence', accum: 0.5, decay: 0.05 }, comfort: { class: 'secondary', kind: 'material', tier: 'comfort', accum: 0.1, decay: 0.2 },
   luxury: { class: 'secondary', kind: 'material', tier: 'luxury', accum: 0.05, decay: 0.3 },

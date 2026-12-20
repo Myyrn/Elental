@@ -58,6 +58,14 @@ that bias Teaching conversion into that pool and the default labour profile
 (e.g. a steppe people lean toward Cavalry). It is data on existing quantities,
 not a new mechanic. No further non-political traits.
 
+**Default labour profile bias (rev 2, proposed 2026-12-20).** A cell's starting
+labour profile is its Estate's template share scaled pool by pool by the Nation's
+affinity (missing = 1), renormalised to the template's total. Affinity only
+re-weights pools the Estate already works: it never adds a pool the template lacks
+(a peasant Estate does not become cavalry). It sets the starting profile only; later
+change is Teaching, re-skilling and market re-focus. Migrants and split cells copy
+a cell of their own Nation, so they inherit the bias.
+
 ### Assimilation Drift
 ```
 passive_drift = f(local_sympathy, distance_from_nearest_core, relative_cultural_weight_of_dominant_local_nation)
@@ -148,6 +156,7 @@ The axis values are the Nation/Country Preference baselines (Internal Politics: 
 - **2026-12-11 — built, awaiting OK (proposed)**: the accommodation policy (shape and numbers).
 - **2026-12-11 — confirmed**: the `fund_culture` policy (shape and numbers); with it Economics' cultural delivery exists in its alpha form.
 - **2026-12-12 — built, awaiting OK (proposed)**: Sympathy's base term (delivered Identity/Autonomy need) and the titular Identity bonus (conditional on that delivery).
+- **2026-12-20 — built, awaiting OK (proposed)**: the default labour profile bias from pool affinity (Nation pool affinity rev 2).
 - **Rev:** (tracked = every `###` under Data Structures; `Rules` as one section while it has no `###`; bootstrap 2026-11-14)
   - Data Structures > Nation = 1
   - Data Structures > Population Presence = 1
@@ -155,7 +164,7 @@ The axis values are the Nation/Country Preference baselines (Internal Politics: 
   - Data Structures > Titular Nation (set, settled 2026-11-02) = 2
   - Data Structures > Sympathy (computed, not stored) = 2
   - Data Structures > Reaction Temperament = 4
-  - Data Structures > Nation pool affinity (settled 2026-11-02) = 1
+  - Data Structures > Nation pool affinity (settled 2026-11-02) = 2
   - Data Structures > Assimilation Drift = 5
   - Data Structures > Statehood Pathway = 3
   - Data Structures > Placeholder world (alpha scenario seed — 2026-11-09) = 1

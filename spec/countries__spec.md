@@ -166,10 +166,10 @@ Code: per-rule notes
 - **Open (kb)**: what recognition changes mechanically; Formation completion criteria; CB generation details (`diplomacy__kb.md`); religion axis (after Faith/Cosmology); the Control term of the Government readout; `baseNeedSatisfaction`; Merger: entitlement loss on the change of law, the lesser's Reputational Leverage, a player-controlled lesser, a CB for a creditor of the lesser (2026-12-07).
 - **Tuning keys** (2026-12-16: `dep.strain` 0.5, `recog.unaddressed` 3, placeholders) (all in `scenarios/alpha/tuning.defaults.json` since 2026-11-30, with code defaults as a fallback): existing `cb.mag.recognize`, `closeness.*`, `overreach.*`, `opinion.alignGain`, `treaty.depBenefit`, `treaty.axisBurden`; `standing.titular` (1), `standing.kin` (0.5), `standing.align` (0.5), `standing.portrait` (0.5) (code defaults in `countries/standing.js`); the thirteen `merger.*` keys above (code defaults in `diplomacy/merger.js`, `MERGER_DEFAULTS`).
 - **Sync:** (`<section> = <kb rev> / <code rev>`; `-` = no or insufficient code+tests; `1` = code and a test file present, names not re-verified; a test file written but never run counts as `-`)
-  - Data Structures > Country = 2 / -
-  - Data Structures > RelationState (per country-pair, bilateral, no global tension metric) = 2 / -
+  - Data Structures > Country = 2 / 2
+  - Data Structures > RelationState (per country-pair, bilateral, no global tension metric) = 2 / 2
   - Data Structures > Sovereignty & Dependency (freeform social-contract model) = 3 / 3
   - Data Structures > Confederation (settled 2026-11-02) = 1 / 1
   - Data Structures > Country Lifecycle = 8 / 8
-  - Data Structures > Government (Triangle retired; Institutional↔Personalistic derived — 2026-11-01) = 2 / -
+  - Data Structures > Government (Triangle retired; Institutional↔Personalistic derived — 2026-11-01) = 2 / 2
   - Rules = 3 / -

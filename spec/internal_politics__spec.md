@@ -365,33 +365,33 @@ Code: per-rule notes
 - **Decision Log schema text (kb and this spec's pointer)**: still the old entry schema in the kb; correct at the chapter split (see Decision Log above).
 - **Tuning keys** (first-pass placeholders, authoritative in `tuning.defaults.json`): `eps.modifier` 0.0001, `eps.need` 0.01, `eps.prestige` 0.05, `fair.scale` 1.0, `opinion.k` 3, `opinion.perf` 2, `opinion.satNeutral` 0.7, `opinion.align` 1 (loss coefficient of the alignment term), **`opinion.alignGain` 0.5 (gain share of the alignment term, 2026-11-16)**, `opinion.modDecay` 0.1 (also the action record's memory), `compliance.controlPerCapita` 0.001, `attr.warSteepness` 4, `attr.lowAwareness` 0.2, `tier.existential` 0.5, `tier.structural` 0.2, `faction.fracture` −0.3, `faction.align` 0.6, `bloc.cost` 1 (unused), `mom.rise` 0.5, `mom.decay` 0.1, `rung.enter` [0.2, 0.5, 0.9, 1.4], `rung.exit` [0.1, 0.35, 0.7, 1.1], `stance.align` 0.5, `acc.w0` 0.1, `acc.crisis` 0.5, `acc.exposure` 0.3, `acc.burden` 0.2, `acc.alt` 0.2, `loss.decay.live` 0.05, `loss.decay.restored` 0.3, `loss.decay.inForce` 0.02, `prop.rate` 0.1, `pref.modRange` 2, `pref.modDecay` 0.1 (also the Portrait stack's decay), **`portrait.reinforce` 0.05 (Portrait step per Government act per axis, 2026-11-16)**, `edu.rate` 0.01, `req.opinionHit` 2, `default.opinionHit` 2, `default.fairnessHit` 0.3 (2026-11-15), **`cb.mag.default` 1 (read here for the default CB, owned by Diplomacy's `cb.mag.*` family, 2026-12-07)**; **2026-11-19/22 (Administration spec lists them with their placeholders): `slate.addressedRise` 0, `debate.expiryGrievance` 0.05, `petition.grace` 1, `petition.refuseHit` 0.3, `petition.refuseDecay` 0.03, `petition.expiryMult` 3, `petition.comparable` 1, `persuade.costK` 1, `persuade.popUnit` 1000, `question.turns.{region,multi,empire}` 1/3/5; proposed 2026-11-24: `concession.rightK`, `decision.majority` (2/3)**; keys seen in code without a recorded placeholder: `aware.base`, `aware.k`, `acc.altScale`, `cell.minUtility`, `defy.risk`, `petition.effect`, `hoard.frac`, `infra.richPerCap`, `infra.costPerCap`, `infra.delta`, `mob.eligibleShare`, `mob.originGain`, `mob.destResent`, `demo.rate`, `demo.control`, `demo.opinion`, `demo.opinionDecay`, `demo.destResent`, `conv.eps`, `conv.force`, `prop.resist`, `cprop.frac`, `cprop.k`.
 - **Sync:** (`<section> = <kb rev> / <code rev>`; `-` = no or insufficient code+tests; `1` = code and a test file present, names not re-verified; revs set on tests written but not yet run green are provisional)
-  - Data Structures > Actor (base unit) = 1 / -
+  - Data Structures > Actor (base unit) = 1 / 1
   - Data Structures > Government and Ledger (resource-holder, not a will — settled 2026-11-02) = 1 / -
-  - Data Structures > Government values and Government-to-Government standing (settled 2026-11-03) = 1 / -
+  - Data Structures > Government values and Government-to-Government standing (settled 2026-11-03) = 1 / 1
   - Data Structures > Estate Labor Profile (per (Nation, Estate, Region) cell) = 1 / -
   - Data Structures > Estate Convergence (structural, top-down; per (Nation, Region) cell pair — 2026-11-02) = 1 / 1
-  - Data Structures > Scope syntax and Region-level Convergence/Mobility/Demotion (settled 2026-11-02; ladder 2026-11-09) = 1 / -
+  - Data Structures > Scope syntax and Region-level Convergence/Mobility/Demotion (settled 2026-11-02; ladder 2026-11-09) = 1 / 1
   - Data Structures > Existential vs. Secondary needs = 1 / 1
   - Data Structures > Fairness bucket (contribution vs. entitlement — settled 2026-11-01) = 1 / 1
   - Data Structures > Entitlement loss (decaying modifier on Fairness — settled shape) = 2 / 1
   - Data Structures > Government benefits (settled shape 2026-11-01) = 1 / -
-  - Data Structures > Awareness and attributed discontent (settled shape 2026-11-01) = 1 / -
-  - Data Structures > Decision Log (alpha causal-provenance mechanism — settled shape 2026-11-01) = 1 / -
-  - Data Structures > Rights checklist (universal, per-cell configurable) = 1 / -
+  - Data Structures > Awareness and attributed discontent (settled shape 2026-11-01) = 1 / 1
+  - Data Structures > Decision Log (alpha causal-provenance mechanism — settled shape 2026-11-01) = 1 / 1
+  - Data Structures > Rights checklist (universal, per-cell configurable) = 1 / 1
   - Data Structures > Estate Mobility (bottom-up, gradual, individual/family-scale) = 1 / 1
-  - Data Structures > Duties checklist (universal, per-cell configurable) = 1 / -
-  - Data Structures > Wealth flow (per Actor, per turn) = 1 / -
+  - Data Structures > Duties checklist (universal, per-cell configurable) = 1 / 1
+  - Data Structures > Wealth flow (per Actor, per turn) = 1 / 1
   - Data Structures > Prestige (derived, recomputed/turn) = 1 / 1
   - Data Structures > Duty compliance = 1 / 1
-  - Data Structures > Skilled-labour Duty — make vs. buy = 1 / -
+  - Data Structures > Skilled-labour Duty — make vs. buy = 1 / 1
   - Data Structures > Requisition Duty (settled 2026-11-01) = 4 / 4
   - Data Structures > Credit default consequences (settled 2026-11-15) = 1 / 1
   - Data Structures > Subinfeudation = 1 / -
   - Data Structures > Grouping / Faction computation (Question-time only, never persisted) = 2 / 2
   - Data Structures > Faction escalation state (settled 2026-11-02) = 2 / 2
   - Data Structures > Compliance (per Actor cell, per need) = 3 / 3
-  - Data Structures > Pressure and Question queue = 1 / -
+  - Data Structures > Pressure and Question queue = 1 / 1
   - Data Structures > Question handling — consultation and petition (2026-11-09, proposed: modifiers land on the Fairness bucket) = 3 / 2
   - Data Structures > Government Portrait (Country-level root trait bundle) = 4 / 4
-  - Data Structures > Cell Preferences & Propaganda (settled shape 2026-11-01; mechanics partly proposed) = 4 / -
+  - Data Structures > Cell Preferences & Propaganda (settled shape 2026-11-01; mechanics partly proposed) = 4 / 4
   - Rules = 3 / -

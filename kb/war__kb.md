@@ -72,6 +72,16 @@ Six Army Skilled Labor pools (Economics' 19-pool list):
 Mages are **not** a seventh pool — draw on Meteomancy/Theurgy directly,
 blending artillery/support/disruption into one unit type.
 
+**Alpha form of the Mage (2026-12-20, numbers and effects delegated to Claude by the designer; placeholders, proposed)**:
+a Mage Contingent is Meteomancy/Theurgy labour that fields: its `pool` is `Meteomancy/Theurgy` itself (so the
+labour, committed-labour and casualty accounting is the same as for any Contingent), "Mage" is its display
+name. It is exempt from the 10% minimum share, carries no Cold Weapons (the weapons limit of Mobilize and
+`fieldUnits` counts the six Army pools only), and draws Processed Reagents as upkeep (0.01 per man, on top of the
+Bread and Garments of any unit). In battle it is a ranged-class unit with the `ritual` tag: ranged attack 2.0,
+almost no melee, joins the skirmish exchange at full effect, interaction multipliers all 1. A mobilized Mage is
+Meteomancy/Theurgy labour that is not performing rituals (the labour is committed, as for any Contingent).
+Retinue never boosts Mages; no Gunpowder effect.
+
 ### Fielded Unit (Standing Commitment)
 ```
 unit = {                                  // a Contingent (see Contingents and Army Composition)
@@ -662,7 +672,7 @@ Stack(side) = list of Proposals defined by that side; no size limit
 - **2026-12-13 — designer**: garrisons draw military labour from the population; the other slice-11 choices are confirmed. Stance numbers added.
 - **Rev:** (tracked = every `###` under Data Structures; `Rules` as one section while it has no `###`; bootstrap 2026-11-12)
   - Data Structures > Technology Tier = 2
-  - Data Structures > Army Roster = 1
+  - Data Structures > Army Roster = 2
   - Data Structures > Fielded Unit (Standing Commitment) = 1
   - Data Structures > Levy, Standing Army and Mobilization (2026-11-10) = 1
   - Data Structures > Retinue Right and military contribution (2026-11-10) = 1

@@ -324,10 +324,10 @@ Code: per-rule notes
   - Data Structures > Casus Belli (CB) = 3 / 2
   - Data Structures > Reputational Leverage = 1 / 1
   - Data Structures > Great-power backing (derived — replaces "Concert", 2026-11-03) = 1 / 1
-  - Data Structures > Government-to-Government standing (settled 2026-11-03) = 1 / -
+  - Data Structures > Government-to-Government standing (settled 2026-11-03) = 1 / 1
   - Data Structures > Leverage (general) = 1 / -
   - Data Structures > Leverage Categories (readouts settled 2026-11-02; weights by AI-Diplomacy from the Portrait, settled 2026-11-03) = 3 / 3
-  - Data Structures > Negotiation Session (2026-11-10) = 8 / -
+  - Data Structures > Negotiation Session (2026-11-10) = 8 / 8
   - Data Structures > Axis Bundle (shared substrate — Sanctions/Dependency/Alliance) = 2 / 2
   - Data Structures > Sanction / Dependency / Alliance = 3 / 3
   - Data Structures > Cooperation / Facilitation Grant = 1 / 1

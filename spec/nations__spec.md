@@ -81,10 +81,10 @@ Code: `buildState` copies `reactionTemperament` to `state.nations.temperament` (
 - The only treatment event so far (confirmed 2026-12-11): `setTitularNations` pushes `+titular.impact` for an added Nation and `−titular.impact` for a removed one, × temperament, decaying by `titular.decay` (both keys reused).
 
 ### Nation pool affinity (settled 2026-11-02)
-Code: `state.nations.affinity[nation][pool]` (from `poolAffinity`); `economics/teaching.js`
+Code: `state.nations.affinity[nation][pool]` (from `poolAffinity`); `economics/teaching.js`; `nations/profile.js` (`defaultLaborProfile`)
 ```js
 Teaching deficit weight(pool) = deficit(pool) × (state.nations.affinity[nation]?.[pool] ?? 1)           // biases conversion toward the Nation's leanings (economics__spec.md, Teaching)
-default labour profile bias: not in code (the scenario generator seeds laborProfile; affinity is applied there at most — not verified)
+default labour profile(cell) = defaultLaborProfile(estates[estate].labourShare, affinity[nation])   // nations/profile.js; share[p] × (affinity[p] ?? 1), renormalised to the template total; a pool absent from the template stays absent; used by buildState
 ```
 - Data on existing quantities, no new mechanic; no other non-political traits.
 
@@ -151,7 +151,7 @@ Code: per-rule notes
 8. Statehood Pathway = Faction rebellion = recognition route: the result side exists (`war/internal.js`, `recognizeBloc`); the preconditions are a readout only (`nations/statehood.js`).
 9. Region-fracture divisor: `presence` (code; `step8`, `cellProvShare`).
 10. Several titular Nations; Identity bonus needs delivered culture (set exists; effects target).
-11. Pool affinity biases Teaching (code); default labour profile bias not verified.
+11. Pool affinity biases Teaching and the default labour profile (code, `nations/profile.js`, used by `buildState`).
 12. Assimilation transfers to the dominant Nation's cell of the same Estate and Region with pro-rata stocks (target).
 13. Placeholder world is scenario data (not yet authored in `scenarios/alpha/`).
 
@@ -178,7 +178,7 @@ Code: per-rule notes
   - Data Structures > Titular Nation (set, settled 2026-11-02) = 2 / 2
   - Data Structures > Sympathy (computed, not stored) = 2 / 2
   - Data Structures > Reaction Temperament = 4 / 4
-  - Data Structures > Nation pool affinity (settled 2026-11-02) = 1 / -
+  - Data Structures > Nation pool affinity (settled 2026-11-02) = 2 / 2
   - Data Structures > Assimilation Drift = 5 / 5
   - Data Structures > Statehood Pathway = 3 / 3
   - Data Structures > Placeholder world (alpha scenario seed — 2026-11-09) = 1 / -

@@ -230,7 +230,7 @@ Code: per-rule notes
   - Data Structures > Grid = 1 / 1
   - Data Structures > Province (hex) = 1 / 1
   - Data Structures > Terrain Types (10) = 1 / 1
-  - Data Structures > Forestation = 1 / -
+  - Data Structures > Forestation = 1 / 1
   - Data Structures > Starting population (worldgen anchors, 2026-11-10) = 2 / 2
   - Data Structures > Resource Extraction = 2 / 2
   - Data Structures > Edges (not hex attributes) = 2 / 1
