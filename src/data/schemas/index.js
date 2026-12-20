@@ -29,7 +29,7 @@ export const relationsSchema = obj({ claims: list(F('any')), treaties: list(F('a
 export const scenarioSchema = obj({ startTurn: int({ min: 0 }), playerCountry: ref('countries', { required: true }), options: F('any') })
 export const rulesetSchema = obj({
   version: int(), status: str(),
-  terrain: rec(obj({ forestMin: int({ min: 0, max: 100 }), forestMax: int({ min: 0, max: 100 }), arableCeiling: num({ min: 0, max: 1, status: 'placeholder' }), popDensityCeiling: num({ min: 0, status: 'placeholder' }), favor: rec(num({ min: 0 })), combat: rec(num({ min: 0 })),
+  terrain: rec(obj({ forestMin: int({ min: 0, max: 100 }), forestMax: int({ min: 0, max: 100 }), arableCeiling: num({ min: 0, max: 1, status: 'placeholder' }), popDensityCeiling: num({ min: 0, status: 'placeholder' }), favor: rec(num({ min: 0 })), coastalOnly: list(str()), combat: rec(num({ min: 0 })),
     water: bool({ doc: 'Sea: a water province (open sea or lake, see province.waterBody)' }) })),
   capability: F('any', { doc: 'settleSea / settleLake: may people settle water provinces (worldmap/migration.js canSettle)' }),
   traversal: F('any', { doc: 'per water kind (Sea, Lake): {land: false} = armies on foot cannot enter (war/graph.js); {sea: true} = ships and sea lanes' }),

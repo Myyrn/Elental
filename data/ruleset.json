@@ -94,7 +94,10 @@
     "Fish": 4,
     "Hides": 3,
     "Precious Metal Ore": 2
-   }
+   },
+   "coastalOnly": [
+    "Fish"
+   ]
   },
   "Taiga": {
    "forestMin": 50,
@@ -2460,6 +2463,10 @@
   },
   "settle.cohort": {
    "value": 0.05,
+   "status": "placeholder"
+  },
+  "settle.reverseShare": {
+   "value": 0.4,
    "status": "placeholder"
   },
   "settle.costPerCap": {

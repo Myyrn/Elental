@@ -80,6 +80,8 @@ yield(g) = T('yield.baseline') + (ruleset.terrain[terrain].favor[g] ?? 0)       
 ```
 - Full formula and extraction pools: `economics__spec.md` (Warehousing section). The favor table is `ruleset.terrain.<terrain>.favor` data (kb multipliers; Fish for Arctic "coastal only" is **not enforced in code**; Sea Fish is a placeholder that nothing reaches while water stays unsettled and Wasteland).
 
+- **Coastal only (kb rev 2, proposed 2026-12-19; written, not run)**: terrain field `coastalOnly: [good]` (schema, optional; Arctic: `['Fish']`); `resourceYield` adds the terrain `favor` for such a good only when `prov.waterSource === 'coastal'`.
+
 ### Edges (not hex attributes)
 Code: `state.world.edges` (`{a, b, type, fortress, bridge?}` keyed by `edgeKey`), `worldmap/hex.js` (`edgeKey`, `edgePassable`), `war/graph.js`
 ```js
@@ -134,6 +136,8 @@ apply: queueMove → state.world.pendingMoves;  step 8: planForcedMove again on 
 ```
 - Placeholder keys (new 2026-11-19): `mig.rate` 0.02, `mig.frontierPull` 0.1, `settle.frontierMin` 20, `settle.settledMin` 500, `settle.cohort` 0.05, `settle.costPerCap` 0.5, `settle.crowdK` 1, `force.opinionHit` 1.5, `cb.mag.expel` 1, `colonize.pullK` 1, `colonize.costPerSettler` 1. **After adding them run `npm run build:data`** (a turn reads `mig.rate` in step 8).
 - Tests: `tests/population.test.js` (growth, bounds, invariants; names not re-verified); `tests/worldmap_migration.test.js` (2026-11-19, **not yet run**: the pull and its invariants, autonomy and `LaborMigrationBan` blocks, promotion and the water flag, `settle`, planning and executing a resettlement, Expulsion with confiscation, opinion hit and kin CB, a resettlement through a real turn, a queued order that stopped holding, determinism, the step-8 wiring); `tests/slate_colonize.test.js` (2026-11-19, **not yet run**: free colonization pull, payment, lapse and lifting).
+
+- **Reverse step, settle payment (kb rev 5, proposed 2026-12-19; written, not run; `tests/worldmap_reverse_fish.test.js`)**: `demoteSettled(ctx)` (`migration.js`, called in `step8` after `applyPendingMoves`): for each province, `habitability === 'Settled'`: `peak = max(peakPop ?? population, population)`; `population < T('settle.reverseShare') × peak` → `'Claimed/Frontier'`, `peakPop` deleted; else `peakPop = peak`; a non-Settled province drops its `peakPop`. `peakPop` is state. `runSettle` pays, when the province was unsettled before the arrival: `min(ledger, moved × colonizeIncentive(owner) × T('colonize.costPerSettler'))` through `payArrivals`; the result carries `paid`. Tuning `settle.reverseShare` 0.4.
 
 ### Region (administrative region, 2026-11-09)
 Code: `worldmap/regions.js` (`deriveRegions`, `splitShares`, `splitCell`, `mergeCells`, `RECORDS`, `EXTENSIVE`), `worldmap/reorg.js` (`applyReorg`, `retargetLaws`, `regionCapitalOf`), `worldmap/actions.js` (`reorganizeRegions`, `setRegionCapital`), `worldmap/module.js` (`step8`, `rekeyCells`, derive `regionCapital`)
@@ -208,7 +212,7 @@ Code: per-rule notes
 - **Implemented 2026-11-25/27 (slice 3c), tests written and run ONLY in my sandbox against stubs, not in the repository** (revs below provisional): the terrain generator (`worldgen/terrain.js`, 8 tests), **the data model**: `src/data/terrainRules.js` (ten terrains with Sea, `capability`, `traversal`, density ceilings with Grassland 10× Taiga), `buildRuleset.mjs` using it, the schema (`waterBody`, `terrain.water`, `capability`, `traversal`), the validators (every hex a province, water invariants, Sea required), `war/graph.js` `landBlocked`, the demo world in the new model (`makeDemo.mjs`: sea and lake are Sea provinces), `worldgen/world.js` (the `world.json` document from generated terrain, `anchorsOf`), the Sea colour in the renderer; tests `tests/worldgen_terrain.test.js` and `tests/worldmap_sea.test.js` (13 tests).
 - **Implemented, no direct test**: `step8` re-keying through the ownership path, `regionOwner`/`cellProvShare`, forestation movement block in `war/graph.js`.
 - **Claiming** (2026-12-17): tests `tests/worldmap_claim.test.js`. **(spec decision, pending OK)**: the money goes to the Builders; the motive formula and thresholds; keys `claim.cost` 50, `claim.builders` 10, `claim.statusK` 0.4, `claim.motiveMin` 0.5. No AI Government claim and no UI form yet.
-- **Not in code**: a reverse Settled → Frontier step, free-colonization payment for `settle` arrivals, advisory development readout, Megaregion (past alpha scale), anything that changes `urbanization`/`sanitation`, Fish "coastal only" rule; the Reorganization gaps listed under Region; the Government's self-interest side of gating for resettlement and Expulsion.
+- **Not in code**: advisory development readout, Megaregion (past alpha scale), anything that changes `urbanization`/`sanitation`; the Reorganization gaps listed under Region; the Government's self-interest side of gating for resettlement and Expulsion.
 - **Risks to check first when the suite and `npm run headless` run** (also in the changelog of 2026-11-27): (1) trade zones — unowned water provinces pull only toward each other (`openness(null, null)` is 1), so each connected sea forms its own empty zone hub and `zoneEdges` gain edges between sea zones and land zones; (2) code that iterates `state.world.provinces` and assumes land (economics, population, war supply and occupation, the UI province card); (3) the Editor's map tools and generators (not read) still assume that a water hex has no province, and `tests/editor.test.js` may fail; (4) a test that counts the demo's provinces (140 now) or reads the old surface model; (5) a reduced test ruleset without Sea now fails the validator (`seaTerrain`).
 - **Stale elsewhere**: `scenario_schemas__spec.md` §2 (9 terrains, the old water rules); `modules__spec.md` World Map text is superseded by this file; `actions__kb.md` may still list `freeColonization` under Economics; `data/ruleset.json` and the demo package in the repository are stale until `npm run build:data` is run and committed.
 - **(code-led)**: Regions are re-derived automatically after an ownership change (snapshot-and-drift) and also changed by Reorganization Events; `mergeCells` keeps the first cell's intensive fields except grievance; the ownership-change test misses newly owned unowned provinces; ids `r<n>` assigned by derivation order and by `applyReorg` from the same `next` counter; presence and population are mixed freely in units (presence is only a weight in the fixtures, people in real data: a move treats them as the same unit).
@@ -228,9 +232,9 @@ Code: per-rule notes
   - Data Structures > Terrain Types (10) = 1 / 1
   - Data Structures > Forestation = 1 / -
   - Data Structures > Starting population (worldgen anchors, 2026-11-10) = 2 / 2
-  - Data Structures > Resource Extraction = 1 / -
+  - Data Structures > Resource Extraction = 2 / 2
   - Data Structures > Edges (not hex attributes) = 2 / 1
-  - Data Structures > Population dynamics (settled shape 2026-11-02) = 4 / 4
+  - Data Structures > Population dynamics (settled shape 2026-11-02) = 5 / 5
   - Data Structures > Region (administrative region, 2026-11-09) = 1 / 1
   - Data Structures > Megaregion (derived, scale-conditional) = 1 / -
   - Data Structures > Water provinces and water source (substrate summary) = 1 / 1

@@ -28,7 +28,7 @@ export function canSettle(ctx, p) {
 const canReceive = (ctx, p) => !!ctx.state.world.regionSnapshot.assignment[p] && canSettle(ctx, p)
 const openForSettling = (ctx, q) => { const pr = ctx.state.world.provinces[q]; return !!pr && pr.habitability !== 'Settled' && canReceive(ctx, q) }
 
-/** Wasteland -> Claimed/Frontier -> Settled by the people living there (absolute counts; no reverse step yet). */
+/** Wasteland -> Claimed/Frontier -> Settled by the people living there (absolute counts); the reverse step is `demoteSettled`. */
 function promote(ctx, q) {
   const pr = ctx.state.world.provinces[q]; if (!pr || pr.habitability === 'Settled') return
   if (pr.habitability === 'Wasteland' && pr.population >= ctx.T('settle.frontierMin')) pr.habitability = 'Claimed/Frontier'
@@ -160,8 +160,22 @@ export const queueMove = (ctx, m) => { (ctx.state.world.pendingMoves ??= []).pus
 function runSettle(ctx, m) {
   const c = ctx.state.polity.cells[m.cell]; if (!c || !checkSettle(ctx, m.cell, m).ok) return null
   const amount = Math.min(m.amount, c.population), cost = Math.min(c.wealth, ctx.T('settle.costPerCap') * amount); c.wealth -= cost
+  const unsettled = ctx.state.world.provinces[m.province].habitability !== 'Settled'      // read before the move: the arrival may settle it
   const r = moveCohort(ctx, c, amount, m.province); if (!(r.moved > 0)) { c.wealth += cost; return null }
-  return { kind: 'settle', cell: m.cell, province: m.province, moved: r.moved, cost } }
+  // a standing free-colonization commitment of the owner pays each settler who arrives in unsettled land, also by a cell's own `settle` (kb World Map rev 8, proposed 2026-12-19)
+  const owner = ctx.state.world.provinces[m.province].owner, g = ctx.state.admin?.governments?.[owner], incentive = unsettled ? colonizeIncentive(ctx, owner) : 0; let paid = 0
+  if (g && incentive > 0) { paid = Math.min(g.ledger, r.moved * incentive * ctx.T('colonize.costPerSettler')); if (!(paid > 0) || !payArrivals(ctx, g, ctx.state.world.regionSnapshot.assignment[m.province], c.nation, paid)) paid = 0 }
+  return { kind: 'settle', cell: m.cell, province: m.province, moved: r.moved, cost, paid } }
+
+/** The reverse step (kb World Map rev 8, proposed 2026-12-19): a Settled province whose people have fallen below `settle.reverseShare` of the most it has had since it was Settled (famine, plague, war, flight)
+ *  drops back to Claimed/Frontier. `peakPop` is state (a seed starts at its own population, so no scenario flips on turn 1); the new Frontier starts a new peak when it is Settled again. Wasteland is never reached from here. */
+export function demoteSettled(ctx) {
+  const share = ctx.T('settle.reverseShare'); let changed = false
+  for (const pr of Object.values(ctx.state.world.provinces)) {
+    if (pr.habitability !== 'Settled') { if (pr.peakPop !== undefined) delete pr.peakPop; continue }
+    const peak = Math.max(pr.peakPop ?? pr.population, pr.population)
+    if (peak > 0 && pr.population < share * peak) { pr.habitability = 'Claimed/Frontier'; delete pr.peakPop; changed = true } else pr.peakPop = peak }
+  if (changed) ctx.bump?.() }
 function runForced(ctx, m) {
   const plan = planForcedMove(ctx, m.country, m.kind, m.params); if (!plan.ok) return null
   const st = ctx.state, gov = st.admin?.governments?.[m.country], share = m.params.share ?? 1, conf = m.kind === 'expel' ? (m.params.confiscate ?? 0) : 0, moved = []

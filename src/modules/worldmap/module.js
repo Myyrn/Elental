@@ -5,7 +5,7 @@ import { deriveRegions, splitCell, mergeCells } from './regions.js'
 import { applyReorg, retargetLaws, regionCapitalOf } from './reorg.js'
 import { stepPopulation } from './population.js'
 import { stepEpidemics } from './epidemic.js'
-import { stepMigration, applyPendingMoves } from './migration.js'
+import { stepMigration, applyPendingMoves, demoteSettled } from './migration.js'
 const sum = a => a.reduce((s, x) => s + x, 0)
 /** Re-key every polity cell when the province -> Region assignment changes (World Map Rule 7): per-cell stocks split/sum by the Nation's presence share over the old Region's provinces. */
 function rekeyCells(ctx, oldAssignment, newAssignment) {
@@ -30,6 +30,7 @@ export function step8(ctx) {
   stepPopulation(ctx)                                        // natural growth/decrease first, so the Region pass splits the current stocks
   stepMigration(ctx)                                         // derived pull between Regions and toward unsettled land (World Map: Population dynamics)
   applyPendingMoves(ctx)                                     // queued `settle`, `directResettlement` and `expel` orders, each re-validated
+  demoteSettled(ctx)                                         // the reverse step: a Settled province that lost most of its people becomes Frontier again
   const w = ctx.state.world
   for (const r of w.pendingReorg ?? []) {                    // each queued event applies once; one that no longer holds (re-validated against the current state) is dropped whole
     const res = applyReorg(w, r.country, r.ops); if (!res.ok) continue

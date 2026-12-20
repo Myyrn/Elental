@@ -10,7 +10,8 @@ export const labourAt = (ctx, p, pool) => {
   return sum(Object.keys(ctx.state.polity.cells).filter(k => parseCellKey(k).region === region).map(k => poolLabour(ctx, k, pool) * W(ctx).cellProvShare(k, p))) }
 export function resourceYield(ctx, prov, good) {
   if (good === 'Timber') return ctx.T('yield.timberPerForest') * prov.forestation
-  return ctx.T('yield.baseline') + (ctx.ruleset.terrain[prov.terrain]?.favor?.[good] ?? 0) }
+  const t = ctx.ruleset.terrain[prov.terrain], favored = !(t?.coastalOnly ?? []).includes(good) || prov.waterSource === 'coastal'      // Arctic Fish: the favor counts only on the coast (kb World Map Resource Extraction)
+  return ctx.T('yield.baseline') + (favored ? t?.favor?.[good] ?? 0 : 0) }
 export function extract(ctx, p, good) {                           // pool labour is SPLIT across the goods that pool can extract here: labour follows value (yield x base value)^theta
   const prov = ctx.state.world.provinces[p]; if (prov.habitability === 'Wasteland') return 0           // Wasteland yields nothing
   const pool = ctx.ruleset.goods[good].extractPool, y = g => resourceYield(ctx, prov, g) * (prov.resourceOverrides?.[g] ?? 1)

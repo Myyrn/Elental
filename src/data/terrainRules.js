@@ -9,7 +9,7 @@ export const terrain = {
   Grassland: { forestMin: 10, forestMax: 70, arableCeiling: 0.9, popDensityCeiling: 1.0, favor: { Grain: 6, Livestock: 5, Wool: 2 } },   // forest ceiling: kb flags for correction
   Wetland: { forestMin: 20, forestMax: 70, arableCeiling: 0.4, popDensityCeiling: 0.6, favor: { Fish: 5, Fiber: 5, Salt: 3, Herbs: 3, 'Iron Ore': 2 } },
   Jungle: { forestMin: 60, forestMax: 100, arableCeiling: 0.2, popDensityCeiling: 0.3, favor: { Herbs: 8, 'Magical Reagents': 5, Fiber: 4 } },
-  Arctic: { forestMin: 0, forestMax: 15, arableCeiling: 0.02, popDensityCeiling: 0.03, favor: { Fish: 4, Hides: 3, 'Precious Metal Ore': 2 } },
+  Arctic: { forestMin: 0, forestMax: 15, arableCeiling: 0.02, popDensityCeiling: 0.03, favor: { Fish: 4, Hides: 3, 'Precious Metal Ore': 2 }, coastalOnly: ['Fish'] },
   Taiga: { forestMin: 50, forestMax: 90, arableCeiling: 0.2, popDensityCeiling: 0.1, favor: { Hides: 5, Fish: 3 } },    // designer 2026-11-25: Grassland carries 10x the people of Taiga (ceilings 1.0 vs 0.1; starting anchors 10,000 vs 1,000)
   Sea: { forestMin: 0, forestMax: 0, arableCeiling: 0, popDensityCeiling: 0, water: true, favor: { Fish: 4 } },           // Sea and lake hexes; Fish yield is open in the kb (placeholder)
 }
