@@ -1,0 +1,155 @@
+diff --git a/.outline/ai_diplomacy__kb.md.json b/.outline/ai_diplomacy__kb.md.json
+index 10cc292..55406f5 100644
+--- a/.outline/ai_diplomacy__kb.md.json
++++ b/.outline/ai_diplomacy__kb.md.json
+@@ -1,4 +1,4 @@
+ {"file":"kb/ai_diplomacy__kb.md","headings":[
+-  {"l":1,"t":"AI — Diplomacy — Knowledge Base","s":1,"e":86},
+-  {"l":2,"t":"Data Structures","s":5,"e":50},
++  {"l":1,"t":"AI — Diplomacy — Knowledge Base","s":1,"e":88},
++  {"l":2,"t":"Data Structures","s":5,"e":52},
+   {"l":3,"t":"Principles","s":7,"e":11},
+@@ -7,7 +7,7 @@
+   {"l":3,"t":"Leverage weights (decision-time)","s":32,"e":34},
+-  {"l":3,"t":"Contested Asset (derived readout)","s":35,"e":43},
+-  {"l":3,"t":"Action Score","s":44,"e":50},
+-  {"l":2,"t":"Rules","s":51,"e":64},
+-  {"l":2,"t":"Cross-references","s":65,"e":71},
+-  {"l":2,"t":"Status","s":72,"e":86}
++  {"l":3,"t":"Contested Asset (derived readout)","s":35,"e":45},
++  {"l":3,"t":"Action Score","s":46,"e":52},
++  {"l":2,"t":"Rules","s":53,"e":66},
++  {"l":2,"t":"Cross-references","s":67,"e":73},
++  {"l":2,"t":"Status","s":74,"e":88}
+ ]}
+diff --git a/.outline/ai_diplomacy__spec.md.json b/.outline/ai_diplomacy__spec.md.json
+index fc7ae82..a69ade6 100644
+--- a/.outline/ai_diplomacy__spec.md.json
++++ b/.outline/ai_diplomacy__spec.md.json
+@@ -1,4 +1,4 @@
+ {"file":"spec/ai_diplomacy__spec.md","headings":[
+-  {"l":1,"t":"AI — Diplomacy — Specification","s":1,"e":108},
+-  {"l":2,"t":"Data Structures","s":5,"e":73},
++  {"l":1,"t":"AI — Diplomacy — Specification","s":1,"e":112},
++  {"l":2,"t":"Data Structures","s":5,"e":77},
+   {"l":3,"t":"Principles","s":7,"e":36},
+@@ -7,6 +7,6 @@
+   {"l":3,"t":"Leverage weights (decision-time)","s":58,"e":62},
+-  {"l":3,"t":"Contested Asset (derived readout)","s":63,"e":66},
+-  {"l":3,"t":"Action Score","s":67,"e":73},
+-  {"l":2,"t":"Rules","s":74,"e":92},
+-  {"l":2,"t":"Status","s":93,"e":108}
++  {"l":3,"t":"Contested Asset (derived readout)","s":63,"e":70},
++  {"l":3,"t":"Action Score","s":71,"e":77},
++  {"l":2,"t":"Rules","s":78,"e":96},
++  {"l":2,"t":"Status","s":97,"e":112}
+ ]}
+diff --git a/changelog/2026-12-19.md b/changelog/2026-12-19.md
+index d44bc34..3396f6c 100644
+--- a/changelog/2026-12-19.md
++++ b/changelog/2026-12-19.md
+@@ -2,3 +2,11 @@
+ 
+-## War spec tag audit; AI peace retract and soften — 2026-12-20 (latest)
++## AI-Diplomacy Contested Asset (Secure value) — 2026-12-20 (latest)
++
++- Designer: `war_audit_ai_peace.patch` applied; "continue".
++- kb Contested Asset rev 2 (proposed): Secure value = trade-dependency share x (1 + `ai.dip.secure.race` x `rivalReach`); reach = the best-placed rival's 0.4 x mean(Economic, Military leverage over the target) + 0.3 x trade dependency over the target + 0.3 for an existing treaty; the old trade share when no rival is near. Code `ai/diplomacy/campaign.js` (`rivalReach`), key `ai.dip.secure.race` 1 (code default in `tuning.js`). Spec Sync `2 / 2`. Test appended to `tests/ai_diplomacy.test.js` (12 tests there, run alone: green; the existing Secure tests are unchanged and pass).
++- Still open in the Contested Asset: the strategic-position term of the valuation, border contact in the reach.
++- Blocked, not built: the alliance squeeze's Tariff Exemptions and Trade Agreements. Diplomacy has no ActionType for Trade Agreement, Tariff Exemption or Impose Tariff (Action Catalogue `(target)`), and Economics holds only one tariff scalar per Country (`economy.tariffs`), so the AI has nothing to emit. Proposed next slice: those three Diplomacy actions plus a bilateral tariff table read by `collectTariffs` and the `tariffAsymmetry` readout, then the AI uses them.
++- Not run: the full suite (yours).
++
++## War spec tag audit; AI peace retract and soften — 2026-12-20
+ 
+diff --git a/kb/ai_diplomacy__kb.md b/kb/ai_diplomacy__kb.md
+index 58d405e..e55e5e1 100644
+--- a/kb/ai_diplomacy__kb.md
++++ b/kb/ai_diplomacy__kb.md
+@@ -43,2 +43,4 @@ Assets include Regions and provinces, trade edges and partners, and unaligned Co
+ 
++**Alpha form (rev 2, proposed 2026-12-20; numbers placeholders).** The Secure campaign's value for a target is the target's trade-dependency share (A's valuation; the strategic-position term stays open) times `1 + ai.dip.secure.race × reach`, where `reach` is how soon the best-placed rival could secure it, from readouts only: for each other Country R, 0.4 × the mean of R's Economic and Military leverage over the target (each against the largest seen), plus 0.3 × R's trade dependency over the target (against the largest), plus 0.3 if R already holds a treaty with the target (alliance access); `reach` is the largest over the rivals, the player included. With no rival near, the value is the old trade share. Border contact is not read yet.
++
+ ### Action Score
+@@ -82,3 +84,3 @@ The Decision Log is read as evidence (what has already been tried, what worked,
+   - Data Structures > Leverage weights (decision-time) = 1
+-  - Data Structures > Contested Asset (derived readout) = 1
++  - Data Structures > Contested Asset (derived readout) = 2
+   - Data Structures > Action Score = 1
+diff --git a/spec/ai_diplomacy__spec.md b/spec/ai_diplomacy__spec.md
+index 1e13daf..86a43d7 100644
+--- a/spec/ai_diplomacy__spec.md
++++ b/spec/ai_diplomacy__spec.md
+@@ -51,3 +51,3 @@ type ∈ Court | Secure | Squeeze | Provoke | Strike | Support
+ ```
+-- Values in 0..1 from readouts only: Court = affinity; Support = 1 if an Ally/Partner target is under pressure (at war or a CB held against it) else affinity; Secure = trade dependency / largest (**placeholder** for the open Contested Asset formula); Squeeze = netEdge + share of the target's trade held by our Ally/Partner postures; Provoke = (no usable CB) · netEdge; Strike = netEdge if a usable CB is held (recognised, no treaty forbids, not at war) and `netEdge > strike.edge`, else 0.
++- Values in 0..1 from readouts only: Court = affinity; Support = 1 if an Ally/Partner target is under pressure (at war or a CB held against it) else affinity; Secure = the Contested Asset value (trade dependency share × (1 + race × rival reach), see below); Squeeze = netEdge + share of the target's trade held by our Ally/Partner postures; Provoke = (no usable CB) · netEdge; Strike = netEdge if a usable CB is held (recognised, no treaty forbids, not at war) and `netEdge > strike.edge`, else 0.
+ - Targets ranked by best allowed value (> `minValue`), at most `maxCampaigns`; one campaign per target (kb allows several types per target: **spec decision**, simpler).
+@@ -63,4 +63,8 @@ Code: `src/modules/ai/diplomacy/posture.js`
+ ### Contested Asset (derived readout)
+-Code: none (placeholder in `campaign.js`, Secure value)
+-- Not implemented. Secure currently uses trade dependency / largest as a stand-in. Formula is open in kb (numbers pass). Rivals are any Countries, the player included.
++Code: `ai/diplomacy/campaign.js` (`rivalReach`, `typeValue` case `Secure`), key `ai.dip.secure.race` 1 (code default in `tuning.js`; not in the tuning file)
++```js
++rivalReach(a, b) = max over rivals r (not a, b; the player included) of clamp01( 0.4 × mean(clamp01(|lev(r,b).economic| / scale.economic), clamp01(|lev(r,b).military| / scale.military)) + 0.3 × clamp01(tradeDep(r,b) / maxTrade) + (treatyTier(r,b) ? 0.3 : 0) )
++Secure value = clamp01( tradeDep(a,b) / maxTrade × (1 + ai.dip.secure.race × rivalReach(a,b)) )     // = the old trade share when no rival is near
++```
++- Not in code: the strategic-position term of A's valuation (output, population) and border contact in the reach. Test: `tests/ai_diplomacy.test.js` (Secure / Contested Asset).
+ 
+@@ -83,3 +87,3 @@ Turn procedure (per non-player Country; the player is read as an ordinary B): `s
+ 5. **Finish.** `declareWar {target, goals:[{type}]}` with the goal type of the best CB tier (Grievance tribute, Rights cede, Sovereignty dependency, Existential annex); pool `war`, one per turn. Strike value requires a usable CB and `netEdge > strike.edge` (stands for "Military readout favourable"). Gap: allies/coalitions "in place" is not a condition; coalition requests (from Allies/Partners holding a CB against the target) are separate candidates. Deployment and army handling: `ai_war__spec.md`. **(2026-12-07, from the descriptions above; `reads.js` and `candidates.js` not re-read)** A CB is read from Diplomacy's `activeCBs` whatever its source, so the event-based Rights-tier `restitution` CB that a foreign creditor's Country holds after a Government default should count for an AI Country like any other CB: `cbs(holder, target)` lists it, `bestCBRank` counts it as a Rights rank (goal type `cede`), it enters the affinity through `w.cb` and it can make a Strike campaign usable until it decays (`cb.decay.Rights`). No AI code was changed or added for it; whether an AI Country should be quicker to strike a defaulting debtor is a tuning matter (numbers pass), not a rule.
+-6. **Alliance squeeze.** Implemented: treaty ladder to the target's top-3 trade partners (not Dominate postures); `foreignPropaganda` covert and `covertInfluence` with `opinion: −1` in the target's most populous regions. **Not implemented**: Tariff Exemptions, Trade Agreements, Embargo recruitment.
++6. **Alliance squeeze.** Implemented: treaty ladder to the target's top-3 trade partners (not Dominate postures); `foreignPropaganda` covert and `covertInfluence` with `opinion: −1` in the target's most populous regions. **Not implemented**: Tariff Exemptions, Trade Agreements, Embargo recruitment (Diplomacy has no ActionType for the first two yet: Trade Agreement, Tariff Exemption and Impose Tariff are `(target)` in the Action Catalogue, so the AI has nothing to emit).
+ 7. **Balance of power.** Via `bopPenalty` and `sharedThreat` (Posture) and the `bop.growth` campaign bypass; player included.
+@@ -104,3 +108,3 @@ Turn procedure (per non-player Country; the player is read as an ordinary B): `s
+   - Data Structures > Leverage weights (decision-time) = 1 / 1
+-  - Data Structures > Contested Asset (derived readout) = 1 / -
++  - Data Structures > Contested Asset (derived readout) = 2 / 2
+   - Data Structures > Action Score = 1 / 1
+diff --git a/src/modules/ai/diplomacy/campaign.js b/src/modules/ai/diplomacy/campaign.js
+index 8096690..738a6a5 100644
+--- a/src/modules/ai/diplomacy/campaign.js
++++ b/src/modules/ai/diplomacy/campaign.js
+@@ -10,3 +10,13 @@ function networkGain(ctx, a, b, posture, S, rd) {
+ 
+-/** 0..1, derived from readouts only. Secure's value is a placeholder for the open Contested Asset formula (trade dependency share). */
++/** How soon the best-placed rival could secure `b` (kb Contested Asset rev 2, PROPOSED 2026-12-20; numbers placeholders). 0..1, readouts only.
++ *  Per rival R (any Country but `a` and `b`, the player included): 0.4 x the mean of R's Economic and Military leverage over `b` (each over the largest seen) + 0.3 x R's trade dependency
++ *  over `b` (over the largest seen) + 0.3 if R already holds a treaty with `b` (alliance access); the largest over the rivals. Border contact is not read here yet. */
++export function rivalReach(ctx, a, b, S, rd = reads) {
++  let best = 0
++  for (const r of S.countries) { if (r === a || r === b) continue
++    const l = rd.leverage(ctx, r, b), lev = (clamp01(Math.abs(l.economic ?? 0) / S.scale.economic) + clamp01(Math.abs(l.military ?? 0) / S.scale.military)) / 2
++    best = Math.max(best, clamp01(0.4 * lev + 0.3 * clamp01(rd.tradeDep(ctx, r, b) / S.maxTrade) + (rd.treatyTier(ctx, r, b) ? 0.3 : 0))) }
++  return best }
++
++/** 0..1, derived from readouts only. Secure's value is the Contested Asset value: A's valuation of `b` (trade dependency share; the strategic-position term is still open) x (1 + `ai.dip.secure.race` x rivalReach). */
+ export function typeValue(ctx, a, b, type, posture, S, W, rd = reads) {
+@@ -18,3 +28,3 @@ export function typeValue(ctx, a, b, type, posture, S, W, rd = reads) {
+     case 'Support': return underPressure(ctx, b, { ...S, countries: S.countries.filter(c => c !== a) }, rd) && ['Ally', 'Partner'].includes(posture[b]) ? 1 : aff
+-    case 'Secure': return clamp01(rd.tradeDep(ctx, a, b) / S.maxTrade)
++    case 'Secure': return clamp01(rd.tradeDep(ctx, a, b) / S.maxTrade * (1 + T(ctx, 'ai.dip.secure.race') * rivalReach(ctx, a, b, S, rd)))
+     case 'Squeeze': return clamp01(ne + networkGain(ctx, a, b, posture, S, rd))
+diff --git a/src/modules/ai/diplomacy/tuning.js b/src/modules/ai/diplomacy/tuning.js
+index d7e3d3d..4921e1f 100644
+--- a/src/modules/ai/diplomacy/tuning.js
++++ b/src/modules/ai/diplomacy/tuning.js
+@@ -8,2 +8,3 @@ export const DEFAULTS = {
+   'ai.dip.budget.reserve': 0.1, 'ai.dip.budget.proposals': 3, 'ai.dip.cost.labour': 0.5, 'ai.dip.cost.exposure': 0.3, 'ai.dip.cost.harmAlly': 0.4, 'ai.dip.selfFlag.harm': 0.0005,
++  'ai.dip.secure.race': 1,
+   'ai.dip.neg.accept': 1.0, 'ai.dip.neg.walk': 0.4,
+diff --git a/tests/ai_diplomacy.test.js b/tests/ai_diplomacy.test.js
+index df48cea..c67e3ff 100644
+--- a/tests/ai_diplomacy.test.js
++++ b/tests/ai_diplomacy.test.js
+@@ -108 +108,11 @@ test('agent: deterministic, does not mutate state, and persists only through the
+ })
++
++test('Secure: the Contested Asset value rises with how soon a rival could secure the target (rivalReach), and is the old trade share when no rival is near', async () => {
++  const { rivalReach, typeValue } = await import('../src/modules/ai/diplomacy/campaign.js')
++  const lev = (c, a, b) => (a === 'C' && b === 'B' ? { economic: 1, military: 1, diplomatic: 0, cultural: 0 } : a === 'D' && b === 'B' ? { economic: 0, military: 0, diplomatic: 0, cultural: 0 } : { economic: 0, military: 0, diplomatic: 0, cultural: 0 })
++  const calm = campCtx(40), none = typeValue(calm.ctx, 'A', 'B', 'Secure', { B: 'Partner', C: 'Wary' }, calm.S, calm.W, calm.rd)
++  assert.ok(Math.abs(none - 0.4) < 1e-9, 'no rival near: the trade share as before'); assert.equal(rivalReach(calm.ctx, 'A', 'B', calm.S, calm.rd), 0)
++  const hot = campCtx(40, { leverage: lev, treatyTier: (c, a, b) => (a === 'C' && b === 'B' ? 'Defensive' : null) }), reach = rivalReach(hot.ctx, 'A', 'B', hot.S, hot.rd)
++  assert.ok(reach > 0.6 && reach <= 1, `a rival with leverage and a treaty: ${reach}`)
++  const v = typeValue(hot.ctx, 'A', 'B', 'Secure', { B: 'Partner', C: 'Wary' }, hot.S, hot.W, hot.rd); assert.ok(v > none && v <= 1, `${v} > ${none}`)
++})
