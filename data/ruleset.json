@@ -917,6 +917,21 @@
     "control": 0,
     "coordination": 0,
     "observation": 0
+   },
+   "fieldable": true,
+   "combat": {
+    "meleeAtk": 0.05,
+    "meleeDef": 0.1,
+    "rangedAtk": 2,
+    "speed": 1,
+    "tags": [
+     "ritual"
+    ],
+    "upkeep": {
+     "Bread": 0.05,
+     "Garments": 0.005,
+     "Processed Reagents": 0.01
+    }
    }
   },
   "Culture": {
@@ -1495,6 +1510,14 @@
     "mounted": 1,
     "ranged": 1,
     "siege": 1
+   },
+   "ritual": {
+    "melee": 1,
+    "reach": 1,
+    "mounted": 1,
+    "ranged": 1,
+    "siege": 1,
+    "ritual": 1
    },
    "siege": {
     "melee": 1,
