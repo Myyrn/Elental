@@ -1,0 +1,147 @@
+diff --git a/.outline/ai_diplomacy__kb.md.json b/.outline/ai_diplomacy__kb.md.json
+index 55406f5..353107c 100644
+--- a/.outline/ai_diplomacy__kb.md.json
++++ b/.outline/ai_diplomacy__kb.md.json
+@@ -1,3 +1,3 @@
+ {"file":"kb/ai_diplomacy__kb.md","headings":[
+-  {"l":1,"t":"AI — Diplomacy — Knowledge Base","s":1,"e":88},
++  {"l":1,"t":"AI — Diplomacy — Knowledge Base","s":1,"e":89},
+   {"l":2,"t":"Data Structures","s":5,"e":52},
+@@ -9,5 +9,5 @@
+   {"l":3,"t":"Action Score","s":46,"e":52},
+-  {"l":2,"t":"Rules","s":53,"e":66},
+-  {"l":2,"t":"Cross-references","s":67,"e":73},
+-  {"l":2,"t":"Status","s":74,"e":88}
++  {"l":2,"t":"Rules","s":53,"e":67},
++  {"l":2,"t":"Cross-references","s":68,"e":74},
++  {"l":2,"t":"Status","s":75,"e":89}
+ ]}
+diff --git a/changelog/2026-12-19.md b/changelog/2026-12-19.md
+index eb9f80f..96e1342 100644
+--- a/changelog/2026-12-19.md
++++ b/changelog/2026-12-19.md
+@@ -2,3 +2,12 @@
+ 
+-## Diplomacy trade actions: Impose Tariff, Trade Agreement, Tariff Exemption; AI uses them — 2026-12-20 (latest)
++## AI-Diplomacy ally behaviour: Improve Relations, drift on broken promises — 2026-12-20 (latest)
++
++- Designer: `trade_acts.patch` applied (implied by "continue"); numbers and effects mine, placeholders.
++- kb AI-Diplomacy Rules rev 4 (proposed), Rule 8: Court and Support campaigns spend 2% of the Ledger on Improve Relations every 5 turns; each treaty the other side broke adds a fading penalty (0.3, gone after 30 turns) to the affinity, so a Partner with one fresh breach drops to Wary. The ally's refusal of an unrecognised Defensive trigger is Diplomacy's war chain, so it is not an AI rule (spec text corrected). Stale spec text corrected: Improve Relations and the trade offers were already implemented.
++- Code: `ai/diplomacy/candidates.js` (`improve`), `posture.js` (`affinity`), `reads.js` (`broken`, `ledger`), `config.js`, `tuning.js` (`ai.dip.posture.w.broken`, `ai.dip.broken.memory`, `ai.dip.improve.share`, `ai.dip.improve.every`, code defaults). Spec Rules Sync `4 / -`.
++- Tests: 1 appended to `tests/ai_diplomacy.test.js` (14, run alone: green; with `ai_posture`, `ai_relations`, `ai_talks`, `ai_answer`, `ai_war`, `engine_interface`). One existing assertion adjusted: the Court candidate test now also leaves `improveRelations` unregistered.
++- Still not done in AI-Diplomacy: Gifts/Facilitation Grants, the Decision Log as scoring evidence, the strategic-position term of the Contested Asset, Embargo recruitment, AI-imposed tariffs.
++- Not run: the full suite (yours). Next: the polishing pass.
++
++## Diplomacy trade actions: Impose Tariff, Trade Agreement, Tariff Exemption; AI uses them — 2026-12-20
+ 
+diff --git a/kb/ai_diplomacy__kb.md b/kb/ai_diplomacy__kb.md
+index e55e5e1..1c5b7a4 100644
+--- a/kb/ai_diplomacy__kb.md
++++ b/kb/ai_diplomacy__kb.md
+@@ -61,2 +61,3 @@ The Decision Log is read as evidence (what has already been tried, what worked,
+ 8. **Ally behaviour (posture Ally/Partner; Court/Support campaigns).** Improve Relations on refresh, Trade Agreement, Tariff Exemption, Gifts/Facilitation Grants, Guarantee, climbing the chain Benevolent Neutrality → Defensive Pact → Standing Offensive as trust grows, Coalition offers when the partner is at war. An ally does not honour a Defensive trigger whose CB is not externally recognized (Rule 8, `diplomacy__kb.md`), and drifts toward Wary when promises are broken (Reputational stack).
++   *Alpha form (rev 4, proposed 2026-12-20; numbers placeholders)*: Improve Relations every 5 turns in Court and Support campaigns, spending 2% of the Ledger; the drift is a term in the affinity: each treaty B broke with A subtracts 0.3 when fresh, fading to nothing over 30 turns (a Partner with one fresh breach falls below the Partner threshold). The ally's refusal of an unrecognised Defensive trigger is Diplomacy's war chain, not an AI decision.
+ 9. **Negotiation.** The AI accepts, rejects, or makes one counter-step per round, evaluates terms by its satisfaction readout, and withdraws when satisfaction falls under its walk-out threshold. Withdrawing as the stronger party leaves the decaying mark; the AI prices it like any other cost.
+@@ -86,2 +87,2 @@ The Decision Log is read as evidence (what has already been tried, what worked,
+   - Data Structures > Action Score = 1
+-  - Rules = 3
++  - Rules = 4
+diff --git a/spec/ai_diplomacy__spec.md b/spec/ai_diplomacy__spec.md
+index a439d9a..9554442 100644
+--- a/spec/ai_diplomacy__spec.md
++++ b/spec/ai_diplomacy__spec.md
+@@ -89,3 +89,3 @@ Turn procedure (per non-player Country; the player is read as an ordinary B): `s
+ 7. **Balance of power.** Via `bopPenalty` and `sharedThreat` (Posture) and the `bop.growth` campaign bypass; player included.
+-8. **Ally behaviour.** Implemented: `proposeTreaty {to, kind:'Alliance', tier}` stepping BenevolentNeutrality → Defensive → StandingOffensive; Guarantee (Support, target under pressure); Coalition offer to a partner at war; overt `foreignPropaganda` (Court). **Not implemented (no ActionType yet)**: Improve Relations, Trade Agreement, Tariff Exemption, Gifts/Facilitation Grants, ally refusal of an unrecognised Defensive trigger, drift to Wary on broken promises (reputation enters affinity only through `tanh(reputation)`).
++8. **Ally behaviour.** Implemented: `proposeTreaty {to, kind:'Alliance', tier}` stepping BenevolentNeutrality → Defensive → StandingOffensive; Guarantee (Support, target under pressure); Coalition offer to a partner at war; overt `foreignPropaganda` (Court). Improve Relations (`candidates.js` `improve`, Court and Support: every `ai.dip.improve.every` (5) turns, `ai.dip.improve.share` (0.02) of the Ledger, read `ledger`); Trade Agreement and Tariff Exemption (rule 6); drift to Wary on broken promises: `affinity` subtracts `ai.dip.posture.w.broken` (0.3) × Σ max(0, 1 − age / `ai.dip.broken.memory` (30)) over the treaties the other side broke with this Country (read `broken`, from `treaty.breach`). The ally's refusal of an unrecognised Defensive trigger is Diplomacy's war chain (`treaties.js`), not an AI rule. **Not implemented**: Gifts/Facilitation Grants (`grantFacilitation` exists, the AI does not use it). Keys are code defaults in `tuning.js`, not in the tuning file.
+ 9. **Negotiation.** `satisfaction = postureFactor[posture(from)] · Σ W_k·effects[role]_k` (Dependency: −1 if we would be the subject). `≥ neg.accept` → `answerProposal {id, accept:true}`; `< neg.walk` → accept:false; between: no answer (the proposal expires by TTL). **(spec decision)** Counter-steps and the walk-out mark wait for the Negotiation Session implementation (`diplomacy__spec.md`); **since 2026-12-01/04 the session exists, and the AI's part in it is the automatic sign-off, optional-term choice and walk-out of `resolveNegotiations` plus, for a Peace Conference, `aiPeaceOrders` (`ai_war__spec.md`); this agent still emits no `openNegotiation`, `putTerm`, `acceptTerms` or `withdrawNegotiation`** (it answers one-shot proposals only).
+@@ -110,2 +110,2 @@ Turn procedure (per non-player Country; the player is read as an ordinary B): `s
+   - Data Structures > Action Score = 1 / 1
+-  - Rules = 3 / -
++  - Rules = 4 / -
+diff --git a/src/modules/ai/diplomacy/candidates.js b/src/modules/ai/diplomacy/candidates.js
+index 7c9c8cb..0c619b2 100644
+--- a/src/modules/ai/diplomacy/candidates.js
++++ b/src/modules/ai/diplomacy/candidates.js
+@@ -20,2 +20,6 @@ export function generate(ctx, a, c, posture, S, W, rd = reads) {
+       order: { id: `ai.${a}.${role}.${to}.${turn}`, actor: actor(a), type: role === 'tradeAgreement' ? 'proposeTradeAgreement' : 'proposeTariffExemption', params: { to, [field]: level, duration: T(ctx, 'ai.dip.trade.duration') } } }) }
++  // Improve Relations toward an Ally/Partner "on refresh" (ai_diplomacy kb Rule 8): every `ai.dip.improve.every` turns, `ai.dip.improve.share` of the Ledger as goodwill
++  const improve = to => { if (turn % T(ctx, 'ai.dip.improve.every') !== 0) return; const amount = Math.floor(T(ctx, 'ai.dip.improve.share') * rd.ledger(ctx, a)); if (!(amount >= 1)) return
++    out.push({ key: `improveRelations|${to}`, role: 'improveRelations', tag: 'improveRelations', pool: 'proposals', labour: 1, magnitude: 0.5, exclusive: `improve|${to}`,
++      order: { id: `ai.${a}.improveRelations.${to}.${turn}`, actor: actor(a), type: 'improveRelations', params: { target: to, amount } } }) }
+   const regionsByPop = y => rd.regions(ctx, y).map(r => [r, rd.regionPop(ctx, r)]).sort((p, q) => q[1] - p[1] || p[0].localeCompare(q[0]))
+@@ -38,6 +42,6 @@ export function generate(ctx, a, c, posture, S, W, rd = reads) {
+   switch (c.type) {
+-    case 'Court': treaty(b, nextTier(a, b), '')
++    case 'Court': treaty(b, nextTier(a, b), ''); improve(b)
+       for (const [r, pop] of regionsByPop(b).slice(0, 2)) covert('foreignPropaganda', 'propaganda', b, r, { tier: 'overt' }, 'propaganda', 'overt', pop / popTotal(b), { risk: 0 })
+       break
+-    case 'Support': treaty(b, nextTier(a, b), '')
++    case 'Support': treaty(b, nextTier(a, b), ''); improve(b)
+       if (underPressure(ctx, b, S, rd) && rd.treatyTier(ctx, a, b) !== 'Guarantee') treaty(b, 'Guarantee', '')
+diff --git a/src/modules/ai/diplomacy/config.js b/src/modules/ai/diplomacy/config.js
+index 4f6f63f..4d90f98 100644
+--- a/src/modules/ai/diplomacy/config.js
++++ b/src/modules/ai/diplomacy/config.js
+@@ -7,3 +7,3 @@ export const DEFAULT_CONFIG = {
+   campaignFocus: {
+-    Court: ['treatyBN', 'treatyDef', 'propaganda:overt'], Support: ['treatyDef', 'treatyOff', 'guarantee', 'coalition'], Secure: ['treatyBN', 'treatyDef', 'influence', 'tradeAgreement', 'tariffExemption'],
++    Court: ['treatyBN', 'treatyDef', 'propaganda:overt', 'improveRelations'], Support: ['treatyDef', 'treatyOff', 'guarantee', 'coalition', 'improveRelations'], Secure: ['treatyBN', 'treatyDef', 'influence', 'tradeAgreement', 'tariffExemption'],
+     Squeeze: ['treatyBN:neighbours', 'treatyDef:neighbours', 'tradeAgreement:neighbours', 'tariffExemption:neighbours', 'propaganda:covert', 'influence'], Provoke: ['frame', 'selfFlag', 'influence'], Strike: ['declareWar', 'coalition:request'] },
+@@ -13,2 +13,3 @@ export const DEFAULT_CONFIG = {
+     guarantee: { economic: 0, diplomatic: 0.4, military: 0.2, cultural: 0 }, coalition: { economic: 0, diplomatic: 0.3, military: 0.3, cultural: 0 },
++    improveRelations: { economic: 0, diplomatic: 0.3, military: 0, cultural: 0 },
+     tradeAgreement: { economic: 0.5, diplomatic: 0.2, military: 0, cultural: 0 }, tariffExemption: { economic: 0.6, diplomatic: 0.1, military: 0, cultural: 0 },
+diff --git a/src/modules/ai/diplomacy/posture.js b/src/modules/ai/diplomacy/posture.js
+index 81e1d02..0516a46 100644
+--- a/src/modules/ai/diplomacy/posture.js
++++ b/src/modules/ai/diplomacy/posture.js
+@@ -37,3 +37,4 @@ export function affinity(ctx, a, b, S, rd = reads) {
+     + T(ctx, 'ai.dip.posture.w.shared') * sharedThreat(ctx, a, b, S) - T(ctx, 'ai.dip.posture.w.tariff') * Math.tanh(rd.tariffAsym(ctx, a, b))
+-    - T(ctx, 'ai.dip.posture.w.cb') * (rd.cbs(ctx, b, a).length ? 1 : 0) }
++    - T(ctx, 'ai.dip.posture.w.cb') * (rd.cbs(ctx, b, a).length ? 1 : 0)
++    - T(ctx, 'ai.dip.posture.w.broken') * (rd.broken?.(ctx, a, b) ?? []).reduce((s, age) => s + Math.max(0, 1 - age / T(ctx, 'ai.dip.broken.memory')), 0) }      // each treaty b broke with a counts fully when fresh and fades over `broken.memory` turns (kb Rule 8: drift toward Wary)
+ 
+diff --git a/src/modules/ai/diplomacy/reads.js b/src/modules/ai/diplomacy/reads.js
+index 3fc8843..38c2cac 100644
+--- a/src/modules/ai/diplomacy/reads.js
++++ b/src/modules/ai/diplomacy/reads.js
+@@ -17,2 +17,4 @@ export const reads = {
+   treatyTier: (ctx, a, b) => dip(ctx)?.treatyTier?.(a, b) ?? null,
++  broken: (ctx, a, b) => (ctx.state.diplomacy?.treaties ?? []).filter(t => t.status === 'broken' && t.breach?.by === b && (t.parties ?? []).includes(a)).map(t => ctx.state.meta.turn - t.breach.turn),   // ages of the treaties b broke with a
++  ledger: (ctx, a) => ctx.state.admin?.governments?.[a]?.ledger ?? 0,
+   tradeAccess: (ctx, a, b) => dip(ctx)?.tradeAccess?.(a, b) ?? 0,                         // Trade Agreement access in force, 0..1
+diff --git a/src/modules/ai/diplomacy/tuning.js b/src/modules/ai/diplomacy/tuning.js
+index 98d74d7..c442f7a 100644
+--- a/src/modules/ai/diplomacy/tuning.js
++++ b/src/modules/ai/diplomacy/tuning.js
+@@ -3,3 +3,3 @@
+ export const DEFAULTS = {
+-  'ai.dip.w.ruth': 0.5, 'ai.dip.posture.w.opinion': 0.4, 'ai.dip.posture.w.rep': 0.2, 'ai.dip.posture.w.shared': 0.2, 'ai.dip.posture.w.tariff': 0.1, 'ai.dip.posture.w.cb': 0.1,
++  'ai.dip.w.ruth': 0.5, 'ai.dip.posture.w.opinion': 0.4, 'ai.dip.posture.w.rep': 0.2, 'ai.dip.posture.w.shared': 0.2, 'ai.dip.posture.w.tariff': 0.1, 'ai.dip.posture.w.cb': 0.1, 'ai.dip.posture.w.broken': 0.3, 'ai.dip.broken.memory': 30, 'ai.dip.improve.share': 0.02, 'ai.dip.improve.every': 5,
+   'ai.dip.posture.tAlly': 0.6, 'ai.dip.posture.tPartner': 0.2, 'ai.dip.posture.tDominate': 0.25, 'ai.dip.posture.band': 0.05,
+diff --git a/tests/ai_diplomacy.test.js b/tests/ai_diplomacy.test.js
+index 8abb5c1..0156ad5 100644
+--- a/tests/ai_diplomacy.test.js
++++ b/tests/ai_diplomacy.test.js
+@@ -17,3 +17,3 @@ const fake = (o = {}) => { const rd = {
+   countries: ctx => Object.keys(ctx.state.countries).sort(), isPlayer: (ctx, c) => !!ctx.state.countries[c].isPlayer, turn: ctx => ctx.state.meta.turn,
+-  opinion: () => 0, leverage: () => zero, reputation: () => 0, cbs: () => [], warForbidden: () => false, treatyTier: () => null, tradeAccess: () => 0, exemption: () => 0, tradeDep: () => 0, power: () => 1, treaties: () => [],
++  opinion: () => 0, leverage: () => zero, reputation: () => 0, cbs: () => [], warForbidden: () => false, treatyTier: () => null, tradeAccess: () => 0, exemption: () => 0, broken: () => [], ledger: () => 1000, tradeDep: () => 0, power: () => 1, treaties: () => [],
+   tariffAsym: () => 0, portrait: () => ({}), atWar: () => false, regions: () => [], regionPop: () => 1000, targetScale: () => 1, opThreshold: () => 4, detection: () => 0, espionageFree: () => 10,
+@@ -68,3 +68,3 @@ test('candidates: roles whose ActionType is not registered are skipped', () => {
+   assert.ok(generate(ctx, 'A', camp, post, S, W, fake()).some(x => x.role === 'treatyBN'))
+-  assert.equal(generate(ctx, 'A', camp, post, S, W, fake({ registered: (c, t) => t !== 'proposeTreaty' })).length, 0)
++  assert.equal(generate(ctx, 'A', camp, post, S, W, fake({ registered: (c, t) => !['proposeTreaty', 'improveRelations'].includes(t) })).length, 0)
+   assert.equal(generate(ctx, 'A', camp, post, S, W, fake({ validate: () => false })).length, 0)
+@@ -131 +131,10 @@ test('candidates: Secure and Squeeze offer a Trade Agreement and a Tariff Exempt
+ })
++
++test('ally behaviour: Improve Relations on refresh, and a treaty broken by B pulls A\'s affinity for B down, fading with age', async () => {
++  const { affinity } = await import('../src/modules/ai/diplomacy/posture.js'), ctx = mkCtx(), S = shared(ctx, fake()), W = weights(ctx, 'A', fake()), post = { B: 'Partner', C: 'Wary' }
++  const at = t => { ctx.state.meta.turn = t; return generate(ctx, 'A', { type: 'Support', target: 'B' }, post, S, W, fake()).find(x => x.role === 'improveRelations') }
++  assert.equal(at(7), undefined, 'not on a refresh turn'); const imp = at(10); assert.deepEqual([imp.order.type, imp.order.params.target, imp.order.params.amount], ['improveRelations', 'B', 20])
++  assert.equal(generate(ctx, 'A', { type: 'Support', target: 'B' }, post, S, W, fake({ ledger: () => 20 })).find(x => x.role === 'improveRelations'), undefined, 'a Ledger too small for one whole point')
++  const base = affinity(ctx, 'A', 'B', S, fake()), fresh = affinity(ctx, 'A', 'B', S, fake({ broken: () => [0] })), old = affinity(ctx, 'A', 'B', S, fake({ broken: () => [15] })), gone = affinity(ctx, 'A', 'B', S, fake({ broken: () => [40] }))
++  assert.ok(Math.abs(base - fresh - 0.3) < 1e-9, 'a fresh breach costs w.broken'); assert.ok(Math.abs(base - old - 0.15) < 1e-9, 'half-faded at half the memory'); assert.equal(gone, base, 'forgotten')
++})
