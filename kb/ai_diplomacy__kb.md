@@ -59,6 +59,7 @@ The Decision Log is read as evidence (what has already been tried, what worked, 
 6. **Alliance squeeze.** The AI builds an alliance and trade network around a rival: treaties with the rival's neighbours and trading partners, Tariff Exemptions and Trade Agreements to them, recruiting others into an Embargo so it becomes great-power-backed. The aim is to lower the rival's Economic and Diplomatic readouts and its access, slowly (Squeeze campaign).
 7. **Balance of power.** A shared-threat score and a balance-of-power term push the AI to counterweight whoever's Leverage readouts grow fastest, the player included. Dominant Countries are therefore contested, in line with the design thesis.
 8. **Ally behaviour (posture Ally/Partner; Court/Support campaigns).** Improve Relations on refresh, Trade Agreement, Tariff Exemption, Gifts/Facilitation Grants, Guarantee, climbing the chain Benevolent Neutrality → Defensive Pact → Standing Offensive as trust grows, Coalition offers when the partner is at war. An ally does not honour a Defensive trigger whose CB is not externally recognized (Rule 8, `diplomacy__kb.md`), and drifts toward Wary when promises are broken (Reputational stack).
+   *Alpha form (rev 4, proposed 2026-12-20; numbers placeholders)*: Improve Relations every 5 turns in Court and Support campaigns, spending 2% of the Ledger; the drift is a term in the affinity: each treaty B broke with A subtracts 0.3 when fresh, fading to nothing over 30 turns (a Partner with one fresh breach falls below the Partner threshold). The ally's refusal of an unrecognised Defensive trigger is Diplomacy's war chain, not an AI decision.
 9. **Negotiation.** The AI accepts, rejects, or makes one counter-step per round, evaluates terms by its satisfaction readout, and withdraws when satisfaction falls under its walk-out threshold. Withdrawing as the stronger party leaves the decaying mark; the AI prices it like any other cost.
 10. **Internal politics on autopilot.** The AI uses only actions the player also has (Allocation Dial defaults, the standing spending dial with its reserve floor). It has no hidden stability number; neglect has the same consequences as it would for a neglectful player. Internal nuance is deferred.
 11. **Fog.** Alpha reads exact data; once fog-of-war exists the AI reads estimates (post-alpha).
@@ -84,4 +85,4 @@ The Decision Log is read as evidence (what has already been tried, what worked, 
   - Data Structures > Leverage weights (decision-time) = 1
   - Data Structures > Contested Asset (derived readout) = 2
   - Data Structures > Action Score = 1
-  - Rules = 3
+  - Rules = 4

@@ -35,7 +35,8 @@ export const netEdge = (ctx, a, b, S, W, rd = reads) => edge(ctx, a, b, S, W, rd
 export function affinity(ctx, a, b, S, rd = reads) {
   return T(ctx, 'ai.dip.posture.w.opinion') * rd.opinion(ctx, a, b) / 100 + T(ctx, 'ai.dip.posture.w.rep') * Math.tanh(rd.reputation(ctx, a, b))
     + T(ctx, 'ai.dip.posture.w.shared') * sharedThreat(ctx, a, b, S) - T(ctx, 'ai.dip.posture.w.tariff') * Math.tanh(rd.tariffAsym(ctx, a, b))
-    - T(ctx, 'ai.dip.posture.w.cb') * (rd.cbs(ctx, b, a).length ? 1 : 0) }
+    - T(ctx, 'ai.dip.posture.w.cb') * (rd.cbs(ctx, b, a).length ? 1 : 0)
+    - T(ctx, 'ai.dip.posture.w.broken') * (rd.broken?.(ctx, a, b) ?? []).reduce((s, age) => s + Math.max(0, 1 - age / T(ctx, 'ai.dip.broken.memory')), 0) }      // each treaty b broke with a counts fully when fresh and fades over `broken.memory` turns (kb Rule 8: drift toward Wary)
 
 /** One function for every B, the player included (kb Rule 1). `cache.posture[`a|b`].value` is the hysteresis memory. */
 export function derivePosture(ctx, a, b, S, cache, W, rd = reads) {

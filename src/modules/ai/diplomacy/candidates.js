@@ -18,6 +18,10 @@ export function generate(ctx, a, c, posture, S, W, rd = reads) {
     const field = role === 'tradeAgreement' ? 'access' : 'exemption'
     out.push({ key: `${role}|${to}|${tag}`, role, tag: tag ? `${role}:${tag}` : role, pool: 'proposals', labour: 1, magnitude, exclusive: `trade|${role}|${to}`,
       order: { id: `ai.${a}.${role}.${to}.${turn}`, actor: actor(a), type: role === 'tradeAgreement' ? 'proposeTradeAgreement' : 'proposeTariffExemption', params: { to, [field]: level, duration: T(ctx, 'ai.dip.trade.duration') } } }) }
+  // Improve Relations toward an Ally/Partner "on refresh" (ai_diplomacy kb Rule 8): every `ai.dip.improve.every` turns, `ai.dip.improve.share` of the Ledger as goodwill
+  const improve = to => { if (turn % T(ctx, 'ai.dip.improve.every') !== 0) return; const amount = Math.floor(T(ctx, 'ai.dip.improve.share') * rd.ledger(ctx, a)); if (!(amount >= 1)) return
+    out.push({ key: `improveRelations|${to}`, role: 'improveRelations', tag: 'improveRelations', pool: 'proposals', labour: 1, magnitude: 0.5, exclusive: `improve|${to}`,
+      order: { id: `ai.${a}.improveRelations.${to}.${turn}`, actor: actor(a), type: 'improveRelations', params: { target: to, amount } } }) }
   const regionsByPop = y => rd.regions(ctx, y).map(r => [r, rd.regionPop(ctx, r)]).sort((p, q) => q[1] - p[1] || p[0].localeCompare(q[0]))
   const popTotal = y => sum(regionsByPop(y).map(r => r[1])) || 1
   const exposure = (y, region, level) => { const d = rd.detection(ctx, y, region), s = rd.targetScale(ctx, region), full = T(ctx, 'ai.dip.cost.exposure')
@@ -36,10 +40,10 @@ export function generate(ctx, a, c, posture, S, W, rd = reads) {
   const coalitionRequests = () => { for (const x of S.countries) if (x !== a && x !== b && ['Ally', 'Partner'].includes(posture[x]) && rd.cbs(ctx, x, b).length) treaty(x, 'Coalition', 'request', 0.5) }
 
   switch (c.type) {
-    case 'Court': treaty(b, nextTier(a, b), '')
+    case 'Court': treaty(b, nextTier(a, b), ''); improve(b)
       for (const [r, pop] of regionsByPop(b).slice(0, 2)) covert('foreignPropaganda', 'propaganda', b, r, { tier: 'overt' }, 'propaganda', 'overt', pop / popTotal(b), { risk: 0 })
       break
-    case 'Support': treaty(b, nextTier(a, b), '')
+    case 'Support': treaty(b, nextTier(a, b), ''); improve(b)
       if (underPressure(ctx, b, S, rd) && rd.treatyTier(ctx, a, b) !== 'Guarantee') treaty(b, 'Guarantee', '')
       if (S.countries.some(x => x !== a && x !== b && rd.atWar(ctx, b, x))) treaty(b, 'Coalition', 'offer', 0.5)
       break

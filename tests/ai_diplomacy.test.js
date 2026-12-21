@@ -15,7 +15,7 @@ const RANK = { Grievance: 1, Rights: 2, Sovereignty: 3, Existential: 4 }
 const CONCEAL = { act: { low: 2, medium: 5, high: 10 }, sender: { low: 4, medium: 9, high: 16 } }
 const fake = (o = {}) => { const rd = {
   countries: ctx => Object.keys(ctx.state.countries).sort(), isPlayer: (ctx, c) => !!ctx.state.countries[c].isPlayer, turn: ctx => ctx.state.meta.turn,
-  opinion: () => 0, leverage: () => zero, reputation: () => 0, cbs: () => [], warForbidden: () => false, treatyTier: () => null, tradeAccess: () => 0, exemption: () => 0, tradeDep: () => 0, power: () => 1, treaties: () => [],
+  opinion: () => 0, leverage: () => zero, reputation: () => 0, cbs: () => [], warForbidden: () => false, treatyTier: () => null, tradeAccess: () => 0, exemption: () => 0, broken: () => [], ledger: () => 1000, tradeDep: () => 0, power: () => 1, treaties: () => [],
   tariffAsym: () => 0, portrait: () => ({}), atWar: () => false, regions: () => [], regionPop: () => 1000, targetScale: () => 1, opThreshold: () => 4, detection: () => 0, espionageFree: () => 10,
   conceal: (ctx, which, level) => (level ? CONCEAL[which][level] : 20), hasCommitment: () => false, inboundProposals: () => [], registered: () => true, validate: () => true, ...o }
   rd.bestCBRank = o.bestCBRank ?? ((ctx, a, b) => Math.max(0, ...rd.cbs(ctx, a, b).map(c => RANK[c.tier] ?? 0)))
@@ -66,7 +66,7 @@ test('campaign: Strike needs a usable CB and finishes with a goal proportionate 
 test('candidates: roles whose ActionType is not registered are skipped', () => {
   const ctx = mkCtx(), S = shared(ctx, fake()), W = weights(ctx, 'A', fake()), camp = { type: 'Court', target: 'B' }, post = { B: 'Partner', C: 'Wary' }
   assert.ok(generate(ctx, 'A', camp, post, S, W, fake()).some(x => x.role === 'treatyBN'))
-  assert.equal(generate(ctx, 'A', camp, post, S, W, fake({ registered: (c, t) => t !== 'proposeTreaty' })).length, 0)
+  assert.equal(generate(ctx, 'A', camp, post, S, W, fake({ registered: (c, t) => !['proposeTreaty', 'improveRelations'].includes(t) })).length, 0)
   assert.equal(generate(ctx, 'A', camp, post, S, W, fake({ validate: () => false })).length, 0)
 })
 
@@ -128,4 +128,13 @@ test('candidates: Secure and Squeeze offer a Trade Agreement and a Tariff Exempt
   assert.equal(generate(ctx, 'A', camp, post, S, W, fake({ registered: (c, t) => !/Trade|Tariff/.test(t) })).some(x => ['tradeAgreement', 'tariffExemption'].includes(x.role)), false)
   const sq = generate(ctx, 'A', { type: 'Squeeze', target: 'B' }, { B: 'Dominate', C: 'Wary' }, S, W, fake({ tradeDep: (c, x, y) => (y === 'C' ? 10 : 0) }))
   assert.ok(sq.some(x => x.role === 'tradeAgreement' && x.order.params.to === 'C' && x.tag === 'tradeAgreement:neighbours'))
+})
+
+test('ally behaviour: Improve Relations on refresh, and a treaty broken by B pulls A\'s affinity for B down, fading with age', async () => {
+  const { affinity } = await import('../src/modules/ai/diplomacy/posture.js'), ctx = mkCtx(), S = shared(ctx, fake()), W = weights(ctx, 'A', fake()), post = { B: 'Partner', C: 'Wary' }
+  const at = t => { ctx.state.meta.turn = t; return generate(ctx, 'A', { type: 'Support', target: 'B' }, post, S, W, fake()).find(x => x.role === 'improveRelations') }
+  assert.equal(at(7), undefined, 'not on a refresh turn'); const imp = at(10); assert.deepEqual([imp.order.type, imp.order.params.target, imp.order.params.amount], ['improveRelations', 'B', 20])
+  assert.equal(generate(ctx, 'A', { type: 'Support', target: 'B' }, post, S, W, fake({ ledger: () => 20 })).find(x => x.role === 'improveRelations'), undefined, 'a Ledger too small for one whole point')
+  const base = affinity(ctx, 'A', 'B', S, fake()), fresh = affinity(ctx, 'A', 'B', S, fake({ broken: () => [0] })), old = affinity(ctx, 'A', 'B', S, fake({ broken: () => [15] })), gone = affinity(ctx, 'A', 'B', S, fake({ broken: () => [40] }))
+  assert.ok(Math.abs(base - fresh - 0.3) < 1e-9, 'a fresh breach costs w.broken'); assert.ok(Math.abs(base - old - 0.15) < 1e-9, 'half-faded at half the memory'); assert.equal(gone, base, 'forgotten')
 })
