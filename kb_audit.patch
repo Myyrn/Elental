@@ -1,0 +1,1160 @@
+diff --git a/.outline/actions__kb.md.json b/.outline/actions__kb.md.json
+index 4388e69..bd9acff 100644
+--- a/.outline/actions__kb.md.json
++++ b/.outline/actions__kb.md.json
+@@ -1,19 +1,19 @@
+ {"file":"kb/actions__kb.md","headings":[
+-  {"l":1,"t":"Actions — Knowledge Base","s":1,"e":240},
+-  {"l":2,"t":"Data Structures","s":11,"e":181},
+-  {"l":3,"t":"Action envelope","s":13,"e":26},
+-  {"l":3,"t":"Lifecycle classes","s":27,"e":43},
+-  {"l":3,"t":"Allocation Dial (dial subclass — settled 2026-11-03)","s":44,"e":65},
+-  {"l":3,"t":"Cell actions (cells are actors — settled 2026-11-03)","s":66,"e":83},
+-  {"l":3,"t":"Turn pipeline (simultaneous planning, fixed resolution order)","s":84,"e":112},
+-  {"l":3,"t":"War declaration timing (settled 2026-11-02)","s":113,"e":115},
+-  {"l":3,"t":"Gating (derived, never stored)","s":116,"e":131},
+-  {"l":3,"t":"Shared pools","s":132,"e":134},
+-  {"l":3,"t":"Decision Log write path","s":135,"e":143},
+-  {"l":3,"t":"Government spending: spending dial, Borrow, Default (settled 2026-11-02; dial revised 2026-11-03)","s":144,"e":148},
+-  {"l":3,"t":"Determinism and preview","s":149,"e":169},
+-  {"l":3,"t":"Existing actions by module (class shown)","s":170,"e":181},
+-  {"l":2,"t":"Rules","s":182,"e":202},
+-  {"l":2,"t":"Cross-references","s":203,"e":212},
+-  {"l":2,"t":"Status","s":213,"e":240}
++  {"l":1,"t":"Actions — Knowledge Base","s":1,"e":242},
++  {"l":2,"t":"Data Structures","s":11,"e":183},
++  {"l":3,"t":"Action envelope","s":13,"e":28},
++  {"l":3,"t":"Lifecycle classes","s":29,"e":45},
++  {"l":3,"t":"Allocation Dial (dial subclass — settled 2026-11-03)","s":46,"e":67},
++  {"l":3,"t":"Cell actions (cells are actors — settled 2026-11-03)","s":68,"e":85},
++  {"l":3,"t":"Turn pipeline (simultaneous planning, fixed resolution order)","s":86,"e":114},
++  {"l":3,"t":"War declaration timing (settled 2026-11-02)","s":115,"e":117},
++  {"l":3,"t":"Gating (derived, never stored)","s":118,"e":133},
++  {"l":3,"t":"Shared pools","s":134,"e":136},
++  {"l":3,"t":"Decision Log write path","s":137,"e":145},
++  {"l":3,"t":"Government spending: spending dial, Borrow, Default (settled 2026-11-02; dial revised 2026-11-03)","s":146,"e":150},
++  {"l":3,"t":"Determinism and preview","s":151,"e":171},
++  {"l":3,"t":"Existing actions by module (class shown)","s":172,"e":183},
++  {"l":2,"t":"Rules","s":184,"e":204},
++  {"l":2,"t":"Cross-references","s":205,"e":214},
++  {"l":2,"t":"Status","s":215,"e":242}
+ ]}
+diff --git a/.outline/actions__spec.md.json b/.outline/actions__spec.md.json
+index cdcf997..ee6cc2b 100644
+--- a/.outline/actions__spec.md.json
++++ b/.outline/actions__spec.md.json
+@@ -1,6 +1,6 @@
+ {"file":"spec/actions__spec.md","headings":[
+-  {"l":1,"t":"Actions — Specification","s":1,"e":390},
+-  {"l":2,"t":"Data Structures","s":5,"e":328},
++  {"l":1,"t":"Actions — Specification","s":1,"e":391},
++  {"l":2,"t":"Data Structures","s":5,"e":329},
+   {"l":3,"t":"Action envelope","s":7,"e":43},
+   {"l":3,"t":"Lifecycle classes","s":44,"e":55},
+   {"l":3,"t":"Allocation Dial (dial subclass — settled 2026-11-03)","s":56,"e":75},
+@@ -12,7 +12,7 @@
+   {"l":3,"t":"Decision Log write path","s":216,"e":230},
+   {"l":3,"t":"Government spending: spending dial, Borrow, Default (settled 2026-11-02; dial revised 2026-11-03)","s":231,"e":238},
+   {"l":3,"t":"Determinism and preview","s":239,"e":259},
+-  {"l":3,"t":"Existing actions by module (class shown)","s":260,"e":328},
+-  {"l":2,"t":"Rules","s":329,"e":350},
+-  {"l":2,"t":"Status","s":351,"e":390}
++  {"l":3,"t":"Existing actions by module (class shown)","s":260,"e":329},
++  {"l":2,"t":"Rules","s":330,"e":351},
++  {"l":2,"t":"Status","s":352,"e":391}
+ ]}
+diff --git a/.outline/economics__kb.md.json b/.outline/economics__kb.md.json
+index 86911e1..0987022 100644
+--- a/.outline/economics__kb.md.json
++++ b/.outline/economics__kb.md.json
+@@ -1,22 +1,22 @@
+ {"file":"kb/economics__kb.md","headings":[
+-  {"l":1,"t":"Economics — Knowledge Base","s":1,"e":351},
+-  {"l":2,"t":"Data Structures","s":28,"e":240},
++  {"l":1,"t":"Economics — Knowledge Base","s":1,"e":353},
++  {"l":2,"t":"Data Structures","s":28,"e":242},
+   {"l":3,"t":"Resource Tiers (45 goods, 5 tiers)","s":30,"e":41},
+   {"l":3,"t":"Skilled Labor Pools (19, independent, non-fungible)","s":42,"e":50},
+   {"l":3,"t":"Administrative Capability Envelope (per pool — production side)","s":51,"e":66},
+   {"l":3,"t":"Consumption Tiers","s":67,"e":99},
+   {"l":3,"t":"Non-Material Consumption Channel","s":100,"e":113},
+-  {"l":3,"t":"Contribution valuation (supplies Internal Politics' Fairness bucket — settled 2026-11-02 except ritual catalogue)","s":114,"e":137},
+-  {"l":3,"t":"Land (ownership share — settled 2026-11-02)","s":138,"e":148},
+-  {"l":3,"t":"Money (settled 2026-11-02)","s":149,"e":165},
+-  {"l":3,"t":"Credit (obligation records — settled shape 2026-11-02)","s":166,"e":182},
+-  {"l":3,"t":"Prices (settled shape 2026-11-02)","s":183,"e":192},
+-  {"l":3,"t":"Resolution order within Economics (settled 2026-11-03)","s":193,"e":197},
+-  {"l":3,"t":"Trade-Zone Network","s":198,"e":204},
+-  {"l":3,"t":"Trade-Zone Edges","s":205,"e":211},
+-  {"l":3,"t":"Estate-Tariffs","s":212,"e":220},
+-  {"l":3,"t":"Warehousing (per province)","s":221,"e":240},
+-  {"l":2,"t":"Rules","s":241,"e":292},
+-  {"l":2,"t":"Cross-references","s":293,"e":308},
+-  {"l":2,"t":"Status","s":309,"e":351}
++  {"l":3,"t":"Contribution valuation (supplies Internal Politics' Fairness bucket — settled 2026-11-02 except ritual catalogue)","s":114,"e":139},
++  {"l":3,"t":"Land (ownership share — settled 2026-11-02)","s":140,"e":150},
++  {"l":3,"t":"Money (settled 2026-11-02)","s":151,"e":167},
++  {"l":3,"t":"Credit (obligation records — settled shape 2026-11-02)","s":168,"e":184},
++  {"l":3,"t":"Prices (settled shape 2026-11-02)","s":185,"e":194},
++  {"l":3,"t":"Resolution order within Economics (settled 2026-11-03)","s":195,"e":199},
++  {"l":3,"t":"Trade-Zone Network","s":200,"e":206},
++  {"l":3,"t":"Trade-Zone Edges","s":207,"e":213},
++  {"l":3,"t":"Estate-Tariffs","s":214,"e":222},
++  {"l":3,"t":"Warehousing (per province)","s":223,"e":242},
++  {"l":2,"t":"Rules","s":243,"e":294},
++  {"l":2,"t":"Cross-references","s":295,"e":310},
++  {"l":2,"t":"Status","s":311,"e":353}
+ ]}
+diff --git a/.outline/economics__spec.md.json b/.outline/economics__spec.md.json
+index d5e808b..9238375 100644
+--- a/.outline/economics__spec.md.json
++++ b/.outline/economics__spec.md.json
+@@ -1,21 +1,21 @@
+ {"file":"spec/economics__spec.md","headings":[
+-  {"l":1,"t":"Economics — Specification","s":1,"e":349},
+-  {"l":2,"t":"Data Structures","s":5,"e":283},
++  {"l":1,"t":"Economics — Specification","s":1,"e":351},
++  {"l":2,"t":"Data Structures","s":5,"e":285},
+   {"l":3,"t":"Resource Tiers (45 goods, 5 tiers)","s":23,"e":27},
+   {"l":3,"t":"Skilled Labor Pools (19, independent, non-fungible)","s":28,"e":37},
+   {"l":3,"t":"Administrative Capability Envelope (per pool — production side)","s":38,"e":52},
+   {"l":3,"t":"Consumption Tiers","s":53,"e":71},
+   {"l":3,"t":"Non-Material Consumption Channel","s":72,"e":85},
+-  {"l":3,"t":"Contribution valuation (supplies Internal Politics' Fairness bucket — settled 2026-11-02 except ritual catalogue)","s":86,"e":95},
+-  {"l":3,"t":"Land (ownership share — settled 2026-11-02)","s":96,"e":104},
+-  {"l":3,"t":"Money (settled 2026-11-02)","s":105,"e":118},
+-  {"l":3,"t":"Credit (obligation records — settled shape 2026-11-02)","s":119,"e":147},
+-  {"l":3,"t":"Prices (settled shape 2026-11-02)","s":148,"e":159},
+-  {"l":3,"t":"Resolution order within Economics (settled 2026-11-03)","s":160,"e":201},
+-  {"l":3,"t":"Trade-Zone Network","s":202,"e":220},
+-  {"l":3,"t":"Trade-Zone Edges","s":221,"e":228},
+-  {"l":3,"t":"Estate-Tariffs","s":229,"e":237},
+-  {"l":3,"t":"Warehousing (per province)","s":238,"e":283},
+-  {"l":2,"t":"Rules","s":284,"e":313},
+-  {"l":2,"t":"Status","s":314,"e":349}
++  {"l":3,"t":"Contribution valuation (supplies Internal Politics' Fairness bucket — settled 2026-11-02 except ritual catalogue)","s":86,"e":97},
++  {"l":3,"t":"Land (ownership share — settled 2026-11-02)","s":98,"e":106},
++  {"l":3,"t":"Money (settled 2026-11-02)","s":107,"e":120},
++  {"l":3,"t":"Credit (obligation records — settled shape 2026-11-02)","s":121,"e":149},
++  {"l":3,"t":"Prices (settled shape 2026-11-02)","s":150,"e":161},
++  {"l":3,"t":"Resolution order within Economics (settled 2026-11-03)","s":162,"e":203},
++  {"l":3,"t":"Trade-Zone Network","s":204,"e":222},
++  {"l":3,"t":"Trade-Zone Edges","s":223,"e":230},
++  {"l":3,"t":"Estate-Tariffs","s":231,"e":239},
++  {"l":3,"t":"Warehousing (per province)","s":240,"e":285},
++  {"l":2,"t":"Rules","s":286,"e":315},
++  {"l":2,"t":"Status","s":316,"e":351}
+ ]}
+diff --git a/.outline/internal_politics__kb.md.json b/.outline/internal_politics__kb.md.json
+index 5216b19..04d17fd 100644
+--- a/.outline/internal_politics__kb.md.json
++++ b/.outline/internal_politics__kb.md.json
+@@ -1,36 +1,36 @@
+ {"file":"kb/internal_politics__kb.md","headings":[
+-  {"l":1,"t":"Internal Politics — Knowledge Base","s":1,"e":739},
+-  {"l":2,"t":"Data Structures","s":37,"e":611},
++  {"l":1,"t":"Internal Politics — Knowledge Base","s":1,"e":743},
++  {"l":2,"t":"Data Structures","s":37,"e":615},
+   {"l":3,"t":"Actor (base unit)","s":39,"e":68},
+   {"l":3,"t":"Government and Ledger (resource-holder, not a will — settled 2026-11-02)","s":69,"e":89},
+   {"l":3,"t":"Government values and Government-to-Government standing (settled 2026-11-03)","s":90,"e":102},
+   {"l":3,"t":"Estate Labor Profile (per (Nation, Estate, Region) cell)","s":103,"e":120},
+   {"l":3,"t":"Estate Convergence (structural, top-down; per (Nation, Region) cell pair — 2026-11-02)","s":121,"e":131},
+-  {"l":3,"t":"Scope syntax and Region-level Convergence/Mobility/Demotion (settled 2026-11-02; ladder 2026-11-09)","s":132,"e":144},
+-  {"l":3,"t":"Existential vs. Secondary needs","s":145,"e":150},
+-  {"l":3,"t":"Fairness bucket (contribution vs. entitlement — settled 2026-11-01)","s":151,"e":188},
+-  {"l":3,"t":"Entitlement loss (decaying modifier on Fairness — settled shape)","s":189,"e":222},
+-  {"l":3,"t":"Government benefits (settled shape 2026-11-01)","s":223,"e":231},
+-  {"l":3,"t":"Awareness and attributed discontent (settled shape 2026-11-01)","s":232,"e":263},
+-  {"l":3,"t":"Decision Log (alpha causal-provenance mechanism — settled shape 2026-11-01)","s":264,"e":271},
+-  {"l":3,"t":"Rights checklist (universal, per-cell configurable)","s":272,"e":282},
+-  {"l":3,"t":"Estate Mobility (bottom-up, gradual, individual/family-scale)","s":283,"e":293},
+-  {"l":3,"t":"Duties checklist (universal, per-cell configurable)","s":294,"e":301},
+-  {"l":3,"t":"Wealth flow (per Actor, per turn)","s":302,"e":310},
+-  {"l":3,"t":"Prestige (derived, recomputed/turn)","s":311,"e":316},
+-  {"l":3,"t":"Duty compliance","s":317,"e":325},
+-  {"l":3,"t":"Skilled-labour Duty — make vs. buy","s":326,"e":331},
+-  {"l":3,"t":"Requisition Duty (settled 2026-11-01)","s":332,"e":364},
+-  {"l":3,"t":"Credit default consequences (settled 2026-11-15)","s":365,"e":377},
+-  {"l":3,"t":"Subinfeudation","s":378,"e":385},
+-  {"l":3,"t":"Grouping / Faction computation (Question-time only, never persisted)","s":386,"e":433},
+-  {"l":3,"t":"Faction escalation state (settled 2026-11-02)","s":434,"e":449},
+-  {"l":3,"t":"Compliance (per Actor cell, per need)","s":450,"e":460},
+-  {"l":3,"t":"Pressure and Question queue","s":461,"e":490},
+-  {"l":3,"t":"Question handling — consultation and petition (2026-11-09, proposed: modifiers land on the Fairness bucket)","s":491,"e":513},
+-  {"l":3,"t":"Government Portrait (Country-level root trait bundle)","s":514,"e":544},
+-  {"l":3,"t":"Cell Preferences & Propaganda (settled shape 2026-11-01; mechanics partly proposed)","s":545,"e":611},
+-  {"l":2,"t":"Rules","s":612,"e":664},
+-  {"l":2,"t":"Cross-references","s":665,"e":679},
+-  {"l":2,"t":"Status","s":680,"e":739}
++  {"l":3,"t":"Scope syntax and Region-level Convergence/Mobility/Demotion (settled 2026-11-02; ladder 2026-11-09)","s":132,"e":146},
++  {"l":3,"t":"Existential vs. Secondary needs","s":147,"e":152},
++  {"l":3,"t":"Fairness bucket (contribution vs. entitlement — settled 2026-11-01)","s":153,"e":190},
++  {"l":3,"t":"Entitlement loss (decaying modifier on Fairness — settled shape)","s":191,"e":224},
++  {"l":3,"t":"Government benefits (settled shape 2026-11-01)","s":225,"e":233},
++  {"l":3,"t":"Awareness and attributed discontent (settled shape 2026-11-01)","s":234,"e":267},
++  {"l":3,"t":"Decision Log (alpha causal-provenance mechanism — settled shape 2026-11-01)","s":268,"e":275},
++  {"l":3,"t":"Rights checklist (universal, per-cell configurable)","s":276,"e":286},
++  {"l":3,"t":"Estate Mobility (bottom-up, gradual, individual/family-scale)","s":287,"e":297},
++  {"l":3,"t":"Duties checklist (universal, per-cell configurable)","s":298,"e":305},
++  {"l":3,"t":"Wealth flow (per Actor, per turn)","s":306,"e":314},
++  {"l":3,"t":"Prestige (derived, recomputed/turn)","s":315,"e":320},
++  {"l":3,"t":"Duty compliance","s":321,"e":329},
++  {"l":3,"t":"Skilled-labour Duty — make vs. buy","s":330,"e":335},
++  {"l":3,"t":"Requisition Duty (settled 2026-11-01)","s":336,"e":368},
++  {"l":3,"t":"Credit default consequences (settled 2026-11-15)","s":369,"e":381},
++  {"l":3,"t":"Subinfeudation","s":382,"e":389},
++  {"l":3,"t":"Grouping / Faction computation (Question-time only, never persisted)","s":390,"e":437},
++  {"l":3,"t":"Faction escalation state (settled 2026-11-02)","s":438,"e":453},
++  {"l":3,"t":"Compliance (per Actor cell, per need)","s":454,"e":464},
++  {"l":3,"t":"Pressure and Question queue","s":465,"e":494},
++  {"l":3,"t":"Question handling — consultation and petition (2026-11-09, proposed: modifiers land on the Fairness bucket)","s":495,"e":517},
++  {"l":3,"t":"Government Portrait (Country-level root trait bundle)","s":518,"e":548},
++  {"l":3,"t":"Cell Preferences & Propaganda (settled shape 2026-11-01; mechanics partly proposed)","s":549,"e":615},
++  {"l":2,"t":"Rules","s":616,"e":668},
++  {"l":2,"t":"Cross-references","s":669,"e":683},
++  {"l":2,"t":"Status","s":684,"e":743}
+ ]}
+diff --git a/.outline/internal_politics__spec.md.json b/.outline/internal_politics__spec.md.json
+index 3186439..37dee86 100644
+--- a/.outline/internal_politics__spec.md.json
++++ b/.outline/internal_politics__spec.md.json
+@@ -1,35 +1,35 @@
+ {"file":"spec/internal_politics__spec.md","headings":[
+-  {"l":1,"t":"Internal Politics — Specification","s":1,"e":398},
+-  {"l":2,"t":"Data Structures","s":5,"e":313},
++  {"l":1,"t":"Internal Politics — Specification","s":1,"e":400},
++  {"l":2,"t":"Data Structures","s":5,"e":315},
+   {"l":3,"t":"Actor (base unit)","s":25,"e":30},
+   {"l":3,"t":"Government and Ledger (resource-holder, not a will — settled 2026-11-02)","s":31,"e":36},
+   {"l":3,"t":"Government values and Government-to-Government standing (settled 2026-11-03)","s":37,"e":44},
+   {"l":3,"t":"Estate Labor Profile (per (Nation, Estate, Region) cell)","s":45,"e":48},
+   {"l":3,"t":"Estate Convergence (structural, top-down; per (Nation, Region) cell pair — 2026-11-02)","s":49,"e":61},
+-  {"l":3,"t":"Scope syntax and Region-level Convergence/Mobility/Demotion (settled 2026-11-02; ladder 2026-11-09)","s":62,"e":67},
+-  {"l":3,"t":"Existential vs. Secondary needs","s":68,"e":71},
+-  {"l":3,"t":"Fairness bucket (contribution vs. entitlement — settled 2026-11-01)","s":72,"e":83},
+-  {"l":3,"t":"Entitlement loss (decaying modifier on Fairness — settled shape)","s":84,"e":102},
+-  {"l":3,"t":"Government benefits (settled shape 2026-11-01)","s":103,"e":106},
+-  {"l":3,"t":"Awareness and attributed discontent (settled shape 2026-11-01)","s":107,"e":116},
+-  {"l":3,"t":"Decision Log (alpha causal-provenance mechanism — settled shape 2026-11-01)","s":117,"e":126},
+-  {"l":3,"t":"Rights checklist (universal, per-cell configurable)","s":127,"e":131},
+-  {"l":3,"t":"Estate Mobility (bottom-up, gradual, individual/family-scale)","s":132,"e":140},
+-  {"l":3,"t":"Duties checklist (universal, per-cell configurable)","s":141,"e":144},
+-  {"l":3,"t":"Wealth flow (per Actor, per turn)","s":145,"e":147},
+-  {"l":3,"t":"Prestige (derived, recomputed/turn)","s":148,"e":154},
+-  {"l":3,"t":"Duty compliance","s":155,"e":160},
+-  {"l":3,"t":"Skilled-labour Duty — make vs. buy","s":161,"e":163},
+-  {"l":3,"t":"Requisition Duty (settled 2026-11-01)","s":164,"e":183},
+-  {"l":3,"t":"Credit default consequences (settled 2026-11-15)","s":184,"e":200},
+-  {"l":3,"t":"Subinfeudation","s":201,"e":203},
+-  {"l":3,"t":"Grouping / Faction computation (Question-time only, never persisted)","s":204,"e":219},
+-  {"l":3,"t":"Faction escalation state (settled 2026-11-02)","s":220,"e":232},
+-  {"l":3,"t":"Compliance (per Actor cell, per need)","s":233,"e":242},
+-  {"l":3,"t":"Pressure and Question queue","s":243,"e":249},
+-  {"l":3,"t":"Question handling — consultation and petition (2026-11-09, proposed: modifiers land on the Fairness bucket)","s":250,"e":266},
+-  {"l":3,"t":"Government Portrait (Country-level root trait bundle)","s":267,"e":284},
+-  {"l":3,"t":"Cell Preferences & Propaganda (settled shape 2026-11-01; mechanics partly proposed)","s":285,"e":313},
+-  {"l":2,"t":"Rules","s":314,"e":349},
+-  {"l":2,"t":"Status","s":350,"e":398}
++  {"l":3,"t":"Scope syntax and Region-level Convergence/Mobility/Demotion (settled 2026-11-02; ladder 2026-11-09)","s":62,"e":69},
++  {"l":3,"t":"Existential vs. Secondary needs","s":70,"e":73},
++  {"l":3,"t":"Fairness bucket (contribution vs. entitlement — settled 2026-11-01)","s":74,"e":85},
++  {"l":3,"t":"Entitlement loss (decaying modifier on Fairness — settled shape)","s":86,"e":104},
++  {"l":3,"t":"Government benefits (settled shape 2026-11-01)","s":105,"e":108},
++  {"l":3,"t":"Awareness and attributed discontent (settled shape 2026-11-01)","s":109,"e":118},
++  {"l":3,"t":"Decision Log (alpha causal-provenance mechanism — settled shape 2026-11-01)","s":119,"e":128},
++  {"l":3,"t":"Rights checklist (universal, per-cell configurable)","s":129,"e":133},
++  {"l":3,"t":"Estate Mobility (bottom-up, gradual, individual/family-scale)","s":134,"e":142},
++  {"l":3,"t":"Duties checklist (universal, per-cell configurable)","s":143,"e":146},
++  {"l":3,"t":"Wealth flow (per Actor, per turn)","s":147,"e":149},
++  {"l":3,"t":"Prestige (derived, recomputed/turn)","s":150,"e":156},
++  {"l":3,"t":"Duty compliance","s":157,"e":162},
++  {"l":3,"t":"Skilled-labour Duty — make vs. buy","s":163,"e":165},
++  {"l":3,"t":"Requisition Duty (settled 2026-11-01)","s":166,"e":185},
++  {"l":3,"t":"Credit default consequences (settled 2026-11-15)","s":186,"e":202},
++  {"l":3,"t":"Subinfeudation","s":203,"e":205},
++  {"l":3,"t":"Grouping / Faction computation (Question-time only, never persisted)","s":206,"e":221},
++  {"l":3,"t":"Faction escalation state (settled 2026-11-02)","s":222,"e":234},
++  {"l":3,"t":"Compliance (per Actor cell, per need)","s":235,"e":244},
++  {"l":3,"t":"Pressure and Question queue","s":245,"e":251},
++  {"l":3,"t":"Question handling — consultation and petition (2026-11-09, proposed: modifiers land on the Fairness bucket)","s":252,"e":268},
++  {"l":3,"t":"Government Portrait (Country-level root trait bundle)","s":269,"e":286},
++  {"l":3,"t":"Cell Preferences & Propaganda (settled shape 2026-11-01; mechanics partly proposed)","s":287,"e":315},
++  {"l":2,"t":"Rules","s":316,"e":351},
++  {"l":2,"t":"Status","s":352,"e":400}
+ ]}
+diff --git a/.outline/war__kb.md.json b/.outline/war__kb.md.json
+index 1c9769d..eb44438 100644
+--- a/.outline/war__kb.md.json
++++ b/.outline/war__kb.md.json
+@@ -1,6 +1,6 @@
+ {"file":"kb/war__kb.md","headings":[
+-  {"l":1,"t":"War — Knowledge Base","s":1,"e":708},
+-  {"l":2,"t":"Data Structures","s":55,"e":587},
++  {"l":1,"t":"War — Knowledge Base","s":1,"e":713},
++  {"l":2,"t":"Data Structures","s":55,"e":592},
+   {"l":3,"t":"Technology Tier","s":57,"e":68},
+   {"l":3,"t":"Army Roster","s":69,"e":84},
+   {"l":3,"t":"Fielded Unit (Standing Commitment)","s":85,"e":103},
+@@ -25,16 +25,16 @@
+   {"l":3,"t":"Army Tactics","s":431,"e":451},
+   {"l":3,"t":"Internal Armed Conflict (handed off from Internal Politics — settled 2026-11-01)","s":452,"e":464},
+   {"l":3,"t":"Show of Force (formerly Troop Training — 2026-11-10)","s":465,"e":479},
+-  {"l":3,"t":"Occupation (canonical — War-triggered, consequences owned elsewhere)","s":480,"e":489},
+-  {"l":3,"t":"Occupation garrison (soft, substitutable — settled 2026-11-02)","s":490,"e":492},
+-  {"l":3,"t":"Occupation and siege readouts (2026-11-10, confirmed — no rule change)","s":493,"e":505},
+-  {"l":3,"t":"Civil-war martial law (settled 2026-11-02)","s":506,"e":508},
+-  {"l":3,"t":"Naval scope (alpha — settled 2026-11-02)","s":509,"e":513},
+-  {"l":3,"t":"Internal armed conflict — sizing and resolution (settled 2026-11-02)","s":514,"e":518},
+-  {"l":3,"t":"War Score (computed ledger, not spendable — revised 2026-11-01)","s":519,"e":538},
+-  {"l":3,"t":"War Exhaustion (derived, per-cell — revised 2026-11-01)","s":539,"e":554},
+-  {"l":3,"t":"Peace Conference (capability assessment, not War Score arithmetic)","s":555,"e":587},
+-  {"l":2,"t":"Rules","s":588,"e":635},
+-  {"l":2,"t":"Cross-references","s":636,"e":647},
+-  {"l":2,"t":"Status","s":648,"e":708}
++  {"l":3,"t":"Occupation (canonical — War-triggered, consequences owned elsewhere)","s":480,"e":494},
++  {"l":3,"t":"Occupation garrison (soft, substitutable — settled 2026-11-02)","s":495,"e":497},
++  {"l":3,"t":"Occupation and siege readouts (2026-11-10, confirmed — no rule change)","s":498,"e":510},
++  {"l":3,"t":"Civil-war martial law (settled 2026-11-02)","s":511,"e":513},
++  {"l":3,"t":"Naval scope (alpha — settled 2026-11-02)","s":514,"e":518},
++  {"l":3,"t":"Internal armed conflict — sizing and resolution (settled 2026-11-02)","s":519,"e":523},
++  {"l":3,"t":"War Score (computed ledger, not spendable — revised 2026-11-01)","s":524,"e":543},
++  {"l":3,"t":"War Exhaustion (derived, per-cell — revised 2026-11-01)","s":544,"e":559},
++  {"l":3,"t":"Peace Conference (capability assessment, not War Score arithmetic)","s":560,"e":592},
++  {"l":2,"t":"Rules","s":593,"e":640},
++  {"l":2,"t":"Cross-references","s":641,"e":652},
++  {"l":2,"t":"Status","s":653,"e":713}
+ ]}
+diff --git a/.outline/war__spec.md.json b/.outline/war__spec.md.json
+index 1e51f19..f49c6d4 100644
+--- a/.outline/war__spec.md.json
++++ b/.outline/war__spec.md.json
+@@ -1,6 +1,6 @@
+ {"file":"spec/war__spec.md","headings":[
+-  {"l":1,"t":"War — Specification","s":1,"e":471},
+-  {"l":2,"t":"Data Structures","s":5,"e":363},
++  {"l":1,"t":"War — Specification","s":1,"e":473},
++  {"l":2,"t":"Data Structures","s":5,"e":365},
+   {"l":3,"t":"Technology Tier","s":17,"e":20},
+   {"l":3,"t":"Army Roster","s":21,"e":25},
+   {"l":3,"t":"Fielded Unit (Standing Commitment)","s":26,"e":42},
+@@ -25,16 +25,16 @@
+   {"l":3,"t":"Army Tactics","s":245,"e":252},
+   {"l":3,"t":"Internal Armed Conflict (handed off from Internal Politics — settled 2026-11-01)","s":253,"e":260},
+   {"l":3,"t":"Show of Force (formerly Troop Training — 2026-11-10)","s":261,"e":271},
+-  {"l":3,"t":"Occupation (canonical — War-triggered, consequences owned elsewhere)","s":272,"e":277},
+-  {"l":3,"t":"Occupation garrison (soft, substitutable — settled 2026-11-02)","s":278,"e":286},
+-  {"l":3,"t":"Occupation and siege readouts (2026-11-10, confirmed — no rule change)","s":287,"e":295},
+-  {"l":3,"t":"Civil-war martial law (settled 2026-11-02)","s":296,"e":300},
+-  {"l":3,"t":"Naval scope (alpha — settled 2026-11-02)","s":301,"e":304},
+-  {"l":3,"t":"Internal armed conflict — sizing and resolution (settled 2026-11-02)","s":305,"e":316},
+-  {"l":3,"t":"War Score (computed ledger, not spendable — revised 2026-11-01)","s":317,"e":324},
+-  {"l":3,"t":"War Exhaustion (derived, per-cell — revised 2026-11-01)","s":325,"e":329},
+-  {"l":3,"t":"Peace Conference (capability assessment, not War Score arithmetic)","s":330,"e":363},
+-  {"l":2,"t":"Rules","s":364,"e":423},
+-  {"l":3,"t":"Gap closing (2026-12-13)","s":413,"e":423},
+-  {"l":2,"t":"Status","s":424,"e":471}
++  {"l":3,"t":"Occupation (canonical — War-triggered, consequences owned elsewhere)","s":272,"e":279},
++  {"l":3,"t":"Occupation garrison (soft, substitutable — settled 2026-11-02)","s":280,"e":288},
++  {"l":3,"t":"Occupation and siege readouts (2026-11-10, confirmed — no rule change)","s":289,"e":297},
++  {"l":3,"t":"Civil-war martial law (settled 2026-11-02)","s":298,"e":302},
++  {"l":3,"t":"Naval scope (alpha — settled 2026-11-02)","s":303,"e":306},
++  {"l":3,"t":"Internal armed conflict — sizing and resolution (settled 2026-11-02)","s":307,"e":318},
++  {"l":3,"t":"War Score (computed ledger, not spendable — revised 2026-11-01)","s":319,"e":326},
++  {"l":3,"t":"War Exhaustion (derived, per-cell — revised 2026-11-01)","s":327,"e":331},
++  {"l":3,"t":"Peace Conference (capability assessment, not War Score arithmetic)","s":332,"e":365},
++  {"l":2,"t":"Rules","s":366,"e":425},
++  {"l":3,"t":"Gap closing (2026-12-13)","s":415,"e":425},
++  {"l":2,"t":"Status","s":426,"e":473}
+ ]}
+diff --git a/changelog/2026-12-19.md b/changelog/2026-12-19.md
+index 96e1342..0ff82ff 100644
+--- a/changelog/2026-12-19.md
++++ b/changelog/2026-12-19.md
+@@ -1,6 +1,15 @@
+ # Changelog — 2026-12-19 (partition 2026-12-19; newest entry first; closes at 32 kb; the previous partition is changelog/2026-12-03.md)
+ 
+-## AI-Diplomacy ally behaviour: Improve Relations, drift on broken promises — 2026-12-20 (latest)
++## Compare-against-kb review of the provisional code revs — 2026-12-21 (latest)
++
++- Designer: `ai_ally.patch` applied; "in-depth compare against kb review". Numbers and effects are placeholders, awaiting OK.
++- Code brought to kb: submitted orders no longer forced `public` (type default applies; `private` dials are `covert`); scope ladder of 2026-11-09 and the Precedence flag; Awareness counts political Rights; propaganda pushes the producer's own ideal; Improve Relations reaches Government `opinion`; military contribution; numeraire priced by `price_level` only; liberator sympathy, hampered Espionage and `annexProvince`; defection joins rebels only with Retinue; `kinState` no longer crashes without Countries.
++- kb: Diplomacy Negotiation Session and War Peace Conference brought up to the built bloc-pair scoping, AI treaty sessions, Demand and Sanction; alpha forms added to War Occupation, Actions envelope and Government spending, Internal Politics Scope syntax and Awareness, Economics Contribution valuation.
++- Tests: `tests/kb_audit.test.js` (5, new, in `npm test`); `tests/kernel.test.js` updated to the new ladder. Affected files run one at a time.
++- Failing with and without this slice: `war` 4 (battle), `war_gaps` 4 (fortress typing), `internal_peace` 1-2, `diplomacy` 13, `war_mage` 1-4, `queue` 1, 3, 4. Not touched. Not run: the full suite (yours).
++- Open: Council seat as a gate (Council has no domain; only Vetoes block); Opinion per (Estate, other Nation); Skilled-labour Duty; Pressure(Country) readout; `ai.dip` posture divides `opinion` by 100; UI form for `annexProvince`; Estate/Empire scopes are not tech-gated.
++
++## AI-Diplomacy ally behaviour: Improve Relations, drift on broken promises — 2026-12-20
+ 
+ - Designer: `trade_acts.patch` applied (implied by "continue"); numbers and effects mine, placeholders.
+ - kb AI-Diplomacy Rules rev 4 (proposed), Rule 8: Court and Support campaigns spend 2% of the Ledger on Improve Relations every 5 turns; each treaty the other side broke adds a fading penalty (0.3, gone after 30 turns) to the affinity, so a Partner with one fresh breach drops to Wary. The ally's refusal of an unrecognised Defensive trigger is Diplomacy's war chain, so it is not an AI rule (spec text corrected). Stale spec text corrected: Improve Relations and the trade offers were already implemented.
+diff --git a/index.md b/index.md
+index 21c8ce1..fecfbeb 100644
+--- a/index.md
++++ b/index.md
+@@ -1,6 +1,6 @@
+ # Elental — Project Index / Manifest
+ 
+-Last updated: 2026-12-19
++Last updated: 2026-12-21
+ 
+ This file lives in the repo root (`index.md`, authoritative). It is the map of what
+ exists, what's settled, and **how to reach exactly the chapter needed without
+diff --git a/kb/actions__kb.md b/kb/actions__kb.md
+index e093fd8..5286ecb 100644
+--- a/kb/actions__kb.md
++++ b/kb/actions__kb.md
+@@ -24,6 +24,8 @@ AI parity — and every executed action writes the same Decision Log.
+ 
+ **Direction (settled 2026-11-16)**: an action type may declare the **direction** its realized act takes on the Government Portrait axes — the signed position it moves toward (a tax rise is Extraction, a tax cut is Investment; a bigger Requisition is Extraction, a smaller or lifted one is Investment). The direction is read from the state **before** the act applies, because it compares the new setting with the one it replaces, and is stored with the act's Decision Log entry. Types that declare no direction fall back to the type's static signed load on the axes (data on the type). The record of the Government's visible acts (Internal Politics, Cell Preferences & Propaganda) and the reinforcement of its Portrait (Internal Politics, Government Portrait) read it from the log; no module reads another module's state to guess it.
+ 
++**2026-12-21 (kb review, proposed; numbers are placeholders).** An order that states no visibility takes its ActionType's default. There are two values only, `public` and `covert` (dials that were `private` are `covert`).
++
+ ### Lifecycle classes
+ - **Dial** — persists until changed; changing it carries **no direct cost**
+   (consequences come only from the resulting state shift, as with Control
+@@ -144,7 +146,7 @@ Attribution reads `visibility` and recency (IP, Awareness). Deniability is not a
+ ### Government spending: spending dial, Borrow, Default (settled 2026-11-02; dial revised 2026-11-03)
+ - **Spending dial** (an Allocation Dial, standing, re-resolved every turn against the live balance; the player/AI may change it any time at no direct cost): upkeep items and discretionary actions take **floors by priority**, discretionary entries may also take a **surplus share**, and unspent balance is **kept by default** (sink = keep). Shortfall truncates the lowest priority (pipeline step 3).
+ - **Reserve floor**: a player-set minimum Ledger balance that **discretionary** entries cannot draw below; mandatory upkeep may dip into it. The reserve is unspent Wealth the cells can see, so it feeds the acceptance function's `visible_alternatives` (Internal Politics).
+-- **The Ledger is never negative.** **Borrow** (Event) is the only way past balance: it adds to Ledger Wealth and creates a repayment obligation to the lender(s). **Default/Repudiate** (Event) costs creditor Opinion/Grievance through the normal Wealth Flow channels. Both are gated by any covering Right. No anonymous debts: lenders are any cells permitted to lend (credit is a derived market in Economics); interest is derived per trade zone with an optional legal ceiling; loans stay nominal.
++- **The Ledger is never negative.** **Borrow** (Event) is the only way past balance: it adds to Ledger Wealth and creates a repayment obligation to the lender(s). **Default/Repudiate** (Event) costs creditor Opinion/Grievance through the normal Wealth Flow channels. **(2026-12-21: the alpha has no Veto domain for either; Default is ungated by the designer's ruling of 2026-12-07, lenders still need the Lending Right.)** Both are gated by any covering Right. No anonymous debts: lenders are any cells permitted to lend (credit is a derived market in Economics); interest is derived per trade zone with an optional legal ceiling; loans stay nominal.
+ 
+ ### Determinism and preview
+ ```
+@@ -224,7 +226,7 @@ as the saved one would, and keeps the numbers it was started with.
+ - **2026-11-29 — catalogue correction (no new decision)**: the Existing actions table now lists what the other kb files and the code already settle: the Administration debate actions (debate extension as a commitment; lifting Emergency Powers and an extension, Question-time Persuasion and the Government's answer as Events), Merger as a Diplomacy treaty kind (designer, 2026-11-29), and the Economics Government's market Events (selling inventory goods, granting goods in kind, with Mint and Borrow, Economics Rule 23 and Money/Credit). Existing actions by module rev 4. **Open**: whether the free-colonization incentive spend belongs in the Economics or the World Map row (it is a commitment hosted by Administration code); the Government's voluntary Default is still not coded.
+ - **2026-12-04 — catalogue correction and one consequence (no new decision; Existing actions by module rev 5, Turn pipeline rev 3, Gating rev 2, Rule 19)**: the Diplomacy row lists the Negotiation Session's six acts (confirmed by the designer 2026-12-01 and, for the Peace Conference, 2026-12-03) and the War row's peace is named the one-shot proposal; step 7 names the session pass (walk-outs, an AI side's sign-off, conclusion; a Peace Conference ends its war); the gate domain of an act may depend on its parameters and state, as the designer's decision of 2026-12-03 requires for the Peace Conference (the `war` Veto gates the sign-off, not the opening). AI — War's use of the same acts is proposed (`ai_war__kb.md`).
+ - **Rev:** (tracked = every `###` under Data Structures; `Rules` as one section while it has no `###`; bootstrap 2026-11-12)
+-  - Data Structures > Action envelope = 2
++  - Data Structures > Action envelope = 3
+   - Data Structures > Lifecycle classes = 3
+   - Data Structures > Allocation Dial (dial subclass — settled 2026-11-03) = 1
+   - Data Structures > Cell actions (cells are actors — settled 2026-11-03) = 1
+@@ -233,7 +235,7 @@ as the saved one would, and keeps the numbers it was started with.
+   - Data Structures > Gating (derived, never stored) = 2
+   - Data Structures > Shared pools = 1
+   - Data Structures > Decision Log write path = 2
+-  - Data Structures > Government spending: spending dial, Borrow, Default (settled 2026-11-02; dial revised 2026-11-03) = 1
++  - Data Structures > Government spending: spending dial, Borrow, Default (settled 2026-11-02; dial revised 2026-11-03) = 2
+   - Data Structures > Determinism and preview = 2
+   - Data Structures > Existing actions by module (class shown) = 6
+   - Rules = 3
+diff --git a/kb/diplomacy__kb.md b/kb/diplomacy__kb.md
+index 1482f9a..d3b1944 100644
+--- a/kb/diplomacy__kb.md
++++ b/kb/diplomacy__kb.md
+@@ -152,9 +152,9 @@ Negotiation(A, B) = { terms (each side's proposals; the Peace Conference's are s
+   - **The table.** A session is opened by one Country with another (one open session per pair at a time). Each side puts **terms** on the table; a term is a treaty of the existing kinds (the alliance tiers, Dependency, Confederation, Cooperation, Merger — a Sanction or Embargo is a unilateral act and is never a treaty-session term; for peace terms see Rules). A term is checked like a treaty proposal when it is put (unknown axis, overlord or senior not a party, a Merger's preconditions) and an identical term is refused. Terms can be removed by the side that put them. The alliance chain applies on the table: putting a higher link replaces the lower chain links already there, and a lower link is refused while a higher one stands; Coalition and Guarantee are independent.
+   - **Sign-off.** The side that edits the table (puts or removes a term) signs off on it as it then stands, and any edit clears the other side's sign-off. The other side signs off with an explicit accept; an AI Government signs off by itself once its satisfaction reaches the approval level of the treaty stance. When both have signed off, the session **concludes** at the Diplomacy step: every term goes through ratification as for a proposal — the treaty Veto holders of both Countries, ForeignPolicy consent, a Merger's preconditions checked again — and a term that fails is struck with its reason while the others are installed. The session then closes.
+   - **Satisfaction and walk-out.** The satisfaction of a side is the **mean over the terms on the table of its treaty stance** (the stance of the ratification skeleton: material self-interest of the term × a modifier from the other Country's Reputational Leverage); an empty table reads 0. The walk-out threshold is the approval level lowered by a gap (**placeholders**; numbers pass). A side whose satisfaction is below it **withdraws automatically** at the Diplomacy step, which counts as a withdrawal for the mark.
+-  - **The mark.** The withdrawing Country is the stronger party when it wins **more of the four Leverage categories** against the other than the other wins against it (categories compared one by one, never summed; a tie leaves no mark). The mark is a negative modifier of fixed size on **the other Country's Reputational Leverage stack toward the withdrawing Country**, which lowers the withdrawer's Diplomatic Leverage over it, and decays like the rest of the stack. Only bilateral scoping in alpha.
++  - **The mark.** The withdrawing Country is the stronger party when it wins **more of the four Leverage categories** against the other than the other wins against it (categories compared one by one, never summed; a tie leaves no mark). The mark is a negative modifier of fixed size on **the other Country's Reputational Leverage stack toward the withdrawing Country**, which lowers the withdrawer's Diplomatic Leverage over it, and decays like the rest of the stack. Bloc-pair scoping applies to the comparison (confirmed 2026-12-17): the other side counts with its bloc.
+   - **Meter.** A side sees the other side's satisfaction, walk-out threshold and sign-off, stamped `live` (exact in alpha).
+-  - **Not in the alpha slice**: bloc-pair scoping, AI Countries opening or proposing in a **treaty** session, the fog-of-war estimate.
++  - **Not in the alpha slice**: the fog-of-war estimate. (Bloc-pair scoping and AI Countries in a treaty session are in the slice since 2026-12-17.)
+ - **Peace Conference on the session (2026-12-01; confirmed 2026-12-03 with the changes marked; the War side is `war__kb.md`, Peace Conference rev 3)**:
+   - **A session of a second kind.** A Peace Conference is a session opened for an **active war** between two Countries (one conference per war); it follows every rule above except the points below. **Opening is not gated** (changed 2026-12-03); the `war` Veto gates the sign-off. The one-shot Propose Peace stays as a shortcut.
+   - **A different mechanic from a negotiation in peace (2026-12-03).** The two kinds share the session engine (the table, the sign-off bookkeeping, withdrawal from scratch, the mark, the meter) and differ as follows:
+@@ -169,7 +169,7 @@ Negotiation(A, B) = { terms (each side's proposals; the Peace Conference's are s
+ | Conclusion | ordinary treaty ratification (treaty Veto holders, ForeignPolicy consent); failed terms struck | the accepted terms are installed with no treaty ratification (the `war` Veto took its place); a Cede that no longer holds is struck; Occupation removed, war ends |
+ | Empty table | cannot be signed | can be signed: a **White Peace** |
+ 
+-  - **Terms.** Peace terms: **Cede** a province and the treaty terms Dependency, Alliance, Confederation, Cooperation (no Sanction, no Merger in alpha); each carries a class, **obligatory** (the default) or **optional**.
++  - **Terms.** Peace terms: **Cede** a province and the treaty terms Dependency, Alliance, Confederation, Cooperation, **Demand** and **Sanction** (confirmed 2026-12-15; no Merger in alpha); each carries a class, **obligatory** (the default) or **optional**.
+   - **Satisfaction** is the side's **`peace_evaluation` of the obligatory terms** on the table (both stacks), not the mean treaty stance; the walk-out threshold and the AI sign-off use the same approval level and gap.
+   - **Optional terms** are accepted or refused one by one by their recipient: an AI recipient accepts an optional term when its `peace_evaluation` of the obligatory terms plus that term approves; a player recipient names the optional terms it accepts when signing off (none named = all). Any edit clears the acceptances.
+   - **Sign-off and the `war` Veto (2026-12-03).** Signing off is the Government decision that ends the war and is gated by the `war` Veto domain of the signing Country; putting and removing terms is not gated. In a Peace Conference an edit signs nobody off and clears both sign-offs. An AI side signs off only when the same gate would not block it.
+@@ -424,7 +424,7 @@ deniability cost.
+   - Data Structures > Government-to-Government standing (settled 2026-11-03) = 1
+   - Data Structures > Leverage (general) = 1
+   - Data Structures > Leverage Categories (readouts settled 2026-11-02; weights by AI-Diplomacy from the Portrait, settled 2026-11-03) = 3
+-  - Data Structures > Negotiation Session (2026-11-10) = 8
++  - Data Structures > Negotiation Session (2026-11-10) = 9
+   - Data Structures > Axis Bundle (shared substrate — Sanctions/Dependency/Alliance) = 2
+   - Data Structures > Sanction / Dependency / Alliance = 3
+   - Data Structures > Cooperation / Facilitation Grant = 1
+diff --git a/kb/economics__kb.md b/kb/economics__kb.md
+index d91e9e2..70651ea 100644
+--- a/kb/economics__kb.md
++++ b/kb/economics__kb.md
+@@ -135,6 +135,8 @@ landholding Estates the computation uses the Land layer (below).
+   **Reagents (designer, 2026-12-14)**: the alpha world seeds Reagent Gathering as 5% of the peasants' field labour in Regions with Jungle.
+ - **Open**: more rituals (epidemic and others).
+ 
++**2026-12-21 (kb review, proposed; numbers are placeholders).** Military contribution = `contrib.military` (1) x the cell's committed armed labour x the share of its Country's cells that hold a live security Question.
++
+ ### Land (ownership share — settled 2026-11-02)
+ Land ownership is a Right (Internal Politics checklist) expressed as a
+ per-cell ownership share of a province's output — no stock separate from
+@@ -337,7 +339,7 @@ Government inventory: requisitioned goods go to an abstract Government inventory
+   - Data Structures > Administrative Capability Envelope (per pool — production side) = 2
+   - Data Structures > Consumption Tiers = 3
+   - Data Structures > Non-Material Consumption Channel = 2
+-  - Data Structures > Contribution valuation (supplies Internal Politics' Fairness bucket — settled 2026-11-02 except ritual catalogue) = 1
++  - Data Structures > Contribution valuation (supplies Internal Politics' Fairness bucket — settled 2026-11-02 except ritual catalogue) = 2
+   - Data Structures > Land (ownership share — settled 2026-11-02) = 1
+   - Data Structures > Money (settled 2026-11-02) = 1
+   - Data Structures > Credit (obligation records — settled shape 2026-11-02) = 4
+diff --git a/kb/internal_politics__kb.md b/kb/internal_politics__kb.md
+index be27e33..5908aca 100644
+--- a/kb/internal_politics__kb.md
++++ b/kb/internal_politics__kb.md
+@@ -142,6 +142,8 @@ Cell (Nation,Estate,Region)  <  Nation  <  Regional-Estate (Estate,Region)  <  R
+ - **Region split/merge** splits/sums all per-cell state by population share, including merged-cell flags and escalation state.
+ - **New Estate category mid-game**: post-alpha (alpha fixes four Estates).
+ 
++**2026-12-21 (kb review, proposed; numbers are placeholders).** Alpha form of the Precedence flag: an entry may carry `precedence: unitarism | autonomy`. The broadest flagged entry covering a cell decides; under `unitarism` the widest scope wins, otherwise the narrowest.
++
+ ### Existential vs. Secondary needs
+ Functional, not a fixed list: existential = sustained failure unlocks
+ state-changing action; secondary = accumulates Pressure only.
+@@ -261,6 +263,8 @@ attributed_discontent = harm × attributability(awareness,
+   (state-level) vs. covert (Espionage) causal action as the visibility
+   proxy. Fog-of-war remains deferred.
+ 
++**2026-12-21 (kb review, proposed; numbers are placeholders).** Political Rights held add `aware.rights` (0.03) each, for Council seat, Petition and any Veto (at most three).
++
+ ### Decision Log (alpha causal-provenance mechanism — settled shape 2026-11-01)
+ ```
+ entry = { actor, action_type, visibility: public | covert, turn, affected_cells }
+@@ -711,12 +715,12 @@ foreign-policy and Fervor↔Secular overlaps the open Faith/Cosmology bucket).
+   - Data Structures > Government values and Government-to-Government standing (settled 2026-11-03) = 1
+   - Data Structures > Estate Labor Profile (per (Nation, Estate, Region) cell) = 1
+   - Data Structures > Estate Convergence (structural, top-down; per (Nation, Region) cell pair — 2026-11-02) = 1
+-  - Data Structures > Scope syntax and Region-level Convergence/Mobility/Demotion (settled 2026-11-02; ladder 2026-11-09) = 1
++  - Data Structures > Scope syntax and Region-level Convergence/Mobility/Demotion (settled 2026-11-02; ladder 2026-11-09) = 2
+   - Data Structures > Existential vs. Secondary needs = 1
+   - Data Structures > Fairness bucket (contribution vs. entitlement — settled 2026-11-01) = 1
+   - Data Structures > Entitlement loss (decaying modifier on Fairness — settled shape) = 2
+   - Data Structures > Government benefits (settled shape 2026-11-01) = 1
+-  - Data Structures > Awareness and attributed discontent (settled shape 2026-11-01) = 1
++  - Data Structures > Awareness and attributed discontent (settled shape 2026-11-01) = 2
+   - Data Structures > Decision Log (alpha causal-provenance mechanism — settled shape 2026-11-01) = 1
+   - Data Structures > Rights checklist (universal, per-cell configurable) = 1
+   - Data Structures > Estate Mobility (bottom-up, gradual, individual/family-scale) = 1
+diff --git a/kb/war__kb.md b/kb/war__kb.md
+index 81d151e..d7a23d5 100644
+--- a/kb/war__kb.md
++++ b/kb/war__kb.md
+@@ -487,6 +487,11 @@ receive an `occupation` modifier:
+ - After removal, rejoins normal Faction eligibility, may still face ordinary legal discrimination under existing Rights/Duties.
+ - Vanguard local requisition on occupied cells (settled 2026-11-02) is a requisition: it carries the two Opinion hits toward the occupier (Internal Politics) on top of Occupation Grievance.
+ 
++**2026-12-21 (kb review, proposed; numbers are placeholders).** Alpha forms of the consequences above:
++- **Liberator:** where a Nation's Sympathy toward the occupier exceeds its Sympathy toward the owner by more than `war.liberator.margin` (0.5), its cells take no Occupation grievance from that province, and the capture adds a decaying Sympathy bonus `war.liberator.bonus` (0.1). Rebel blocs are not liberators.
++- **Espionage:** covert and foreign-propaganda thresholds in a Region are multiplied by 1 + `war.occ.espionage` (0.5) x the share of the Region under martial law.
++- **Annexation** (`annexProvince`, `war` Veto): an occupied province changes owner. The former owner gets a Sovereignty-tier CB; every third Country without an Alliance with the annexer ("pre-agreed") marks its reputation by `annex.reputation` (0.2) x (0.5 + closeness to the victim).
++
+ ### Occupation garrison (soft, substitutable — settled 2026-11-02)
+ There is no fixed garrison number and no hard requirement. An occupation garrison is a recurring claim like any other, and **troops and Control are interchangeable ways to hold a province**. Sizing is derived from the occupied cells' population and grievance. An unmet garrison raises martial-law Control cost and lowers the uprising-trigger threshold.
+ 
+@@ -583,7 +588,7 @@ Stack(side) = list of Proposals defined by that side; no size limit
+ - **White Peace (2026-12-03, designer).** A conference that concludes with no obligatory term and no accepted optional term is a **White Peace**: the war ends, no province changes owner, no treaty is made, and the Occupation of both sides is removed so that control of occupied provinces returns to their owners. It can be signed on an empty table. The UI names it **White Peace** with this explanation (`ui__kb.md`); it is never shown as a lack of terms. `white_peace` is a derived readout, never stored.
+ - **Conclusion.** When both sides have signed off, every obligatory term and every accepted optional term is installed (cessions change the province owner, treaty terms become treaties), the **Occupation of the two sides is removed and the war ends**. The session then closes. Peace terms are not put to the treaty Veto holders again (the `war` Veto at sign-off took their place). **Cession re-check (2026-12-03, built on the designer's order):** at conclusion a Cede term whose province no longer belongs to the ceding side is struck with its reason and the other terms are installed, as a failed term is in a treaty session. **(Proposed 2026-12-04)** the same check is made wherever a cession is carried out, so the one-shot Propose Peace carries out a cession only if the province still belongs to the ceding side too.
+ - If the war ends otherwise (the other one-shot path, annexation), the open conference closes without a mark.
+-- **Internal conflicts** have their own terms on the same session (Internal armed conflict — sizing and resolution, above; confirmed by the designer 2026-12-16). **Not in the alpha shape**: a Merger as a peace term, bloc-pair scoping, AI Countries opening or proposing in a **treaty** session. **AI Countries open and fill a Peace Conference** through AI — War (`ai_war__kb.md`, proposed 2026-12-04): they use the same two acts as a player, and sign off, accept optional terms and walk out through Diplomacy's automatic step.
++- **Internal conflicts** have their own terms on the same session (Internal armed conflict — sizing and resolution, above; confirmed by the designer 2026-12-16). **Not in the alpha shape**: a Merger as a peace term. (Bloc-pair scoping and AI Countries in a treaty session are in the slice since 2026-12-17; see Diplomacy.) **AI Countries open and fill a Peace Conference** through AI — War (`ai_war__kb.md`, proposed 2026-12-04): they use the same two acts as a player, and sign off, accept optional terms and walk out through Diplomacy's automatic step.
+ 
+ ## Rules
+ 1. Army roster = six pools + Meteomancy/Theurgy-drawn Mages; variants are Estate/culture/tech modifiers, never new pools.
+@@ -695,7 +700,7 @@ Stack(side) = list of Proposals defined by that side; no size limit
+   - Data Structures > Army Tactics = 3
+   - Data Structures > Internal Armed Conflict (handed off from Internal Politics — settled 2026-11-01) = 1
+   - Data Structures > Show of Force (formerly Troop Training — 2026-11-10) = 1
+-  - Data Structures > Occupation (canonical — War-triggered, consequences owned elsewhere) = 1
++  - Data Structures > Occupation (canonical — War-triggered, consequences owned elsewhere) = 2
+   - Data Structures > Occupation garrison (soft, substitutable — settled 2026-11-02) = 1
+   - Data Structures > Occupation and siege readouts (2026-11-10, confirmed — no rule change) = 1
+   - Data Structures > Civil-war martial law (settled 2026-11-02) = 1
+@@ -703,5 +708,5 @@ Stack(side) = list of Proposals defined by that side; no size limit
+   - Data Structures > Internal armed conflict — sizing and resolution (settled 2026-11-02) = 2
+   - Data Structures > War Score (computed ledger, not spendable — revised 2026-11-01) = 1
+   - Data Structures > War Exhaustion (derived, per-cell — revised 2026-11-01) = 1
+-  - Data Structures > Peace Conference (capability assessment, not War Score arithmetic) = 6
++  - Data Structures > Peace Conference (capability assessment, not War Score arithmetic) = 7
+   - Rules = 6
+diff --git a/package.json b/package.json
+index 2e6b248..638aa93 100644
+--- a/package.json
++++ b/package.json
+@@ -3,7 +3,7 @@
+   "private": true,
+   "type": "module",
+   "scripts": {
+-    "test": "node --test tests/kernel.test.js tests/worldmap.test.js tests/engine.test.js tests/econ_polity.test.js tests/client.test.js tests/behaviour.test.js tests/war.test.js tests/editor.test.js tests/politics_remaining.test.js tests/internal_conflict.test.js tests/internal_peace.test.js tests/countries_lifecycle.test.js tests/player_loss.test.js tests/observation.test.js tests/admin_investigate.test.js tests/nations_autonomy.test.js tests/naval_epidemic.test.js tests/diplomacy.test.js tests/population.test.js tests/ui.test.js tests/espionage.test.js tests/ai_diplomacy.test.js tests/economics_upkeep.test.js tests/economics_zones.test.js tests/polity_queue.test.js tests/portrait.test.js tests/portrait_outcome.test.js tests/administration.test.js tests/worldmap_reorg.test.js tests/worldmap_migration.test.js tests/worldmap_claim.test.js tests/slate_colonize.test.js tests/debate.test.js tests/queue.test.js tests/handling.test.js tests/decision.test.js tests/worldgen_terrain.test.js tests/worldmap_sea.test.js tests/worldmap_reverse_fish.test.js tests/alpha_world.test.js tests/alpha_estates.test.js tests/emergency.test.js tests/countries.test.js tests/emergency_ui.test.js tests/merger.test.js tests/economics_gov.test.js tests/merger_debts.test.js tests/forms_gov.test.js tests/negotiation.test.js tests/negotiation_ui.test.js tests/peace_conference.test.js tests/ai_peace.test.js tests/ai_peace_soften.test.js tests/trade_acts.test.js tests/enact_peace.test.js tests/default_debt.test.js tests/default_cb.test.js tests/govcard_debts.test.js tests/nations.test.js tests/nations_profile.test.js tests/war_mage.test.js tests/nations_needs.test.js tests/nations_standing.test.js tests/war_showofforce.test.js tests/war_readouts.test.js tests/ai_answer.test.js tests/war_mobilize.test.js tests/war_reinforce.test.js tests/war_armor.test.js tests/war_retinue.test.js tests/war_templates.test.js tests/war_standing.test.js tests/war_generation.test.js tests/war_formation.test.js tests/war_depths.test.js tests/war_tactics.test.js tests/ai_war.test.js tests/war_supply_report.test.js tests/war_gaps.test.js tests/war_build_fortress.test.js tests/economics_gaps.test.js tests/economics_planning.test.js tests/economics_treasury.test.js tests/economics_ritual.test.js tests/economics_cells.test.js tests/politics_reforms.test.js tests/politics_more.test.js tests/diplomacy_relations.test.js tests/diplomacy_demands.test.js tests/ai_talks.test.js tests/casus_belli.test.js tests/engine_interface.test.js tests/ai_economy.test.js tests/ai_security.test.js tests/ai_relations.test.js tests/economics_alternatives.test.js tests/ai_posture.test.js tests/economics_supply.test.js tests/ai_treasury.test.js tests/ai_policy.test.js tests/ai_formation.test.js",
++    "test": "node --test tests/kernel.test.js tests/kb_audit.test.js tests/worldmap.test.js tests/engine.test.js tests/econ_polity.test.js tests/client.test.js tests/behaviour.test.js tests/war.test.js tests/editor.test.js tests/politics_remaining.test.js tests/internal_conflict.test.js tests/internal_peace.test.js tests/countries_lifecycle.test.js tests/player_loss.test.js tests/observation.test.js tests/admin_investigate.test.js tests/nations_autonomy.test.js tests/naval_epidemic.test.js tests/diplomacy.test.js tests/population.test.js tests/ui.test.js tests/espionage.test.js tests/ai_diplomacy.test.js tests/economics_upkeep.test.js tests/economics_zones.test.js tests/polity_queue.test.js tests/portrait.test.js tests/portrait_outcome.test.js tests/administration.test.js tests/worldmap_reorg.test.js tests/worldmap_migration.test.js tests/worldmap_claim.test.js tests/slate_colonize.test.js tests/debate.test.js tests/queue.test.js tests/handling.test.js tests/decision.test.js tests/worldgen_terrain.test.js tests/worldmap_sea.test.js tests/worldmap_reverse_fish.test.js tests/alpha_world.test.js tests/alpha_estates.test.js tests/emergency.test.js tests/countries.test.js tests/emergency_ui.test.js tests/merger.test.js tests/economics_gov.test.js tests/merger_debts.test.js tests/forms_gov.test.js tests/negotiation.test.js tests/negotiation_ui.test.js tests/peace_conference.test.js tests/ai_peace.test.js tests/ai_peace_soften.test.js tests/trade_acts.test.js tests/enact_peace.test.js tests/default_debt.test.js tests/default_cb.test.js tests/govcard_debts.test.js tests/nations.test.js tests/nations_profile.test.js tests/war_mage.test.js tests/nations_needs.test.js tests/nations_standing.test.js tests/war_showofforce.test.js tests/war_readouts.test.js tests/ai_answer.test.js tests/war_mobilize.test.js tests/war_reinforce.test.js tests/war_armor.test.js tests/war_retinue.test.js tests/war_templates.test.js tests/war_standing.test.js tests/war_generation.test.js tests/war_formation.test.js tests/war_depths.test.js tests/war_tactics.test.js tests/ai_war.test.js tests/war_supply_report.test.js tests/war_gaps.test.js tests/war_build_fortress.test.js tests/economics_gaps.test.js tests/economics_planning.test.js tests/economics_treasury.test.js tests/economics_ritual.test.js tests/economics_cells.test.js tests/politics_reforms.test.js tests/politics_more.test.js tests/diplomacy_relations.test.js tests/diplomacy_demands.test.js tests/ai_talks.test.js tests/casus_belli.test.js tests/engine_interface.test.js tests/ai_economy.test.js tests/ai_security.test.js tests/ai_relations.test.js tests/economics_alternatives.test.js tests/ai_posture.test.js tests/economics_supply.test.js tests/ai_treasury.test.js tests/ai_policy.test.js tests/ai_formation.test.js",
+     "serve": "python3 serve.py",
+     "headless": "node tools/headless.mjs demo 20",
+     "build:data": "node tools/buildRuleset.mjs && node tools/makeDemo.mjs && node tools/makeAlpha.mjs",
+diff --git a/spec/actions__spec.md b/spec/actions__spec.md
+index 7c39f94..c1dc29b 100644
+--- a/spec/actions__spec.md
++++ b/spec/actions__spec.md
+@@ -310,6 +310,7 @@ Code: each module's registration, collected by `src/modules/index.js` (`createRe
+ | diplomacy | `openPeaceConference` | event | — (**ungated since 2026-12-03/04**; was `war` in the first proposal) | public | code (`diplomacy/negotiation.js`, 2026-12-03, confirmed 2026-12-03, tests not run): `{war}`; validates an active, not internal war between two Countries of which the actor is one, and no other open conference for that war; opens a session of kind `peace` for the other party, with `war` and `optIn: {}`; same step-2 guard in `apply`; also ordered by AI Countries (`ai/aiPeace.js`, proposed 2026-12-04) |
+ | diplomacy | `putTerm` | event | — | public | code (`diplomacy/negotiation.js`, 2026-12-01/03, tests not run): `{id, term}`; validates an open session of the actor and `checkTerm` (treaty kinds without Sanction in a treaty session; Cede, Dependency, Alliance, Confederation, Cooperation, with `class` obligatory or optional, in a Peace Conference; the other party's province for a Cede; Merger preconditions; the alliance chain; no identical term); a higher alliance link replaces the lower ones. **Sign-off**: in a treaty session the editor signs off on the table as it stands; **in a Peace Conference nobody is signed off by an edit** (2026-12-03, `signOff`); either way every acceptance of an optional term is cleared; also ordered by AI Countries as the demands of a Peace Conference (proposed 2026-12-04) |
+ | diplomacy | `removeTerm` | event | — | public | code (`diplomacy/negotiation.js`, 2026-12-01, tests not run): `{id, termId}`, one of the actor's own terms; same sign-off rule as `putTerm` |
++| war | `annexProvince` | event | `war` | public | code (`war/actions.js`, 2026-12-21, awaiting OK): `{province}`; Government, a province it occupies that belongs to another Country; the owner changes, the Occupation ends, the former owner gets a Sovereignty CB, third Countries without an Alliance with the annexer lose reputation toward it. No UI form yet |
+ | diplomacy | `acceptTerms` | event | **`war` in a Peace Conference, — in a treaty session** (`gateDomain(ctx, a)`, 2026-12-04) | public | code (`diplomacy/negotiation.js`, 2026-12-01/03/04, tests not run): `{id, terms?}`; signs off on the table (an empty table cannot be signed in a treaty session; in a Peace Conference it can: a White Peace); in a Peace Conference `terms` names the optional terms of the OTHER side that are accepted (omitted = all) and sets `optIn` for each; `impact` = `{cost: min(1, neg.peace.cede × share of the cell's Region ceded by the signer), relief: neg.peace.relief}` (Gating) |
+ | diplomacy | `withdrawNegotiation` | event | — | public | code (`diplomacy/negotiation.js`, 2026-12-01, tests not run): `{id}`; closes the session as withdrawn; leaves a decaying mark when the actor is the stronger party (`diplomacy__spec.md`) |
+ | ai | `aiMemo` (pseudo-action persisting the AI cache; no affected cells) | event | — | covert | code (`ai/actions.js`) |
+@@ -374,7 +375,7 @@ Code: `src/engine/engine.js`, `src/kernel/*` (per-rule notes)
+ - **Types table verified 2026-11-13** against `src/modules/{polity,war,diplomacy,ai}` and `src/modules/index.js`: every polity and cell row now reads `code` or `target`; no `not verified` rows remain. Rows marked `code` for war and diplomacy were confirmed in the 2026-11-12 pass (war re-read 2026-11-13: `fieldUnits`, `orderMove`, `setTactic`, `declareWar`, `proposePeace`, `armedRevolt`). **World Map rows added 2026-11-17/18 and 2026-11-19, Administration rows 2026-11-21, 2026-11-24 and 2026-11-29/30, Economics and Merger rows 2026-11-29/30, the Negotiation Session rows 2026-12-04** from the registrations or the changelogs of those days.
+ - **Tracked-section note**: kb headings carry dates in parentheses; a heading is an address, so a rename needs `Sync:` and every pointer updated.
+ - **Sync:** (`<section> = <kb rev> / <code rev>`; `-` = no or insufficient code+tests)
+-  - Data Structures > Action envelope = 2 / 2
++  - Data Structures > Action envelope = 3 / 3
+   - Data Structures > Lifecycle classes = 3 / -
+   - Data Structures > Allocation Dial (dial subclass — settled 2026-11-03) = 1 / 1
+   - Data Structures > Cell actions (cells are actors — settled 2026-11-03) = 1 / 1
+@@ -383,7 +384,7 @@ Code: `src/engine/engine.js`, `src/kernel/*` (per-rule notes)
+   - Data Structures > Gating (derived, never stored) = 2 / 1
+   - Data Structures > Shared pools = 1 / -
+   - Data Structures > Decision Log write path = 2 / 2
+-  - Data Structures > Government spending: spending dial, Borrow, Default (settled 2026-11-02; dial revised 2026-11-03) = 1 / 1
++  - Data Structures > Government spending: spending dial, Borrow, Default (settled 2026-11-02; dial revised 2026-11-03) = 2 / 2
+   - Data Structures > Determinism and preview = 2 / 2
+   - Data Structures > Existing actions by module (class shown) = 6 / 6
+   - Rules = 3 / -
+diff --git a/spec/diplomacy__spec.md b/spec/diplomacy__spec.md
+index 753b597..4825dbe 100644
+--- a/spec/diplomacy__spec.md
++++ b/spec/diplomacy__spec.md
+@@ -327,7 +327,7 @@ Code: per-rule notes
+   - Data Structures > Government-to-Government standing (settled 2026-11-03) = 1 / 1
+   - Data Structures > Leverage (general) = 1 / -
+   - Data Structures > Leverage Categories (readouts settled 2026-11-02; weights by AI-Diplomacy from the Portrait, settled 2026-11-03) = 3 / 3
+-  - Data Structures > Negotiation Session (2026-11-10) = 8 / 8
++  - Data Structures > Negotiation Session (2026-11-10) = 9 / 9
+   - Data Structures > Axis Bundle (shared substrate — Sanctions/Dependency/Alliance) = 2 / 2
+   - Data Structures > Sanction / Dependency / Alliance = 3 / 3
+   - Data Structures > Cooperation / Facilitation Grant = 1 / 1
+diff --git a/spec/economics__spec.md b/spec/economics__spec.md
+index 69f0ed0..e87dea6 100644
+--- a/spec/economics__spec.md
++++ b/spec/economics__spec.md
+@@ -93,6 +93,8 @@ contribution(key)  = salesValueBase × poolScarcity(main pool of the cell) + (ce
+ - **Meteomancy/Theurgy**: `ritualAuthoredPrice × ritualsPerformed` is **not in code** (no Ritual action); prices are authored relative multiples of the numeraire; character-scale rituals post-alpha; no scarcity market and no crisis-demand term.
+ - Landholding Estates add the Land layer through `landSplit` (output already includes the held share).
+ 
++**2026-12-21 (kb review, proposed; numbers are placeholders).** `economics/derive.js` `warQuestionShare(country)` and the military term of `contribution`. Also: the numeraire's price is `base x price_level` (`step.js`); cross-zone flows still follow its scarcity.
++
+ ### Land (ownership share — settled 2026-11-02)
+ Code: `step.js` (`landSplit`)
+ ```js
+@@ -335,7 +337,7 @@ Supply response: the live parts are `extract` (derive.js), the processing planne
+   - Data Structures > Administrative Capability Envelope (per pool — production side) = 2 / 2
+   - Data Structures > Consumption Tiers = 3 / 3
+   - Data Structures > Non-Material Consumption Channel = 2 / 2
+-  - Data Structures > Contribution valuation (supplies Internal Politics' Fairness bucket — settled 2026-11-02 except ritual catalogue) = 1 / 1
++  - Data Structures > Contribution valuation (supplies Internal Politics' Fairness bucket — settled 2026-11-02 except ritual catalogue) = 2 / 2
+   - Data Structures > Land (ownership share — settled 2026-11-02) = 1 / -
+   - Data Structures > Money (settled 2026-11-02) = 1 / 1
+   - Data Structures > Credit (obligation records — settled shape 2026-11-02) = 4 / 4
+diff --git a/spec/internal_politics__spec.md b/spec/internal_politics__spec.md
+index 6d12580..6e0968f 100644
+--- a/spec/internal_politics__spec.md
++++ b/spec/internal_politics__spec.md
+@@ -65,6 +65,8 @@ Code: `kernel/scope.js` (`resolveState`, `covers`, `mergedEstateLabel`), `scopeC
+ - **Not verified in this session** (read `kernel_engine__spec.md`/`scope.js` before relying on it): the full ladder (Cell < Nation < Regional-Estate < Region < Estate < Empire), same-rung "latest declared wins", the Precedence (Autonomy ↔ Unitarism) flag, and the technology flag hiding Estate/Empire scopes.
+ - Mobility/Demotion/Convergence resolve per (Nation, Region) as the kb says (their own sections); Region split/merge scales cell state in `worldmap/regions.js` (not re-read).
+ 
++**2026-12-21 (kb review, proposed; numbers are placeholders).** `kernel/scope.js`: `SPECIFICITY` follows the kb ladder (cell 5, nation and nationRegion 4, estateRegion 3, region 2, estate 1, empire 0); `resolveState` reads `entry.precedence`; `polity/remaining.js` `applyLawEntries` keeps it and `lawImpact` compares effective values when a flag is in play.
++
+ ### Existential vs. Secondary needs
+ Code: `ruleset.needs[id] = {class: 'existential'|'secondary', kind: 'material'|'nonMaterial'|'fairness', tier?, accum, decay, axisLoads}`; `derive.questions`
+ - Class is data (`identity_autonomy`, `solidarity`, `subsistence` existential; the rest secondary; Fairness secondary by default). A Question's tier is `existential` only if the need's class is existential and `gap > tier.existential`; else `structural` above `tier.structural`; else `routine`.
+@@ -370,12 +372,12 @@ Code: per-rule notes
+   - Data Structures > Government values and Government-to-Government standing (settled 2026-11-03) = 1 / 1
+   - Data Structures > Estate Labor Profile (per (Nation, Estate, Region) cell) = 1 / -
+   - Data Structures > Estate Convergence (structural, top-down; per (Nation, Region) cell pair — 2026-11-02) = 1 / 1
+-  - Data Structures > Scope syntax and Region-level Convergence/Mobility/Demotion (settled 2026-11-02; ladder 2026-11-09) = 1 / 1
++  - Data Structures > Scope syntax and Region-level Convergence/Mobility/Demotion (settled 2026-11-02; ladder 2026-11-09) = 2 / 2
+   - Data Structures > Existential vs. Secondary needs = 1 / 1
+   - Data Structures > Fairness bucket (contribution vs. entitlement — settled 2026-11-01) = 1 / 1
+   - Data Structures > Entitlement loss (decaying modifier on Fairness — settled shape) = 2 / 1
+   - Data Structures > Government benefits (settled shape 2026-11-01) = 1 / -
+-  - Data Structures > Awareness and attributed discontent (settled shape 2026-11-01) = 1 / 1
++  - Data Structures > Awareness and attributed discontent (settled shape 2026-11-01) = 2 / 2
+   - Data Structures > Decision Log (alpha causal-provenance mechanism — settled shape 2026-11-01) = 1 / 1
+   - Data Structures > Rights checklist (universal, per-cell configurable) = 1 / 1
+   - Data Structures > Estate Mobility (bottom-up, gradual, individual/family-scale) = 1 / 1
+diff --git a/spec/war__spec.md b/spec/war__spec.md
+index 4dd788d..e82caff 100644
+--- a/spec/war__spec.md
++++ b/spec/war__spec.md
+@@ -275,6 +275,8 @@ Code: `step.js` (`sieges`, `W.occupations`), `module.js` (`occupiedShare`, `enac
+ - Consequences are read, not duplicated: cells' `occupiedShare` (`derive.war`) drives `warHarm` (+`war.occ.harm × share` per turn) and the polity/administration reads for the faction-eligibility exclusion, Grievance: Occupation or liberator sympathy, martial-law Control cost, uprising threshold, hampered Espionage. **(code-led)** only `warHarm`/Security grievance and `controller()` are confirmed in code; the rest is unverified here.
+ - Vanguard local requisition: a requisition (two Opinion hits toward the occupier) on top of the Occupation Grievance (`war/logistics.js`).
+ 
++**2026-12-21 (kb review, proposed; numbers are placeholders).** `war/module.js` `liberates(ctx, nation, province, occupier)` excludes a province from `occupiedShare`; `war/step.js` `welcome` pushes the bonus at capture; `diplomacy/covert.js` `martialShare` scales `opThreshold`; `war/actions.js` `annexProvince`. Tests `tests/kb_audit.test.js`.
++
+ ### Occupation garrison (soft, substitutable — settled 2026-11-02)
+ Code: `garrisonDemand`, `troopsPresent`, `occupationReadout`, `occupationControlCost` in `src/modules/war/readouts.js` (2026-12-12, `tests/war_readouts.test.js`); `martialCost` still implements the civil-war variant and `derive.war.martialCost` now adds `occupationControlCost` for the occupier Country. **Alpha form, (spec decisions) awaiting OK**: computed per occupied province (not per cell); `warHarm` of the cells there (presence-weighted) stands in for `grievance.occupation`; troops present = the occupier's armies standing in it; the unmet share is paid in Control through the new key `war.occ.control` (0 = off, so existing games do not change) instead of `war.martialLaw.control`; `uprisingThreshold` is reported per cell, but no uprising rule consumes it for foreign occupation yet
+ ```js
+@@ -458,7 +460,7 @@ Code for the kb alpha forms of 2026-12-13; numbers are `war__kb.md`'s, fallbacks
+   - Data Structures > Army Tactics = 3 / 3
+   - Data Structures > Internal Armed Conflict (handed off from Internal Politics — settled 2026-11-01) = 1 / 1
+   - Data Structures > Show of Force (formerly Troop Training — 2026-11-10) = 1 / 1
+-  - Data Structures > Occupation (canonical — War-triggered, consequences owned elsewhere) = 1 / 1
++  - Data Structures > Occupation (canonical — War-triggered, consequences owned elsewhere) = 2 / 2
+   - Data Structures > Occupation garrison (soft, substitutable — settled 2026-11-02) = 1 / 1
+   - Data Structures > Occupation and siege readouts (2026-11-10, confirmed — no rule change) = 1 / 1
+   - Data Structures > Civil-war martial law (settled 2026-11-02) = 1 / 1
+@@ -466,5 +468,5 @@ Code for the kb alpha forms of 2026-12-13; numbers are `war__kb.md`'s, fallbacks
+   - Data Structures > Internal armed conflict — sizing and resolution (settled 2026-11-02) = 2 / 2
+   - Data Structures > War Score (computed ledger, not spendable — revised 2026-11-01) = 1 / 1
+   - Data Structures > War Exhaustion (derived, per-cell — revised 2026-11-01) = 1 / 1
+-  - Data Structures > Peace Conference (capability assessment, not War Score arithmetic) = 6 / 6
++  - Data Structures > Peace Conference (capability assessment, not War Score arithmetic) = 7 / 7
+   - Rules = 6 / -
+diff --git a/src/client/engineClient.js b/src/client/engineClient.js
+index 06abf04..fad88d1 100644
+--- a/src/client/engineClient.js
++++ b/src/client/engineClient.js
+@@ -19,7 +19,7 @@ export class EngineClient {
+   /** A cached read-only ctx: one clone per state version (init / end of turn), so many UI queries in a render share derive memoisation. */
+   viewCtx() { if (!this._view || this._viewTurn !== this.version) { this._view = this.ctx(); this._viewTurn = this.version } return this._view }
+   ctx() { return makeCtx(structuredClone(this.state), this.ruleset, { modules: this.modules, registry: this.registry, start: this.state }) }
+-  orderFrom(order) { return { id: `o${this.state.meta.turn}.${this.seq++}`, visibility: 'public', ...order } }
++  orderFrom(order) { return { id: `o${this.state.meta.turn}.${this.seq++}`, ...order } }
+   async submit(order) { this.orders.push(this.orderFrom(order)); return this.orders.length }
+   async setOrders(orders) { this.orders = orders.map(o => this.orderFrom(o)); return this.orders.length }
+   async getOrders() { return structuredClone(this.orders) }
+diff --git a/src/client/readouts.js b/src/client/readouts.js
+index cae862d..2b2aca4 100644
+--- a/src/client/readouts.js
++++ b/src/client/readouts.js
+@@ -147,7 +147,7 @@ export const readouts = {
+   catalog(client) { return governmentTypes(client.registry).map(t => ({ id: t.id, module: t.module, class: t.class, gated: !!t.gateDomain })) },
+   /** Event Draft preview: validation, class, gating verdict (who refuses) — nothing is executed. */
+   preview(client, ctx, { order }) {
+-    const a = { id: 'preview', visibility: 'public', ...order }; let t; try { t = ctx.registry.get(a.type) } catch (e) { return { valid: false, reasons: [e.message] } }
++    const a = { id: 'preview', ...order }; let t; try { t = ctx.registry.get(a.type) } catch (e) { return { valid: false, reasons: [e.message] } }
+     const v = validate(ctx, a); if (v.ok === false) return { valid: false, reasons: v.reasons ?? ['invalid'], class: t.class }
+     const g = gate(ctx, a); return { valid: true, class: t.class, gateDomain: t.gateDomain?.(ctx, a) ?? null, blocked: !!g.blocked, holders: g.holders ?? [], foreign: g.foreign ?? [], verdicts: (g.verdicts ?? []).map(x => ({ cell: x.cell, stance: r2(x.s) })), visibility: a.visibility ?? t.defaultVisibility } },
+ }
+diff --git a/src/engine/preview.js b/src/engine/preview.js
+index a16dd47..8e13d56 100644
+--- a/src/engine/preview.js
++++ b/src/engine/preview.js
+@@ -21,7 +21,7 @@ export function listActions(ctx, actor) {
+ 
+ function dryRun(state, ruleset, orders, viewer, {modules, registry}) {
+   if (!state.countries[viewer]) throw new Error(`preview needs a viewer Country, got ${viewer}`)
+-  const all = orders.map((o, i) => ({ id: `preview.${i}`, visibility: 'public', ...o }))
++  const all = orders.map((o, i) => ({ id: `preview.${i}`, ...o }))
+   const own = all.filter(o => o.actor?.country === viewer)
+   const r = resolveTurn(state, ruleset, own, { modules, registry, viewer, dryRun: true })
+   return { all, own, ...r, ctx: makeCtx(structuredClone(r.state), ruleset, { modules, registry, start: r.state }) }
+diff --git a/src/kernel/scope.js b/src/kernel/scope.js
+index 890028e..da4210d 100644
+--- a/src/kernel/scope.js
++++ b/src/kernel/scope.js
+@@ -31,19 +31,20 @@ export function cellsCovered(scope, ctx) {
+   return ctx.cellKeys().filter(k => covers(scope, k, ctx))
+ }
+ 
+-// Region is broader (less specific) than Estate/Nation (designer ruling 2026-11-04).
+-export const SPECIFICITY = { cell: 4, nationRegion: 3, estateRegion: 3, estate: 2, nation: 2, region: 1, empire: 0 }
++// The scope ladder, narrowest first (kb 2026-11-09): Cell < Nation < Regional-Estate < Region < Estate < Empire. A Nation inside a Region and a Nation-wide entry share the Nation rung.
++export const SPECIFICITY = { cell: 5, nationRegion: 4, nation: 4, estateRegion: 3, region: 2, estate: 1, empire: 0 }
+ export const specificity = scope => SPECIFICITY[scope.kind]
+ 
+-/** Rights/Duties are STATES: most specific scope wins; ties (Estate vs Nation) -> latest declaredTurn wins.
+- *  Returns undefined when silent (= "allowed (default)"). entries: {scope, value, declaredTurn, seq?} */
++/** Rights/Duties are STATES: the narrowest covering scope wins (Autonomy); two entries on one rung -> latest declared wins.
++ *  Precedence flag (entry.precedence = 'unitarism' | 'autonomy'): the broadest flagged covering entry decides; 'unitarism' makes the widest scope win instead.
++ *  Returns undefined when silent (= "allowed (default)"). entries: {scope, value, declaredTurn, seq?, precedence?} */
+ export function resolveState(entries, key, ctx) {
+   const hits = entries.filter(e => covers(e.scope, key, ctx))
+   if (!hits.length) return undefined
+-  const top = Math.max(...hits.map(h => specificity(h.scope)))
+-  const best = hits.filter(h => specificity(h.scope) === top)
+-  best.sort((a, b) => (b.declaredTurn - a.declaredTurn) || ((b.seq ?? 0) - (a.seq ?? 0)))
+-  return best[0].value
++  const later = (a, b) => (b.declaredTurn - a.declaredTurn) || ((b.seq ?? 0) - (a.seq ?? 0))
++  const flag = hits.filter(h => h.precedence).sort((a, b) => (specificity(a.scope) - specificity(b.scope)) || later(a, b))[0]
++  const dir = flag?.precedence === 'unitarism' ? -1 : 1
++  return [...hits].sort((a, b) => dir * (specificity(b.scope) - specificity(a.scope)) || later(a, b))[0].value
+ }
+ 
+ /** Control / Requisition are AMOUNTS: stack additively over every covering entry. */
+diff --git a/src/modules/countries/standing.js b/src/modules/countries/standing.js
+index 0a9258e..c8c7c32 100644
+--- a/src/modules/countries/standing.js
++++ b/src/modules/countries/standing.js
+@@ -43,11 +43,11 @@ export function governmentStanding(ctx, a, b) {
+   let w = 0, s = 0
+   for (const k of cellsOf(ctx, a)) { const wt = ctx.derive.polity.weight(k); w += wt; s += wt * foreignStanding(ctx, k, b) }
+   return w > 0 ? s / w : 0 }
+-/** RelationState.opinion(a, b): the Government-to-Government Foreign Standing = governmentStanding(a, b) + the alignment of a's amalgam with b's public Portrait + Improve-Relations modifiers (`state.diplomacy.opinionMods['a>b']`, read when present). 0 for a === b. */
++/** RelationState.opinion(a, b): the Government-to-Government Foreign Standing = governmentStanding(a, b) + the alignment of a's amalgam with b's public Portrait + the decaying modifiers (`state.diplomacy.goodwill['a>b']` from Improve Relations, and `opinionMods['a>b']`). 0 for a === b. */
+ export function opinion(ctx, a, b) {
+   if (a === b) return 0
+   const pub = publicPortrait(ctx, b), am = ctx.derive.polity.amalgam?.(a) ?? polityAmalgam(ctx, a) ?? {}, prefs = Object.fromEntries(Object.keys(pub).map(ax => [ax, am[ax] ?? 0]))
+-  return governmentStanding(ctx, a, b) + TK(ctx, 'standing.portrait') * alignment(ctx, prefs, pub) + stackOf(ctx.state.diplomacy?.opinionMods?.[`${a}>${b}`]) }
++  return governmentStanding(ctx, a, b) + TK(ctx, 'standing.portrait') * alignment(ctx, prefs, pub) + stackOf(ctx.state.diplomacy?.opinionMods?.[`${a}>${b}`]) + (ctx.state.diplomacy?.goodwill?.[`${a}>${b}`] ?? 0) }      // goodwill[a>b] = Improve Relations (and tariff resentment), decaying
+ /** Dependency satisfaction (kb: derived readout, never an exit trigger): null without an active Dependency treaty of the pair; else the three terms and their sum.
+  *  standing = the subject's Foreign Standing toward the overlord; material = the subject's side of Diplomacy's treaty valuation (treaty.depBenefit - treaty.axisBurden per ceded axis); rival offers = minus the best offer another Country holds out to the subject. */
+ export function satisfaction(ctx, subject, overlord) {
+diff --git a/src/modules/diplomacy/covert.js b/src/modules/diplomacy/covert.js
+index 46f1fc5..eace615 100644
+--- a/src/modules/diplomacy/covert.js
++++ b/src/modules/diplomacy/covert.js
+@@ -17,7 +17,12 @@ const covertCommitments = (ctx, type) => ctx.state.commitments.filter(c => c.typ
+ export const regionPopulation = (ctx, region) => sum(ctx.derive.worldmap.regionProvinces(region).map(p => ctx.state.world.provinces[p].population))
+ export const targetScale = (ctx, region) => regionPopulation(ctx, region) / ctx.T('espionage.popUnit')
+ const TYPE = { propaganda: { id: 'foreignPropaganda', targetScale: (ctx, t) => targetScale(ctx, t.region) }, influence: { id: 'espionage', targetScale: (ctx, t) => targetScale(ctx, t.region) } }
+-export const opThreshold = (ctx, p) => { const t = TYPE[p.kind]; return threshold(t, p.kind === 'propaganda' ? (p.tier === 'overt' ? 'overt' : 'covert') : 'influence', { region: p.region }, ctx) + (p.falseFlag ? ctx.T('thresholds.falseFlag') * targetScale(ctx, p.region) : 0) }
++/** Share of a Region's provinces under martial law (occupied, or a Region whose cells carry a civil-war martial-law flag = 1). */
++export function martialShare(ctx, region) {
++  if (Object.entries(ctx.state.polity?.cells ?? {}).some(([k, c]) => c.flags?.martialLaw && k.endsWith(`|${region}`))) return 1
++  const ps = ctx.derive.worldmap?.regionProvinces?.(region) ?? []
++  return ps.length ? ps.filter(p => ctx.state.war?.occupations?.[p]).length / ps.length : 0 }
++export const opThreshold = (ctx, p) => { const t = TYPE[p.kind], hamper = 1 + (ctx.ruleset.tuning?.['war.occ.espionage']?.value ?? 0.5) * martialShare(ctx, p.region); return hamper * threshold(t, p.kind === 'propaganda' ? (p.tier === 'overt' ? 'overt' : 'covert') : 'influence', { region: p.region }, ctx) + hamper * (p.falseFlag ? ctx.T('thresholds.falseFlag') * targetScale(ctx, p.region) : 0) }
+ 
+ // ---- Observation (Administration): the Government's Observation pool, spread by its Observation Dial (even by population when the dial is empty)
+ export const observationSupply = (ctx, country) => ctx.derive.administration.observationSupply(country)      // produced (or scenario override), less what Emergency Powers cost
+diff --git a/src/modules/diplomacy/relations.js b/src/modules/diplomacy/relations.js
+index 84ffd39..45d4d5d 100644
+--- a/src/modules/diplomacy/relations.js
++++ b/src/modules/diplomacy/relations.js
+@@ -6,7 +6,7 @@ const clamp = (x, lo, hi) => Math.min(hi, Math.max(lo, x))
+ export const RELATIONS_DEFAULTS = { 'relations.costPerPoint': 500, 'relations.cap': 0.3, 'relations.decay': 0.1, 'tariffAsym.margin': 0.05, 'tariffAsym.opinion': 0.01,
+   'kin.grievance': 0.3, 'rep.coalitionReject': 0.1 }
+ export const relKey = (ctx, k) => ctx.ruleset?.tuning?.[k]?.value ?? RELATIONS_DEFAULTS[k]
+-const D = ctx => ctx.state.diplomacy, countries = ctx => Object.keys(ctx.state.countries).sort()
++const D = ctx => ctx.state.diplomacy, countries = ctx => Object.keys(ctx.state.countries ?? {}).sort()
+ 
+ // ---- Improve Relations: goodwill[`holder>about`] is a decaying term of what `holder` thinks of `about`; it counts in treaty value
+ export const goodwill = (ctx, holder, about) => D(ctx).goodwill?.[`${holder}>${about}`] ?? 0
+@@ -31,7 +31,7 @@ export function coalitionRejection(ctx, p) {
+ // ---- kin-state appeal: an aggrieved cell whose Nation is titular abroad hands that Country a Sovereignty CB against its own
+ export function kinState(ctx, key) {
+   const { nation, region } = parseCellKey(key), own = ctx.derive.worldmap.regionOwner(region), c = ctx.state.polity.cells[key]
+-  if (!own || (ctx.state.countries[own]?.titularNations ?? []).includes(nation)) return null
++  if (!own || (ctx.state.countries?.[own]?.titularNations ?? []).includes(nation)) return null
+   if (!(Math.max(c.grievance?.fairness ?? 0, c.grievance?.identity ?? 0) > relKey(ctx, 'kin.grievance'))) return null
+   const kin = countries(ctx).find(x => x !== own && (ctx.state.countries[x].titularNations ?? []).includes(nation))
+   if (!kin || D(ctx).cbs.some(b => b.holder === kin && b.target === own && b.reason === 'kin-appeal')) return null
+diff --git a/src/modules/economics/defection.js b/src/modules/economics/defection.js
+index e8e792e..1a491f4 100644
+--- a/src/modules/economics/defection.js
++++ b/src/modules/economics/defection.js
+@@ -13,6 +13,6 @@ export function stepDefection(ctx) {
+     const share = defectionShare(ctx, unmet); if (!(share > 0)) continue
+     for (const k of Object.keys(cells).sort()) { const c = cells[k], have = c.labourCommitted?.[pool] ?? 0
+       if (!(have > 0) || ctx.derive.worldmap.regionOwner(c.region) !== country) continue
+-      const bloc = c.flags?.rebel, army = bloc && ctx.ruleset?.pools?.[pool]?.combat && Object.values(ctx.state.war?.armies ?? {}).filter(a => a.owner === bloc).sort((a, b) => (a.id < b.id ? -1 : 1))[0]
++      const bloc = c.flags?.rebel && Number(ctx.derive.polity?.right?.(k, 'Retinue') ?? 0) > 0 ? c.flags.rebel : null, army = bloc && ctx.ruleset?.pools?.[pool]?.combat && Object.values(ctx.state.war?.armies ?? {}).filter(a => a.owner === bloc).sort((a, b) => (a.id < b.id ? -1 : 1))[0]
+       if (army) { const id = ctx.nextId('u'); ctx.state.war.units[id] = { id, army: army.id, pool, n: have * share, originCell: k, cohesion: 1, supply: 1 }; army.units.push(id) }   // rebels' own go over to them: the men stay committed
+       else c.labourCommitted[pool] = have * (1 - share) } } }
+diff --git a/src/modules/economics/derive.js b/src/modules/economics/derive.js
+index da05402..519f96d 100644
+--- a/src/modules/economics/derive.js
++++ b/src/modules/economics/derive.js
+@@ -75,9 +75,19 @@ export function produceCCOByRegion(ctx, region) {
+   return envelopeOf(ctx, W(ctx).regionOwner(region), Object.entries(ctx.state.polity.cells).filter(([key]) => parseCellKey(key).region === region).map(([, c]) => c)) }
+ 
+ // ---- contribution (supplies Fairness)
++/** Share of a Country's cells that hold a live war (security) Question. */
++export const warQuestionShare = (ctx, country) => { const keys = Object.keys(ctx.state.polity.cells).filter(k => W(ctx).regionOwner(parseCellKey(k).region) === country)
++  if (!keys.length) return 0
++  const asking = new Set((ctx.derive.polity?.questions?.() ?? []).filter(q => q.need === 'security').map(q => q.cell))
++  return keys.filter(k => asking.has(k)).length / keys.length }
++/** Non-market contribution of the armed pools: committed military labour x how live the war Questions are. */
++function militaryRelief(ctx, key, c) {
++  const men = sum(Object.entries(c.labourCommitted ?? {}).filter(([p]) => ctx.ruleset.pools?.[p]?.combat).map(([, n]) => n))
++  if (!(men > 0) || !ctx.derive.economics?.warQuestionShare) return 0
++  return (ctx.ruleset.tuning?.['contrib.military']?.value ?? 1) * men * ctx.derive.economics.warQuestionShare(W(ctx).regionOwner(parseCellKey(key).region)) }
+ export const poolScarcity = (ctx, pool) => { const cells = Object.values(ctx.state.polity.cells), tot = sum(cells.map(c => sum(Object.values(c.labour)))) || 1
+   const mine = sum(cells.map(c => c.labour[pool] ?? 0)) || 1; return (tot / mine) ** ctx.T('contrib.beta') }
+ export const contribution = (ctx, key) => { const c = ctx.state.polity.cells[key]; const main = Object.entries(c.labour).sort((a, b) => b[1] - a[1])[0]?.[0]
+-  return (c.salesValueBase ?? 0) * (main ? poolScarcity(ctx, main) : 1) + (c.reliefDelivered ?? 0) + ctx.T('teach.value') * (c.flow?.teaching ?? 0) }   // retraining counts as a FLOW (Economics §5)
++  return (c.salesValueBase ?? 0) * (main ? poolScarcity(ctx, main) : 1) + (c.reliefDelivered ?? 0) + ctx.T('teach.value') * (c.flow?.teaching ?? 0) + militaryRelief(ctx, key, c) }   // retraining counts as a FLOW (Economics §5)
+ 
+-export const economicsDerive = { produceCCO, produceCCOByRegion, contribution, poolLabour, labourAt, extract, zoneOf, zones, cellZone, priceLevel }
++export const economicsDerive = { produceCCO, produceCCOByRegion, contribution, warQuestionShare, poolLabour, labourAt, extract, zoneOf, zones, cellZone, priceLevel }
+diff --git a/src/modules/economics/planning.js b/src/modules/economics/planning.js
+index 0e50f4f..c69d785 100644
+--- a/src/modules/economics/planning.js
++++ b/src/modules/economics/planning.js
+@@ -47,7 +47,7 @@ export function crossZoneLending(ctx, books) {
+     const share = min / S; for (const l of books[lo].lenders) { const moved = l.s * share; if (!(moved > 1e-9)) continue; l.s -= moved; books[hi].lenders.push({ k: l.k, s: moved }) } } }
+ 
+ export function registerPlanningActions(reg) {
+-  reg.register({ id: 'setPlanningPosture', module: 'economics', class: 'dial', gateDomain: () => null, defaultVisibility: 'private', costs: () => [],
++  reg.register({ id: 'setPlanningPosture', module: 'economics', class: 'dial', gateDomain: () => null, defaultVisibility: 'covert', costs: () => [],
+     validate: (ctx, a) => { const p = a.params ?? {}, no = r => ({ ok: false, reasons: [r] })
+       if (a.actor?.kind !== 'government' || !ctx.state.admin.governments[a.actor.country]) return no('a Government act')
+       if (!(p.posture >= 0 && p.posture <= 1)) return no('the posture must be in [0, 1]')
+diff --git a/src/modules/economics/step.js b/src/modules/economics/step.js
+index ea95019..b6a0351 100644
+--- a/src/modules/economics/step.js
++++ b/src/modules/economics/step.js
+@@ -148,7 +148,7 @@ function pricePass(ctx) {
+         ctx.scratch.flows.push({ to: hi, value: q * pre(lo, g) })
+         ;((ctx.state.economy.currentFlow[`${lo}~${hi}`] ??= {})[g] = q)                 // the edge record: what moved this turn
+         if (border) ctx.scratch.borderFlows.push({ from: lo, to: hi, origin, destination, good: g, value: q * pre(lo, g) }) } } }
+-  ctx.scratch.price = (g, z) => base(g) * D.scarcity(ctx, S[z][g], Dm[z][g]) * lvl      // final scarcity from post-flow balances
++  ctx.scratch.price = (g, z) => base(g) * (ctx.ruleset.goods[g].numeraire ? 1 : D.scarcity(ctx, S[z][g], Dm[z][g])) * lvl      // final scarcity from post-flow balances; the numeraire's own scarcity is in price_level (flows above still follow it)
+   ctx.state.economy.lastMarket = Object.fromEntries(Object.keys(zs).map(z => [z, Object.fromEntries(goods.map(g => [g, { stock: S[z][g], demand: Dm[z][g], price: ctx.scratch.price(g, z) }]))]))   // @cache: the Economy workspace's Goods & Prices (rederivable)
+ }
+ /** Goods granted in kind (Government grant, 2026-11-29) are eaten first: take from `cell.provision` over the item's alternatives, in order, up to `need`; returns the quantity taken. */
+diff --git a/src/modules/polity/derive.js b/src/modules/polity/derive.js
+index f6f6bd2..9c16cb6 100644
+--- a/src/modules/polity/derive.js
++++ b/src/modules/polity/derive.js
+@@ -19,7 +19,9 @@ const urbanizationOf = (ctx, region) => { const P = ctx.state.world?.provinces;
+   return pop > 0 ? sum(ps.map(p => (P[p].urbanization ?? 0) * P[p].population)) / pop : 0 }
+ export const awareness = (ctx, key) => { const c = cell(ctx, key), tot = sum(Object.values(c.labour)) || 1
+   const share = sum(['Teaching', 'Culture', 'Bureaucrats', 'Diplomacy', 'Trade/Commerce'].map(p => (c.labour[p] ?? 0) / tot))
+-  return clamp01(ctx.T('aware.base') + ctx.T('aware.k') * share + (ctx.ruleset.tuning?.['aware.print']?.value ?? 0.1) * (c.satisfaction?.luxury ?? 0) + (ctx.ruleset.tuning?.['aware.urban']?.value ?? 0) * urbanizationOf(ctx, c.region)) }   // printed goods are a luxury-tier good
++  const R = ctx.derive?.polity?.right, held = !R ? 0 : ['Council', 'Petition'].filter(id => R(key, id) === true).length
++    + (Object.keys(ctx.ruleset.rights ?? {}).some(id => id.startsWith('Veto.') && R(key, id) === true) ? 1 : 0)      // political Rights held: Council seat / Petition / any Veto
++  return clamp01((ctx.ruleset.tuning?.['aware.rights']?.value ?? 0.03) * held + ctx.T('aware.base') + ctx.T('aware.k') * share + (ctx.ruleset.tuning?.['aware.print']?.value ?? 0.1) * (c.satisfaction?.luxury ?? 0) + (ctx.ruleset.tuning?.['aware.urban']?.value ?? 0) * urbanizationOf(ctx, c.region)) }   // printed goods are a luxury-tier good
+ export const prestige = (ctx, key) => { const c = cell(ctx, key), R = ctx.ruleset.rights ?? {}, Du = ctx.ruleset.duties ?? {}
+   let p = 0; for (const id of Object.keys(R)) { const v = right(ctx, key, id); p += (R[id].prestigeWeight ?? 0) * (typeof v === 'number' ? v : v ? 1 : 0) }
+   const country = countryOf(ctx, key)
+diff --git a/src/modules/polity/propaganda.js b/src/modules/polity/propaganda.js
+index b94da70..e1a11fa 100644
+--- a/src/modules/polity/propaganda.js
++++ b/src/modules/polity/propaganda.js
+@@ -33,13 +33,17 @@ export function educatePreference(ctx, cell, ideal, teachingDirected) {
+ function targets(ctx, c) {
+   const country = c.actor.kind === 'government' ? c.actor.country : countryOfKey(ctx, c.actor.key), sc = scopeCtx(ctx, country)
+   return sc.cellKeys().filter(k => covers(c.params.targets ?? { kind: 'empire' }, k, sc)).map(k => cellsOf(ctx)[k]) }
++/** The producer's own ideal point (kb): a Government pushes its current observed Portrait (justification: its public record, squashed to (-1,+1)); a cell pushes its own preference. */
++export function ownIdeal(ctx, actor) {
++  if (actor.kind === 'government') return Object.fromEntries(Object.entries(ctx.derive.polity.actionRecord(actor.country) ?? {}).map(([ax, r]) => [ax, r / (1 + Math.abs(r))]))
++  const c = cellsOf(ctx)[actor.key]; return Object.fromEntries(Object.keys(c.pref ?? {}).map(ax => [ax, effectivePref(c, ax)])) }
+ /** Standing commitments run every turn, at the START of polity step 5 (so opinion alignment sees the new preference). Commitments of vanished cells lapse. */
+ export function stepPropaganda(ctx) {
+   const out = []
+   ctx.state.commitments = ctx.state.commitments.filter(c => !['propaganda'].includes(c.type) || c.actor.kind !== 'cell' || cellsOf(ctx)[c.actor.key])
+   for (const c of ofType(ctx, 'propaganda')) {
+     const cells = targets(ctx, c); if (!cells.length) continue
+-    const ideal = c.params.ideal ?? amalgam(ctx, c.actor.kind === 'government' ? c.actor.country : countryOfKey(ctx, c.actor.key)), per = c.params.amount / cells.length
++    const ideal = c.params.ideal ?? ownIdeal(ctx, c.actor), per = c.params.amount / cells.length
+     for (const cell of cells) c.params.pool === 'Teaching' ? educatePreference(ctx, cell, ideal, per) : pushPreference(ctx, cell, ideal, per, { source: c.id })
+     out.push({ id: c.id, cells: cells.length }) }
+   if (out.length) ctx.bump()
+diff --git a/src/modules/polity/remaining.js b/src/modules/polity/remaining.js
+index 900e089..da97935 100644
+--- a/src/modules/polity/remaining.js
++++ b/src/modules/polity/remaining.js
+@@ -25,12 +25,19 @@ const loss = (before, after) => { const n = v => (typeof v === 'number' ? v : v
+ export function applyLawEntries(ctx, country, entries) {
+   const law = (ctx.state.polity.law[country] ??= { rights: {}, duties: {}, requisitions: [] })
+   for (const e of entries) { const scope = e.scope ?? { kind: 'empire' }, k = JSON.stringify(scope), list = ((law[e.kind] ??= {})[e.id] ??= []).filter(x => JSON.stringify(x.scope) !== k)
+-    if (e.value !== null) list.push({ scope, value: e.value, declaredTurn: ctx.state.meta.turn, seq: ctx.state.meta.seq }); law[e.kind][e.id] = list } }
++    if (e.value !== null) list.push({ scope, value: e.value, declaredTurn: ctx.state.meta.turn, seq: ctx.state.meta.seq, ...(e.precedence ? { precedence: e.precedence } : {}) }); law[e.kind][e.id] = list } }
+ 
+ /** What a bundle of Rights/Duties entries does to one cell, as a Veto impact. Shared by the reform action and rebel-peace concessions. */
+ export function lawImpact(ctx, country, entries, key) {
+   let l = 0; const sc = scopeCtx(ctx, country)
+-  for (const e of entries) if (covers(e.scope ?? { kind: 'empire' }, key, sc)) { const cur = e.kind === 'rights' ? ctx.derive.polity.right(key, e.id) : ctx.derive.polity.duty(key, e.id, 0); l += e.kind === 'rights' ? -loss(cur, e.value) : loss(cur, e.value) }
++  for (const e of entries) if (covers(e.scope ?? { kind: 'empire' }, key, sc)) { const cur = e.kind === 'rights' ? ctx.derive.polity.right(key, e.id) : ctx.derive.polity.duty(key, e.id, 0)
++    const list = ctx.state.polity.law[country]?.[e.kind]?.[e.id] ?? []
++    let next = e.value
++    if (e.precedence || list.some(x => x.precedence)) {      // Precedence in play: compare the EFFECTIVE value before and after the change
++      const k = JSON.stringify(e.scope ?? { kind: 'empire' }), after = list.filter(x => JSON.stringify(x.scope) !== k)
++      if (e.value !== null) after.push({ scope: e.scope ?? { kind: 'empire' }, value: e.value, precedence: e.precedence, declaredTurn: ctx.state.meta.turn, seq: Infinity })
++      next = resolveState(after, key, sc) ?? (e.kind === 'rights' ? ctx.ruleset.rights?.[e.id]?.silentDefault : 0) }
++    l += e.kind === 'rights' ? -loss(cur, next) : loss(cur, next) }
+   return { cost: l > 0 ? clamp01(0.3 * l) : 0, relief: l < 0 ? clamp01(-0.3 * l) : 0 } }
+ 
+ /** What each cell of Country `from` loses by coming under the law of `to`: the loss size of swapping every Right and Duty either law writes. Read BEFORE the change of owner. */
+diff --git a/src/modules/war/actions.js b/src/modules/war/actions.js
+index 382b01f..641facf 100644
+--- a/src/modules/war/actions.js
++++ b/src/modules/war/actions.js
+@@ -11,6 +11,7 @@ import { registerTemplateActions, getTemplate, autoSort } from './templates.js'
+ import { registerFormationActions } from './formation.js'
+ import { registerSiegeActions } from './forts.js'
+ import { TACTIC_IDS, STANCES } from './tactics.js'
++import { grantCB, addReputation, closeness } from '../diplomacy/readouts.js'
+ const sum = a => a.reduce((s, x) => s + x, 0)
+ const cell = (ctx, k) => ctx.state.polity.cells[k], ownerOfCell = (ctx, k) => ctx.derive.worldmap.regionOwner(cell(ctx, k).region)
+ const myArmy = (ctx, a) => { const ar = ctx.state.war.armies[a.params.armyId]; return ar && ar.owner === a.actor.country ? ar : null }
+@@ -22,7 +23,7 @@ export function registerWarActions(reg) {
+   registerTemplateActions(reg)
+   registerFormationActions(reg)
+   registerSiegeActions(reg)
+-  reg.register({ id: 'setStance', module: 'war', class: 'dial', gateDomain: () => null, defaultVisibility: 'private', costs: () => [],          // AI-War only (kb: the player's stances are automatic)
++  reg.register({ id: 'setStance', module: 'war', class: 'dial', gateDomain: () => null, defaultVisibility: 'covert', costs: () => [],          // AI-War only (kb: the player's stances are automatic)
+     validate: (ctx, a) => (!ctx.state.countries[a.actor.country]?.isPlayer && ctx.state.war.armies[a.params?.armyId]?.owner === a.actor.country && STANCES[a.params.stance] && DETACHMENTS.includes(a.params.detachment) ? { ok: true } : { ok: false, reasons: ['bad stance order'] }),
+     apply: (ctx, a) => { const ar = ctx.state.war.armies[a.params.armyId]; if (!ar) return
+       for (const id of ar.units) { const u = ctx.state.war.units[id]; if ((u.detachment ?? 'center') === a.params.detachment) u.stance = a.params.stance } } })
+@@ -59,6 +60,19 @@ export function registerWarActions(reg) {
+     impact: (ctx, a, key) => ({ cost: 0.3 * Math.min(1, (cell(ctx, key).warHarm ?? 0) + 0.3), relief: 0 }),     // war is costly; exhaustion makes it costlier (same stance function as continuing)
+     apply: (ctx, a) => { const id = ctx.nextId('w'); ctx.state.war.wars.push({ id, a: a.actor.country, b: a.params.target, active: false, startedTurn: ctx.state.meta.turn, goals: a.params.goals ?? [] })
+       ctx.schedule({ dueTurnOffset: 0, dueStep: 7, kind: 'war.declared', payload: { war: id } }); ctx.schedule({ dueTurnOffset: 0, dueStep: 7, kind: 'diplomacy.warDeclared', payload: { war: id } }); ctx.schedule({ dueTurnOffset: 1, dueStep: 4, kind: 'war.hostilitiesBegin', payload: { war: id } }) } })
++  // Unilateral Annexation (kb Occupation): an occupied province becomes the occupier's. The former owner gets a Sovereignty CB; every third Country without an Alliance with the annexer
++  // ("pre-agreed") marks its reputation, more the closer it is to the victim.
++  reg.register({ id: 'annexProvince', module: 'war', class: 'event', gateDomain: () => 'war', defaultVisibility: 'public', costs: () => [], axisLoads: { ruthlessness_restraint: 1 },
++    validate: (ctx, a) => { const p = a.params?.province, prov = ctx.state.world.provinces[p], me = a.actor.country
++      if (a.actor.kind !== 'government' || !prov) return { ok: false, reasons: ['name a province'] }
++      if (ctx.state.war.occupations[p]?.occupier !== me) return { ok: false, reasons: ['only a province you occupy'] }
++      return prov.owner && prov.owner !== me && ctx.state.countries[prov.owner] ? { ok: true } : { ok: false, reasons: ['it must belong to another Country'] } },
++    apply: (ctx, a) => { const p = a.params.province, prov = ctx.state.world.provinces[p], me = a.actor.country, victim = prov.owner
++      if (ctx.state.war.occupations[p]?.occupier !== me || victim === me) return
++      prov.owner = me; delete ctx.state.war.occupations[p]; delete ctx.state.war.sieges[p]                      // Regions re-derive at step 8
++      grantCB(ctx, victim, me, 'Sovereignty', 'annexation', ctx.ruleset.tuning?.['cb.mag.default']?.value ?? 1)
++      const k = ctx.ruleset.tuning?.['annex.reputation']?.value ?? 0.2, agreed = o => (ctx.state.diplomacy.treaties ?? []).some(t => t.status === 'active' && t.kind === 'Alliance' && t.parties?.includes(o) && t.parties.includes(me))
++      for (const o of Object.keys(ctx.state.countries).sort()) if (o !== me && o !== victim && !agreed(o)) addReputation(ctx, o, me, -k * (0.5 + closeness(ctx, o, victim)), 'annexation') } })
+   reg.register({ id: 'proposePeace', module: 'war', class: 'event', gateDomain: () => 'war', defaultVisibility: 'public', costs: () => [],
+     // Ending a war relieves the cells; in an internal war the Veto holders also judge the law conceded and the land that leaves.
+     impact: (ctx, a, key) => { const w = ctx.state.war.wars.find(x => x.id === a.params?.war), base = { cost: 0, relief: 0.2 }; if (!w?.internal) return base
+diff --git a/src/modules/war/forts.js b/src/modules/war/forts.js
+index 2415a60..a006375 100644
+--- a/src/modules/war/forts.js
++++ b/src/modules/war/forts.js
+@@ -66,7 +66,7 @@ export function supplyInterdicted(ctx, army, a, b, friendly) {
+ export function registerSiegeActions(reg) {
+   const own = (ctx, a) => { const ar = W(ctx).armies[a.params?.armyId]; return ar && ar.owner === a.actor.country ? ar : null }
+   const no = reason => ({ ok: false, reasons: [reason] })
+-  reg.register({ id: 'setGarrisonPriority', module: 'war', class: 'dial', gateDomain: () => null, defaultVisibility: 'private', costs: () => [],
++  reg.register({ id: 'setGarrisonPriority', module: 'war', class: 'dial', gateDomain: () => null, defaultVisibility: 'covert', costs: () => [],
+     validate: (ctx, a) => { const { region, value } = a.params ?? {}
+       if (!region || ctx.derive.worldmap.regionOwner(region) !== a.actor.country) return no('not your Region')
+       return typeof value === 'number' && value >= 0 && value <= 1 ? { ok: true } : no('value must be a number in [0, 1]') },
+diff --git a/src/modules/war/module.js b/src/modules/war/module.js
+index 0fc6e6c..e524704 100644
+--- a/src/modules/war/module.js
++++ b/src/modules/war/module.js
+@@ -11,8 +11,12 @@ import { isBloc, martialCost, resolveInternalPeace, activeBlocs, internalSatisfa
+ const sum = a => a.reduce((s, x) => s + x, 0)
+ const W = ctx => ctx.state.war
+ const cellsOfCountry = (ctx, c) => Object.values(ctx.state.polity.cells).filter(x => ctx.derive.worldmap.regionOwner(x.region) === c)
++/** Population sympathy favours the occupier as a liberator (kb Occupation): the cell's Nation holds it higher than the owner by more than `war.liberator.margin`. Rebel blocs are not Countries. */
++export const liberates = (ctx, nation, p, occupier) => { const owner = ctx.state.world.provinces?.[p]?.owner, sy = ctx.derive.countries?.sympathy
++  if (!sy || !owner || owner === occupier || isBloc(ctx, occupier)) return false
++  return sy(nation, occupier) - sy(nation, owner) > (ctx.ruleset.tuning?.['war.liberator.margin']?.value ?? 0.5) }
+ export const occupiedShare = (ctx, key) => { const [nation, , region] = key.split('|'), ps = ctx.derive.worldmap.regionProvinces(region)
+-  const tot = sum(ps.map(p => ctx.derive.worldmap.presence(p, nation))); return tot ? sum(ps.filter(p => { const o = W(ctx).occupations[p]; return o && !(isBloc(ctx, o.occupier) && ctx.state.polity.cells[key]?.flags?.rebel === o.occupier) }).map(p => ctx.derive.worldmap.presence(p, nation))) / tot : 0 }
++  const tot = sum(ps.map(p => ctx.derive.worldmap.presence(p, nation))); return tot ? sum(ps.filter(p => { const o = W(ctx).occupations[p]; return o && !(isBloc(ctx, o.occupier) && ctx.state.polity.cells[key]?.flags?.rebel === o.occupier) && !liberates(ctx, nation, p, o.occupier) }).map(p => ctx.derive.worldmap.presence(p, nation))) / tot : 0 }
+ export const exhaustion = (ctx, key) => ctx.state.polity.cells[key].warHarm ?? 0                    // read-only: war-attributable grievance, never an input
+ export function countryExhaustion(ctx, country) { const cs = cellsOfCountry(ctx, country), pop = sum(cs.map(c => c.population)) || 1; return sum(cs.map(c => (c.warHarm ?? 0) * c.population)) / pop }
+ export function warScore(ctx, side) {                                                                // running signed total of per-cell harm; context only
+diff --git a/src/modules/war/step.js b/src/modules/war/step.js
+index a589f4c..7520ef4 100644
+--- a/src/modules/war/step.js
++++ b/src/modules/war/step.js
+@@ -1,5 +1,7 @@
+ // war/step.js — step 4: movement, supply, clashes, sieges/occupation, recovery.
+ import { stepAllowed, findPath, bfsDistance } from './graph.js'
++import { pushStanding } from '../nations/standing.js'
++import { liberates } from './module.js'
+ import { fortEdge, blockadeType, supplyInterdicted, garrisonStrength, setGarrison, garrisonUnit, maintainGarrisons } from './forts.js'
+ import { acquireUpkeep, needOf, stocked, regionOf } from './logistics.js'
+ import { compel, detachmentScreen } from './screening.js'
+@@ -137,7 +139,12 @@ function sieges(ctx) {
+     s.progress = Math.max(0, s.progress)
+     if (ratio > 0) setGarrison(ctx, p, garrison - tk(ctx, 'war.garrison.attrition') * garrison * ratio)
+     for (const k of cellsIn(ctx, p)) logScore(ctx, { cause: 'siege', side: army.owner, cells: [k], harm: { turns: 1 } })
+-    if (s.progress >= ctx.T('war.siege.capture')) { if (isBloc(ctx, ctl) && army.owner === prov.owner) delete W(ctx).occupations[p]; else W(ctx).occupations[p] = { occupier: army.owner, since: ctx.state.meta.turn }; delete W(ctx).sieges[p] } } }   // the owner retaking a bloc-held province liberates it
++    if (s.progress >= ctx.T('war.siege.capture')) { if (isBloc(ctx, ctl) && army.owner === prov.owner) delete W(ctx).occupations[p]; else { W(ctx).occupations[p] = { occupier: army.owner, since: ctx.state.meta.turn }; welcome(ctx, p, army.owner) } delete W(ctx).sieges[p] } } }   // the owner retaking a bloc-held province liberates it
++/** A welcomed liberator: the Nations that favour it gain a decaying Sympathy bonus toward it (kb Occupation: instead of the Occupation grievance). */
++function welcome(ctx, p, occupier) {
++  if (!ctx.state.nations) return
++  for (const nation of new Set(cellsIn(ctx, p).map(k => k.split('|')[0]))) if (liberates(ctx, nation, p, occupier))
++    pushStanding(ctx, nation, occupier, { id: `liberation.${ctx.state.meta.turn}.${p}`, value: ctx.ruleset.tuning?.['war.liberator.bonus']?.value ?? 0.1, decay: { kind: 'exp', rateKey: 'titular.decay' }, source: 'liberation' }) }
+ export const cellsIn = (ctx, p) => { const region = ctx.state.world.regionSnapshot.assignment[p]; return Object.keys(ctx.state.polity.cells).filter(k => k.endsWith(`|${region}`) && ctx.derive.worldmap.presence(p, k.split('|')[0]) > 0) }
+ export function logScore(ctx, e) { W(ctx).score.push({ ...e, turn: ctx.state.meta.turn }) }   // per-cell harm in existing stocks; never spendable
+ function recover(ctx) {
+diff --git a/tests/kb_audit.test.js b/tests/kb_audit.test.js
+new file mode 100644
+index 0000000..8f58f56
+--- /dev/null
++++ b/tests/kb_audit.test.js
+@@ -0,0 +1,49 @@
++// tests/kb_audit.test.js — behaviour fixed in the compare-against-kb review (2026-12-21).
++import test from 'node:test'
++import assert from 'node:assert/strict'
++import { liberates, occupiedShare } from '../src/modules/war/module.js'
++import { martialShare } from '../src/modules/diplomacy/covert.js'
++import { ownIdeal } from '../src/modules/polity/propaganda.js'
++import { createRegistry } from '../src/modules/index.js'
++import { EngineClient } from '../src/client/engineClient.js'
++
++const world = () => {
++  const sym = { 'v>A': 0.1, 'v>B': 1.2, 'k>A': 1, 'k>B': 0 }
++  const state = { world: { provinces: { p1: { owner: 'A' }, p2: { owner: 'A' } } }, war: { occupations: { p1: { occupier: 'B' } }, sieges: {} }, polity: { cells: {} }, countries: { A: {}, B: {}, C: {} }, diplomacy: { cbs: [], leverage: {}, treaties: [] } }
++  return { state, ruleset: { tuning: {} }, derive: { countries: { sympathy: (n, c) => sym[`${n}>${c}`] ?? 0 }, worldmap: { regionProvinces: () => ['p1', 'p2'], presence: () => 1, neighbors: () => [] } } }
++}
++
++test('occupation: a Nation that favours the occupier takes no Occupation grievance', () => {
++  const ctx = world()
++  assert.equal(liberates(ctx, 'v', 'p1', 'B'), true); assert.equal(liberates(ctx, 'k', 'p1', 'B'), false)
++  assert.equal(occupiedShare(ctx, 'v|peas|r'), 0); assert.equal(occupiedShare(ctx, 'k|peas|r'), 0.5)
++})
++
++test('occupation: martial law covers the occupied share of a Region (Espionage threshold)', () => {
++  assert.equal(martialShare(world(), 'r'), 0.5)
++})
++
++test('propaganda: a cell pushes its own preference, a Government its public record', () => {
++  const ctx = { state: { polity: { cells: { c: { pref: { x: 0.6 } } } } }, derive: { polity: { actionRecord: () => ({ y: 1 }) } } }
++  assert.deepEqual(ownIdeal(ctx, { kind: 'cell', key: 'c' }), { x: 0.6 })
++  assert.deepEqual(ownIdeal(ctx, { kind: 'government', country: 'A' }), { y: 0.5 })
++})
++
++test('annexation: the occupied province changes owner, the victim gets a Sovereignty CB, third Countries mark the annexer', () => {
++  const ctx = world(); ctx.ruleset.tuning = {}; let n = 0
++  Object.assign(ctx, { T: k => ({ 'overreach.tradeNorm': 1 })[k] ?? 0.1, nextId: p => p + ++n })
++  ctx.state.meta = { turn: 1 }; ctx.state.economy = {}; ctx.state.nations = {}
++  ctx.derive.diplomacy = {}
++  const t = createRegistry().get('annexProvince'), a = { actor: { kind: 'government', country: 'B' }, params: { province: 'p1' } }
++  assert.equal(t.validate(ctx, a).ok, true)
++  assert.equal(t.validate(ctx, { ...a, params: { province: 'p2' } }).ok, false)
++  t.apply(ctx, a)
++  assert.equal(ctx.state.world.provinces.p1.owner, 'B'); assert.equal(ctx.state.war.occupations.p1, undefined)
++  assert.deepEqual(ctx.state.diplomacy.cbs.map(c => [c.holder, c.target, c.tier]), [['A', 'B', 'Sovereignty']])
++  assert.equal(Object.values(ctx.state.diplomacy.leverage).length, 1)      // only C marks it
++})
++
++test('a submitted order carries no visibility of its own: the action type default applies', () => {
++  const o = EngineClient.prototype.orderFrom.call({ state: { meta: { turn: 0 } }, seq: 0 }, { type: 'propaganda' })
++  assert.equal(o.visibility, undefined)
++})
+diff --git a/tests/kernel.test.js b/tests/kernel.test.js
+index b951eda..56f0320 100644
+--- a/tests/kernel.test.js
++++ b/tests/kernel.test.js
+@@ -11,22 +11,28 @@ import { makeRng } from '../src/kernel/rng.js'
+ const cells = ['v|noble|r1', 'v|peas|r1', 'v|peas|r2', 'k|peas|r1'].map(k => k)
+ const ctx = { country: 'C', cellKeys: () => cells, cellCountry: () => 'C', T: k => ({ 'eps.modifier': 1e-4, 'd.rate': 0.5 })[k] ?? 0.1, decayFns: {} }
+ 
+-test('scope coverage and specificity (Region broader than Estate/Nation)', () => {
++test('scope coverage and specificity (ladder: Cell < Nation < Regional-Estate < Region < Estate < Empire)', () => {
+   assert.deepEqual(cellsCovered({ kind: 'estate', estate: 'peas' }, ctx), ['v|peas|r1', 'v|peas|r2', 'k|peas|r1'])
+   assert.equal(cellsCovered({ kind: 'empire' }, ctx).length, 4)
+-  assert.ok(specificity({ kind: 'estate' }) > specificity({ kind: 'region' }))
+-  assert.ok(specificity({ kind: 'nationRegion' }) > specificity({ kind: 'nation' }))
++  assert.ok(specificity({ kind: 'region' }) > specificity({ kind: 'estate' }))
++  assert.ok(specificity({ kind: 'nation' }) > specificity({ kind: 'estateRegion' }))
+ })
+-test('Rights resolve by most specific scope; Estate vs Nation tie -> latest declared; silence undefined', () => {
++test('Rights resolve by most specific scope; Nation beats Region and Estate -> latest declared; silence undefined', () => {
+   const k = 'v|peas|r1'
+   assert.equal(resolveState([], k, ctx), undefined)
+   const e = [{ scope: { kind: 'region', region: 'r1' }, value: 'region', declaredTurn: 9 },
+              { scope: { kind: 'estate', estate: 'peas' }, value: 'estate', declaredTurn: 2 },
+              { scope: { kind: 'nation', nation: 'v' }, value: 'nation', declaredTurn: 5 }]
+-  assert.equal(resolveState(e, k, ctx), 'nation')          // tie at specificity 2 -> latest
++  assert.equal(resolveState(e, k, ctx), 'nation')          // the Nation rung is the narrowest of the three
+   e.push({ scope: { kind: 'cell', nation: 'v', estate: 'peas', region: 'r1' }, value: 'cell', declaredTurn: 1 })
+   assert.equal(resolveState(e, k, ctx), 'cell')
+ })
++test('Precedence: Unitarism makes the wider entry win; the default is Autonomy', () => {
++  const k = 'v|peas|r1', e = [{ scope: { kind: 'empire' }, value: 'wide', declaredTurn: 1 }, { scope: { kind: 'cell', nation: 'v', estate: 'peas', region: 'r1' }, value: 'narrow', declaredTurn: 1 }]
++  assert.equal(resolveState(e, k, ctx), 'narrow')
++  e[0].precedence = 'unitarism'
++  assert.equal(resolveState(e, k, ctx), 'wide')
++})
+ test('Control stacks additively', () => {
+   const a = [{ scope: { kind: 'estate', estate: 'peas' }, amount: 10 }, { scope: { kind: 'region', region: 'r1' }, amount: 5 }]
+   assert.equal(resolveAmount(a, 'v|peas|r1', ctx), 15)
