@@ -65,6 +65,8 @@ Code: `kernel/scope.js` (`resolveState`, `covers`, `mergedEstateLabel`), `scopeC
 - **Not verified in this session** (read `kernel_engine__spec.md`/`scope.js` before relying on it): the full ladder (Cell < Nation < Regional-Estate < Region < Estate < Empire), same-rung "latest declared wins", the Precedence (Autonomy ↔ Unitarism) flag, and the technology flag hiding Estate/Empire scopes.
 - Mobility/Demotion/Convergence resolve per (Nation, Region) as the kb says (their own sections); Region split/merge scales cell state in `worldmap/regions.js` (not re-read).
 
+**2026-12-21 (kb review, proposed; numbers are placeholders).** `kernel/scope.js`: `SPECIFICITY` follows the kb ladder (cell 5, nation and nationRegion 4, estateRegion 3, region 2, estate 1, empire 0); `resolveState` reads `entry.precedence`; `polity/remaining.js` `applyLawEntries` keeps it and `lawImpact` compares effective values when a flag is in play.
+
 ### Existential vs. Secondary needs
 Code: `ruleset.needs[id] = {class: 'existential'|'secondary', kind: 'material'|'nonMaterial'|'fairness', tier?, accum, decay, axisLoads}`; `derive.questions`
 - Class is data (`identity_autonomy`, `solidarity`, `subsistence` existential; the rest secondary; Fairness secondary by default). A Question's tier is `existential` only if the need's class is existential and `gap > tier.existential`; else `structural` above `tier.structural`; else `routine`.
@@ -370,12 +372,12 @@ Code: per-rule notes
   - Data Structures > Government values and Government-to-Government standing (settled 2026-11-03) = 1 / 1
   - Data Structures > Estate Labor Profile (per (Nation, Estate, Region) cell) = 1 / -
   - Data Structures > Estate Convergence (structural, top-down; per (Nation, Region) cell pair — 2026-11-02) = 1 / 1
-  - Data Structures > Scope syntax and Region-level Convergence/Mobility/Demotion (settled 2026-11-02; ladder 2026-11-09) = 1 / 1
+  - Data Structures > Scope syntax and Region-level Convergence/Mobility/Demotion (settled 2026-11-02; ladder 2026-11-09) = 2 / 2
   - Data Structures > Existential vs. Secondary needs = 1 / 1
   - Data Structures > Fairness bucket (contribution vs. entitlement — settled 2026-11-01) = 1 / 1
   - Data Structures > Entitlement loss (decaying modifier on Fairness — settled shape) = 2 / 1
   - Data Structures > Government benefits (settled shape 2026-11-01) = 1 / -
-  - Data Structures > Awareness and attributed discontent (settled shape 2026-11-01) = 1 / 1
+  - Data Structures > Awareness and attributed discontent (settled shape 2026-11-01) = 2 / 2
   - Data Structures > Decision Log (alpha causal-provenance mechanism — settled shape 2026-11-01) = 1 / 1
   - Data Structures > Rights checklist (universal, per-cell configurable) = 1 / 1
   - Data Structures > Estate Mobility (bottom-up, gradual, individual/family-scale) = 1 / 1

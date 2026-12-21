@@ -43,11 +43,11 @@ export function governmentStanding(ctx, a, b) {
   let w = 0, s = 0
   for (const k of cellsOf(ctx, a)) { const wt = ctx.derive.polity.weight(k); w += wt; s += wt * foreignStanding(ctx, k, b) }
   return w > 0 ? s / w : 0 }
-/** RelationState.opinion(a, b): the Government-to-Government Foreign Standing = governmentStanding(a, b) + the alignment of a's amalgam with b's public Portrait + Improve-Relations modifiers (`state.diplomacy.opinionMods['a>b']`, read when present). 0 for a === b. */
+/** RelationState.opinion(a, b): the Government-to-Government Foreign Standing = governmentStanding(a, b) + the alignment of a's amalgam with b's public Portrait + the decaying modifiers (`state.diplomacy.goodwill['a>b']` from Improve Relations, and `opinionMods['a>b']`). 0 for a === b. */
 export function opinion(ctx, a, b) {
   if (a === b) return 0
   const pub = publicPortrait(ctx, b), am = ctx.derive.polity.amalgam?.(a) ?? polityAmalgam(ctx, a) ?? {}, prefs = Object.fromEntries(Object.keys(pub).map(ax => [ax, am[ax] ?? 0]))
-  return governmentStanding(ctx, a, b) + TK(ctx, 'standing.portrait') * alignment(ctx, prefs, pub) + stackOf(ctx.state.diplomacy?.opinionMods?.[`${a}>${b}`]) }
+  return governmentStanding(ctx, a, b) + TK(ctx, 'standing.portrait') * alignment(ctx, prefs, pub) + stackOf(ctx.state.diplomacy?.opinionMods?.[`${a}>${b}`]) + (ctx.state.diplomacy?.goodwill?.[`${a}>${b}`] ?? 0) }      // goodwill[a>b] = Improve Relations (and tariff resentment), decaying
 /** Dependency satisfaction (kb: derived readout, never an exit trigger): null without an active Dependency treaty of the pair; else the three terms and their sum.
  *  standing = the subject's Foreign Standing toward the overlord; material = the subject's side of Diplomacy's treaty valuation (treaty.depBenefit - treaty.axisBurden per ceded axis); rival offers = minus the best offer another Country holds out to the subject. */
 export function satisfaction(ctx, subject, overlord) {

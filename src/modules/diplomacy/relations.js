@@ -6,7 +6,7 @@ const clamp = (x, lo, hi) => Math.min(hi, Math.max(lo, x))
 export const RELATIONS_DEFAULTS = { 'relations.costPerPoint': 500, 'relations.cap': 0.3, 'relations.decay': 0.1, 'tariffAsym.margin': 0.05, 'tariffAsym.opinion': 0.01,
   'kin.grievance': 0.3, 'rep.coalitionReject': 0.1 }
 export const relKey = (ctx, k) => ctx.ruleset?.tuning?.[k]?.value ?? RELATIONS_DEFAULTS[k]
-const D = ctx => ctx.state.diplomacy, countries = ctx => Object.keys(ctx.state.countries).sort()
+const D = ctx => ctx.state.diplomacy, countries = ctx => Object.keys(ctx.state.countries ?? {}).sort()
 
 // ---- Improve Relations: goodwill[`holder>about`] is a decaying term of what `holder` thinks of `about`; it counts in treaty value
 export const goodwill = (ctx, holder, about) => D(ctx).goodwill?.[`${holder}>${about}`] ?? 0
@@ -31,7 +31,7 @@ export function coalitionRejection(ctx, p) {
 // ---- kin-state appeal: an aggrieved cell whose Nation is titular abroad hands that Country a Sovereignty CB against its own
 export function kinState(ctx, key) {
   const { nation, region } = parseCellKey(key), own = ctx.derive.worldmap.regionOwner(region), c = ctx.state.polity.cells[key]
-  if (!own || (ctx.state.countries[own]?.titularNations ?? []).includes(nation)) return null
+  if (!own || (ctx.state.countries?.[own]?.titularNations ?? []).includes(nation)) return null
   if (!(Math.max(c.grievance?.fairness ?? 0, c.grievance?.identity ?? 0) > relKey(ctx, 'kin.grievance'))) return null
   const kin = countries(ctx).find(x => x !== own && (ctx.state.countries[x].titularNations ?? []).includes(nation))
   if (!kin || D(ctx).cbs.some(b => b.holder === kin && b.target === own && b.reason === 'kin-appeal')) return null

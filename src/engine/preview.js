@@ -21,7 +21,7 @@ export function listActions(ctx, actor) {
 
 function dryRun(state, ruleset, orders, viewer, {modules, registry}) {
   if (!state.countries[viewer]) throw new Error(`preview needs a viewer Country, got ${viewer}`)
-  const all = orders.map((o, i) => ({ id: `preview.${i}`, visibility: 'public', ...o }))
+  const all = orders.map((o, i) => ({ id: `preview.${i}`, ...o }))
   const own = all.filter(o => o.actor?.country === viewer)
   const r = resolveTurn(state, ruleset, own, { modules, registry, viewer, dryRun: true })
   return { all, own, ...r, ctx: makeCtx(structuredClone(r.state), ruleset, { modules, registry, start: r.state }) }

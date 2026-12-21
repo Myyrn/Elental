@@ -148,7 +148,7 @@ function pricePass(ctx) {
         ctx.scratch.flows.push({ to: hi, value: q * pre(lo, g) })
         ;((ctx.state.economy.currentFlow[`${lo}~${hi}`] ??= {})[g] = q)                 // the edge record: what moved this turn
         if (border) ctx.scratch.borderFlows.push({ from: lo, to: hi, origin, destination, good: g, value: q * pre(lo, g) }) } } }
-  ctx.scratch.price = (g, z) => base(g) * D.scarcity(ctx, S[z][g], Dm[z][g]) * lvl      // final scarcity from post-flow balances
+  ctx.scratch.price = (g, z) => base(g) * (ctx.ruleset.goods[g].numeraire ? 1 : D.scarcity(ctx, S[z][g], Dm[z][g])) * lvl      // final scarcity from post-flow balances; the numeraire's own scarcity is in price_level (flows above still follow it)
   ctx.state.economy.lastMarket = Object.fromEntries(Object.keys(zs).map(z => [z, Object.fromEntries(goods.map(g => [g, { stock: S[z][g], demand: Dm[z][g], price: ctx.scratch.price(g, z) }]))]))   // @cache: the Economy workspace's Goods & Prices (rederivable)
 }
 /** Goods granted in kind (Government grant, 2026-11-29) are eaten first: take from `cell.provision` over the item's alternatives, in order, up to `need`; returns the quantity taken. */

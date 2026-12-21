@@ -1,5 +1,7 @@
 // war/step.js — step 4: movement, supply, clashes, sieges/occupation, recovery.
 import { stepAllowed, findPath, bfsDistance } from './graph.js'
+import { pushStanding } from '../nations/standing.js'
+import { liberates } from './module.js'
 import { fortEdge, blockadeType, supplyInterdicted, garrisonStrength, setGarrison, garrisonUnit, maintainGarrisons } from './forts.js'
 import { acquireUpkeep, needOf, stocked, regionOf } from './logistics.js'
 import { compel, detachmentScreen } from './screening.js'
@@ -137,7 +139,12 @@ function sieges(ctx) {
     s.progress = Math.max(0, s.progress)
     if (ratio > 0) setGarrison(ctx, p, garrison - tk(ctx, 'war.garrison.attrition') * garrison * ratio)
     for (const k of cellsIn(ctx, p)) logScore(ctx, { cause: 'siege', side: army.owner, cells: [k], harm: { turns: 1 } })
-    if (s.progress >= ctx.T('war.siege.capture')) { if (isBloc(ctx, ctl) && army.owner === prov.owner) delete W(ctx).occupations[p]; else W(ctx).occupations[p] = { occupier: army.owner, since: ctx.state.meta.turn }; delete W(ctx).sieges[p] } } }   // the owner retaking a bloc-held province liberates it
+    if (s.progress >= ctx.T('war.siege.capture')) { if (isBloc(ctx, ctl) && army.owner === prov.owner) delete W(ctx).occupations[p]; else { W(ctx).occupations[p] = { occupier: army.owner, since: ctx.state.meta.turn }; welcome(ctx, p, army.owner) } delete W(ctx).sieges[p] } } }   // the owner retaking a bloc-held province liberates it
+/** A welcomed liberator: the Nations that favour it gain a decaying Sympathy bonus toward it (kb Occupation: instead of the Occupation grievance). */
+function welcome(ctx, p, occupier) {
+  if (!ctx.state.nations) return
+  for (const nation of new Set(cellsIn(ctx, p).map(k => k.split('|')[0]))) if (liberates(ctx, nation, p, occupier))
+    pushStanding(ctx, nation, occupier, { id: `liberation.${ctx.state.meta.turn}.${p}`, value: ctx.ruleset.tuning?.['war.liberator.bonus']?.value ?? 0.1, decay: { kind: 'exp', rateKey: 'titular.decay' }, source: 'liberation' }) }
 export const cellsIn = (ctx, p) => { const region = ctx.state.world.regionSnapshot.assignment[p]; return Object.keys(ctx.state.polity.cells).filter(k => k.endsWith(`|${region}`) && ctx.derive.worldmap.presence(p, k.split('|')[0]) > 0) }
 export function logScore(ctx, e) { W(ctx).score.push({ ...e, turn: ctx.state.meta.turn }) }   // per-cell harm in existing stocks; never spendable
 function recover(ctx) {

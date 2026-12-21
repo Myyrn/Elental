@@ -75,9 +75,19 @@ export function produceCCOByRegion(ctx, region) {
   return envelopeOf(ctx, W(ctx).regionOwner(region), Object.entries(ctx.state.polity.cells).filter(([key]) => parseCellKey(key).region === region).map(([, c]) => c)) }
 
 // ---- contribution (supplies Fairness)
+/** Share of a Country's cells that hold a live war (security) Question. */
+export const warQuestionShare = (ctx, country) => { const keys = Object.keys(ctx.state.polity.cells).filter(k => W(ctx).regionOwner(parseCellKey(k).region) === country)
+  if (!keys.length) return 0
+  const asking = new Set((ctx.derive.polity?.questions?.() ?? []).filter(q => q.need === 'security').map(q => q.cell))
+  return keys.filter(k => asking.has(k)).length / keys.length }
+/** Non-market contribution of the armed pools: committed military labour x how live the war Questions are. */
+function militaryRelief(ctx, key, c) {
+  const men = sum(Object.entries(c.labourCommitted ?? {}).filter(([p]) => ctx.ruleset.pools?.[p]?.combat).map(([, n]) => n))
+  if (!(men > 0) || !ctx.derive.economics?.warQuestionShare) return 0
+  return (ctx.ruleset.tuning?.['contrib.military']?.value ?? 1) * men * ctx.derive.economics.warQuestionShare(W(ctx).regionOwner(parseCellKey(key).region)) }
 export const poolScarcity = (ctx, pool) => { const cells = Object.values(ctx.state.polity.cells), tot = sum(cells.map(c => sum(Object.values(c.labour)))) || 1
   const mine = sum(cells.map(c => c.labour[pool] ?? 0)) || 1; return (tot / mine) ** ctx.T('contrib.beta') }
 export const contribution = (ctx, key) => { const c = ctx.state.polity.cells[key]; const main = Object.entries(c.labour).sort((a, b) => b[1] - a[1])[0]?.[0]
-  return (c.salesValueBase ?? 0) * (main ? poolScarcity(ctx, main) : 1) + (c.reliefDelivered ?? 0) + ctx.T('teach.value') * (c.flow?.teaching ?? 0) }   // retraining counts as a FLOW (Economics §5)
+  return (c.salesValueBase ?? 0) * (main ? poolScarcity(ctx, main) : 1) + (c.reliefDelivered ?? 0) + ctx.T('teach.value') * (c.flow?.teaching ?? 0) + militaryRelief(ctx, key, c) }   // retraining counts as a FLOW (Economics §5)
 
-export const economicsDerive = { produceCCO, produceCCOByRegion, contribution, poolLabour, labourAt, extract, zoneOf, zones, cellZone, priceLevel }
+export const economicsDerive = { produceCCO, produceCCOByRegion, contribution, warQuestionShare, poolLabour, labourAt, extract, zoneOf, zones, cellZone, priceLevel }

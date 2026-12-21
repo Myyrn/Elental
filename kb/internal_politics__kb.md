@@ -142,6 +142,8 @@ Cell (Nation,Estate,Region)  <  Nation  <  Regional-Estate (Estate,Region)  <  R
 - **Region split/merge** splits/sums all per-cell state by population share, including merged-cell flags and escalation state.
 - **New Estate category mid-game**: post-alpha (alpha fixes four Estates).
 
+**2026-12-21 (kb review, proposed; numbers are placeholders).** Alpha form of the Precedence flag: an entry may carry `precedence: unitarism | autonomy`. The broadest flagged entry covering a cell decides; under `unitarism` the widest scope wins, otherwise the narrowest.
+
 ### Existential vs. Secondary needs
 Functional, not a fixed list: existential = sustained failure unlocks
 state-changing action; secondary = accumulates Pressure only.
@@ -260,6 +262,8 @@ attributed_discontent = harm × attributability(awareness,
   decision) — Events is beyond alpha, so the alpha mechanism is a decision log, with public
   (state-level) vs. covert (Espionage) causal action as the visibility
   proxy. Fog-of-war remains deferred.
+
+**2026-12-21 (kb review, proposed; numbers are placeholders).** Political Rights held add `aware.rights` (0.03) each, for Council seat, Petition and any Veto (at most three).
 
 ### Decision Log (alpha causal-provenance mechanism — settled shape 2026-11-01)
 ```
@@ -711,12 +715,12 @@ foreign-policy and Fervor↔Secular overlaps the open Faith/Cosmology bucket).
   - Data Structures > Government values and Government-to-Government standing (settled 2026-11-03) = 1
   - Data Structures > Estate Labor Profile (per (Nation, Estate, Region) cell) = 1
   - Data Structures > Estate Convergence (structural, top-down; per (Nation, Region) cell pair — 2026-11-02) = 1
-  - Data Structures > Scope syntax and Region-level Convergence/Mobility/Demotion (settled 2026-11-02; ladder 2026-11-09) = 1
+  - Data Structures > Scope syntax and Region-level Convergence/Mobility/Demotion (settled 2026-11-02; ladder 2026-11-09) = 2
   - Data Structures > Existential vs. Secondary needs = 1
   - Data Structures > Fairness bucket (contribution vs. entitlement — settled 2026-11-01) = 1
   - Data Structures > Entitlement loss (decaying modifier on Fairness — settled shape) = 2
   - Data Structures > Government benefits (settled shape 2026-11-01) = 1
-  - Data Structures > Awareness and attributed discontent (settled shape 2026-11-01) = 1
+  - Data Structures > Awareness and attributed discontent (settled shape 2026-11-01) = 2
   - Data Structures > Decision Log (alpha causal-provenance mechanism — settled shape 2026-11-01) = 1
   - Data Structures > Rights checklist (universal, per-cell configurable) = 1
   - Data Structures > Estate Mobility (bottom-up, gradual, individual/family-scale) = 1

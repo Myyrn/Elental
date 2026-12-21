@@ -11,6 +11,7 @@ import { registerTemplateActions, getTemplate, autoSort } from './templates.js'
 import { registerFormationActions } from './formation.js'
 import { registerSiegeActions } from './forts.js'
 import { TACTIC_IDS, STANCES } from './tactics.js'
+import { grantCB, addReputation, closeness } from '../diplomacy/readouts.js'
 const sum = a => a.reduce((s, x) => s + x, 0)
 const cell = (ctx, k) => ctx.state.polity.cells[k], ownerOfCell = (ctx, k) => ctx.derive.worldmap.regionOwner(cell(ctx, k).region)
 const myArmy = (ctx, a) => { const ar = ctx.state.war.armies[a.params.armyId]; return ar && ar.owner === a.actor.country ? ar : null }
@@ -22,7 +23,7 @@ export function registerWarActions(reg) {
   registerTemplateActions(reg)
   registerFormationActions(reg)
   registerSiegeActions(reg)
-  reg.register({ id: 'setStance', module: 'war', class: 'dial', gateDomain: () => null, defaultVisibility: 'private', costs: () => [],          // AI-War only (kb: the player's stances are automatic)
+  reg.register({ id: 'setStance', module: 'war', class: 'dial', gateDomain: () => null, defaultVisibility: 'covert', costs: () => [],          // AI-War only (kb: the player's stances are automatic)
     validate: (ctx, a) => (!ctx.state.countries[a.actor.country]?.isPlayer && ctx.state.war.armies[a.params?.armyId]?.owner === a.actor.country && STANCES[a.params.stance] && DETACHMENTS.includes(a.params.detachment) ? { ok: true } : { ok: false, reasons: ['bad stance order'] }),
     apply: (ctx, a) => { const ar = ctx.state.war.armies[a.params.armyId]; if (!ar) return
       for (const id of ar.units) { const u = ctx.state.war.units[id]; if ((u.detachment ?? 'center') === a.params.detachment) u.stance = a.params.stance } } })
@@ -59,6 +60,19 @@ export function registerWarActions(reg) {
     impact: (ctx, a, key) => ({ cost: 0.3 * Math.min(1, (cell(ctx, key).warHarm ?? 0) + 0.3), relief: 0 }),     // war is costly; exhaustion makes it costlier (same stance function as continuing)
     apply: (ctx, a) => { const id = ctx.nextId('w'); ctx.state.war.wars.push({ id, a: a.actor.country, b: a.params.target, active: false, startedTurn: ctx.state.meta.turn, goals: a.params.goals ?? [] })
       ctx.schedule({ dueTurnOffset: 0, dueStep: 7, kind: 'war.declared', payload: { war: id } }); ctx.schedule({ dueTurnOffset: 0, dueStep: 7, kind: 'diplomacy.warDeclared', payload: { war: id } }); ctx.schedule({ dueTurnOffset: 1, dueStep: 4, kind: 'war.hostilitiesBegin', payload: { war: id } }) } })
+  // Unilateral Annexation (kb Occupation): an occupied province becomes the occupier's. The former owner gets a Sovereignty CB; every third Country without an Alliance with the annexer
+  // ("pre-agreed") marks its reputation, more the closer it is to the victim.
+  reg.register({ id: 'annexProvince', module: 'war', class: 'event', gateDomain: () => 'war', defaultVisibility: 'public', costs: () => [], axisLoads: { ruthlessness_restraint: 1 },
+    validate: (ctx, a) => { const p = a.params?.province, prov = ctx.state.world.provinces[p], me = a.actor.country
+      if (a.actor.kind !== 'government' || !prov) return { ok: false, reasons: ['name a province'] }
+      if (ctx.state.war.occupations[p]?.occupier !== me) return { ok: false, reasons: ['only a province you occupy'] }
+      return prov.owner && prov.owner !== me && ctx.state.countries[prov.owner] ? { ok: true } : { ok: false, reasons: ['it must belong to another Country'] } },
+    apply: (ctx, a) => { const p = a.params.province, prov = ctx.state.world.provinces[p], me = a.actor.country, victim = prov.owner
+      if (ctx.state.war.occupations[p]?.occupier !== me || victim === me) return
+      prov.owner = me; delete ctx.state.war.occupations[p]; delete ctx.state.war.sieges[p]                      // Regions re-derive at step 8
+      grantCB(ctx, victim, me, 'Sovereignty', 'annexation', ctx.ruleset.tuning?.['cb.mag.default']?.value ?? 1)
+      const k = ctx.ruleset.tuning?.['annex.reputation']?.value ?? 0.2, agreed = o => (ctx.state.diplomacy.treaties ?? []).some(t => t.status === 'active' && t.kind === 'Alliance' && t.parties?.includes(o) && t.parties.includes(me))
+      for (const o of Object.keys(ctx.state.countries).sort()) if (o !== me && o !== victim && !agreed(o)) addReputation(ctx, o, me, -k * (0.5 + closeness(ctx, o, victim)), 'annexation') } })
   reg.register({ id: 'proposePeace', module: 'war', class: 'event', gateDomain: () => 'war', defaultVisibility: 'public', costs: () => [],
     // Ending a war relieves the cells; in an internal war the Veto holders also judge the law conceded and the land that leaves.
     impact: (ctx, a, key) => { const w = ctx.state.war.wars.find(x => x.id === a.params?.war), base = { cost: 0, relief: 0.2 }; if (!w?.internal) return base

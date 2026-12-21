@@ -11,8 +11,12 @@ import { isBloc, martialCost, resolveInternalPeace, activeBlocs, internalSatisfa
 const sum = a => a.reduce((s, x) => s + x, 0)
 const W = ctx => ctx.state.war
 const cellsOfCountry = (ctx, c) => Object.values(ctx.state.polity.cells).filter(x => ctx.derive.worldmap.regionOwner(x.region) === c)
+/** Population sympathy favours the occupier as a liberator (kb Occupation): the cell's Nation holds it higher than the owner by more than `war.liberator.margin`. Rebel blocs are not Countries. */
+export const liberates = (ctx, nation, p, occupier) => { const owner = ctx.state.world.provinces?.[p]?.owner, sy = ctx.derive.countries?.sympathy
+  if (!sy || !owner || owner === occupier || isBloc(ctx, occupier)) return false
+  return sy(nation, occupier) - sy(nation, owner) > (ctx.ruleset.tuning?.['war.liberator.margin']?.value ?? 0.5) }
 export const occupiedShare = (ctx, key) => { const [nation, , region] = key.split('|'), ps = ctx.derive.worldmap.regionProvinces(region)
-  const tot = sum(ps.map(p => ctx.derive.worldmap.presence(p, nation))); return tot ? sum(ps.filter(p => { const o = W(ctx).occupations[p]; return o && !(isBloc(ctx, o.occupier) && ctx.state.polity.cells[key]?.flags?.rebel === o.occupier) }).map(p => ctx.derive.worldmap.presence(p, nation))) / tot : 0 }
+  const tot = sum(ps.map(p => ctx.derive.worldmap.presence(p, nation))); return tot ? sum(ps.filter(p => { const o = W(ctx).occupations[p]; return o && !(isBloc(ctx, o.occupier) && ctx.state.polity.cells[key]?.flags?.rebel === o.occupier) && !liberates(ctx, nation, p, o.occupier) }).map(p => ctx.derive.worldmap.presence(p, nation))) / tot : 0 }
 export const exhaustion = (ctx, key) => ctx.state.polity.cells[key].warHarm ?? 0                    // read-only: war-attributable grievance, never an input
 export function countryExhaustion(ctx, country) { const cs = cellsOfCountry(ctx, country), pop = sum(cs.map(c => c.population)) || 1; return sum(cs.map(c => (c.warHarm ?? 0) * c.population)) / pop }
 export function warScore(ctx, side) {                                                                // running signed total of per-cell harm; context only

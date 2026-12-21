@@ -33,13 +33,17 @@ export function educatePreference(ctx, cell, ideal, teachingDirected) {
 function targets(ctx, c) {
   const country = c.actor.kind === 'government' ? c.actor.country : countryOfKey(ctx, c.actor.key), sc = scopeCtx(ctx, country)
   return sc.cellKeys().filter(k => covers(c.params.targets ?? { kind: 'empire' }, k, sc)).map(k => cellsOf(ctx)[k]) }
+/** The producer's own ideal point (kb): a Government pushes its current observed Portrait (justification: its public record, squashed to (-1,+1)); a cell pushes its own preference. */
+export function ownIdeal(ctx, actor) {
+  if (actor.kind === 'government') return Object.fromEntries(Object.entries(ctx.derive.polity.actionRecord(actor.country) ?? {}).map(([ax, r]) => [ax, r / (1 + Math.abs(r))]))
+  const c = cellsOf(ctx)[actor.key]; return Object.fromEntries(Object.keys(c.pref ?? {}).map(ax => [ax, effectivePref(c, ax)])) }
 /** Standing commitments run every turn, at the START of polity step 5 (so opinion alignment sees the new preference). Commitments of vanished cells lapse. */
 export function stepPropaganda(ctx) {
   const out = []
   ctx.state.commitments = ctx.state.commitments.filter(c => !['propaganda'].includes(c.type) || c.actor.kind !== 'cell' || cellsOf(ctx)[c.actor.key])
   for (const c of ofType(ctx, 'propaganda')) {
     const cells = targets(ctx, c); if (!cells.length) continue
-    const ideal = c.params.ideal ?? amalgam(ctx, c.actor.kind === 'government' ? c.actor.country : countryOfKey(ctx, c.actor.key)), per = c.params.amount / cells.length
+    const ideal = c.params.ideal ?? ownIdeal(ctx, c.actor), per = c.params.amount / cells.length
     for (const cell of cells) c.params.pool === 'Teaching' ? educatePreference(ctx, cell, ideal, per) : pushPreference(ctx, cell, ideal, per, { source: c.id })
     out.push({ id: c.id, cells: cells.length }) }
   if (out.length) ctx.bump()

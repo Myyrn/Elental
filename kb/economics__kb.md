@@ -135,6 +135,8 @@ landholding Estates the computation uses the Land layer (below).
   **Reagents (designer, 2026-12-14)**: the alpha world seeds Reagent Gathering as 5% of the peasants' field labour in Regions with Jungle.
 - **Open**: more rituals (epidemic and others).
 
+**2026-12-21 (kb review, proposed; numbers are placeholders).** Military contribution = `contrib.military` (1) x the cell's committed armed labour x the share of its Country's cells that hold a live security Question.
+
 ### Land (ownership share — settled 2026-11-02)
 Land ownership is a Right (Internal Politics checklist) expressed as a
 per-cell ownership share of a province's output — no stock separate from
@@ -337,7 +339,7 @@ Government inventory: requisitioned goods go to an abstract Government inventory
   - Data Structures > Administrative Capability Envelope (per pool — production side) = 2
   - Data Structures > Consumption Tiers = 3
   - Data Structures > Non-Material Consumption Channel = 2
-  - Data Structures > Contribution valuation (supplies Internal Politics' Fairness bucket — settled 2026-11-02 except ritual catalogue) = 1
+  - Data Structures > Contribution valuation (supplies Internal Politics' Fairness bucket — settled 2026-11-02 except ritual catalogue) = 2
   - Data Structures > Land (ownership share — settled 2026-11-02) = 1
   - Data Structures > Money (settled 2026-11-02) = 1
   - Data Structures > Credit (obligation records — settled shape 2026-11-02) = 4

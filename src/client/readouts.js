@@ -147,7 +147,7 @@ export const readouts = {
   catalog(client) { return governmentTypes(client.registry).map(t => ({ id: t.id, module: t.module, class: t.class, gated: !!t.gateDomain })) },
   /** Event Draft preview: validation, class, gating verdict (who refuses) — nothing is executed. */
   preview(client, ctx, { order }) {
-    const a = { id: 'preview', visibility: 'public', ...order }; let t; try { t = ctx.registry.get(a.type) } catch (e) { return { valid: false, reasons: [e.message] } }
+    const a = { id: 'preview', ...order }; let t; try { t = ctx.registry.get(a.type) } catch (e) { return { valid: false, reasons: [e.message] } }
     const v = validate(ctx, a); if (v.ok === false) return { valid: false, reasons: v.reasons ?? ['invalid'], class: t.class }
     const g = gate(ctx, a); return { valid: true, class: t.class, gateDomain: t.gateDomain?.(ctx, a) ?? null, blocked: !!g.blocked, holders: g.holders ?? [], foreign: g.foreign ?? [], verdicts: (g.verdicts ?? []).map(x => ({ cell: x.cell, stance: r2(x.s) })), visibility: a.visibility ?? t.defaultVisibility } },
 }

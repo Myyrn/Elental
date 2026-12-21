@@ -17,7 +17,12 @@ const covertCommitments = (ctx, type) => ctx.state.commitments.filter(c => c.typ
 export const regionPopulation = (ctx, region) => sum(ctx.derive.worldmap.regionProvinces(region).map(p => ctx.state.world.provinces[p].population))
 export const targetScale = (ctx, region) => regionPopulation(ctx, region) / ctx.T('espionage.popUnit')
 const TYPE = { propaganda: { id: 'foreignPropaganda', targetScale: (ctx, t) => targetScale(ctx, t.region) }, influence: { id: 'espionage', targetScale: (ctx, t) => targetScale(ctx, t.region) } }
-export const opThreshold = (ctx, p) => { const t = TYPE[p.kind]; return threshold(t, p.kind === 'propaganda' ? (p.tier === 'overt' ? 'overt' : 'covert') : 'influence', { region: p.region }, ctx) + (p.falseFlag ? ctx.T('thresholds.falseFlag') * targetScale(ctx, p.region) : 0) }
+/** Share of a Region's provinces under martial law (occupied, or a Region whose cells carry a civil-war martial-law flag = 1). */
+export function martialShare(ctx, region) {
+  if (Object.entries(ctx.state.polity?.cells ?? {}).some(([k, c]) => c.flags?.martialLaw && k.endsWith(`|${region}`))) return 1
+  const ps = ctx.derive.worldmap?.regionProvinces?.(region) ?? []
+  return ps.length ? ps.filter(p => ctx.state.war?.occupations?.[p]).length / ps.length : 0 }
+export const opThreshold = (ctx, p) => { const t = TYPE[p.kind], hamper = 1 + (ctx.ruleset.tuning?.['war.occ.espionage']?.value ?? 0.5) * martialShare(ctx, p.region); return hamper * threshold(t, p.kind === 'propaganda' ? (p.tier === 'overt' ? 'overt' : 'covert') : 'influence', { region: p.region }, ctx) + hamper * (p.falseFlag ? ctx.T('thresholds.falseFlag') * targetScale(ctx, p.region) : 0) }
 
 // ---- Observation (Administration): the Government's Observation pool, spread by its Observation Dial (even by population when the dial is empty)
 export const observationSupply = (ctx, country) => ctx.derive.administration.observationSupply(country)      // produced (or scenario override), less what Emergency Powers cost

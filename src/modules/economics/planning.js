@@ -47,7 +47,7 @@ export function crossZoneLending(ctx, books) {
     const share = min / S; for (const l of books[lo].lenders) { const moved = l.s * share; if (!(moved > 1e-9)) continue; l.s -= moved; books[hi].lenders.push({ k: l.k, s: moved }) } } }
 
 export function registerPlanningActions(reg) {
-  reg.register({ id: 'setPlanningPosture', module: 'economics', class: 'dial', gateDomain: () => null, defaultVisibility: 'private', costs: () => [],
+  reg.register({ id: 'setPlanningPosture', module: 'economics', class: 'dial', gateDomain: () => null, defaultVisibility: 'covert', costs: () => [],
     validate: (ctx, a) => { const p = a.params ?? {}, no = r => ({ ok: false, reasons: [r] })
       if (a.actor?.kind !== 'government' || !ctx.state.admin.governments[a.actor.country]) return no('a Government act')
       if (!(p.posture >= 0 && p.posture <= 1)) return no('the posture must be in [0, 1]')

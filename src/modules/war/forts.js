@@ -66,7 +66,7 @@ export function supplyInterdicted(ctx, army, a, b, friendly) {
 export function registerSiegeActions(reg) {
   const own = (ctx, a) => { const ar = W(ctx).armies[a.params?.armyId]; return ar && ar.owner === a.actor.country ? ar : null }
   const no = reason => ({ ok: false, reasons: [reason] })
-  reg.register({ id: 'setGarrisonPriority', module: 'war', class: 'dial', gateDomain: () => null, defaultVisibility: 'private', costs: () => [],
+  reg.register({ id: 'setGarrisonPriority', module: 'war', class: 'dial', gateDomain: () => null, defaultVisibility: 'covert', costs: () => [],
     validate: (ctx, a) => { const { region, value } = a.params ?? {}
       if (!region || ctx.derive.worldmap.regionOwner(region) !== a.actor.country) return no('not your Region')
       return typeof value === 'number' && value >= 0 && value <= 1 ? { ok: true } : no('value must be a number in [0, 1]') },

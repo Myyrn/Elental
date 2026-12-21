@@ -310,6 +310,7 @@ Code: each module's registration, collected by `src/modules/index.js` (`createRe
 | diplomacy | `openPeaceConference` | event | — (**ungated since 2026-12-03/04**; was `war` in the first proposal) | public | code (`diplomacy/negotiation.js`, 2026-12-03, confirmed 2026-12-03, tests not run): `{war}`; validates an active, not internal war between two Countries of which the actor is one, and no other open conference for that war; opens a session of kind `peace` for the other party, with `war` and `optIn: {}`; same step-2 guard in `apply`; also ordered by AI Countries (`ai/aiPeace.js`, proposed 2026-12-04) |
 | diplomacy | `putTerm` | event | — | public | code (`diplomacy/negotiation.js`, 2026-12-01/03, tests not run): `{id, term}`; validates an open session of the actor and `checkTerm` (treaty kinds without Sanction in a treaty session; Cede, Dependency, Alliance, Confederation, Cooperation, with `class` obligatory or optional, in a Peace Conference; the other party's province for a Cede; Merger preconditions; the alliance chain; no identical term); a higher alliance link replaces the lower ones. **Sign-off**: in a treaty session the editor signs off on the table as it stands; **in a Peace Conference nobody is signed off by an edit** (2026-12-03, `signOff`); either way every acceptance of an optional term is cleared; also ordered by AI Countries as the demands of a Peace Conference (proposed 2026-12-04) |
 | diplomacy | `removeTerm` | event | — | public | code (`diplomacy/negotiation.js`, 2026-12-01, tests not run): `{id, termId}`, one of the actor's own terms; same sign-off rule as `putTerm` |
+| war | `annexProvince` | event | `war` | public | code (`war/actions.js`, 2026-12-21, awaiting OK): `{province}`; Government, a province it occupies that belongs to another Country; the owner changes, the Occupation ends, the former owner gets a Sovereignty CB, third Countries without an Alliance with the annexer lose reputation toward it. No UI form yet |
 | diplomacy | `acceptTerms` | event | **`war` in a Peace Conference, — in a treaty session** (`gateDomain(ctx, a)`, 2026-12-04) | public | code (`diplomacy/negotiation.js`, 2026-12-01/03/04, tests not run): `{id, terms?}`; signs off on the table (an empty table cannot be signed in a treaty session; in a Peace Conference it can: a White Peace); in a Peace Conference `terms` names the optional terms of the OTHER side that are accepted (omitted = all) and sets `optIn` for each; `impact` = `{cost: min(1, neg.peace.cede × share of the cell's Region ceded by the signer), relief: neg.peace.relief}` (Gating) |
 | diplomacy | `withdrawNegotiation` | event | — | public | code (`diplomacy/negotiation.js`, 2026-12-01, tests not run): `{id}`; closes the session as withdrawn; leaves a decaying mark when the actor is the stronger party (`diplomacy__spec.md`) |
 | ai | `aiMemo` (pseudo-action persisting the AI cache; no affected cells) | event | — | covert | code (`ai/actions.js`) |
@@ -374,7 +375,7 @@ Code: `src/engine/engine.js`, `src/kernel/*` (per-rule notes)
 - **Types table verified 2026-11-13** against `src/modules/{polity,war,diplomacy,ai}` and `src/modules/index.js`: every polity and cell row now reads `code` or `target`; no `not verified` rows remain. Rows marked `code` for war and diplomacy were confirmed in the 2026-11-12 pass (war re-read 2026-11-13: `fieldUnits`, `orderMove`, `setTactic`, `declareWar`, `proposePeace`, `armedRevolt`). **World Map rows added 2026-11-17/18 and 2026-11-19, Administration rows 2026-11-21, 2026-11-24 and 2026-11-29/30, Economics and Merger rows 2026-11-29/30, the Negotiation Session rows 2026-12-04** from the registrations or the changelogs of those days.
 - **Tracked-section note**: kb headings carry dates in parentheses; a heading is an address, so a rename needs `Sync:` and every pointer updated.
 - **Sync:** (`<section> = <kb rev> / <code rev>`; `-` = no or insufficient code+tests)
-  - Data Structures > Action envelope = 2 / 2
+  - Data Structures > Action envelope = 3 / 3
   - Data Structures > Lifecycle classes = 3 / -
   - Data Structures > Allocation Dial (dial subclass — settled 2026-11-03) = 1 / 1
   - Data Structures > Cell actions (cells are actors — settled 2026-11-03) = 1 / 1
@@ -383,7 +384,7 @@ Code: `src/engine/engine.js`, `src/kernel/*` (per-rule notes)
   - Data Structures > Gating (derived, never stored) = 2 / 1
   - Data Structures > Shared pools = 1 / -
   - Data Structures > Decision Log write path = 2 / 2
-  - Data Structures > Government spending: spending dial, Borrow, Default (settled 2026-11-02; dial revised 2026-11-03) = 1 / 1
+  - Data Structures > Government spending: spending dial, Borrow, Default (settled 2026-11-02; dial revised 2026-11-03) = 2 / 2
   - Data Structures > Determinism and preview = 2 / 2
   - Data Structures > Existing actions by module (class shown) = 6 / 6
   - Rules = 3 / -

@@ -24,6 +24,8 @@ AI parity — and every executed action writes the same Decision Log.
 
 **Direction (settled 2026-11-16)**: an action type may declare the **direction** its realized act takes on the Government Portrait axes — the signed position it moves toward (a tax rise is Extraction, a tax cut is Investment; a bigger Requisition is Extraction, a smaller or lifted one is Investment). The direction is read from the state **before** the act applies, because it compares the new setting with the one it replaces, and is stored with the act's Decision Log entry. Types that declare no direction fall back to the type's static signed load on the axes (data on the type). The record of the Government's visible acts (Internal Politics, Cell Preferences & Propaganda) and the reinforcement of its Portrait (Internal Politics, Government Portrait) read it from the log; no module reads another module's state to guess it.
 
+**2026-12-21 (kb review, proposed; numbers are placeholders).** An order that states no visibility takes its ActionType's default. There are two values only, `public` and `covert` (dials that were `private` are `covert`).
+
 ### Lifecycle classes
 - **Dial** — persists until changed; changing it carries **no direct cost**
   (consequences come only from the resulting state shift, as with Control
@@ -144,7 +146,7 @@ Attribution reads `visibility` and recency (IP, Awareness). Deniability is not a
 ### Government spending: spending dial, Borrow, Default (settled 2026-11-02; dial revised 2026-11-03)
 - **Spending dial** (an Allocation Dial, standing, re-resolved every turn against the live balance; the player/AI may change it any time at no direct cost): upkeep items and discretionary actions take **floors by priority**, discretionary entries may also take a **surplus share**, and unspent balance is **kept by default** (sink = keep). Shortfall truncates the lowest priority (pipeline step 3).
 - **Reserve floor**: a player-set minimum Ledger balance that **discretionary** entries cannot draw below; mandatory upkeep may dip into it. The reserve is unspent Wealth the cells can see, so it feeds the acceptance function's `visible_alternatives` (Internal Politics).
-- **The Ledger is never negative.** **Borrow** (Event) is the only way past balance: it adds to Ledger Wealth and creates a repayment obligation to the lender(s). **Default/Repudiate** (Event) costs creditor Opinion/Grievance through the normal Wealth Flow channels. Both are gated by any covering Right. No anonymous debts: lenders are any cells permitted to lend (credit is a derived market in Economics); interest is derived per trade zone with an optional legal ceiling; loans stay nominal.
+- **The Ledger is never negative.** **Borrow** (Event) is the only way past balance: it adds to Ledger Wealth and creates a repayment obligation to the lender(s). **Default/Repudiate** (Event) costs creditor Opinion/Grievance through the normal Wealth Flow channels. **(2026-12-21: the alpha has no Veto domain for either; Default is ungated by the designer's ruling of 2026-12-07, lenders still need the Lending Right.)** Both are gated by any covering Right. No anonymous debts: lenders are any cells permitted to lend (credit is a derived market in Economics); interest is derived per trade zone with an optional legal ceiling; loans stay nominal.
 
 ### Determinism and preview
 ```
@@ -224,7 +226,7 @@ as the saved one would, and keeps the numbers it was started with.
 - **2026-11-29 — catalogue correction (no new decision)**: the Existing actions table now lists what the other kb files and the code already settle: the Administration debate actions (debate extension as a commitment; lifting Emergency Powers and an extension, Question-time Persuasion and the Government's answer as Events), Merger as a Diplomacy treaty kind (designer, 2026-11-29), and the Economics Government's market Events (selling inventory goods, granting goods in kind, with Mint and Borrow, Economics Rule 23 and Money/Credit). Existing actions by module rev 4. **Open**: whether the free-colonization incentive spend belongs in the Economics or the World Map row (it is a commitment hosted by Administration code); the Government's voluntary Default is still not coded.
 - **2026-12-04 — catalogue correction and one consequence (no new decision; Existing actions by module rev 5, Turn pipeline rev 3, Gating rev 2, Rule 19)**: the Diplomacy row lists the Negotiation Session's six acts (confirmed by the designer 2026-12-01 and, for the Peace Conference, 2026-12-03) and the War row's peace is named the one-shot proposal; step 7 names the session pass (walk-outs, an AI side's sign-off, conclusion; a Peace Conference ends its war); the gate domain of an act may depend on its parameters and state, as the designer's decision of 2026-12-03 requires for the Peace Conference (the `war` Veto gates the sign-off, not the opening). AI — War's use of the same acts is proposed (`ai_war__kb.md`).
 - **Rev:** (tracked = every `###` under Data Structures; `Rules` as one section while it has no `###`; bootstrap 2026-11-12)
-  - Data Structures > Action envelope = 2
+  - Data Structures > Action envelope = 3
   - Data Structures > Lifecycle classes = 3
   - Data Structures > Allocation Dial (dial subclass — settled 2026-11-03) = 1
   - Data Structures > Cell actions (cells are actors — settled 2026-11-03) = 1
@@ -233,7 +235,7 @@ as the saved one would, and keeps the numbers it was started with.
   - Data Structures > Gating (derived, never stored) = 2
   - Data Structures > Shared pools = 1
   - Data Structures > Decision Log write path = 2
-  - Data Structures > Government spending: spending dial, Borrow, Default (settled 2026-11-02; dial revised 2026-11-03) = 1
+  - Data Structures > Government spending: spending dial, Borrow, Default (settled 2026-11-02; dial revised 2026-11-03) = 2
   - Data Structures > Determinism and preview = 2
   - Data Structures > Existing actions by module (class shown) = 6
   - Rules = 3

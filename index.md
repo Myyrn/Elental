@@ -1,6 +1,6 @@
 # Elental — Project Index / Manifest
 
-Last updated: 2026-12-19
+Last updated: 2026-12-21
 
 This file lives in the repo root (`index.md`, authoritative). It is the map of what
 exists, what's settled, and **how to reach exactly the chapter needed without

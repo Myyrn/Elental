@@ -31,19 +31,20 @@ export function cellsCovered(scope, ctx) {
   return ctx.cellKeys().filter(k => covers(scope, k, ctx))
 }
 
-// Region is broader (less specific) than Estate/Nation (designer ruling 2026-11-04).
-export const SPECIFICITY = { cell: 4, nationRegion: 3, estateRegion: 3, estate: 2, nation: 2, region: 1, empire: 0 }
+// The scope ladder, narrowest first (kb 2026-11-09): Cell < Nation < Regional-Estate < Region < Estate < Empire. A Nation inside a Region and a Nation-wide entry share the Nation rung.
+export const SPECIFICITY = { cell: 5, nationRegion: 4, nation: 4, estateRegion: 3, region: 2, estate: 1, empire: 0 }
 export const specificity = scope => SPECIFICITY[scope.kind]
 
-/** Rights/Duties are STATES: most specific scope wins; ties (Estate vs Nation) -> latest declaredTurn wins.
- *  Returns undefined when silent (= "allowed (default)"). entries: {scope, value, declaredTurn, seq?} */
+/** Rights/Duties are STATES: the narrowest covering scope wins (Autonomy); two entries on one rung -> latest declared wins.
+ *  Precedence flag (entry.precedence = 'unitarism' | 'autonomy'): the broadest flagged covering entry decides; 'unitarism' makes the widest scope win instead.
+ *  Returns undefined when silent (= "allowed (default)"). entries: {scope, value, declaredTurn, seq?, precedence?} */
 export function resolveState(entries, key, ctx) {
   const hits = entries.filter(e => covers(e.scope, key, ctx))
   if (!hits.length) return undefined
-  const top = Math.max(...hits.map(h => specificity(h.scope)))
-  const best = hits.filter(h => specificity(h.scope) === top)
-  best.sort((a, b) => (b.declaredTurn - a.declaredTurn) || ((b.seq ?? 0) - (a.seq ?? 0)))
-  return best[0].value
+  const later = (a, b) => (b.declaredTurn - a.declaredTurn) || ((b.seq ?? 0) - (a.seq ?? 0))
+  const flag = hits.filter(h => h.precedence).sort((a, b) => (specificity(a.scope) - specificity(b.scope)) || later(a, b))[0]
+  const dir = flag?.precedence === 'unitarism' ? -1 : 1
+  return [...hits].sort((a, b) => dir * (specificity(b.scope) - specificity(a.scope)) || later(a, b))[0].value
 }
 
 /** Control / Requisition are AMOUNTS: stack additively over every covering entry. */

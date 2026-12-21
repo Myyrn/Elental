@@ -11,21 +11,27 @@ import { makeRng } from '../src/kernel/rng.js'
 const cells = ['v|noble|r1', 'v|peas|r1', 'v|peas|r2', 'k|peas|r1'].map(k => k)
 const ctx = { country: 'C', cellKeys: () => cells, cellCountry: () => 'C', T: k => ({ 'eps.modifier': 1e-4, 'd.rate': 0.5 })[k] ?? 0.1, decayFns: {} }
 
-test('scope coverage and specificity (Region broader than Estate/Nation)', () => {
+test('scope coverage and specificity (ladder: Cell < Nation < Regional-Estate < Region < Estate < Empire)', () => {
   assert.deepEqual(cellsCovered({ kind: 'estate', estate: 'peas' }, ctx), ['v|peas|r1', 'v|peas|r2', 'k|peas|r1'])
   assert.equal(cellsCovered({ kind: 'empire' }, ctx).length, 4)
-  assert.ok(specificity({ kind: 'estate' }) > specificity({ kind: 'region' }))
-  assert.ok(specificity({ kind: 'nationRegion' }) > specificity({ kind: 'nation' }))
+  assert.ok(specificity({ kind: 'region' }) > specificity({ kind: 'estate' }))
+  assert.ok(specificity({ kind: 'nation' }) > specificity({ kind: 'estateRegion' }))
 })
-test('Rights resolve by most specific scope; Estate vs Nation tie -> latest declared; silence undefined', () => {
+test('Rights resolve by most specific scope; Nation beats Region and Estate -> latest declared; silence undefined', () => {
   const k = 'v|peas|r1'
   assert.equal(resolveState([], k, ctx), undefined)
   const e = [{ scope: { kind: 'region', region: 'r1' }, value: 'region', declaredTurn: 9 },
              { scope: { kind: 'estate', estate: 'peas' }, value: 'estate', declaredTurn: 2 },
              { scope: { kind: 'nation', nation: 'v' }, value: 'nation', declaredTurn: 5 }]
-  assert.equal(resolveState(e, k, ctx), 'nation')          // tie at specificity 2 -> latest
+  assert.equal(resolveState(e, k, ctx), 'nation')          // the Nation rung is the narrowest of the three
   e.push({ scope: { kind: 'cell', nation: 'v', estate: 'peas', region: 'r1' }, value: 'cell', declaredTurn: 1 })
   assert.equal(resolveState(e, k, ctx), 'cell')
+})
+test('Precedence: Unitarism makes the wider entry win; the default is Autonomy', () => {
+  const k = 'v|peas|r1', e = [{ scope: { kind: 'empire' }, value: 'wide', declaredTurn: 1 }, { scope: { kind: 'cell', nation: 'v', estate: 'peas', region: 'r1' }, value: 'narrow', declaredTurn: 1 }]
+  assert.equal(resolveState(e, k, ctx), 'narrow')
+  e[0].precedence = 'unitarism'
+  assert.equal(resolveState(e, k, ctx), 'wide')
 })
 test('Control stacks additively', () => {
   const a = [{ scope: { kind: 'estate', estate: 'peas' }, amount: 10 }, { scope: { kind: 'region', region: 'r1' }, amount: 5 }]

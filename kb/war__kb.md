@@ -487,6 +487,11 @@ receive an `occupation` modifier:
 - After removal, rejoins normal Faction eligibility, may still face ordinary legal discrimination under existing Rights/Duties.
 - Vanguard local requisition on occupied cells (settled 2026-11-02) is a requisition: it carries the two Opinion hits toward the occupier (Internal Politics) on top of Occupation Grievance.
 
+**2026-12-21 (kb review, proposed; numbers are placeholders).** Alpha forms of the consequences above:
+- **Liberator:** where a Nation's Sympathy toward the occupier exceeds its Sympathy toward the owner by more than `war.liberator.margin` (0.5), its cells take no Occupation grievance from that province, and the capture adds a decaying Sympathy bonus `war.liberator.bonus` (0.1). Rebel blocs are not liberators.
+- **Espionage:** covert and foreign-propaganda thresholds in a Region are multiplied by 1 + `war.occ.espionage` (0.5) x the share of the Region under martial law.
+- **Annexation** (`annexProvince`, `war` Veto): an occupied province changes owner. The former owner gets a Sovereignty-tier CB; every third Country without an Alliance with the annexer ("pre-agreed") marks its reputation by `annex.reputation` (0.2) x (0.5 + closeness to the victim).
+
 ### Occupation garrison (soft, substitutable — settled 2026-11-02)
 There is no fixed garrison number and no hard requirement. An occupation garrison is a recurring claim like any other, and **troops and Control are interchangeable ways to hold a province**. Sizing is derived from the occupied cells' population and grievance. An unmet garrison raises martial-law Control cost and lowers the uprising-trigger threshold.
 
@@ -583,7 +588,7 @@ Stack(side) = list of Proposals defined by that side; no size limit
 - **White Peace (2026-12-03, designer).** A conference that concludes with no obligatory term and no accepted optional term is a **White Peace**: the war ends, no province changes owner, no treaty is made, and the Occupation of both sides is removed so that control of occupied provinces returns to their owners. It can be signed on an empty table. The UI names it **White Peace** with this explanation (`ui__kb.md`); it is never shown as a lack of terms. `white_peace` is a derived readout, never stored.
 - **Conclusion.** When both sides have signed off, every obligatory term and every accepted optional term is installed (cessions change the province owner, treaty terms become treaties), the **Occupation of the two sides is removed and the war ends**. The session then closes. Peace terms are not put to the treaty Veto holders again (the `war` Veto at sign-off took their place). **Cession re-check (2026-12-03, built on the designer's order):** at conclusion a Cede term whose province no longer belongs to the ceding side is struck with its reason and the other terms are installed, as a failed term is in a treaty session. **(Proposed 2026-12-04)** the same check is made wherever a cession is carried out, so the one-shot Propose Peace carries out a cession only if the province still belongs to the ceding side too.
 - If the war ends otherwise (the other one-shot path, annexation), the open conference closes without a mark.
-- **Internal conflicts** have their own terms on the same session (Internal armed conflict — sizing and resolution, above; confirmed by the designer 2026-12-16). **Not in the alpha shape**: a Merger as a peace term, bloc-pair scoping, AI Countries opening or proposing in a **treaty** session. **AI Countries open and fill a Peace Conference** through AI — War (`ai_war__kb.md`, proposed 2026-12-04): they use the same two acts as a player, and sign off, accept optional terms and walk out through Diplomacy's automatic step.
+- **Internal conflicts** have their own terms on the same session (Internal armed conflict — sizing and resolution, above; confirmed by the designer 2026-12-16). **Not in the alpha shape**: a Merger as a peace term. (Bloc-pair scoping and AI Countries in a treaty session are in the slice since 2026-12-17; see Diplomacy.) **AI Countries open and fill a Peace Conference** through AI — War (`ai_war__kb.md`, proposed 2026-12-04): they use the same two acts as a player, and sign off, accept optional terms and walk out through Diplomacy's automatic step.
 
 ## Rules
 1. Army roster = six pools + Meteomancy/Theurgy-drawn Mages; variants are Estate/culture/tech modifiers, never new pools.
@@ -695,7 +700,7 @@ Stack(side) = list of Proposals defined by that side; no size limit
   - Data Structures > Army Tactics = 3
   - Data Structures > Internal Armed Conflict (handed off from Internal Politics — settled 2026-11-01) = 1
   - Data Structures > Show of Force (formerly Troop Training — 2026-11-10) = 1
-  - Data Structures > Occupation (canonical — War-triggered, consequences owned elsewhere) = 1
+  - Data Structures > Occupation (canonical — War-triggered, consequences owned elsewhere) = 2
   - Data Structures > Occupation garrison (soft, substitutable — settled 2026-11-02) = 1
   - Data Structures > Occupation and siege readouts (2026-11-10, confirmed — no rule change) = 1
   - Data Structures > Civil-war martial law (settled 2026-11-02) = 1
@@ -703,5 +708,5 @@ Stack(side) = list of Proposals defined by that side; no size limit
   - Data Structures > Internal armed conflict — sizing and resolution (settled 2026-11-02) = 2
   - Data Structures > War Score (computed ledger, not spendable — revised 2026-11-01) = 1
   - Data Structures > War Exhaustion (derived, per-cell — revised 2026-11-01) = 1
-  - Data Structures > Peace Conference (capability assessment, not War Score arithmetic) = 6
+  - Data Structures > Peace Conference (capability assessment, not War Score arithmetic) = 7
   - Rules = 6

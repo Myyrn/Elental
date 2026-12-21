@@ -275,6 +275,8 @@ Code: `step.js` (`sieges`, `W.occupations`), `module.js` (`occupiedShare`, `enac
 - Consequences are read, not duplicated: cells' `occupiedShare` (`derive.war`) drives `warHarm` (+`war.occ.harm × share` per turn) and the polity/administration reads for the faction-eligibility exclusion, Grievance: Occupation or liberator sympathy, martial-law Control cost, uprising threshold, hampered Espionage. **(code-led)** only `warHarm`/Security grievance and `controller()` are confirmed in code; the rest is unverified here.
 - Vanguard local requisition: a requisition (two Opinion hits toward the occupier) on top of the Occupation Grievance (`war/logistics.js`).
 
+**2026-12-21 (kb review, proposed; numbers are placeholders).** `war/module.js` `liberates(ctx, nation, province, occupier)` excludes a province from `occupiedShare`; `war/step.js` `welcome` pushes the bonus at capture; `diplomacy/covert.js` `martialShare` scales `opThreshold`; `war/actions.js` `annexProvince`. Tests `tests/kb_audit.test.js`.
+
 ### Occupation garrison (soft, substitutable — settled 2026-11-02)
 Code: `garrisonDemand`, `troopsPresent`, `occupationReadout`, `occupationControlCost` in `src/modules/war/readouts.js` (2026-12-12, `tests/war_readouts.test.js`); `martialCost` still implements the civil-war variant and `derive.war.martialCost` now adds `occupationControlCost` for the occupier Country. **Alpha form, (spec decisions) awaiting OK**: computed per occupied province (not per cell); `warHarm` of the cells there (presence-weighted) stands in for `grievance.occupation`; troops present = the occupier's armies standing in it; the unmet share is paid in Control through the new key `war.occ.control` (0 = off, so existing games do not change) instead of `war.martialLaw.control`; `uprisingThreshold` is reported per cell, but no uprising rule consumes it for foreign occupation yet
 ```js
@@ -458,7 +460,7 @@ Code for the kb alpha forms of 2026-12-13; numbers are `war__kb.md`'s, fallbacks
   - Data Structures > Army Tactics = 3 / 3
   - Data Structures > Internal Armed Conflict (handed off from Internal Politics — settled 2026-11-01) = 1 / 1
   - Data Structures > Show of Force (formerly Troop Training — 2026-11-10) = 1 / 1
-  - Data Structures > Occupation (canonical — War-triggered, consequences owned elsewhere) = 1 / 1
+  - Data Structures > Occupation (canonical — War-triggered, consequences owned elsewhere) = 2 / 2
   - Data Structures > Occupation garrison (soft, substitutable — settled 2026-11-02) = 1 / 1
   - Data Structures > Occupation and siege readouts (2026-11-10, confirmed — no rule change) = 1 / 1
   - Data Structures > Civil-war martial law (settled 2026-11-02) = 1 / 1
@@ -466,5 +468,5 @@ Code for the kb alpha forms of 2026-12-13; numbers are `war__kb.md`'s, fallbacks
   - Data Structures > Internal armed conflict — sizing and resolution (settled 2026-11-02) = 2 / 2
   - Data Structures > War Score (computed ledger, not spendable — revised 2026-11-01) = 1 / 1
   - Data Structures > War Exhaustion (derived, per-cell — revised 2026-11-01) = 1 / 1
-  - Data Structures > Peace Conference (capability assessment, not War Score arithmetic) = 6 / 6
+  - Data Structures > Peace Conference (capability assessment, not War Score arithmetic) = 7 / 7
   - Rules = 6 / -

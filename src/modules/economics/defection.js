@@ -13,6 +13,6 @@ export function stepDefection(ctx) {
     const share = defectionShare(ctx, unmet); if (!(share > 0)) continue
     for (const k of Object.keys(cells).sort()) { const c = cells[k], have = c.labourCommitted?.[pool] ?? 0
       if (!(have > 0) || ctx.derive.worldmap.regionOwner(c.region) !== country) continue
-      const bloc = c.flags?.rebel, army = bloc && ctx.ruleset?.pools?.[pool]?.combat && Object.values(ctx.state.war?.armies ?? {}).filter(a => a.owner === bloc).sort((a, b) => (a.id < b.id ? -1 : 1))[0]
+      const bloc = c.flags?.rebel && Number(ctx.derive.polity?.right?.(k, 'Retinue') ?? 0) > 0 ? c.flags.rebel : null, army = bloc && ctx.ruleset?.pools?.[pool]?.combat && Object.values(ctx.state.war?.armies ?? {}).filter(a => a.owner === bloc).sort((a, b) => (a.id < b.id ? -1 : 1))[0]
       if (army) { const id = ctx.nextId('u'); ctx.state.war.units[id] = { id, army: army.id, pool, n: have * share, originCell: k, cohesion: 1, supply: 1 }; army.units.push(id) }   // rebels' own go over to them: the men stay committed
       else c.labourCommitted[pool] = have * (1 - share) } } }

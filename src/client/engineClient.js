@@ -19,7 +19,7 @@ export class EngineClient {
   /** A cached read-only ctx: one clone per state version (init / end of turn), so many UI queries in a render share derive memoisation. */
   viewCtx() { if (!this._view || this._viewTurn !== this.version) { this._view = this.ctx(); this._viewTurn = this.version } return this._view }
   ctx() { return makeCtx(structuredClone(this.state), this.ruleset, { modules: this.modules, registry: this.registry, start: this.state }) }
-  orderFrom(order) { return { id: `o${this.state.meta.turn}.${this.seq++}`, visibility: 'public', ...order } }
+  orderFrom(order) { return { id: `o${this.state.meta.turn}.${this.seq++}`, ...order } }
   async submit(order) { this.orders.push(this.orderFrom(order)); return this.orders.length }
   async setOrders(orders) { this.orders = orders.map(o => this.orderFrom(o)); return this.orders.length }
   async getOrders() { return structuredClone(this.orders) }

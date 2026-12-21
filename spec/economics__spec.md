@@ -93,6 +93,8 @@ contribution(key)  = salesValueBase × poolScarcity(main pool of the cell) + (ce
 - **Meteomancy/Theurgy**: `ritualAuthoredPrice × ritualsPerformed` is **not in code** (no Ritual action); prices are authored relative multiples of the numeraire; character-scale rituals post-alpha; no scarcity market and no crisis-demand term.
 - Landholding Estates add the Land layer through `landSplit` (output already includes the held share).
 
+**2026-12-21 (kb review, proposed; numbers are placeholders).** `economics/derive.js` `warQuestionShare(country)` and the military term of `contribution`. Also: the numeraire's price is `base x price_level` (`step.js`); cross-zone flows still follow its scarcity.
+
 ### Land (ownership share — settled 2026-11-02)
 Code: `step.js` (`landSplit`)
 ```js
@@ -335,7 +337,7 @@ Supply response: the live parts are `extract` (derive.js), the processing planne
   - Data Structures > Administrative Capability Envelope (per pool — production side) = 2 / 2
   - Data Structures > Consumption Tiers = 3 / 3
   - Data Structures > Non-Material Consumption Channel = 2 / 2
-  - Data Structures > Contribution valuation (supplies Internal Politics' Fairness bucket — settled 2026-11-02 except ritual catalogue) = 1 / 1
+  - Data Structures > Contribution valuation (supplies Internal Politics' Fairness bucket — settled 2026-11-02 except ritual catalogue) = 2 / 2
   - Data Structures > Land (ownership share — settled 2026-11-02) = 1 / -
   - Data Structures > Money (settled 2026-11-02) = 1 / 1
   - Data Structures > Credit (obligation records — settled shape 2026-11-02) = 4 / 4
