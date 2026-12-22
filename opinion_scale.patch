@@ -1,0 +1,194 @@
+diff --git a/.outline/ai_diplomacy__kb.md.json b/.outline/ai_diplomacy__kb.md.json
+index 353107c..a56a4e2 100644
+--- a/.outline/ai_diplomacy__kb.md.json
++++ b/.outline/ai_diplomacy__kb.md.json
+@@ -1,13 +1,13 @@
+ {"file":"kb/ai_diplomacy__kb.md","headings":[
+-  {"l":1,"t":"AI — Diplomacy — Knowledge Base","s":1,"e":89},
+-  {"l":2,"t":"Data Structures","s":5,"e":52},
++  {"l":1,"t":"AI — Diplomacy — Knowledge Base","s":1,"e":90},
++  {"l":2,"t":"Data Structures","s":5,"e":53},
+   {"l":3,"t":"Principles","s":7,"e":11},
+-  {"l":3,"t":"Posture(A → B) (derived)","s":12,"e":21},
+-  {"l":3,"t":"Campaign (stored, cached intent)","s":22,"e":31},
+-  {"l":3,"t":"Leverage weights (decision-time)","s":32,"e":34},
+-  {"l":3,"t":"Contested Asset (derived readout)","s":35,"e":45},
+-  {"l":3,"t":"Action Score","s":46,"e":52},
+-  {"l":2,"t":"Rules","s":53,"e":67},
+-  {"l":2,"t":"Cross-references","s":68,"e":74},
+-  {"l":2,"t":"Status","s":75,"e":89}
++  {"l":3,"t":"Posture(A → B) (derived)","s":12,"e":22},
++  {"l":3,"t":"Campaign (stored, cached intent)","s":23,"e":32},
++  {"l":3,"t":"Leverage weights (decision-time)","s":33,"e":35},
++  {"l":3,"t":"Contested Asset (derived readout)","s":36,"e":46},
++  {"l":3,"t":"Action Score","s":47,"e":53},
++  {"l":2,"t":"Rules","s":54,"e":68},
++  {"l":2,"t":"Cross-references","s":69,"e":75},
++  {"l":2,"t":"Status","s":76,"e":90}
+ ]}
+diff --git a/changelog/2026-12-19.md b/changelog/2026-12-19.md
+index fc29c14..da665d9 100644
+--- a/changelog/2026-12-19.md
++++ b/changelog/2026-12-19.md
+@@ -1,6 +1,11 @@
+ # Changelog — 2026-12-19 (partition 2026-12-19; newest entry first; closes at 32 kb; the previous partition is changelog/2026-12-03.md)
+ 
+-## Council domains, and the failing tests — 2026-12-21 (latest)
++## AI-Diplomacy opinion scale — 2026-12-22 (latest)
++
++- Bug: posture affinity divided `opinion` by 100, but the derived value is of order 1 (0..0.35 over 20 turns in demo and alpha), so the term was inert.
++- Fix: `tanh(opinion)`, as reputation and tariffs (**proposed**). AI Diplomacy kb Posture rev 2, spec Sync 2 / 2; `ai_diplomacy` tests rescaled, one added.
++
++## Council domains, and the failing tests — 2026-12-21
+ 
+ - Designer: "Council blocks only domains specified in Council law"; continue in the proposed order.
+ - Council: a Council law entry may carry `domains` (Veto domain names); `gateHolders` = Veto holders + Council holders naming the domain; no domains = seat only. `lawImpact`, `lawChangeCost`, `checklistDistance` and the reform form read the domains. kb Actions Gating and Internal Politics Rights checklist, with the spec lines.
+diff --git a/index.md b/index.md
+index fecfbeb..6ece023 100644
+--- a/index.md
++++ b/index.md
+@@ -1,6 +1,6 @@
+ # Elental — Project Index / Manifest
+ 
+-Last updated: 2026-12-21
++Last updated: 2026-12-22
+ 
+ This file lives in the repo root (`index.md`, authoritative). It is the map of what
+ exists, what's settled, and **how to reach exactly the chapter needed without
+diff --git a/kb/ai_diplomacy__kb.md b/kb/ai_diplomacy__kb.md
+index 1c5b7a4..6c9f98c 100644
+--- a/kb/ai_diplomacy__kb.md
++++ b/kb/ai_diplomacy__kb.md
+@@ -17,6 +17,7 @@ inputs: opinion(A,B), Reputational Leverage stacks, Leverage readouts (A vs. B o
+ cache:  posture_cached(A,B) with a hysteresis band; if lost it is re-derived without the band
+ ```
+ - The initial `opinion` toward a Country seeds its starting posture. Sustained behaviour can flip it in either direction.
++- `opinion` is a small signed number (order of 1, not a −100..100 scale); Posture reads it saturating, like Reputational Leverage and tariff_asymmetry, so opinion alone can make a Partner but not an Ally **(proposed)**.
+ - The player is just another B. A friendly start toward the player yields Ally/Partner behaviour; a hostile one yields Wary/Dominate behaviour — through the same function every other Country goes through.
+ 
+ ### Campaign (stored, cached intent)
+@@ -80,7 +81,7 @@ The Decision Log is read as evidence (what has already been tried, what worked,
+ - **Not yet done**: code for the not-yet-implemented catalogue actions (see `ai_diplomacy__spec.md`), tests run, `ui__kb.md` hooks, `.outline/`.
+ - **Rev:** (tracked = every `###` under Data Structures; `Rules` as one section while it has no `###`; bootstrap 2026-11-12)
+   - Data Structures > Principles = 1
+-  - Data Structures > Posture(A → B) (derived) = 1
++  - Data Structures > Posture(A → B) (derived) = 2
+   - Data Structures > Campaign (stored, cached intent) = 1
+   - Data Structures > Leverage weights (decision-time) = 1
+   - Data Structures > Contested Asset (derived readout) = 2
+diff --git a/spec/ai_diplomacy__spec.md b/spec/ai_diplomacy__spec.md
+index 9554442..16a62d5 100644
+--- a/spec/ai_diplomacy__spec.md
++++ b/spec/ai_diplomacy__spec.md
+@@ -27,7 +27,7 @@ tests/ai_diplomacy.test.js
+ 
+ **Reads adapter** (`reads.js`; every function takes `ctx` first, `ctx.derive.*` is already bound):
+ `countries, isPlayer, turn, opinion, leverage(a,b), reputation(a,b), cbs(holder,target), bestCBRank, warForbidden, treatyTier, tradeDep, power, treaties(c), tariffAsym, portrait(c), atWar, regions(c), regionPop, targetScale, opThreshold(p), detection(defender, region), espionageFree(c), conceal(which, level), hasCommitment, inboundProposals(c), registered(type), validate(order)`.
+-- `opinion` (**refreshed 2026-12-07 from `countries__spec.md`; `reads.js` not re-read**): reads `ctx.derive.countries?.opinion?.(a, b)` first (the Countries module's derived Government-to-Government standing, registered since 2026-11-29), and falls back to `ruleset.aiDiplomacy.initialOpinion['A>B']` (−100..100), else 0, only when the module is absent. **Open (not checked)**: the derived value's scale (sympathy ∈ [0, ~1.5] plus signed alignment terms, `countries__spec.md`) was never compared with the `/100` normaliser of the posture affinity, so the opinion term's weight against the seeded values is unknown (numbers pass). **(spec decision)** The seeded value was the seed the kb asks for.
++- `opinion` (**refreshed 2026-12-07 from `countries__spec.md`; `reads.js` not re-read**): reads `ctx.derive.countries?.opinion?.(a, b)` first (the Countries module's derived Government-to-Government standing, registered since 2026-11-29), and falls back to `ruleset.aiDiplomacy.initialOpinion['A>B']` (same scale as the derived value, order of 1), else 0, only when the module is absent. **Scale (2026-12-22)**: the derived value stayed in 0..0.35 over 20 turns of the demo and alpha worlds; the affinity reads it as `tanh(opinion)` (it was `/100`, which made the term inert). **(spec decision)** The seeded value was the seed the kb asks for.
+ - `tariffAsym`: `derive.economics.tariffAsymmetry` does not exist yet; reads 0.
+ 
+ **Ruleset data** `ruleset.aiDiplomacy` (all optional; `config.js` holds defaults): `{ enabled, initialOpinion, postureGate, campaignFocus, effects, postureFactor }`.
+@@ -36,7 +36,7 @@ tests/ai_diplomacy.test.js
+ 
+ ### Posture(A → B) (derived)
+ Code: `src/modules/ai/diplomacy/posture.js`
+-- `affinity = w.opinion·opinion/100 + w.rep·tanh(reputation) + w.shared·sharedThreat − w.tariff·tanh(tariffAsym) − w.cb·[b holds a CB against a]`.
++- `affinity = w.opinion·tanh(opinion) + w.rep·tanh(reputation) + w.shared·sharedThreat − w.tariff·tanh(tariffAsym) − w.cb·[b holds a CB against a]`.
+ - `edge(a,b) = Σ W_k · clamp((lev(a,b)_k − lev(b,a)_k) / (2·scale_k)) / Σ W_k`, `scale_k` = largest |readout| of that category over all ordered pairs. **(spec decision)** scale-free normaliser; the old per-pair ratio saturates for antisymmetric categories. An Existential CB held by b against a drops every weight except Military.
+ - Balance of power: `power(c)` = Diplomacy's normalised power readout **(spec decision)**, replacing the W-weighted leverage sum. `threatOn(x,b) = max(0, share(b) − share(x) − bop.margin)`; `bopPenalty = bop.gain · threatOn(a,b)`; `sharedThreat(a,c) = clamp01(bop.gain · max_b min(threatOn(a,b), threatOn(c,b)))`.
+ - Posture: Ally if `affinity ≥ tAlly`, Partner if `≥ tPartner`, else Dominate if `edge − bopPenalty ≥ tDominate`, else Wary. The cached current posture's lower boundary is lowered by `posture.band` (hysteresis). One function; no player branch (the player is read as an ordinary B).
+@@ -99,11 +99,11 @@ Turn procedure (per non-player Country; the player is read as an ordinary B): `s
+ - **Decided 2026-11-13**: the self-targeted false flag is post-alpha (kb Rules rev 2); `covert.js` keeps rejecting `target === actor`. The `selfFlag` candidate is dead code until then.
+ - **(spec decision, confirmed 2026-11-12)**: opt-in `enabled`; `aiMemo` persistence; scale-free edge; `power` readout for balance of power; `initialOpinion` seed; treaty ladder and propaganda/influence as alpha roles; defaults in code not `tuning.defaults.json`; Dominate gate order; one campaign per target.
+ - **Not implemented (no ActionType)**: Embargo, Tariffs, Improve Relations, Trade Agreement, Gift, alliance-call, counter-proposals. **Not implemented by choice**: this agent emits no `defaultDebt`, `borrow` or `mint` (Rule 10), so an AI Country's Government has debts only if a scenario seeds them; the automatic default after the arrears limit would apply to those like any other (`economics__spec.md`, Credit).
+-- **Open**: `effects` values; Contested Asset formula; Portrait → appetite; numbers pass; the scale of the derived `opinion` against the `/100` normaliser of the affinity (2026-12-07, see the reads adapter); whether AI Countries should react to a Restitution CB differently from other Rights-tier CBs.
++- **Open**: `effects` values; Contested Asset formula; Portrait → appetite; numbers pass; whether AI Countries should react to a Restitution CB differently from other Rights-tier CBs.
+ - **Not yet done**: `modules__spec.md` pointer, `.outline/`, tuning into the JSON.
+ - **Sync:** (`<section> = <kb rev> / <code rev>`)
+   - Data Structures > Principles = 1 / 1
+-  - Data Structures > Posture(A → B) (derived) = 1 / 1
++  - Data Structures > Posture(A → B) (derived) = 2 / 2
+   - Data Structures > Campaign (stored, cached intent) = 1 / 1
+   - Data Structures > Leverage weights (decision-time) = 1 / 1
+   - Data Structures > Contested Asset (derived readout) = 2 / 2
+diff --git a/spec/countries__spec.md b/spec/countries__spec.md
+index 1619afc..d1182d9 100644
+--- a/spec/countries__spec.md
++++ b/spec/countries__spec.md
+@@ -54,7 +54,7 @@ alignment(prefs, obs)     = Σ_axes |obs| × ( T('opinion.alignGain') × match i
+ ```
+ - **(code-led)** the kb's `RelationState` is a conceptual view; no per-pair record exists. Escalation is never a global meter: it is the emergent sum of bilateral entries (Rule 2); `closeness(observer, victim)` (`readouts.js`) is a per-observer readout, not a stored number.
+ - Pair keys for stacks: `pairKey(observer, subject) = 'observer>subject'` (`diplomacy/common.js`).
+-- **Consumer**: `ai/diplomacy/reads.js` `opinion` reads `ctx.derive.countries?.opinion?.(a, b)` first, so with the module registered the AI now sees this derived value instead of `ruleset.aiDiplomacy.initialOpinion` (which stays the fallback only when the module is absent). The scale of the derived value (sympathy ∈ [0, ~1.5] plus signed alignment terms) was not compared with the AI's thresholds.
++- **Consumer**: `ai/diplomacy/reads.js` `opinion` reads `ctx.derive.countries?.opinion?.(a, b)` first, so with the module registered the AI now sees this derived value instead of `ruleset.aiDiplomacy.initialOpinion` (which stays the fallback only when the module is absent). The AI's posture affinity reads it as `tanh(opinion)` (2026-12-22, `ai_diplomacy__spec.md`).
+ 
+ ### Sovereignty & Dependency (freeform social-contract model)
+ Code: `state.diplomacy.treaties` with `kind: 'Dependency'` `{id, subject, overlord, axes: AxisGrant[], status, since}`; `diplomacy/readouts.js` (`axisGrants`, `grantsOver`), `diplomacy/treaties.js`, `diplomacy/actions.js` (`proposeTreaty`, `answerProposal`, `denounceTreaty`); gating hook `diplomacy.foreignVetoes` (engine `gate()`); `countries/standing.js` (`satisfaction`)
+diff --git a/src/modules/ai/diplomacy/config.js b/src/modules/ai/diplomacy/config.js
+index 4d90f98..17bb204 100644
+--- a/src/modules/ai/diplomacy/config.js
++++ b/src/modules/ai/diplomacy/config.js
+@@ -2,7 +2,7 @@
+ export const TIER_ROLE = { BenevolentNeutrality: 'treatyBN', Defensive: 'treatyDef', StandingOffensive: 'treatyOff', Guarantee: 'guarantee', Coalition: 'coalition' }
+ export const DEFAULT_CONFIG = {
+   enabled: false,                                         // opt-in until the designer turns the agent on
+-  initialOpinion: {},                                     // { 'A>B': -100..100 } seed for opinion (no Country-to-Country opinion stock exists yet)
++  initialOpinion: {},                                     // { 'A>B': opinion, order of 1 } fallback, used only without the Countries module
+   postureGate: { Ally: ['Court', 'Support', 'Secure'], Partner: ['Court', 'Support', 'Secure'], Wary: ['Secure', 'Squeeze', 'Court'], Dominate: ['Strike', 'Squeeze', 'Provoke', 'Secure'] },   // list order breaks value ties
+   campaignFocus: {
+     Court: ['treatyBN', 'treatyDef', 'propaganda:overt', 'improveRelations'], Support: ['treatyDef', 'treatyOff', 'guarantee', 'coalition', 'improveRelations'], Secure: ['treatyBN', 'treatyDef', 'influence', 'tradeAgreement', 'tariffExemption'],
+diff --git a/src/modules/ai/diplomacy/posture.js b/src/modules/ai/diplomacy/posture.js
+index 0516a46..4b44338 100644
+--- a/src/modules/ai/diplomacy/posture.js
++++ b/src/modules/ai/diplomacy/posture.js
+@@ -33,7 +33,7 @@ export function edge(ctx, a, b, S, W, rd = reads) {
+ export const netEdge = (ctx, a, b, S, W, rd = reads) => edge(ctx, a, b, S, W, rd) - bopPenalty(ctx, a, b, S)
+ 
+ export function affinity(ctx, a, b, S, rd = reads) {
+-  return T(ctx, 'ai.dip.posture.w.opinion') * rd.opinion(ctx, a, b) / 100 + T(ctx, 'ai.dip.posture.w.rep') * Math.tanh(rd.reputation(ctx, a, b))
++  return T(ctx, 'ai.dip.posture.w.opinion') * Math.tanh(rd.opinion(ctx, a, b)) + T(ctx, 'ai.dip.posture.w.rep') * Math.tanh(rd.reputation(ctx, a, b))
+     + T(ctx, 'ai.dip.posture.w.shared') * sharedThreat(ctx, a, b, S) - T(ctx, 'ai.dip.posture.w.tariff') * Math.tanh(rd.tariffAsym(ctx, a, b))
+     - T(ctx, 'ai.dip.posture.w.cb') * (rd.cbs(ctx, b, a).length ? 1 : 0)
+     - T(ctx, 'ai.dip.posture.w.broken') * (rd.broken?.(ctx, a, b) ?? []).reduce((s, age) => s + Math.max(0, 1 - age / T(ctx, 'ai.dip.broken.memory')), 0) }      // each treaty b broke with a counts fully when fresh and fades over `broken.memory` turns (kb Rule 8: drift toward Wary)
+diff --git a/tests/ai_diplomacy.test.js b/tests/ai_diplomacy.test.js
+index 0156ad5..571c97c 100644
+--- a/tests/ai_diplomacy.test.js
++++ b/tests/ai_diplomacy.test.js
+@@ -23,18 +23,24 @@ const fake = (o = {}) => { const rd = {
+ const mkCtx = (tuning = {}) => ({ ruleset: { tuning, aiDiplomacy: { enabled: true } }, state: { meta: { turn: 5 }, countries: { A: {}, B: { isPlayer: true }, C: {} }, ai: undefined, commitments: [] } })
+ 
+ test('posture: the player is treated exactly like any other Country', () => {
+-  const ctx = mkCtx(), rd = fake({ opinion: () => 80 }), S = shared(ctx, rd), W = weights(ctx, 'A', rd)
++  const ctx = mkCtx(), rd = fake({ opinion: () => 1 }), S = shared(ctx, rd), W = weights(ctx, 'A', rd)
+   assert.equal(derivePosture(ctx, 'A', 'B', S, {}, W, rd), 'Partner')
+   assert.equal(derivePosture(ctx, 'A', 'B', S, {}, W, rd), derivePosture(ctx, 'A', 'C', S, {}, W, rd))
+ })
+ 
++test('posture: a derived-scale opinion moves the affinity', () => {
++  const ctx = mkCtx(), at = o => { const rd = fake({ opinion: () => o }), S = shared(ctx, rd); return derivePosture(ctx, 'A', 'B', S, {}, weights(ctx, 'A', rd), rd) }
++  assert.equal(at(0), 'Wary')
++  assert.equal(at(0.8), 'Partner')
++})
++
+ test('posture: hysteresis keeps the current Posture just under a boundary, a fresh one does not', () => {
+-  const ctx = mkCtx(), rd = fake({ opinion: () => 45 }), S = shared(ctx, rd), W = weights(ctx, 'A', rd)      // affinity 0.18, tPartner 0.2, band 0.05
++  const ctx = mkCtx(), rd = fake({ opinion: () => 0.48 }), S = shared(ctx, rd), W = weights(ctx, 'A', rd)      // affinity ≈ 0.18, tPartner 0.2, band 0.05
+   assert.equal(derivePosture(ctx, 'A', 'B', S, {}, W, rd), 'Wary')
+   assert.equal(derivePosture(ctx, 'A', 'B', S, { posture: { 'A|B': { value: 'Partner' } } }, W, rd), 'Partner')
+ })
+ 
+-const campCtx = (tradeAB, extra = {}) => { const ctx = mkCtx(), rd = fake({ opinion: () => 80, tradeDep: (c, a, b) => (a === 'A' && b === 'B' ? tradeAB : b === 'C' ? 100 : 0), ...extra })
++const campCtx = (tradeAB, extra = {}) => { const ctx = mkCtx(), rd = fake({ opinion: () => 1, tradeDep: (c, a, b) => (a === 'A' && b === 'B' ? tradeAB : b === 'C' ? 100 : 0), ...extra })
+   const S = shared(ctx, rd), W = weights(ctx, 'A', rd), cache = { campaigns: { A: [{ id: 'x', target: 'B', type: 'Court', since: 3, snap: { cbs: 0, allies: 0, power: S.power.B } }] } }
+   return { ctx, rd, S, W, cache } }
+ const forB = c => c.find(x => x.target === 'B')
+@@ -99,7 +105,7 @@ test('negotiation: accept, silence or reject by posture toward the proposer', ()
+ })
+ 
+ test('agent: deterministic, does not mutate state, and persists only through the cache', () => {
+-  const ctx = mkCtx(), rd = fake({ opinion: () => 80, leverage: (c, x, y) => (x === 'A' && y === 'B' ? { ...zero, military: 50 } : zero) }), before = JSON.stringify(ctx.state)
++  const ctx = mkCtx(), rd = fake({ opinion: () => 1, leverage: (c, x, y) => (x === 'A' && y === 'B' ? { ...zero, military: 50 } : zero) }), before = JSON.stringify(ctx.state)
+   const r1 = planDiplomacy(ctx, 'A', rd), r2 = planDiplomacy(ctx, 'A', rd)
+   assert.deepEqual(r1, r2); assert.equal(JSON.stringify(ctx.state), before)
+   const all = diplomacyOrders(ctx, rd); assert.ok(all.every(o => o.actor.country !== 'B')); assert.ok(all.some(o => o.type === 'aiMemo' && o.params.country === 'A'))
