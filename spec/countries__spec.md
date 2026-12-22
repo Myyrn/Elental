@@ -54,7 +54,7 @@ alignment(prefs, obs)     = Σ_axes |obs| × ( T('opinion.alignGain') × match i
 ```
 - **(code-led)** the kb's `RelationState` is a conceptual view; no per-pair record exists. Escalation is never a global meter: it is the emergent sum of bilateral entries (Rule 2); `closeness(observer, victim)` (`readouts.js`) is a per-observer readout, not a stored number.
 - Pair keys for stacks: `pairKey(observer, subject) = 'observer>subject'` (`diplomacy/common.js`).
-- **Consumer**: `ai/diplomacy/reads.js` `opinion` reads `ctx.derive.countries?.opinion?.(a, b)` first, so with the module registered the AI now sees this derived value instead of `ruleset.aiDiplomacy.initialOpinion` (which stays the fallback only when the module is absent). The scale of the derived value (sympathy ∈ [0, ~1.5] plus signed alignment terms) was not compared with the AI's thresholds.
+- **Consumer**: `ai/diplomacy/reads.js` `opinion` reads `ctx.derive.countries?.opinion?.(a, b)` first, so with the module registered the AI now sees this derived value instead of `ruleset.aiDiplomacy.initialOpinion` (which stays the fallback only when the module is absent). The AI's posture affinity reads it as `tanh(opinion)` (2026-12-22, `ai_diplomacy__spec.md`).
 
 ### Sovereignty & Dependency (freeform social-contract model)
 Code: `state.diplomacy.treaties` with `kind: 'Dependency'` `{id, subject, overlord, axes: AxisGrant[], status, since}`; `diplomacy/readouts.js` (`axisGrants`, `grantsOver`), `diplomacy/treaties.js`, `diplomacy/actions.js` (`proposeTreaty`, `answerProposal`, `denounceTreaty`); gating hook `diplomacy.foreignVetoes` (engine `gate()`); `countries/standing.js` (`satisfaction`)

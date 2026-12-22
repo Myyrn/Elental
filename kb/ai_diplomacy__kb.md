@@ -17,6 +17,7 @@ inputs: opinion(A,B), Reputational Leverage stacks, Leverage readouts (A vs. B o
 cache:  posture_cached(A,B) with a hysteresis band; if lost it is re-derived without the band
 ```
 - The initial `opinion` toward a Country seeds its starting posture. Sustained behaviour can flip it in either direction.
+- `opinion` is a small signed number (order of 1, not a −100..100 scale); Posture reads it saturating, like Reputational Leverage and tariff_asymmetry, so opinion alone can make a Partner but not an Ally **(proposed)**.
 - The player is just another B. A friendly start toward the player yields Ally/Partner behaviour; a hostile one yields Wary/Dominate behaviour — through the same function every other Country goes through.
 
 ### Campaign (stored, cached intent)
@@ -80,7 +81,7 @@ The Decision Log is read as evidence (what has already been tried, what worked, 
 - **Not yet done**: code for the not-yet-implemented catalogue actions (see `ai_diplomacy__spec.md`), tests run, `ui__kb.md` hooks, `.outline/`.
 - **Rev:** (tracked = every `###` under Data Structures; `Rules` as one section while it has no `###`; bootstrap 2026-11-12)
   - Data Structures > Principles = 1
-  - Data Structures > Posture(A → B) (derived) = 1
+  - Data Structures > Posture(A → B) (derived) = 2
   - Data Structures > Campaign (stored, cached intent) = 1
   - Data Structures > Leverage weights (decision-time) = 1
   - Data Structures > Contested Asset (derived readout) = 2

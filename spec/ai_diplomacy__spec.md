@@ -27,7 +27,7 @@ tests/ai_diplomacy.test.js
 
 **Reads adapter** (`reads.js`; every function takes `ctx` first, `ctx.derive.*` is already bound):
 `countries, isPlayer, turn, opinion, leverage(a,b), reputation(a,b), cbs(holder,target), bestCBRank, warForbidden, treatyTier, tradeDep, power, treaties(c), tariffAsym, portrait(c), atWar, regions(c), regionPop, targetScale, opThreshold(p), detection(defender, region), espionageFree(c), conceal(which, level), hasCommitment, inboundProposals(c), registered(type), validate(order)`.
-- `opinion` (**refreshed 2026-12-07 from `countries__spec.md`; `reads.js` not re-read**): reads `ctx.derive.countries?.opinion?.(a, b)` first (the Countries module's derived Government-to-Government standing, registered since 2026-11-29), and falls back to `ruleset.aiDiplomacy.initialOpinion['A>B']` (−100..100), else 0, only when the module is absent. **Open (not checked)**: the derived value's scale (sympathy ∈ [0, ~1.5] plus signed alignment terms, `countries__spec.md`) was never compared with the `/100` normaliser of the posture affinity, so the opinion term's weight against the seeded values is unknown (numbers pass). **(spec decision)** The seeded value was the seed the kb asks for.
+- `opinion` (**refreshed 2026-12-07 from `countries__spec.md`; `reads.js` not re-read**): reads `ctx.derive.countries?.opinion?.(a, b)` first (the Countries module's derived Government-to-Government standing, registered since 2026-11-29), and falls back to `ruleset.aiDiplomacy.initialOpinion['A>B']` (same scale as the derived value, order of 1), else 0, only when the module is absent. **Scale (2026-12-22)**: the derived value stayed in 0..0.35 over 20 turns of the demo and alpha worlds; the affinity reads it as `tanh(opinion)` (it was `/100`, which made the term inert). **(spec decision)** The seeded value was the seed the kb asks for.
 - `tariffAsym`: `derive.economics.tariffAsymmetry` does not exist yet; reads 0.
 
 **Ruleset data** `ruleset.aiDiplomacy` (all optional; `config.js` holds defaults): `{ enabled, initialOpinion, postureGate, campaignFocus, effects, postureFactor }`.
@@ -36,7 +36,7 @@ tests/ai_diplomacy.test.js
 
 ### Posture(A → B) (derived)
 Code: `src/modules/ai/diplomacy/posture.js`
-- `affinity = w.opinion·opinion/100 + w.rep·tanh(reputation) + w.shared·sharedThreat − w.tariff·tanh(tariffAsym) − w.cb·[b holds a CB against a]`.
+- `affinity = w.opinion·tanh(opinion) + w.rep·tanh(reputation) + w.shared·sharedThreat − w.tariff·tanh(tariffAsym) − w.cb·[b holds a CB against a]`.
 - `edge(a,b) = Σ W_k · clamp((lev(a,b)_k − lev(b,a)_k) / (2·scale_k)) / Σ W_k`, `scale_k` = largest |readout| of that category over all ordered pairs. **(spec decision)** scale-free normaliser; the old per-pair ratio saturates for antisymmetric categories. An Existential CB held by b against a drops every weight except Military.
 - Balance of power: `power(c)` = Diplomacy's normalised power readout **(spec decision)**, replacing the W-weighted leverage sum. `threatOn(x,b) = max(0, share(b) − share(x) − bop.margin)`; `bopPenalty = bop.gain · threatOn(a,b)`; `sharedThreat(a,c) = clamp01(bop.gain · max_b min(threatOn(a,b), threatOn(c,b)))`.
 - Posture: Ally if `affinity ≥ tAlly`, Partner if `≥ tPartner`, else Dominate if `edge − bopPenalty ≥ tDominate`, else Wary. The cached current posture's lower boundary is lowered by `posture.band` (hysteresis). One function; no player branch (the player is read as an ordinary B).
@@ -99,11 +99,11 @@ Turn procedure (per non-player Country; the player is read as an ordinary B): `s
 - **Decided 2026-11-13**: the self-targeted false flag is post-alpha (kb Rules rev 2); `covert.js` keeps rejecting `target === actor`. The `selfFlag` candidate is dead code until then.
 - **(spec decision, confirmed 2026-11-12)**: opt-in `enabled`; `aiMemo` persistence; scale-free edge; `power` readout for balance of power; `initialOpinion` seed; treaty ladder and propaganda/influence as alpha roles; defaults in code not `tuning.defaults.json`; Dominate gate order; one campaign per target.
 - **Not implemented (no ActionType)**: Embargo, Tariffs, Improve Relations, Trade Agreement, Gift, alliance-call, counter-proposals. **Not implemented by choice**: this agent emits no `defaultDebt`, `borrow` or `mint` (Rule 10), so an AI Country's Government has debts only if a scenario seeds them; the automatic default after the arrears limit would apply to those like any other (`economics__spec.md`, Credit).
-- **Open**: `effects` values; Contested Asset formula; Portrait → appetite; numbers pass; the scale of the derived `opinion` against the `/100` normaliser of the affinity (2026-12-07, see the reads adapter); whether AI Countries should react to a Restitution CB differently from other Rights-tier CBs.
+- **Open**: `effects` values; Contested Asset formula; Portrait → appetite; numbers pass; whether AI Countries should react to a Restitution CB differently from other Rights-tier CBs.
 - **Not yet done**: `modules__spec.md` pointer, `.outline/`, tuning into the JSON.
 - **Sync:** (`<section> = <kb rev> / <code rev>`)
   - Data Structures > Principles = 1 / 1
-  - Data Structures > Posture(A → B) (derived) = 1 / 1
+  - Data Structures > Posture(A → B) (derived) = 2 / 2
   - Data Structures > Campaign (stored, cached intent) = 1 / 1
   - Data Structures > Leverage weights (decision-time) = 1 / 1
   - Data Structures > Contested Asset (derived readout) = 2 / 2

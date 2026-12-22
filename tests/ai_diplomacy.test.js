@@ -23,18 +23,24 @@ const fake = (o = {}) => { const rd = {
 const mkCtx = (tuning = {}) => ({ ruleset: { tuning, aiDiplomacy: { enabled: true } }, state: { meta: { turn: 5 }, countries: { A: {}, B: { isPlayer: true }, C: {} }, ai: undefined, commitments: [] } })
 
 test('posture: the player is treated exactly like any other Country', () => {
-  const ctx = mkCtx(), rd = fake({ opinion: () => 80 }), S = shared(ctx, rd), W = weights(ctx, 'A', rd)
+  const ctx = mkCtx(), rd = fake({ opinion: () => 1 }), S = shared(ctx, rd), W = weights(ctx, 'A', rd)
   assert.equal(derivePosture(ctx, 'A', 'B', S, {}, W, rd), 'Partner')
   assert.equal(derivePosture(ctx, 'A', 'B', S, {}, W, rd), derivePosture(ctx, 'A', 'C', S, {}, W, rd))
 })
 
+test('posture: a derived-scale opinion moves the affinity', () => {
+  const ctx = mkCtx(), at = o => { const rd = fake({ opinion: () => o }), S = shared(ctx, rd); return derivePosture(ctx, 'A', 'B', S, {}, weights(ctx, 'A', rd), rd) }
+  assert.equal(at(0), 'Wary')
+  assert.equal(at(0.8), 'Partner')
+})
+
 test('posture: hysteresis keeps the current Posture just under a boundary, a fresh one does not', () => {
-  const ctx = mkCtx(), rd = fake({ opinion: () => 45 }), S = shared(ctx, rd), W = weights(ctx, 'A', rd)      // affinity 0.18, tPartner 0.2, band 0.05
+  const ctx = mkCtx(), rd = fake({ opinion: () => 0.48 }), S = shared(ctx, rd), W = weights(ctx, 'A', rd)      // affinity ≈ 0.18, tPartner 0.2, band 0.05
   assert.equal(derivePosture(ctx, 'A', 'B', S, {}, W, rd), 'Wary')
   assert.equal(derivePosture(ctx, 'A', 'B', S, { posture: { 'A|B': { value: 'Partner' } } }, W, rd), 'Partner')
 })
 
-const campCtx = (tradeAB, extra = {}) => { const ctx = mkCtx(), rd = fake({ opinion: () => 80, tradeDep: (c, a, b) => (a === 'A' && b === 'B' ? tradeAB : b === 'C' ? 100 : 0), ...extra })
+const campCtx = (tradeAB, extra = {}) => { const ctx = mkCtx(), rd = fake({ opinion: () => 1, tradeDep: (c, a, b) => (a === 'A' && b === 'B' ? tradeAB : b === 'C' ? 100 : 0), ...extra })
   const S = shared(ctx, rd), W = weights(ctx, 'A', rd), cache = { campaigns: { A: [{ id: 'x', target: 'B', type: 'Court', since: 3, snap: { cbs: 0, allies: 0, power: S.power.B } }] } }
   return { ctx, rd, S, W, cache } }
 const forB = c => c.find(x => x.target === 'B')
@@ -99,7 +105,7 @@ test('negotiation: accept, silence or reject by posture toward the proposer', ()
 })
 
 test('agent: deterministic, does not mutate state, and persists only through the cache', () => {
-  const ctx = mkCtx(), rd = fake({ opinion: () => 80, leverage: (c, x, y) => (x === 'A' && y === 'B' ? { ...zero, military: 50 } : zero) }), before = JSON.stringify(ctx.state)
+  const ctx = mkCtx(), rd = fake({ opinion: () => 1, leverage: (c, x, y) => (x === 'A' && y === 'B' ? { ...zero, military: 50 } : zero) }), before = JSON.stringify(ctx.state)
   const r1 = planDiplomacy(ctx, 'A', rd), r2 = planDiplomacy(ctx, 'A', rd)
   assert.deepEqual(r1, r2); assert.equal(JSON.stringify(ctx.state), before)
   const all = diplomacyOrders(ctx, rd); assert.ok(all.every(o => o.actor.country !== 'B')); assert.ok(all.some(o => o.type === 'aiMemo' && o.params.country === 'A'))

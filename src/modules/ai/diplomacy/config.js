@@ -2,7 +2,7 @@
 export const TIER_ROLE = { BenevolentNeutrality: 'treatyBN', Defensive: 'treatyDef', StandingOffensive: 'treatyOff', Guarantee: 'guarantee', Coalition: 'coalition' }
 export const DEFAULT_CONFIG = {
   enabled: false,                                         // opt-in until the designer turns the agent on
-  initialOpinion: {},                                     // { 'A>B': -100..100 } seed for opinion (no Country-to-Country opinion stock exists yet)
+  initialOpinion: {},                                     // { 'A>B': opinion, order of 1 } fallback, used only without the Countries module
   postureGate: { Ally: ['Court', 'Support', 'Secure'], Partner: ['Court', 'Support', 'Secure'], Wary: ['Secure', 'Squeeze', 'Court'], Dominate: ['Strike', 'Squeeze', 'Provoke', 'Secure'] },   // list order breaks value ties
   campaignFocus: {
     Court: ['treatyBN', 'treatyDef', 'propaganda:overt', 'improveRelations'], Support: ['treatyDef', 'treatyOff', 'guarantee', 'coalition', 'improveRelations'], Secure: ['treatyBN', 'treatyDef', 'influence', 'tradeAgreement', 'tariffExemption'],
