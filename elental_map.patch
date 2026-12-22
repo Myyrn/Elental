@@ -62,13 +62,13 @@ index 8a964ab..a1769d3 100644
 +  {"l":2,"t":"Status","s":219,"e":231}
  ]}
 diff --git a/changelog/2026-12-19.md b/changelog/2026-12-19.md
-index fc29c14..15ba916 100644
+index da665d9..9bf2964 100644
 --- a/changelog/2026-12-19.md
 +++ b/changelog/2026-12-19.md
 @@ -1,6 +1,15 @@
  # Changelog — 2026-12-19 (partition 2026-12-19; newest entry first; closes at 32 kb; the previous partition is changelog/2026-12-03.md)
  
--## Council domains, and the failing tests — 2026-12-21 (latest)
+-## AI-Diplomacy opinion scale — 2026-12-22 (latest)
 +## The `elental` scenario: a traced 5005-hex world — 2026-12-22 (latest)
 +
 +- Designer: a hex map of about 5000 cells imitating the supplied image; homes per continent; sea-connected rivers are Sea, closed waters lakes.
@@ -78,12 +78,12 @@ index fc29c14..15ba916 100644
 +- Tests: `tests/worldgen_imagemap.test.js` (4, in `npm test`). Run one file at a time, green: it, `worldgen_terrain`, `kernel`, `worldmap_reorg`, `worldmap`, `population`, `alpha_world`, `alpha_estates`. Not run: the full suite (yours).
 +- Open: an `elental` turn takes about 140 s (debt-record splitting, scope and derived-value lookups); 178 validation warnings (cell sums against presence, two unknown tuning keys); 557 sea lanes.
 +
-+## Council domains, and the failing tests — 2026-12-21
++## AI-Diplomacy opinion scale — 2026-12-22
  
- - Designer: "Council blocks only domains specified in Council law"; continue in the proposed order.
- - Council: a Council law entry may carry `domains` (Veto domain names); `gateHolders` = Veto holders + Council holders naming the domain; no domains = seat only. `lawImpact`, `lawChangeCost`, `checklistDistance` and the reform form read the domains. kb Actions Gating and Internal Politics Rights checklist, with the spec lines.
+ - Bug: posture affinity divided `opinion` by 100, but the derived value is of order 1 (0..0.35 over 20 turns in demo and alpha), so the term was inert.
+ - Fix: `tanh(opinion)`, as reputation and tariffs (**proposed**). AI Diplomacy kb Posture rev 2, spec Sync 2 / 2; `ai_diplomacy` tests rescaled, one added.
 diff --git a/index.md b/index.md
-index fecfbeb..eea69c5 100644
+index 6ece023..1277221 100644
 --- a/index.md
 +++ b/index.md
 @@ -137,7 +137,7 @@ Code status as of 2026-11-25: the full suite (`npm test`) was **green on 2026-11
