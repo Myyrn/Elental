@@ -1,6 +1,6 @@
 // polity/derive.js — derived readouts (Rule 1: derived on read). All values 0..1 where stated.
 import { parseCellKey } from '../../kernel/ids.js'
-import { resolveState } from '../../kernel/scope.js'
+import { resolveState, resolveEntry } from '../../kernel/scope.js'
 import { value as stackValue } from '../../kernel/modifiers.js'
 import { scopeCtx } from '../administration/module.js'
 const sum = a => a.reduce((s, x) => s + x, 0), clamp01 = x => Math.min(1, Math.max(0, x)), sigmoid = x => 1 / (1 + Math.exp(-x))
@@ -10,6 +10,9 @@ const countryOf = (ctx, k) => ctx.derive.worldmap.regionOwner(parseCellKey(k).re
 export function right(ctx, key, id) {                              // silence = allowed (silentDefault)
   const country = countryOf(ctx, key), entries = ctx.state.polity.law[country]?.rights?.[id] ?? []
   return resolveState(entries, key, scopeCtx(ctx, country)) ?? ctx.ruleset.rights?.[id]?.silentDefault }
+/** The domains the Council law covering this cell names (none when it holds no seat): the only acts its Council seat can block. */
+export const councilDomains = (ctx, key) => { const country = countryOf(ctx, key), e = resolveEntry(ctx.state.polity.law[country]?.rights?.Council ?? [], key, scopeCtx(ctx, country))
+  return e?.value === true ? e.domains ?? [] : [] }
 export function duty(ctx, key, id, dflt) { const country = countryOf(ctx, key); return resolveState(ctx.state.polity.law[country]?.duties?.[id] ?? [], key, scopeCtx(ctx, country)) ?? dflt }
 export const marketAccess = (ctx, key) => right(ctx, key, 'MarketAccess') !== false
 export const canLend = (ctx, key) => right(ctx, key, 'Lending') !== false
@@ -46,4 +49,4 @@ export function questions(ctx) {                                   // recomputed
     for (const [id, n] of Object.entries(ctx.ruleset.needs)) { const g = c.grievance?.[id] ?? 0; if (g > comp) { const gap = g - comp
       out.push({ key: `${k}|${id}`, cell: k, need: id, gap, tier: n.class === 'existential' && gap > ctx.T('tier.existential') ? 'existential' : gap > ctx.T('tier.structural') ? 'structural' : 'routine' }) } } }
   return out }
-export const politySvc = { duty, right, marketAccess, canLend, awareness, prestige, weight, fairnessGap, opinionGov, compliance, questions }
+export const politySvc = { duty, councilDomains, right, marketAccess, canLend, awareness, prestige, weight, fairnessGap, opinionGov, compliance, questions }

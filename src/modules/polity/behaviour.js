@@ -19,9 +19,9 @@ export function acceptance(ctx, key, a, cost) {
   const burdenShare = clamp01(0.5 * (cost + burden) / (mean + 1e-9)), g = ctx.state.admin.governments[country], alt = clamp01((g?.ledger ?? 0) / ((g?.ledger ?? 0) + ctx.T('acc.altScale')))
   return clamp01(ctx.T('acc.w0') + ctx.T('acc.crisis') * crisisSeverity(ctx, addr, country) + ctx.T('acc.exposure') * Math.max(0, ...addr.map(n => c.grievance?.[n] ?? 0))
                  + ctx.T('acc.burden') * (1 - burdenShare) - ctx.T('acc.alt') * alt) }
-export function gateHolders(ctx, actor, domain) {                      // cells holding the covering Veto (privileges, not a parameter)
+export function gateHolders(ctx, actor, domain) {                      // cells holding the covering Veto, or a Council seat whose law names the domain (privileges, not a parameter)
   const country = actor.country ?? countryOf(ctx, actor.key)
-  return Object.keys(cells(ctx)).filter(k => countryOf(ctx, k) === country && ctx.derive.polity.right(k, `Veto.${domain}`) === true).sort() }
+  return Object.keys(cells(ctx)).filter(k => countryOf(ctx, k) === country && (ctx.derive.polity.right(k, `Veto.${domain}`) === true || !!ctx.derive.polity.councilDomains?.(k).includes(domain))).sort() }
 export function stanceFns(ctx, type) {
   const t = ctx.registry.get(type)
   return { selfInterest: (key, a) => { const { cost = 0, relief = 0 } = t.impact?.(ctx, a, key) ?? {}; return acceptance(ctx, key, a, cost) + relief - cost },

@@ -131,6 +131,8 @@ Code: `derive.js` (`right`), `ruleset.rights[id] = {silentDefault, prestigeWeigh
 - Silence = allowed (`silentDefault`). Ids consumed in code: `MarketAccess`, `Lending`, `TradeInfraConstruction`, `EstateMobility` (scalar 0–1), `Veto.<domain>` (strict `=== true`; domains in `remaining.js` DOMAIN: taxLaw, market, skilledLabour, retinue, administration), `Forbid.<actionId>` (a law forbidding a cell action), `Council` (**consulted, non-blocking is not implemented: Veto only**), **`Petition` (read by the assembly queue and the slate for the priority multiplier, the agenda share and `handling`: `administration__spec.md`)**. The rest of the kb checklist is scenario data in `ruleset.rights` with no consumer yet (Land is Economics' `land`; Retinue is read by War).
 - **Not verified**: Precedence flag (see Scope section).
 
+**2026-12-21 (designer: a Council seat blocks only the domains specified in the Council law).** Law entry `{id:"Council", value:true, scope, domains?:[domain]}`; `reformRightsDuties` validates the domains; `lawImpact`, `lawChangeCost`, `checklistDistance` read them; the reform form has a "Council domains" field.
+
 ### Estate Mobility (bottom-up, gradual, individual/family-scale)
 Code: `mobility.js`; Government action `setMobilityGap`
 ```js
@@ -379,7 +381,7 @@ Code: per-rule notes
   - Data Structures > Government benefits (settled shape 2026-11-01) = 1 / -
   - Data Structures > Awareness and attributed discontent (settled shape 2026-11-01) = 2 / 2
   - Data Structures > Decision Log (alpha causal-provenance mechanism — settled shape 2026-11-01) = 1 / 1
-  - Data Structures > Rights checklist (universal, per-cell configurable) = 1 / 1
+  - Data Structures > Rights checklist (universal, per-cell configurable) = 2 / 2
   - Data Structures > Estate Mobility (bottom-up, gradual, individual/family-scale) = 1 / 1
   - Data Structures > Duties checklist (universal, per-cell configurable) = 1 / 1
   - Data Structures > Wealth flow (per Actor, per turn) = 1 / 1

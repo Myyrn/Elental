@@ -21,9 +21,10 @@ const treatyBody = (v, o, to) => { const a = axesFrom(v.axes, v.terms); if (a.er
 export const FORMS = {
   setTaxLaw: { group: 'Government', title: 'Tax law', scoped: true, help: 'Market and wealth rates for the chosen Scope (most specific scope wins).',
     fields: o => [num('market', 'Market rate', 0.05, { min: 0, max: 1, step: 0.01 }), num('wealth', 'Wealth rate', 0, { min: 0, max: 1, step: 0.01 })], build: (v, o) => ({ params: { scope: o.scope, market: +v.market, wealth: +v.wealth } }) },
-  reformRightsDuties: { group: 'Government', title: 'Reform a Right or Duty', scoped: true, help: 'Set an entry for the chosen Scope. Value: true/false, a number, JSON, or "remove" to delete this scope\'s entry.',
-    fields: o => [sel('entry', 'Entry', [...(o.rights ?? []).map(r => opt(`rights:${r}`, `Right · ${r}`)), ...(o.duties ?? []).map(d => opt(`duties:${d}`, `Duty · ${d}`))]), { name: 'value', label: 'Value', type: 'text', default: 'true' }],
-    build: (v, o) => { const [kind, id] = String(v.entry).split(':'); return { params: { entries: [{ kind, id, scope: o.scope, value: parseValue(v.value) }] } } } },
+  reformRightsDuties: { group: 'Government', title: 'Reform a Right or Duty', scoped: true, help: 'Set an entry for the chosen Scope. Value: true/false, a number, JSON, or "remove" to delete this scope\'s entry. Council only: the domains its seat can block (comma list, e.g. war, taxLaw); blank means it blocks nothing.',
+    fields: o => [sel('entry', 'Entry', [...(o.rights ?? []).map(r => opt(`rights:${r}`, `Right · ${r}`)), ...(o.duties ?? []).map(d => opt(`duties:${d}`, `Duty · ${d}`))]), { name: 'value', label: 'Value', type: 'text', default: 'true' }, { name: 'domains', label: 'Council domains', type: 'text', default: '' }],
+    build: (v, o) => { const [kind, id] = String(v.entry).split(':'); const domains = id === 'Council' ? String(v.domains ?? '').split(',').map(s => s.trim()).filter(Boolean) : []
+      return { params: { entries: [{ kind, id, scope: o.scope, value: parseValue(v.value), ...(domains.length ? { domains } : {}) }] } } } },
   placeRequisition: { group: 'Government', title: 'Requisition', scoped: true, fields: o => [sel('good', 'Good', o.goods), num('amount', 'Share', 0.1, { min: 0, max: 1, step: 0.05 })], build: (v, o) => ({ params: { good: v.good, amount: +v.amount, scope: o.scope } }) },
   governmentSell: { group: 'Government', title: 'Sell goods (Government stock)', help: 'Sells goods from the Government inventory into the market of a province of your Country. Only what fits the warehouse is sold; the proceeds go to the Ledger at the zone\'s price and the sale presses that price down.',
     fields: o => [sel('good', 'Good', o.goods), num('qty', 'Quantity', 10, { min: 0.01, step: 1 }), PROVINCE(o)],
@@ -76,7 +77,7 @@ export const FORMS = {
     build: v => (v.from === v.to ? { error: 'pick two different Estates' } : { params: { from: v.from, to: v.to, gap: +v.gap } }) },
   declareConvergence: { group: 'Government', title: 'Declare Estate Convergence', help: 'Merges cell pairs whose Rights and Duties no longer differ (within the Nation/Region filter).', fields: () => [],
     build: (v, o) => ({ params: { scope: o.filter?.nation || o.filter?.region ? { nation: o.filter.nation, region: o.filter.region } : null } }) },
-  propaganda: { group: 'Apparatus', title: 'Government propaganda', scoped: true, help: 'Draws on Coordination. Leave the ideal blank to justify the current amalgam; otherwise values in [-1, 1] per Portrait axis.',
+  propaganda: { group: 'Apparatus', title: 'Government propaganda', scoped: true, help: 'Draws on Coordination. Leave the ideal blank to justify your own public record; otherwise values in [-1, 1] per Portrait axis.',
     fields: o => [num('amount', 'Coordination directed', 5, { min: 0 }), ...(o.axisNames ?? []).map(a => ({ name: `ideal_${a}`, label: `Ideal · ${a}`, type: 'text', default: '' }))],
     build: (v, o) => { const ideal = {}; for (const a of o.axisNames ?? []) { const t = String(v[`ideal_${a}`] ?? '').trim(); if (t !== '') { if (Number.isNaN(Number(t))) return { error: `${a} must be a number` }; ideal[a] = Math.max(-1, Math.min(1, Number(t))) } }
       return { params: { amount: +v.amount, targets: o.scope, ...(Object.keys(ideal).length ? { ideal } : {}) } } } },

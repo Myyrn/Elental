@@ -38,13 +38,15 @@ export const specificity = scope => SPECIFICITY[scope.kind]
 /** Rights/Duties are STATES: the narrowest covering scope wins (Autonomy); two entries on one rung -> latest declared wins.
  *  Precedence flag (entry.precedence = 'unitarism' | 'autonomy'): the broadest flagged covering entry decides; 'unitarism' makes the widest scope win instead.
  *  Returns undefined when silent (= "allowed (default)"). entries: {scope, value, declaredTurn, seq?, precedence?} */
-export function resolveState(entries, key, ctx) {
+export const resolveState = (entries, key, ctx) => resolveEntry(entries, key, ctx)?.value
+/** The winning entry itself (for entries that carry more than a value, e.g. the domains of a Council law). */
+export function resolveEntry(entries, key, ctx) {
   const hits = entries.filter(e => covers(e.scope, key, ctx))
   if (!hits.length) return undefined
   const later = (a, b) => (b.declaredTurn - a.declaredTurn) || ((b.seq ?? 0) - (a.seq ?? 0))
   const flag = hits.filter(h => h.precedence).sort((a, b) => (specificity(a.scope) - specificity(b.scope)) || later(a, b))[0]
   const dir = flag?.precedence === 'unitarism' ? -1 : 1
-  return [...hits].sort((a, b) => dir * (specificity(b.scope) - specificity(a.scope)) || later(a, b))[0].value
+  return [...hits].sort((a, b) => dir * (specificity(b.scope) - specificity(a.scope)) || later(a, b))[0]
 }
 
 /** Control / Requisition are AMOUNTS: stack additively over every covering entry. */

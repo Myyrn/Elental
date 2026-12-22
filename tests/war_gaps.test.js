@@ -36,10 +36,10 @@ test('charge: cavalry that beats the screen reaches the ranged unit; otherwise i
 })
 
 test('fortress: river and forest forts block, open ones do not; a fort passes its owner', () => {
-  const c = fake(); c.state.world.edges['a|b'] = { fortress: true, type: 'river' }
+  const c = fake(); c.state.world.edges['a~b'] = { fortress: true, type: 'river' }
   assert.equal(blockadeType(c, 'a', 'b'), 'hard'); assert.equal(stepAllowed(c, 'a', 'b', { owner: 'x' }), false)
-  c.state.world.edges['a|b'].owner = 'x'; assert.ok(stepAllowed(c, 'a', 'b', { owner: 'x' }))
-  c.state.world.edges['a|b'] = { fortress: true }; assert.equal(blockadeType(c, 'a', 'b'), 'soft'); assert.ok(stepAllowed(c, 'a', 'b', { owner: 'x' }))
+  c.state.world.edges['a~b'].owner = 'x'; assert.ok(stepAllowed(c, 'a', 'b', { owner: 'x' }))
+  c.state.world.edges['a~b'] = { fortress: true }; assert.equal(blockadeType(c, 'a', 'b'), 'soft'); assert.ok(stepAllowed(c, 'a', 'b', { owner: 'x' }))
 })
 
 test('garrison: fights as a unit, keeps its losses, refills from the Region labour by priority', () => {

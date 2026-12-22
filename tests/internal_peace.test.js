@@ -17,6 +17,7 @@ async function uprising() {
   tune(c, 'civil.secede.turns', 99); tune(c, 'civil.calm.turns', 99); await c.endTurn()
   return { c, bloc: Object.values(c.state.war.blocs)[0], war: c.state.war.wars.find(w => w.internal) } }
 const sessions = c => Object.values(c.state.diplomacy.negotiations)
+const peace = c => sessions(c).find(n => n.internal)      // AI Countries may also hold treaty sessions; the internal Peace Conference is the one meant
 async function open(c, war) { await c.submit({ actor: V, type: 'openPeaceConference', params: { war: war.id } }); tune(c, 'neg.walkoutGap', 99); tune(c, 'stance.approve', 50); await c.endTurn(); return sessions(c).find(n => n.war === war.id) }
 const put = (c, n, term) => c.submit({ actor: V, type: 'putTerm', params: { id: n.id, term } })
 
@@ -24,14 +25,14 @@ test('an internal war opens a conference; only Concession and Secession terms go
   const { c, war, bloc } = await uprising(), n = await open(c, war)
   assert.ok(n && n.internal && n.a === 'vantiria' && n.b === bloc.id)
   await put(c, n, { kind: 'Alliance', tier: 'Defensive' }); await put(c, n, { kind: 'Concession', entry: COUNCIL }); await c.endTurn()
-  assert.deepEqual(sessions(c)[0].terms.a.map(t => t.spec.kind), ['Concession'])
+  assert.deepEqual(peace(c).terms.a.map(t => t.spec.kind), ['Concession'])
 })
 test('both sides sign: the concession becomes law and the bloc stands down', async () => {
   const { c, war } = await uprising(), n = await open(c, war)
   await put(c, n, { kind: 'Concession', entry: COUNCIL }); await c.endTurn()
   tune(c, 'stance.approve', -50)
   await c.submit({ actor: V, type: 'acceptTerms', params: { id: n.id } }); await c.endTurn()
-  assert.equal(sessions(c)[0].state, 'concluded'); assert.equal(Object.values(c.state.war.blocs)[0].status, 'conceded')
+  assert.equal(peace(c).state, 'concluded'); assert.equal(Object.values(c.state.war.blocs)[0].status, 'conceded')
   assert.ok((c.state.polity.law.vantiria.rights.Council ?? []).some(e => e.value === true))
 })
 test('a Secession term forms the new Country', async () => {

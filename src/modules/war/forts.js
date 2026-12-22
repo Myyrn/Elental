@@ -74,14 +74,15 @@ export function registerSiegeActions(reg) {
   // kb Fortress / Blockade Typing + Diplomacy Axis Bundle (Fortification): the Government raises a fortress on a border edge of one of its provinces (rev 9 / proposed 2026-12-19; numbers placeholders).
   reg.register({ id: 'buildFortress', module: 'war', class: 'event', gateDomain: () => null, defaultVisibility: 'public', costs: () => [],
     validate: (ctx, a) => { const g = ctx.state.admin?.governments?.[a.actor?.country], [x, y] = a.params?.edge ?? [], e = ctx.state.world.edges[edgeKey(x, y)]
-      if (a.actor?.kind !== 'government' || !g) return no('a Government act'); if (!e) return no('no border between those provinces'); if (e.fortress && !e.reduced) return no('there is a fortress already')
+      // an ordinary border has no edge record until a fortress is raised on it
+      if (a.actor?.kind !== 'government' || !g) return no('a Government act'); if (!e && !(ctx.derive.worldmap.neighbors(x) ?? []).includes(y)) return no('no border between those provinces'); if (e?.fortress && !e.reduced) return no('there is a fortress already')
       if (![x, y].some(q => P(ctx)[q]?.owner === a.actor.country)) return no('the border must touch a province of the Country')
       for (const q of [x, y]) { const region = ctx.state.world.regionSnapshot?.assignment?.[q]; if (P(ctx)[q]?.owner === a.actor.country && ctx.derive.diplomacy?.fortificationBanned?.(a.actor.country, region)) return no('a Fortification ban binds the Country there') }
       const own = [x, y].find(q => P(ctx)[q]?.owner === a.actor.country), region = ctx.state.world.regionSnapshot?.assignment?.[own]
       const free = Object.entries(ctx.state.polity.cells).filter(([k]) => k.endsWith(`|${region}`)).reduce((t, [, c]) => t + Math.max(0, (c.labour?.[BUILDERS] ?? 0) - (c.labourCommitted?.[BUILDERS] ?? 0)), 0)
       if (free < ctx.T('war.fort.builders')) return no('not enough free Builders in the Region')
       return (g.ledger ?? 0) >= ctx.T('war.fort.cost') ? { ok: true } : no('not enough in the Ledger') },
-    apply: (ctx, a) => { const [x, y] = a.params.edge, e = ctx.state.world.edges[edgeKey(x, y)]; ctx.state.admin.governments[a.actor.country].ledger -= ctx.T('war.fort.cost')
+    apply: (ctx, a) => { const [x, y] = a.params.edge, e = (ctx.state.world.edges[edgeKey(x, y)] ??= {}); ctx.state.admin.governments[a.actor.country].ledger -= ctx.T('war.fort.cost')
       e.fortress = true; e.owner = a.actor.country; delete e.reduced; e.builtTurn = ctx.state.meta.turn } })
   reg.register({ id: 'sally', module: 'war', class: 'event', gateDomain: () => null, defaultVisibility: 'public', costs: () => [],
     validate: (ctx, a) => { const p = a.params?.province, s = W(ctx).sieges[p]

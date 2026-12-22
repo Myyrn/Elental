@@ -284,6 +284,8 @@ Tariff-exemption · Corvée (right) · **Estate Mobility** (scalar 0-100%) · **
 
 **Precedence (Autonomy ↔ Unitarism) — 2026-11-09 (proposed shape)**: a flag attached to any other Right/Duty entry, declared at a scope. *Autonomy*: the narrower scope's entry wins over wider ones (the ladder as written — the default). *Unitarism*: the wider scope's entry wins over narrower ones. Local = cell, Nation, Estate; the scope at which the flag is declared is the level of autonomy it grants. Changing the flag changes effective Rights/Duties, so holders who lose from it register entitlement loss as usual.
 
+**2026-12-21 (designer: a Council seat blocks only the domains specified in the Council law).** The Council seat carries the list of domains it can block (`domains` on the law entry; empty by default). Losing a named domain is an entitlement loss, gaining one a relief; cells whose named domains differ do not count as identical for Convergence.
+
 ### Estate Mobility (bottom-up, gradual, individual/family-scale)
 ```
 Eligibility: Prestige(destination) − Prestige(origin) ≤ max_coverable_gap
@@ -722,7 +724,7 @@ foreign-policy and Fervor↔Secular overlaps the open Faith/Cosmology bucket).
   - Data Structures > Government benefits (settled shape 2026-11-01) = 1
   - Data Structures > Awareness and attributed discontent (settled shape 2026-11-01) = 2
   - Data Structures > Decision Log (alpha causal-provenance mechanism — settled shape 2026-11-01) = 1
-  - Data Structures > Rights checklist (universal, per-cell configurable) = 1
+  - Data Structures > Rights checklist (universal, per-cell configurable) = 2
   - Data Structures > Estate Mobility (bottom-up, gradual, individual/family-scale) = 1
   - Data Structures > Duties checklist (universal, per-cell configurable) = 1
   - Data Structures > Wealth flow (per Actor, per turn) = 1

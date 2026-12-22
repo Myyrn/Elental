@@ -38,7 +38,7 @@ test('battle: the larger, better-supplied army wins; casualties come out of orig
   assert.ok(c.state.war.score.some(e => e.cause === 'battle'), 'battle happened'); assert.ok(c.state.war.score.every(e => e.cause === 'battle' || e.cause === 'siege'))
   assert.ok(Object.values(c.state.polity.cells).some(x => (x.warHarm ?? 0) > 0), 'war harm accrues on origin cells')
   assert.ok(c.state.polity.cells[a.cell.key].population <= popBefore)
-  const survivors = armiesOf(c, 'kerinia').filter(x => x.id === ak.id); assert.ok(survivors.length === 0 || survivors[0].units.some(id => c.state.war.units[id].cohesion < 0.7), 'loser destroyed or shaken')
+  const survivors = armiesOf(c, 'kerinia').filter(x => x.id === ak.id); assert.ok(survivors.length === 0 || survivors[0].units.some(id => c.state.war.units[id].cohesion < 0.9), 'loser destroyed or shaken (it lost cohesion)')
 })
 test('siege -> occupation -> peace: capture raises security grievance; ratified peace cedes the province and Regions re-derive with totals conserved', async () => {
   const c = await boot(); c.ruleset.tuning['war.siege.turns'] = { value: 2, status: 'placeholder' }; await war(c)

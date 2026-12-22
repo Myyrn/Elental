@@ -163,14 +163,20 @@ test('recognition is only open to rebels who took the route (a concession-seekin
   assert.ok(W(a).wars.some(w => w.chained && w.a === 'kerinia' && w.b === 'vantiria'))
 })
 test('FacilitationGrant: a real zero-sum transfer of a good from the grantor\'s warehouse to a bloc\'s held province', async () => {
-  const c = await boot(); const cell = cellIn(c, 'vantiria', 'p:5,5'); c.state.polity.law.vantiria.rights.Retinue = [{ scope: { kind: 'cell', nation: cell.nation, estate: cell.estate, region: cell.region }, value: 0.5, declaredTurn: 0 }]
-  cell.grievance.identity_autonomy = 0.95; c.state.polity.rung[`${cell.key}|identity_autonomy`] = 4; c.state.polity.momentum[`${cell.key}|identity_autonomy`] = 3; c.state.admin.governments.vantiria.controlSupply = 0; await c.endTurn()
-  const b = Object.values(W(c).blocs)[0], from = Object.keys(c.state.world.provinces).find(q => c.state.world.provinces[q].owner === 'kerinia' && (c.state.economy.warehouses[q]?.stock?.['Cold Weapons'] ?? 0) >= 5)
-  if (!from) { const q = Object.keys(c.state.world.provinces).find(p => c.state.world.provinces[p].owner === 'kerinia' && c.state.economy.warehouses[p]); c.state.economy.warehouses[q].stock['Cold Weapons'] = 50 }
-  const src = from ?? Object.keys(c.state.world.provinces).find(p => c.state.world.provinces[p].owner === 'kerinia' && (c.state.economy.warehouses[p]?.stock?.['Cold Weapons'] ?? 0) >= 5)
-  const held = Object.keys(W(c).occupations).find(p => W(c).occupations[p].occupier === b.id), tot = () => Object.values(c.state.economy.warehouses).reduce((s, w) => s + (w.stock['Cold Weapons'] ?? 0), 0), before = tot(), at0 = c.state.economy.warehouses[held].stock['Cold Weapons'] ?? 0
-  await c.submit({ actor: K, type: 'grantFacilitation', params: { to: b.id, from: src, good: 'Cold Weapons', qty: 5 } }); const r = await c.endTurn(); assert.equal(r.report.rejected.length, 0)
-  assert.equal(D(c).grants.length, 1); assert.equal(D(c).grants[0].dest, held); assert.ok(Math.abs(tot() - before) < 5 * 3 + 1e-6, 'only the grant moved (other economy flows aside)')
+  // Two identical runs, one with the grant and one without: the economy's own flows (upkeep, ammunition, trade) cancel out, so the world total must match and the held province must hold the grant's 5 extra.
+  const play = async grant => {
+    const c = await boot(); const cell = cellIn(c, 'vantiria', 'p:5,5'); c.state.polity.law.vantiria.rights.Retinue = [{ scope: { kind: 'cell', nation: cell.nation, estate: cell.estate, region: cell.region }, value: 0.5, declaredTurn: 0 }]
+    cell.grievance.identity_autonomy = 0.95; c.state.polity.rung[`${cell.key}|identity_autonomy`] = 4; c.state.polity.momentum[`${cell.key}|identity_autonomy`] = 3; c.state.admin.governments.vantiria.controlSupply = 0; await c.endTurn()
+    const b = Object.values(W(c).blocs)[0], q = Object.keys(c.state.world.provinces).find(p => c.state.world.provinces[p].owner === 'kerinia' && c.state.economy.warehouses[p]); c.state.economy.warehouses[q].stock['Cold Weapons'] = 50
+    const held = Object.keys(W(c).occupations).find(p => W(c).occupations[p].occupier === b.id), tot = () => Object.values(c.state.economy.warehouses).reduce((s, w) => s + (w.stock['Cold Weapons'] ?? 0), 0)
+    if (grant) await c.submit({ actor: K, type: 'grantFacilitation', params: { to: b.id, from: q, good: 'Cold Weapons', qty: 5 } })
+    const r = await c.endTurn(); assert.equal(r.report.rejected.length, 0)
+    return { c, held, src: q, total: tot(), at: c.state.economy.warehouses[held].stock['Cold Weapons'] ?? 0, away: c.state.economy.warehouses[q].stock['Cold Weapons'] }
+  }
+  const g = await play(true), n = await play(false)
+  assert.equal(D(g.c).grants.length, 1); assert.equal(D(g.c).grants[0].dest, g.held)
+  assert.ok(Math.abs(g.total - n.total) < 1, 'zero-sum: the grant moves goods, it does not create or destroy them')
+  assert.ok(g.at - n.at > 4 && g.at - n.at < 5.5, 'the held province holds the grant'); assert.ok(n.away - g.away > 4 && n.away - g.away < 5.5, 'the grantor\'s warehouse paid for it')
 })
 test('demo run: diplomacy orders mid-run keep the world consistent and deterministic', async () => {
   const play = async () => { const c = await boot(); addCountry(c, 'dorn')

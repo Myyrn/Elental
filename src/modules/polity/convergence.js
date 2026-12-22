@@ -17,6 +17,8 @@ export function checklistDistance(ctx, keyA, keyB) {
   let d = 0
   for (const id of Object.keys(ctx.ruleset.rights ?? {})) d += diffValue(ctx.derive.polity.right(keyA, id), ctx.derive.polity.right(keyB, id))
   for (const id of Object.keys(ctx.ruleset.duties ?? {})) d += diffValue(ctx.derive.polity.duty(keyA, id), ctx.derive.polity.duty(keyB, id))
+  const seats = k => [...(ctx.derive.polity.councilDomains?.(k) ?? [])].sort().join()
+  if (seats(keyA) !== seats(keyB)) d += 1
   return d }
 /** Derived candidate pairs (never stored): same Nation + Region, distinct cells, distance <= eps. */
 export function convergenceCandidates(ctx) {

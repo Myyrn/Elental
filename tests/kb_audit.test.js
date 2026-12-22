@@ -5,6 +5,8 @@ import { liberates, occupiedShare } from '../src/modules/war/module.js'
 import { martialShare } from '../src/modules/diplomacy/covert.js'
 import { ownIdeal } from '../src/modules/polity/propaganda.js'
 import { createRegistry } from '../src/modules/index.js'
+import { gateHolders } from '../src/modules/polity/behaviour.js'
+import { right, councilDomains } from '../src/modules/polity/derive.js'
 import { EngineClient } from '../src/client/engineClient.js'
 
 const world = () => {
@@ -46,4 +48,14 @@ test('annexation: the occupied province changes owner, the victim gets a Soverei
 test('a submitted order carries no visibility of its own: the action type default applies', () => {
   const o = EngineClient.prototype.orderFrom.call({ state: { meta: { turn: 0 } }, seq: 0 }, { type: 'propaganda' })
   assert.equal(o.visibility, undefined)
+})
+
+test('a Council seat blocks only the domains its law names', () => {
+  const law = { rights: { Council: [{ scope: { kind: 'estate', estate: 'nobles' }, value: true, domains: ['war'], declaredTurn: 0 }] }, duties: {} }
+  const ctx = { state: { polity: { cells: { 'v|nobles|r': {}, 'v|peas|r': {} }, law: { A: law } } }, ruleset: { rights: {} }, derive: { worldmap: { regionOwner: () => 'A' } } }
+  ctx.derive.polity = { right: (k, id) => right(ctx, k, id), councilDomains: k => councilDomains(ctx, k) }
+  assert.deepEqual(gateHolders(ctx, { country: 'A' }, 'war'), ['v|nobles|r'])
+  assert.deepEqual(gateHolders(ctx, { country: 'A' }, 'taxLaw'), [])
+  delete law.rights.Council[0].domains
+  assert.deepEqual(gateHolders(ctx, { country: 'A' }, 'war'), [])
 })

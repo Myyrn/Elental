@@ -377,6 +377,8 @@ Fortress fixed at `depth = 0.5` regardless of entry side.
 **Alpha form (2026-12-13, numbers and effects delegated to Claude by the designer; all placeholders)**:
 River, mountain-pass and forest (≥ `war.forest.block`) fortresses are hard: they block until an army in front of them on the Siege tactic reduces them. A fortress edge with an `owner` passes that Country. Others are soft: movement passes, supply does not unless a Blockade force of ≥ 3 × the far garrison stands on either side.
 
+Building needs no earlier record of the edge: any border between two adjacent provinces, one of them the Country's, qualifies; the edge record is created when the fortress is raised (an ordinary border carries none until then).
+
 ### Settlements
 ```
 settlement(province) = { name }   // only field stored
@@ -692,7 +694,7 @@ Stack(side) = list of Proposals defined by that side; no size limit
   - Data Structures > Army Position & Maneuver = 3
   - Data Structures > Evasion / Compel = 2
   - Data Structures > Supply = 2
-  - Data Structures > Fortress / Blockade Typing (derived) = 3
+  - Data Structures > Fortress / Blockade Typing (derived) = 4
   - Data Structures > Settlements = 1
   - Data Structures > Siege State = 2
   - Data Structures > Battle Resolution (sequential, state carries forward) = 1
