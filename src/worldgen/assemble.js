@@ -113,7 +113,7 @@ export function assembleAlpha(seed = ALPHA_SEED, over = {}) {
   // ---- stage 10-11: Country capitals, ownership by weighted path cost over LAND (blocked Mountain edges respected), Nations' cores = their Country's capital.
   const C = A.countries, caps = [], arable = id => TERRAIN_RULES[P[id].terrain].arableCeiling
   for (const c of C) { const ax = Math.round(c.at[0] * (w - 1)), ay = Math.round(c.at[1] * (h - 1)); let best = null
-    for (const relax of [false, true]) { for (const id of land) { if (!relax && arable(id) < A.capital.minArable) continue; if (caps.some(k => distance(P[id], P[k]) < A.capital.minSpacing)) continue
+    for (const relax of [false, true]) { for (const id of land) { if (A.realm && A.realm[id] !== c.id) continue; if (!relax && arable(id) < A.capital.minArable) continue; if (caps.some(k => distance(P[id], P[k]) < A.capital.minSpacing)) continue
         const sc = distance(P[id], { x: ax, y: ay }) - (c.hint?.includes(P[id].terrain) ? 1.5 : 0) - (c.coastal && coastal.includes(id) ? 2 : 0); if (!best || sc < best.sc - 1e-9 || (Math.abs(sc - best.sc) <= 1e-9 && id < best.id)) best = { id, sc } }
       if (best) break }
     if (!best) throw new Error('assembleAlpha: no land province for a capital'); caps.push(best.id) }
@@ -124,7 +124,8 @@ export function assembleAlpha(seed = ALPHA_SEED, over = {}) {
     return cost }
   const fields = caps.map(costField), eff = (ci, id) => fields[ci].get(id) ?? distance(P[id], P[caps[ci]]) * A.overseas.perHex + A.overseas.base       // another landmass: straight distance + a sea penalty
   const settledR = ci => A.radii.settled * Math.sqrt(C[ci].weight), frontierR = ci => settledR(ci) * A.radii.frontierMult, ownerIdx = {}
-  for (const id of land) { let best = -1, bs = Infinity
+  for (const id of land) { if (A.realm) { ownerIdx[id] = C.findIndex(c => c.id === A.realm[id]); continue }      // a traced map names each province's Country itself (`realm`: province id -> Country id)
+    let best = -1, bs = Infinity
     for (let ci = 0; ci < C.length; ci++) { const e = eff(ci, id); if (e > frontierR(ci)) continue; const s = e / C[ci].weight; if (s < bs - 1e-9) { bs = s; best = ci } }
     ownerIdx[id] = best }
 

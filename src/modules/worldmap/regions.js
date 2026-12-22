@@ -5,7 +5,8 @@ import { parseId, neighbors } from './hex.js'
  *  prev: {assignment: Record<provId,regionId>, next: number} | null  ->  {assignment, regions, next} */
 export function deriveRegions(world, owners, prev = null, {target = 7, minSize = 6, maxSize = 8} = {}) {
   const provs = Object.keys(owners).filter(p => owners[p])
-  const adj = p => { const { x, y } = parseId(p); return neighbors(x, y, world.w, world.h).map(n => `p:${n.x},${n.y}`).filter(q => owners[q] === owners[p]) }
+  const memo = new Map()                                                  // owners are fixed for the whole call: each adjacency list is built once (large Countries)
+  const adj = p => { let r = memo.get(p); if (!r) { const { x, y } = parseId(p); r = neighbors(x, y, world.w, world.h).map(n => `p:${n.x},${n.y}`).filter(q => owners[q] === owners[p]); memo.set(p, r) } return r }
   const assignment = {}; let next = prev?.next ?? 1
   const regionsOld = {}
   for (const [p, r] of Object.entries(prev?.assignment ?? {})) (regionsOld[r] ??= []).push(p)
@@ -41,13 +42,15 @@ function components(nodes, nbrs) {
   return out
 }
 function bfsDist(src, nodes, nbrs) { const d = new Map([[src, 0]]), q = [src]
-  while (q.length) { const c = q.shift(); for (const m of nbrs(c)) if (nodes.has(m) && !d.has(m)) { d.set(m, d.get(c) + 1); q.push(m) } } return d }
+  for (let i = 0; i < q.length; i++) { const c = q[i]; for (const m of nbrs(c)) if (nodes.has(m) && !d.has(m)) { d.set(m, d.get(c) + 1); q.push(m) } } return d }
 /** farthest-point seeds then balanced round-robin flood fill (deterministic) */
 function cluster(comp, k, nbrs, minSize, maxSize) {
   if (k === 1) return [comp]
   const set = new Set(comp), seeds = [comp[0]]
-  while (seeds.length < k) { const ds = seeds.map(s => bfsDist(s, set, nbrs))
-    seeds.push(comp.filter(p => !seeds.includes(p)).sort((a, b) => Math.min(...ds.map(d => d.get(b))) - Math.min(...ds.map(d => d.get(a))) || (a < b ? -1 : 1))[0]) }
+  const near = new Map(), isSeed = new Set(seeds)                          // distance to the nearest seed, updated by one flood per new seed
+  while (seeds.length < k) { const d = bfsDist(seeds[seeds.length - 1], set, nbrs); for (const p of comp) near.set(p, Math.min(near.get(p) ?? Infinity, d.get(p)))
+    let far = null; for (const p of comp) if (!isSeed.has(p) && (far === null || near.get(p) > near.get(far) || (near.get(p) === near.get(far) && p < far))) far = p
+    seeds.push(far); isSeed.add(far) }
   const part = new Map(seeds.map((s, i) => [s, i])), fronts = seeds.map(s => [s])
   while (part.size < comp.length) { let moved = false
     for (let i = 0; i < k; i++) { const f = fronts[i], cand = []

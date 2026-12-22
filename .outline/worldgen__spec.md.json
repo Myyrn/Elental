@@ -1,11 +1,12 @@
 {"file":"spec/worldgen__spec.md","headings":[
-  {"l":1,"t":"World Generation Pipeline — Specification","s":1,"e":227},
-  {"l":2,"t":"Data Structures","s":7,"e":196},
+  {"l":1,"t":"World Generation Pipeline — Specification","s":1,"e":231},
+  {"l":2,"t":"Data Structures","s":7,"e":200},
   {"l":3,"t":"1. Pipeline framework (`src/worldgen/`)","s":9,"e":72},
   {"l":3,"t":"2. Stages (reads → writes, algorithm, parameters)","s":73,"e":174},
-  {"l":3,"t":"3. Hand edits survive re-generation (provenance)","s":175,"e":178},
-  {"l":3,"t":"4. Parameter catalogue (`ruleset.worldgen`, all `placeholder`)","s":179,"e":196},
-  {"l":2,"t":"Rules","s":197,"e":209},
-  {"l":2,"t":"Cross-references","s":210,"e":214},
-  {"l":2,"t":"Status","s":215,"e":227}
+  {"l":3,"t":"Traced maps (2026-12-22)","s":175,"e":178},
+  {"l":3,"t":"3. Hand edits survive re-generation (provenance)","s":179,"e":182},
+  {"l":3,"t":"4. Parameter catalogue (`ruleset.worldgen`, all `placeholder`)","s":183,"e":200},
+  {"l":2,"t":"Rules","s":201,"e":213},
+  {"l":2,"t":"Cross-references","s":214,"e":218},
+  {"l":2,"t":"Status","s":219,"e":231}
 ]}

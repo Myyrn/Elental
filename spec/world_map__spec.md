@@ -27,7 +27,7 @@ Code: `worldmap/hex.js` (`ODDR`, `neighbors`, `sideTo`, `distance`, `hexId`, `pr
 neighbors(x, y, w, h) -> [{x, y, side}]      distance(a, b) via cube coordinates (hex steps)
 ctx.derive.worldmap.neighbors(p) = neighbours that exist in state.world.provinces
 ```
-- 25×20 at alpha is scenario data (`grid.w`/`grid.h`), not a code constant. **Every hex a province, water included (500)**: the generator writes it (`worldgen/world.js`) and the validators check it (`hexNoProvince`, `provinceCount`, `noHex`, `surfaceMismatch`, 2026-11-27); the engine itself still asserts nothing.
+- 25×20 at alpha is scenario data (`grid.w`/`grid.h`), not a code constant; `scenarios/elental` is 77×65 (5005), see `worldgen__spec.md` "Traced maps". Region derivation memoizes adjacency and seed distances for large Countries (same output). **Every hex a province, water included (500)**: the generator writes it (`worldgen/world.js`) and the validators check it (`hexNoProvince`, `provinceCount`, `noHex`, `surfaceMismatch`, 2026-11-27); the engine itself still asserts nothing.
 - Tests: `tests/worldmap.test.js` (neighbour symmetry, distance 1, corner and interior neighbour counts).
 
 ### Province (hex)
@@ -197,7 +197,7 @@ Code: per-rule notes
 10. No stored birth or migration rate: growth is derived (`growthFactor`), migration is derived from the Region satisfaction difference (`stepMigration`); settlement is gradual migration plus the `settle` cell action or the Government's `freeColonization` standing commitment or direct resettlement (all in code); Expulsion is a gated Event (`expel`, in code); every move of people uses `moveCohort` and respects the destination's density ceiling; nothing stores a rate.
 11. One Region pass at step 8 after population, once per turn (tested through `step8`; "after Diplomacy" = step 8 after step 7); migration and queued moves run between growth and the Reorganizations; reorganizations then ownership re-derivation; no banded development readout.
 12. Cataclysm: none.
-13. **Every hex of the grid is a province (500 at alpha), water included; Sea is the terrain of seas and lakes (`waterBody`); no Nation can settle it in alpha** — in data and generator since 2026-11-27 (validators `hexNoProvince`, `provinceCount`, `surfaceMismatch`, `waterBody`, `waterPop`); the engine asserts nothing at runtime.
+13. **Every hex of the grid is a province (500 at alpha, 5005 in `elental`), water included; Sea is the terrain of seas and lakes (`waterBody`); no Nation can settle it in alpha** — in data and generator since 2026-11-27 (validators `hexNoProvince`, `provinceCount`, `surfaceMismatch`, `waterBody`, `waterPop`); the engine asserts nothing at runtime.
 14. `waterSource` single-valued data.
 15. Mountain interior edges blocked unless `mountain_pass` (`edgePassable`, used by `war/graph.js`, tested).
 16. **Land armies cannot enter water provinces (`landBlocked` from `ruleset.traversal`, in `stepAllowed`/`findPath` and the supply search); water cannot be settled (`canSettle` from `ruleset.capability`, both false in alpha); tested in `tests/worldmap_sea.test.js` with stubs.**
@@ -227,7 +227,7 @@ Code: per-rule notes
 - **Open (kb)**: Grassland forestation ceiling; favor coefficients and Timber curve; Megaregion threshold; unsettled water ownership (the data keeps it unowned); Sea/lake Fish yield; the naval speed-up number; whether Sea Lanes cross lakes; Frontier/Wasteland seeds; capital gameplay effect and the AI's selection rule; birth-rate formula and migration numbers.
 - **Tuning keys** (existing): `pop.growth`, `yield.baseline`, `yield.timberPerForest`, `war.forest.block`; (new 2026-11-19, placeholders): `mig.rate`, `mig.frontierPull`, `settle.frontierMin`, `settle.settledMin`, `settle.cohort`, `settle.costPerCap`, `settle.crowdK`, `force.opinionHit`, `cb.mag.expel`, `colonize.pullK`, `colonize.costPerSettler`. `scenarios/alpha/tuning.defaults.json` is authoritative for values; the terrain table, capability and traversal are not tuning keys (`src/data/terrainRules.js`).
 - **Sync:** (`<section> = <kb rev> / <code rev>`; `-` = no or insufficient code+tests; `1` = code and a test file present, names not re-verified; revs set on tests written but not yet run are provisional)
-  - Data Structures > Grid = 1 / 1
+  - Data Structures > Grid = 2 / 2
   - Data Structures > Province (hex) = 1 / 1
   - Data Structures > Terrain Types (10) = 1 / 1
   - Data Structures > Forestation = 1 / 1
@@ -238,4 +238,4 @@ Code: per-rule notes
   - Data Structures > Region (administrative region, 2026-11-09) = 1 / 1
   - Data Structures > Megaregion (derived, scale-conditional) = 1 / -
   - Data Structures > Water provinces and water source (substrate summary) = 1 / 1
-  - Rules = 4 / -
+  - Rules = 5 / -

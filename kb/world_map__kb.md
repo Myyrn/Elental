@@ -9,7 +9,8 @@ Grassland forestation ceiling value open. **2026-11-09 designer input**: Region 
 
 ### Grid
 Pointy-top, odd-r offset hex, 25×20 (500 hexes) at alpha — 1 hex = 1
-province, **sea and lake hexes included (2026-11-09 / 2026-11-10: exactly 500 provinces)**. Sourced from a 157×114 @16px/cell raw terrain grid via
+province, **sea and lake hexes included (2026-11-09 / 2026-11-10: exactly 500 provinces at alpha)**.
+Grid size is scenario data: the `elental` scenario (designer 2026-12-22) is 77×65 = 5005 hexes, traced from the designer's map image (north islands Family, east Yuku, south Alatyr, west Retlaytiland, the central continent Elental Venz; rivers joined to the ocean are Sea provinces, closed waters are lakes of any size). Sourced from a 157×114 @16px/cell raw terrain grid via
 majority-vote/centroid sampling per hex. (Rendering of this grid is UI's
 concern; this is the coordinate substrate War/Economics/etc. address.)
 
@@ -145,7 +146,7 @@ Water provinces (sea and lake) carry population, owner and warehouse fields like
 10. Population growth, migration and settlement are derived from existing stocks — no stored birth rate or migration rate; settlement is gradual migration plus action by a cell (actors; permitted unless forbidden) or the Government (free-colonization standing commitment or direct resettlement of cells/Nations/Estates). Expulsion is a gated Event, never a stored rate. Moves of people (migration, settlement, resettlement, Expulsion) all move people of one Nation between provinces with the Region-split stock rule and respect the destination's density ceiling.
 11. The Region pass runs once at end of turn after Diplomacy, applying splits, sums and queued reorganizations; the development readout is advisory with banded enter/exit thresholds. Queued population moves are applied in the same end-of-turn pass, before the reorganizations.
 12. Cataclysm is post-alpha; terrain is fixed throughout alpha.
-13. Every hex of the 25×20 grid is a province (exactly 500 at alpha), lake hexes included; Sea is the terrain type of both seas and lakes (`water_body`), and no Nation can settle it in alpha.
+13. Every hex of a scenario's grid is a province (25×20 = exactly 500 at alpha; 77×65 = 5005 in `elental`), lake hexes included; Sea is the terrain type of both seas and lakes (`water_body`), and no Nation can settle it in alpha.
 14. `water_source` is single-valued; when several apply, river-adjacent wins over coastal.
 15. Movement across Mountain edges is blocked unless the edge is a Mountain Pass — an edge between two Mountain hexes (the Region interior) is traversable only as `mountain_pass`; Mountain↔non-Mountain edges stay open (to confirm). Worldgen guarantees land connectivity.
 16. Land armies cannot enter Sea or lake provinces until the matching technology (`traversal.Sea`, `traversal.Lake`); they cannot be settled until a capability flag allows it (`capability.settleSea`, `capability.settleLake`).
@@ -179,8 +180,9 @@ Water provinces (sea and lake) carry population, owner and warehouse fields like
 - **2026-11-18/19 — settled by the designer**: capitals are named inside the Reorganization ops (Region, Reorganization Event); the migration/settlement/resettlement/Expulsion details of Population dynamics (Region-level satisfaction, the frontier pull, Movement autonomy as a block, owned provinces only, density-ceiling cap, the kb Expulsion details formerly proposed: border requirement, confiscation to the Government's ledger and inventory, kin-state Rights CB, opinion hit on the source cells; moves applied once at end of turn); the free-colonization policy is a **standing commitment** (Rules 10, 11).
 - **2026-11-25 — designer input (settled as answered)**: the land fraction and the number and size of continents will be given manually later (worldgen parameters, not kb); the population density ceilings of the terrains are left to the build with **Grassland at ten times Taiga's** (Starting population, Rule 17); **Sea Lane edges still exist and speed up sea travel along the coast** (Edges, Rule 19). The proposed shapes of 2026-11-10 (the Sea terrain type with `water_body`, per-body capability and traversal flags, lake shore as `river_adjacent`, the interpolation of the other terrains' anchors by density ceiling) were **confirmed 2026-11-25** together with every other proposal of the build. **Open**: ownership of unsettled water (the build keeps it unowned); Fish yield; the naval speed-up number; whether Sea Lanes may cross lakes.
 - **2026-12-17 — settled by the designer**: claiming unowned land, by the Government and autonomously by cells (Population dynamics, Rule 20).
+- **2026-12-22 — designer input**: a second world of roughly 5000 hexes imitating the designer's map (Grid, Rule 13). **Proposed (awaiting OK)**: the colour-to-terrain reading (dark forest Taiga in the north, Jungle in the south; pale grey-green Wetland; the orange area a Desert core in a Mountain rim); every home landmass wholly owned by its Country at the start, unnamed islets unowned; no river edges beyond the sea rivers.
 - **Rev:** (tracked = every `###` under Data Structures; `Rules` as one section while it has no `###`; bootstrap 2026-11-14)
-  - Data Structures > Grid = 1
+  - Data Structures > Grid = 2
   - Data Structures > Province (hex) = 1
   - Data Structures > Terrain Types (10) = 1
   - Data Structures > Forestation = 1
@@ -191,4 +193,4 @@ Water provinces (sea and lake) carry population, owner and warehouse fields like
   - Data Structures > Region (administrative region, 2026-11-09) = 1
   - Data Structures > Megaregion (derived, scale-conditional) = 1
   - Data Structures > Water provinces and water source (substrate summary) = 1
-  - Rules = 4
+  - Rules = 5

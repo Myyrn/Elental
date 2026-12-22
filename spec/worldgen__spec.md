@@ -172,6 +172,10 @@ for (i = 0; i < maxAttempts; i++) { run(seed + i); if (report.pass) return {seed
 ```
 The report is shown in the Editor and written into `manifest.json` (`worldgenSeed`, `attempt`), never into game State. The rejection loop is `assembleAlphaChecked`.
 
+### Traced maps (2026-12-22)
+Code: `src/worldgen/imagemap.js`, `src/worldgen/elental.js`, `tools/digitizeMap.py`, `tools/makeElental.mjs`
+A traced map replaces stages 1-4. `tools/digitizeMap.py` (Pillow) reads `scenarios/<id>/source.jpg` and writes `map.trace.json`: `{grid, terrain[], forest[], realm[]}`, one character per hex, hand-editable (running the script again overwrites hand edits). Sampling uses the hex geometry of stage 4; narrow sea arms are traced as lines and cut-off ocean bodies reopened. `terrainFromTrace` returns the shape of `generateTerrain` (no carved lakes, every closed body a lake) plus `realm` (province -> Country). `assembleAlpha({terrain, realm})` then runs the later stages: capitals are sought inside the realm and a province's owner is its realm. `elental.js` scales radii, presence, capital spacing, passes and lanes to 77×65 and draws no river edges. Regenerate with `node tools/makeElental.mjs` (part of `npm run build:data`).
+
 ### 3. Hand edits survive re-generation (provenance)
 
 `provenance: Record<provinceId, 'generated'|'manual'>` lives in `world.json` (the 3c generator already writes `provenance: 'generated'` on every province it creates). Any Map-editor brush marks the touched provinces `manual`; `runPipeline(..., {lockManual:true})` produces patches that **skip manual provinces and their edges** (a manual river edge is kept even if hydrology would not draw it). Editor actions: *Unlock province*, *Unlock all*, *Regenerate from stage N*, *Compare with previous result* (diff view). Downstream stages treat locked values as fixed inputs (e.g. a hand-painted Mountain pulls passes toward it).
