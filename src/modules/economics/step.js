@@ -51,7 +51,10 @@ function production(ctx) {
     for (const [g, d] of Object.entries(goodsDef)) if (d.tier === 'semi') { const n = Math.max(0, (Dm[g] ?? 0) - zoneStock(ctx, zs, z, g)); if (n > 1e-9) need[z][g] = n } }
   ctx.scratch.need = need; ctx.scratch.demand = demand
   ctx.scratch.signal = (p, g) => { const z = D.zoneOf(ctx, p); return D.scarcity(ctx, zoneStock(ctx, zs, z, g), demand[z]?.[g] ?? 0) }
+  const live = ctx.scratch.signal, seen = new Map()                 // until the raw output enters the warehouses, stocks do not move: one signal per (zone, good)
+  ctx.scratch.signal = (p, g) => { const k = `${D.zoneOf(ctx, p)}|${g}`; let v = seen.get(k); if (v === undefined) seen.set(k, v = live(p, g)); return v }
   refocus(ctx)                                                                       // market re-focus: effort moves toward the pools whose work pays (adapt.js), read by poolLabour
+  if (ctx._eco) ctx._eco.labour = new Map()                        // after re-focus: cell labour is fixed until extraction ends
   for (const [g, def] of Object.entries(ctx.ruleset.goods)) {
     if (def.tier !== 'raw') continue
     for (const p of Object.keys(ctx.state.world.provinces)) {
@@ -63,6 +66,7 @@ function production(ctx) {
       ctx.scratch.lastOutput[p] = (ctx.scratch.lastOutput[p] ?? 0) + out
     }
   }
+  ctx.scratch.signal = live; if (ctx._eco) ctx._eco.labour = null
   // processing (zone-level), tier by tier so chains complete within the turn; labour follows value added
   for (const [k, gs] of Object.entries(prod)) { const c = cells(ctx)[k], z = D.cellZone(ctx, k), h = c.hoardFrac ?? 0             // raw output enters the market first; a hoarding cell withholds a fraction
     c.hoard ??= {}

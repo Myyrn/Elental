@@ -16,7 +16,7 @@ export function transferCohort(ctx, from, to, frac) {
 }
 const IDENT = new Set(['id', 'principal', 'arrears'])
 /** Same terms = every field but the id and the two amounts (debtor, creditor, rate, …) is equal. */
-const sameTerms = (a, b) => { const ka = Object.keys(a).filter(k => !IDENT.has(k)), kb = Object.keys(b).filter(k => !IDENT.has(k)); return ka.length === kb.length && ka.every(k => JSON.stringify(a[k]) === JSON.stringify(b[k])) }
+const sameTerms = (a, b) => { const ka = Object.keys(a).filter(k => !IDENT.has(k)), kb = Object.keys(b).filter(k => !IDENT.has(k)); return ka.length === kb.length && ka.every(k => a[k] === b[k] || JSON.stringify(a[k]) === JSON.stringify(b[k])) }
 /** Debts follow the cohort (no anonymous debts): each obligation naming the source is split pro rata into a record naming the target.
  *  A share that would make a cell its own creditor is extinguished. **A share joins an existing record with the same terms** (debtor, creditor, rate, … equal; that record must not name the source)
  *  instead of becoming a new one, so repeated small transfers (gradual migration, every turn) do not multiply the records: their number stays bounded by the pairs of cells. */

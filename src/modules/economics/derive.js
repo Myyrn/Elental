@@ -20,6 +20,11 @@ export function regionCells(ctx, region) {
     for (const k of Object.keys(cells)) { const r = parseCellKey(k).region; let l = E.byRegion.get(r); if (!l) E.byRegion.set(r, l = []); l.push(k) } }
   return E.byRegion.get(region) ?? [] }
 export const labourAt = (ctx, p, pool) => {
+  const memo = ctx._eco?.labour                                     // set only while nothing that feeds it changes (extraction)
+  if (!memo) return labourNow(ctx, p, pool)
+  const k = `${p}|${pool}`; let v = memo.get(k); if (v === undefined) memo.set(k, v = labourNow(ctx, p, pool))
+  return v }
+const labourNow = (ctx, p, pool) => {
   const region = ctx.state.world.regionSnapshot.assignment[p]; if (!region) return 0
   return sum(regionCells(ctx, region).map(k => poolLabour(ctx, k, pool) * W(ctx).cellProvShare(k, p))) }
 export function resourceYield(ctx, prov, good) {

@@ -68,7 +68,7 @@ export const readouts = {
       zones: Object.fromEntries(zoneIds.map(z => [z, { stock: Math.round(M[z]?.[id]?.stock ?? 0), demand: Math.round(M[z]?.[id]?.demand ?? 0), price: r2(M[z]?.[id]?.price ?? d.baseValue * lvl) }])) }))
     const edges = zoneEdges(ctx).map(([a, b]) => ({ a, b, cap: r2(throughputCap(ctx, a, b)), cross: ctx.state.world.provinces[a]?.owner !== ctx.state.world.provinces[b]?.owner })).filter(e => zoneIds.includes(e.a) || zoneIds.includes(e.b))
     const mine = new Set(cells.map(c => c.key)), obligations = ctx.state.economy.obligations.filter(o => mine.has(o.debtor) || mine.has(o.creditor))
-    return { pools, goods, zones: zoneIds.map(z => ({ hub: z, provinces: zs[z].length, owner: ctx.state.world.provinces[z]?.owner })), edges, priceLevel: r2(lvl), coinage: structuredClone(ctx.state.economy.coinage), obligations: structuredClone(obligations),
+    return { pools, goods, zones: zoneIds.map(z => ({ hub: z, provinces: zs[z].length, owner: ctx.state.world.provinces[z]?.owner })), edges, priceLevel: r2(lvl), coinage: structuredClone(ctx.state.economy.coinage), obligations,                       // `query` copies every readout
       ledger: r2(ctx.state.admin.governments[country].ledger), lastOutput: Math.round(sum(ps.map(p => ctx.state.economy.lastOutput?.[p] ?? 0))), note: 'price = base x scarcity x price_level (cached at the last resolution)' } },
   /** Ego-centred relations: one row per other Country with the pair sheet inputs. */
   world(client, ctx, { country }) {
