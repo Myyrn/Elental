@@ -1,0 +1,181 @@
+From 3ea92afc42e7cec532d9af8e1642781d01a80a38 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 21:39:02 +0000
+Subject: [PATCH] ui: faster queries and long tables; economy: extraction
+ caches
+
+---
+ changelog/2026-12-22.md         | 10 +++++++++-
+ spec/kernel_engine__spec.md     |  4 ++--
+ src/client/engineClient.js      | 13 +++++++------
+ src/client/readouts.js          |  2 +-
+ src/modules/economics/derive.js |  5 +++++
+ src/modules/economics/step.js   |  4 ++++
+ src/modules/polity/transfer.js  |  2 +-
+ src/ui/dom.js                   | 11 +++++++----
+ 8 files changed, 36 insertions(+), 15 deletions(-)
+
+diff --git a/changelog/2026-12-22.md b/changelog/2026-12-22.md
+index 23933a7..db57de4 100644
+--- a/changelog/2026-12-22.md
++++ b/changelog/2026-12-22.md
+@@ -1,6 +1,14 @@
+ # Changelog — 2026-12-22 (partition 2026-12-22; newest entry first; closes at 32 kb; the previous partition is changelog/2026-12-19.md)
+ 
+-## Turn speed, and turns computed in the background — 2026-12-22 (latest)
++## Faster screens, long tables paged — 2026-12-22 (latest)
++
++- Designer: "suggest and implement some other performance improvements which don't change gameplay".
++- `EngineClient.query` and `summary` no longer copy the state per call (queries share the read-only ctx of the state version): most queries on elental 0.25 s -> under 0.05 s.
++- UI tables draw 200 rows at a time (`ui/dom.js`); elental Economy > Ledger & Credit 4 s -> 0.4 s.
++- Extraction caches signal and labour per step; debt-term comparison skips needless serialising. State hashes unchanged (demo, alpha turns 1-5; elental 1-5 against the previous entry).
++- Tests: related files one at a time and `tools/ui_smoke.py`, green. Not run: the full suite (yours).
++
++## Turn speed, and turns computed in the background — 2026-12-22
+ 
+ - Designer: "do all optimization but without gameplay changes"; prepare values before "End turn" is pressed.
+ - Same results: state, report and history hashes equal to the previous code on demo and alpha (turns 1-5) and elental (turns 1-2).
+diff --git a/spec/kernel_engine__spec.md b/spec/kernel_engine__spec.md
+index 15a51fa..4561e1f 100644
+--- a/spec/kernel_engine__spec.md
++++ b/spec/kernel_engine__spec.md
+@@ -123,9 +123,9 @@ class EngineClient {                                  // identical API for Worke
+ ```
+ Code today (`src/client/engineClient.js`): `init(pkg, baseRuleset)`, `submit(order)`, `setOrders`, `getOrders`, `clearOrders()`, `removeOrder(id)`, `preview(orders?, viewer?)`, `preflight(viewer?)`, `listActions(actor?)`, `endTurn()`, `runTurns(n)`, `query(name, args)` (plain JSON, no `stamp`), `save()`, `load(snapshot | JSON text)`, `rawObject('a.b.c')`. Preview and listing: `actions__spec.md` Determinism and preview. Missing: the stamp.
+ 
+-**Background turns (2026-12-22, spec decision).** `enablePrecompute(spawn)` (the UI passes a module Worker running `client/turnWorker.js`) resolves turns off the page's thread and ahead of End Turn: `client/precompute.js` runs one job per queued-order list, 400 ms after the last change, keeps the AI plan of the turn across jobs (AI orders depend only on the start-of-turn state), and hands the finished `{state, report}` to `endTurn` when the orders are unchanged. `client/turnJob.js` is the job used by both threads, so results are identical; without a Worker, or if it fails, `endTurn` resolves on the page. Every state change (`init`, `load`, `endTurn`, `switchPlayer`, `observe`) invalidates the job; changing orders or state while a turn is resolving throws (the UI is inert meanwhile). `preview`, `preflight` and queries still run on the page.
++**Background turns (2026-12-22, spec decision).** `enablePrecompute(spawn)` (the UI passes a module Worker running `client/turnWorker.js`) resolves turns off the page's thread and ahead of End Turn: `client/precompute.js` runs one job per queued-order list, 400 ms after the last change, keeps the AI plan of the turn across jobs (AI orders depend only on the start-of-turn state), and hands the finished `{state, report}` to `endTurn` when the orders are unchanged. `client/turnJob.js` is the job used by both threads, so results are identical; without a Worker, or if it fails, `endTurn` resolves on the page. Every state change (`init`, `load`, `endTurn`, `switchPlayer`, `observe`) invalidates the job; changing orders or state while a turn is resolving throws (the UI is inert meanwhile). `preview`, `preflight` and queries still run on the page. A query never copies the state by itself: those that need a ctx share `viewCtx()`, one read-only copy per state version.
+ 
+-**Lookup caches (2026-12-22, no change of results).** Derive memo: one table per derive, cleared by `ctx.bump()`. Region -> provinces index (`worldmap/regions.js` `provincesOfRegion`): per epoch; code editing `regionSnapshot.assignment` in place must call `dropRegionIndex(ctx)`. Steady passes (`economics/derive.js` `steady` / `openSteady`: the economy step, AI diplomacy planning) cache hubs, cell zones, cells by Region, zone edges and Nation shares — only for code that changes no cells, provinces, owners or presence. `zones(ctx)` lives with the gravity cache and is reused while no province changes owner. `polity/transfer.js` `withDebtIndex` indexes debts during migration and queued moves; inside it only `splitObligations` may add or re-address records.
++**Lookup caches (2026-12-22, no change of results).** Derive memo: one table per derive, cleared by `ctx.bump()`. Region -> provinces index (`worldmap/regions.js` `provincesOfRegion`): per epoch; code editing `regionSnapshot.assignment` in place must call `dropRegionIndex(ctx)`. Steady passes (`economics/derive.js` `steady` / `openSteady`: the economy step, AI diplomacy planning) cache hubs, cell zones, cells by Region, zone edges and Nation shares — only for code that changes no cells, provinces, owners or presence. Extraction also caches labour per (province, pool) and the scarcity signal per (zone, good). `zones(ctx)` lives with the gravity cache and is reused while no province changes owner. `polity/transfer.js` `withDebtIndex` indexes debts during migration and queued moves; inside it only `splitObligations` may add or re-address records.
+ Save (`client/saveGames.js`): `{format: 'elental.save', version: 1, turn, ruleset, state, orders, seq, history}`, plain JSON; another format or version is refused. `saveSlots(backend)` gives `save/load/remove/list` by name over `idbBackend()` (IndexedDB, not exercised by tests) or `memoryBackend()`.
+ 
+ ## Rules
+diff --git a/src/client/engineClient.js b/src/client/engineClient.js
+index c917bf2..1556605 100644
+--- a/src/client/engineClient.js
++++ b/src/client/engineClient.js
+@@ -52,15 +52,16 @@ export class EngineClient {
+   async save() { return makeSnapshot(this) }
+   async load(snapshot) { this.guard(); this.background?.invalidate(); Object.assign(this, readSnapshot(snapshot)); this.version = (this.version ?? 0) + 1; this._view = null; this.prepare(); return this.snapshotMeta() }
+   async rawObject(path = '') { return structuredClone(path.split('.').filter(Boolean).reduce((o, k) => o?.[k], this.state)) }
+-  summary() { const ctx = this.ctx(), out = { turn: this.state.meta.turn, countries: {} }
++  /** Only reads, so the state is not copied. */
++  summary() { const ctx = makeCtx(this.state, this.ruleset, { modules: this.modules, registry: this.registry, start: this.state }), out = { turn: this.state.meta.turn, countries: {} }
+     for (const cid of Object.keys(this.state.countries)) { const cs = Object.values(this.state.polity.cells).filter(c => ctx.derive.worldmap.regionOwner(c.region) === cid), pop = sum(cs.map(c => c.population)) || 1
+       out.countries[cid] = { population: pop, ledger: this.state.admin.governments[cid].ledger, subsistence: sum(cs.map(c => c.satisfaction.subsistence * c.population)) / pop,
+         grievance: sum(cs.map(c => (c.grievance.subsistence ?? 0) * c.population)) / pop, questions: ctx.derive.polity.questions().filter(q => ctx.derive.worldmap.regionOwner(this.state.polity.cells[q.cell].region) === cid).length } }
+     return out }
+-  async query(name, args = {}) { const ctx = this.ctx()
+-    if (name === 'cells') return Object.values(this.state.polity.cells).filter(c => !args.country || ctx.derive.worldmap.regionOwner(c.region) === args.country).map(c => ({ key: c.key, population: Math.round(c.population), wealth: Math.round(c.wealth),
+-      freeShock: Math.floor((c.labour['Shock Infantry'] ?? 0) - (c.labourCommitted['Shock Infantry'] ?? 0)), satisfaction: c.satisfaction, grievance: c.grievance, compliance: ctx.derive.polity.compliance(c.key), rung: Math.max(0, ...Object.entries(this.state.polity.rung).filter(([k]) => k.startsWith(c.key + '|')).map(([, v]) => v)) }))
+-    if (name === 'zones') { const zs = D.zones(ctx); return Object.entries(zs).map(([hub, ps]) => ({ hub, provinces: ps.length, owner: this.state.world.provinces[hub].owner })) }
++  async query(name, args = {}) {      // no query copies the state by itself: the ones needing a ctx share the read-only one of this state version
++    if (name === 'cells') { const ctx = this.viewCtx(); return Object.values(this.state.polity.cells).filter(c => !args.country || ctx.derive.worldmap.regionOwner(c.region) === args.country).map(c => ({ key: c.key, population: Math.round(c.population), wealth: Math.round(c.wealth),
++      freeShock: Math.floor((c.labour['Shock Infantry'] ?? 0) - (c.labourCommitted['Shock Infantry'] ?? 0)), satisfaction: c.satisfaction, grievance: c.grievance, compliance: ctx.derive.polity.compliance(c.key), rung: Math.max(0, ...Object.entries(this.state.polity.rung).filter(([k]) => k.startsWith(c.key + '|')).map(([, v]) => v)) })) }
++    if (name === 'zones') { const zs = D.zones(this.viewCtx()); return Object.entries(zs).map(([hub, ps]) => ({ hub, provinces: ps.length, owner: this.state.world.provinces[hub].owner })) }
+     if (name === 'map') return { grid: this.state.world.grid, hexes: this.state.world.hexes, provinces: this.state.world.provinces, regions: this.state.world.regionSnapshot.assignment, countries: this.state.countries, edges: this.state.world.edges }
+     if (name === 'armies') return Object.values(this.state.war.armies).map(a => ({ id: a.id, owner: a.owner, position: a.position, destination: a.destination, tactic: a.tactic, men: Math.round(a.units.reduce((s, u) => s + this.state.war.units[u].n, 0)), cohesion: +(a.units.reduce((s, u) => s + this.state.war.units[u].cohesion, 0) / a.units.length).toFixed(2), supply: +(a.units.reduce((s, u) => s + this.state.war.units[u].supply, 0) / a.units.length).toFixed(2) }))
+     if (name === 'wars') return structuredClone(this.state.war.wars).map(w => ({ ...w, occupations: Object.keys(this.state.war.occupations).length }))
+@@ -69,7 +70,7 @@ export class EngineClient {
+     if (name === 'occupations') return structuredClone(this.state.war.occupations)
+     if (name === 'government') return structuredClone(this.state.admin.governments[args.country])
+     if (name === 'law') return structuredClone(this.state.polity.law[args.country])
+-    if (name === 'playerStatus') return JSON.parse(JSON.stringify(playerStatus(ctx)))
++    if (name === 'playerStatus') return JSON.parse(JSON.stringify(playerStatus(this.viewCtx())))
+     if (name === 'history') return this.history
+     if (READOUTS[name]) return JSON.parse(JSON.stringify(READOUTS[name](this, this.viewCtx(), args) ?? null))      // plain JSON by construction (UI Rule 4: nothing live leaks out)
+     throw new Error(`unknown query ${name}`) }
+diff --git a/src/client/readouts.js b/src/client/readouts.js
+index 2b2aca4..276eb77 100644
+--- a/src/client/readouts.js
++++ b/src/client/readouts.js
+@@ -68,7 +68,7 @@ export const readouts = {
+       zones: Object.fromEntries(zoneIds.map(z => [z, { stock: Math.round(M[z]?.[id]?.stock ?? 0), demand: Math.round(M[z]?.[id]?.demand ?? 0), price: r2(M[z]?.[id]?.price ?? d.baseValue * lvl) }])) }))
+     const edges = zoneEdges(ctx).map(([a, b]) => ({ a, b, cap: r2(throughputCap(ctx, a, b)), cross: ctx.state.world.provinces[a]?.owner !== ctx.state.world.provinces[b]?.owner })).filter(e => zoneIds.includes(e.a) || zoneIds.includes(e.b))
+     const mine = new Set(cells.map(c => c.key)), obligations = ctx.state.economy.obligations.filter(o => mine.has(o.debtor) || mine.has(o.creditor))
+-    return { pools, goods, zones: zoneIds.map(z => ({ hub: z, provinces: zs[z].length, owner: ctx.state.world.provinces[z]?.owner })), edges, priceLevel: r2(lvl), coinage: structuredClone(ctx.state.economy.coinage), obligations: structuredClone(obligations),
++    return { pools, goods, zones: zoneIds.map(z => ({ hub: z, provinces: zs[z].length, owner: ctx.state.world.provinces[z]?.owner })), edges, priceLevel: r2(lvl), coinage: structuredClone(ctx.state.economy.coinage), obligations,                       // `query` copies every readout
+       ledger: r2(ctx.state.admin.governments[country].ledger), lastOutput: Math.round(sum(ps.map(p => ctx.state.economy.lastOutput?.[p] ?? 0))), note: 'price = base x scarcity x price_level (cached at the last resolution)' } },
+   /** Ego-centred relations: one row per other Country with the pair sheet inputs. */
+   world(client, ctx, { country }) {
+diff --git a/src/modules/economics/derive.js b/src/modules/economics/derive.js
+index 35a559c..acfa3bf 100644
+--- a/src/modules/economics/derive.js
++++ b/src/modules/economics/derive.js
+@@ -20,6 +20,11 @@ export function regionCells(ctx, region) {
+     for (const k of Object.keys(cells)) { const r = parseCellKey(k).region; let l = E.byRegion.get(r); if (!l) E.byRegion.set(r, l = []); l.push(k) } }
+   return E.byRegion.get(region) ?? [] }
+ export const labourAt = (ctx, p, pool) => {
++  const memo = ctx._eco?.labour                                     // set only while nothing that feeds it changes (extraction)
++  if (!memo) return labourNow(ctx, p, pool)
++  const k = `${p}|${pool}`; let v = memo.get(k); if (v === undefined) memo.set(k, v = labourNow(ctx, p, pool))
++  return v }
++const labourNow = (ctx, p, pool) => {
+   const region = ctx.state.world.regionSnapshot.assignment[p]; if (!region) return 0
+   return sum(regionCells(ctx, region).map(k => poolLabour(ctx, k, pool) * W(ctx).cellProvShare(k, p))) }
+ export function resourceYield(ctx, prov, good) {
+diff --git a/src/modules/economics/step.js b/src/modules/economics/step.js
+index fd5b192..10845aa 100644
+--- a/src/modules/economics/step.js
++++ b/src/modules/economics/step.js
+@@ -51,7 +51,10 @@ function production(ctx) {
+     for (const [g, d] of Object.entries(goodsDef)) if (d.tier === 'semi') { const n = Math.max(0, (Dm[g] ?? 0) - zoneStock(ctx, zs, z, g)); if (n > 1e-9) need[z][g] = n } }
+   ctx.scratch.need = need; ctx.scratch.demand = demand
+   ctx.scratch.signal = (p, g) => { const z = D.zoneOf(ctx, p); return D.scarcity(ctx, zoneStock(ctx, zs, z, g), demand[z]?.[g] ?? 0) }
++  const live = ctx.scratch.signal, seen = new Map()                 // until the raw output enters the warehouses, stocks do not move: one signal per (zone, good)
++  ctx.scratch.signal = (p, g) => { const k = `${D.zoneOf(ctx, p)}|${g}`; let v = seen.get(k); if (v === undefined) seen.set(k, v = live(p, g)); return v }
+   refocus(ctx)                                                                       // market re-focus: effort moves toward the pools whose work pays (adapt.js), read by poolLabour
++  if (ctx._eco) ctx._eco.labour = new Map()                        // after re-focus: cell labour is fixed until extraction ends
+   for (const [g, def] of Object.entries(ctx.ruleset.goods)) {
+     if (def.tier !== 'raw') continue
+     for (const p of Object.keys(ctx.state.world.provinces)) {
+@@ -63,6 +66,7 @@ function production(ctx) {
+       ctx.scratch.lastOutput[p] = (ctx.scratch.lastOutput[p] ?? 0) + out
+     }
+   }
++  ctx.scratch.signal = live; if (ctx._eco) ctx._eco.labour = null
+   // processing (zone-level), tier by tier so chains complete within the turn; labour follows value added
+   for (const [k, gs] of Object.entries(prod)) { const c = cells(ctx)[k], z = D.cellZone(ctx, k), h = c.hoardFrac ?? 0             // raw output enters the market first; a hoarding cell withholds a fraction
+     c.hoard ??= {}
+diff --git a/src/modules/polity/transfer.js b/src/modules/polity/transfer.js
+index 1092859..67c0864 100644
+--- a/src/modules/polity/transfer.js
++++ b/src/modules/polity/transfer.js
+@@ -16,7 +16,7 @@ export function transferCohort(ctx, from, to, frac) {
+ }
+ const IDENT = new Set(['id', 'principal', 'arrears'])
+ /** Same terms = every field but the id and the two amounts (debtor, creditor, rate, …) is equal. */
+-const sameTerms = (a, b) => { const ka = Object.keys(a).filter(k => !IDENT.has(k)), kb = Object.keys(b).filter(k => !IDENT.has(k)); return ka.length === kb.length && ka.every(k => JSON.stringify(a[k]) === JSON.stringify(b[k])) }
++const sameTerms = (a, b) => { const ka = Object.keys(a).filter(k => !IDENT.has(k)), kb = Object.keys(b).filter(k => !IDENT.has(k)); return ka.length === kb.length && ka.every(k => a[k] === b[k] || JSON.stringify(a[k]) === JSON.stringify(b[k])) }
+ /** Debts follow the cohort (no anonymous debts): each obligation naming the source is split pro rata into a record naming the target.
+  *  A share that would make a cell its own creditor is extinguished. **A share joins an existing record with the same terms** (debtor, creditor, rate, … equal; that record must not name the source)
+  *  instead of becoming a new one, so repeated small transfers (gradual migration, every turn) do not multiply the records: their number stays bounded by the pairs of cells. */
+diff --git a/src/ui/dom.js b/src/ui/dom.js
+index 44099a2..2397f6c 100644
+--- a/src/ui/dom.js
++++ b/src/ui/dom.js
+@@ -22,14 +22,17 @@ export function bar(value, { min = 0, max = 1, tone = 'accent', title, signed =
+ export const badge = (text, tone = 'muted') => h('span', { class: `badge ${tone}` }, text)
+ export const tierTone = t => ({ existential: 'bad', structural: 'warn', routine: 'muted', Grievance: 'muted', Rights: 'warn', Sovereignty: 'bad', Existential: 'bad' })[t] ?? 'muted'
+ 
+-/** Sortable table: columns [{key,label,render?(row),num?,sort?(row)}]; rows are plain objects; onRow(row) makes rows selectable. */
+-export function table(columns, rows, { onRow, selected, sortKey, empty = 'nothing to show', max } = {}) {
+-  let key = sortKey ?? null, dir = -1; const body = h('tbody'), head = h('tr')
++/** Sortable table: columns [{key,label,render?(row),num?,sort?(row)}]; rows are plain objects; onRow(row) makes rows selectable.
++ *  Long tables are drawn `page` rows at a time (sorting still covers every row); `max` cuts the table off instead. */
++export function table(columns, rows, { onRow, selected, sortKey, empty = 'nothing to show', max, page = 200 } = {}) {
++  let key = sortKey ?? null, dir = -1, shown = page; const body = h('tbody'), head = h('tr')
+   const draw = () => { body.replaceChildren()
+     let rs = [...rows]; if (key) { const c = columns.find(c => c.key === key), f = c?.sort ?? (r => r[key]); rs.sort((a, b) => { const x = f(a), y = f(b); return (typeof x === 'number' && typeof y === 'number' ? x - y : String(x).localeCompare(String(y))) * dir }) }
+     if (max) rs = rs.slice(0, max)
+     if (!rs.length) body.append(h('tr', null, h('td', { colspan: columns.length, class: 'muted' }, empty)))
+-    for (const r of rs) body.append(h('tr', { class: `${onRow ? 'click' : ''} ${selected && selected(r) ? 'sel' : ''}`, onclick: onRow ? () => onRow(r) : null }, columns.map(c => h('td', { class: c.num ? 'num' : '' }, c.render ? c.render(r) : fmt(r[c.key]))))) }
++    const rest = rs.length - shown; if (rest > 0) rs = rs.slice(0, shown)
++    for (const r of rs) body.append(h('tr', { class: `${onRow ? 'click' : ''} ${selected && selected(r) ? 'sel' : ''}`, onclick: onRow ? () => onRow(r) : null }, columns.map(c => h('td', { class: c.num ? 'num' : '' }, c.render ? c.render(r) : fmt(r[c.key])))))
++    if (rest > 0) body.append(h('tr', null, h('td', { colspan: columns.length }, h('button', { class: 'more', onclick: () => { shown += page; draw() } }, `Show ${Math.min(page, rest)} more (${rest} not shown)`)))) }
+   for (const c of columns) head.append(h('th', { class: c.num ? 'num' : '', onclick: () => { dir = key === c.key ? -dir : -1; key = c.key; draw() } }, c.label))
+   draw(); return h('table', { class: 'grid' }, h('thead', null, head), body) }
+ export const tabs = (names, active, onChange) => h('div', { class: 'tabs' }, names.map(n => h('button', { class: n === active ? 'tab on' : 'tab', onclick: () => onChange(n) }, n)))
+-- 
+2.43.0
