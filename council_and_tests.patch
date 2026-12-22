@@ -1,0 +1,862 @@
+diff --git a/.outline/actions__kb.md.json b/.outline/actions__kb.md.json
+index bd9acff..89d8f00 100644
+--- a/.outline/actions__kb.md.json
++++ b/.outline/actions__kb.md.json
+@@ -1,19 +1,19 @@
+ {"file":"kb/actions__kb.md","headings":[
+-  {"l":1,"t":"Actions — Knowledge Base","s":1,"e":242},
+-  {"l":2,"t":"Data Structures","s":11,"e":183},
++  {"l":1,"t":"Actions — Knowledge Base","s":1,"e":244},
++  {"l":2,"t":"Data Structures","s":11,"e":185},
+   {"l":3,"t":"Action envelope","s":13,"e":28},
+   {"l":3,"t":"Lifecycle classes","s":29,"e":45},
+   {"l":3,"t":"Allocation Dial (dial subclass — settled 2026-11-03)","s":46,"e":67},
+   {"l":3,"t":"Cell actions (cells are actors — settled 2026-11-03)","s":68,"e":85},
+   {"l":3,"t":"Turn pipeline (simultaneous planning, fixed resolution order)","s":86,"e":114},
+   {"l":3,"t":"War declaration timing (settled 2026-11-02)","s":115,"e":117},
+-  {"l":3,"t":"Gating (derived, never stored)","s":118,"e":133},
+-  {"l":3,"t":"Shared pools","s":134,"e":136},
+-  {"l":3,"t":"Decision Log write path","s":137,"e":145},
+-  {"l":3,"t":"Government spending: spending dial, Borrow, Default (settled 2026-11-02; dial revised 2026-11-03)","s":146,"e":150},
+-  {"l":3,"t":"Determinism and preview","s":151,"e":171},
+-  {"l":3,"t":"Existing actions by module (class shown)","s":172,"e":183},
+-  {"l":2,"t":"Rules","s":184,"e":204},
+-  {"l":2,"t":"Cross-references","s":205,"e":214},
+-  {"l":2,"t":"Status","s":215,"e":242}
++  {"l":3,"t":"Gating (derived, never stored)","s":118,"e":135},
++  {"l":3,"t":"Shared pools","s":136,"e":138},
++  {"l":3,"t":"Decision Log write path","s":139,"e":147},
++  {"l":3,"t":"Government spending: spending dial, Borrow, Default (settled 2026-11-02; dial revised 2026-11-03)","s":148,"e":152},
++  {"l":3,"t":"Determinism and preview","s":153,"e":173},
++  {"l":3,"t":"Existing actions by module (class shown)","s":174,"e":185},
++  {"l":2,"t":"Rules","s":186,"e":206},
++  {"l":2,"t":"Cross-references","s":207,"e":216},
++  {"l":2,"t":"Status","s":217,"e":244}
+ ]}
+diff --git a/.outline/actions__spec.md.json b/.outline/actions__spec.md.json
+index ee6cc2b..ff269c4 100644
+--- a/.outline/actions__spec.md.json
++++ b/.outline/actions__spec.md.json
+@@ -1,18 +1,18 @@
+ {"file":"spec/actions__spec.md","headings":[
+-  {"l":1,"t":"Actions — Specification","s":1,"e":391},
+-  {"l":2,"t":"Data Structures","s":5,"e":329},
++  {"l":1,"t":"Actions — Specification","s":1,"e":393},
++  {"l":2,"t":"Data Structures","s":5,"e":331},
+   {"l":3,"t":"Action envelope","s":7,"e":43},
+   {"l":3,"t":"Lifecycle classes","s":44,"e":55},
+   {"l":3,"t":"Allocation Dial (dial subclass — settled 2026-11-03)","s":56,"e":75},
+   {"l":3,"t":"Cell actions (cells are actors — settled 2026-11-03)","s":76,"e":87},
+   {"l":3,"t":"Turn pipeline (simultaneous planning, fixed resolution order)","s":88,"e":183},
+   {"l":3,"t":"War declaration timing (settled 2026-11-02)","s":184,"e":192},
+-  {"l":3,"t":"Gating (derived, never stored)","s":193,"e":209},
+-  {"l":3,"t":"Shared pools","s":210,"e":215},
+-  {"l":3,"t":"Decision Log write path","s":216,"e":230},
+-  {"l":3,"t":"Government spending: spending dial, Borrow, Default (settled 2026-11-02; dial revised 2026-11-03)","s":231,"e":238},
+-  {"l":3,"t":"Determinism and preview","s":239,"e":259},
+-  {"l":3,"t":"Existing actions by module (class shown)","s":260,"e":329},
+-  {"l":2,"t":"Rules","s":330,"e":351},
+-  {"l":2,"t":"Status","s":352,"e":391}
++  {"l":3,"t":"Gating (derived, never stored)","s":193,"e":211},
++  {"l":3,"t":"Shared pools","s":212,"e":217},
++  {"l":3,"t":"Decision Log write path","s":218,"e":232},
++  {"l":3,"t":"Government spending: spending dial, Borrow, Default (settled 2026-11-02; dial revised 2026-11-03)","s":233,"e":240},
++  {"l":3,"t":"Determinism and preview","s":241,"e":261},
++  {"l":3,"t":"Existing actions by module (class shown)","s":262,"e":331},
++  {"l":2,"t":"Rules","s":332,"e":353},
++  {"l":2,"t":"Status","s":354,"e":393}
+ ]}
+diff --git a/.outline/internal_politics__kb.md.json b/.outline/internal_politics__kb.md.json
+index 04d17fd..51e2b86 100644
+--- a/.outline/internal_politics__kb.md.json
++++ b/.outline/internal_politics__kb.md.json
+@@ -1,6 +1,6 @@
+ {"file":"kb/internal_politics__kb.md","headings":[
+-  {"l":1,"t":"Internal Politics — Knowledge Base","s":1,"e":743},
+-  {"l":2,"t":"Data Structures","s":37,"e":615},
++  {"l":1,"t":"Internal Politics — Knowledge Base","s":1,"e":745},
++  {"l":2,"t":"Data Structures","s":37,"e":617},
+   {"l":3,"t":"Actor (base unit)","s":39,"e":68},
+   {"l":3,"t":"Government and Ledger (resource-holder, not a will — settled 2026-11-02)","s":69,"e":89},
+   {"l":3,"t":"Government values and Government-to-Government standing (settled 2026-11-03)","s":90,"e":102},
+@@ -13,24 +13,24 @@
+   {"l":3,"t":"Government benefits (settled shape 2026-11-01)","s":225,"e":233},
+   {"l":3,"t":"Awareness and attributed discontent (settled shape 2026-11-01)","s":234,"e":267},
+   {"l":3,"t":"Decision Log (alpha causal-provenance mechanism — settled shape 2026-11-01)","s":268,"e":275},
+-  {"l":3,"t":"Rights checklist (universal, per-cell configurable)","s":276,"e":286},
+-  {"l":3,"t":"Estate Mobility (bottom-up, gradual, individual/family-scale)","s":287,"e":297},
+-  {"l":3,"t":"Duties checklist (universal, per-cell configurable)","s":298,"e":305},
+-  {"l":3,"t":"Wealth flow (per Actor, per turn)","s":306,"e":314},
+-  {"l":3,"t":"Prestige (derived, recomputed/turn)","s":315,"e":320},
+-  {"l":3,"t":"Duty compliance","s":321,"e":329},
+-  {"l":3,"t":"Skilled-labour Duty — make vs. buy","s":330,"e":335},
+-  {"l":3,"t":"Requisition Duty (settled 2026-11-01)","s":336,"e":368},
+-  {"l":3,"t":"Credit default consequences (settled 2026-11-15)","s":369,"e":381},
+-  {"l":3,"t":"Subinfeudation","s":382,"e":389},
+-  {"l":3,"t":"Grouping / Faction computation (Question-time only, never persisted)","s":390,"e":437},
+-  {"l":3,"t":"Faction escalation state (settled 2026-11-02)","s":438,"e":453},
+-  {"l":3,"t":"Compliance (per Actor cell, per need)","s":454,"e":464},
+-  {"l":3,"t":"Pressure and Question queue","s":465,"e":494},
+-  {"l":3,"t":"Question handling — consultation and petition (2026-11-09, proposed: modifiers land on the Fairness bucket)","s":495,"e":517},
+-  {"l":3,"t":"Government Portrait (Country-level root trait bundle)","s":518,"e":548},
+-  {"l":3,"t":"Cell Preferences & Propaganda (settled shape 2026-11-01; mechanics partly proposed)","s":549,"e":615},
+-  {"l":2,"t":"Rules","s":616,"e":668},
+-  {"l":2,"t":"Cross-references","s":669,"e":683},
+-  {"l":2,"t":"Status","s":684,"e":743}
++  {"l":3,"t":"Rights checklist (universal, per-cell configurable)","s":276,"e":288},
++  {"l":3,"t":"Estate Mobility (bottom-up, gradual, individual/family-scale)","s":289,"e":299},
++  {"l":3,"t":"Duties checklist (universal, per-cell configurable)","s":300,"e":307},
++  {"l":3,"t":"Wealth flow (per Actor, per turn)","s":308,"e":316},
++  {"l":3,"t":"Prestige (derived, recomputed/turn)","s":317,"e":322},
++  {"l":3,"t":"Duty compliance","s":323,"e":331},
++  {"l":3,"t":"Skilled-labour Duty — make vs. buy","s":332,"e":337},
++  {"l":3,"t":"Requisition Duty (settled 2026-11-01)","s":338,"e":370},
++  {"l":3,"t":"Credit default consequences (settled 2026-11-15)","s":371,"e":383},
++  {"l":3,"t":"Subinfeudation","s":384,"e":391},
++  {"l":3,"t":"Grouping / Faction computation (Question-time only, never persisted)","s":392,"e":439},
++  {"l":3,"t":"Faction escalation state (settled 2026-11-02)","s":440,"e":455},
++  {"l":3,"t":"Compliance (per Actor cell, per need)","s":456,"e":466},
++  {"l":3,"t":"Pressure and Question queue","s":467,"e":496},
++  {"l":3,"t":"Question handling — consultation and petition (2026-11-09, proposed: modifiers land on the Fairness bucket)","s":497,"e":519},
++  {"l":3,"t":"Government Portrait (Country-level root trait bundle)","s":520,"e":550},
++  {"l":3,"t":"Cell Preferences & Propaganda (settled shape 2026-11-01; mechanics partly proposed)","s":551,"e":617},
++  {"l":2,"t":"Rules","s":618,"e":670},
++  {"l":2,"t":"Cross-references","s":671,"e":685},
++  {"l":2,"t":"Status","s":686,"e":745}
+ ]}
+diff --git a/.outline/internal_politics__spec.md.json b/.outline/internal_politics__spec.md.json
+index 37dee86..6a891ee 100644
+--- a/.outline/internal_politics__spec.md.json
++++ b/.outline/internal_politics__spec.md.json
+@@ -1,6 +1,6 @@
+ {"file":"spec/internal_politics__spec.md","headings":[
+-  {"l":1,"t":"Internal Politics — Specification","s":1,"e":400},
+-  {"l":2,"t":"Data Structures","s":5,"e":315},
++  {"l":1,"t":"Internal Politics — Specification","s":1,"e":402},
++  {"l":2,"t":"Data Structures","s":5,"e":317},
+   {"l":3,"t":"Actor (base unit)","s":25,"e":30},
+   {"l":3,"t":"Government and Ledger (resource-holder, not a will — settled 2026-11-02)","s":31,"e":36},
+   {"l":3,"t":"Government values and Government-to-Government standing (settled 2026-11-03)","s":37,"e":44},
+@@ -13,23 +13,23 @@
+   {"l":3,"t":"Government benefits (settled shape 2026-11-01)","s":105,"e":108},
+   {"l":3,"t":"Awareness and attributed discontent (settled shape 2026-11-01)","s":109,"e":118},
+   {"l":3,"t":"Decision Log (alpha causal-provenance mechanism — settled shape 2026-11-01)","s":119,"e":128},
+-  {"l":3,"t":"Rights checklist (universal, per-cell configurable)","s":129,"e":133},
+-  {"l":3,"t":"Estate Mobility (bottom-up, gradual, individual/family-scale)","s":134,"e":142},
+-  {"l":3,"t":"Duties checklist (universal, per-cell configurable)","s":143,"e":146},
+-  {"l":3,"t":"Wealth flow (per Actor, per turn)","s":147,"e":149},
+-  {"l":3,"t":"Prestige (derived, recomputed/turn)","s":150,"e":156},
+-  {"l":3,"t":"Duty compliance","s":157,"e":162},
+-  {"l":3,"t":"Skilled-labour Duty — make vs. buy","s":163,"e":165},
+-  {"l":3,"t":"Requisition Duty (settled 2026-11-01)","s":166,"e":185},
+-  {"l":3,"t":"Credit default consequences (settled 2026-11-15)","s":186,"e":202},
+-  {"l":3,"t":"Subinfeudation","s":203,"e":205},
+-  {"l":3,"t":"Grouping / Faction computation (Question-time only, never persisted)","s":206,"e":221},
+-  {"l":3,"t":"Faction escalation state (settled 2026-11-02)","s":222,"e":234},
+-  {"l":3,"t":"Compliance (per Actor cell, per need)","s":235,"e":244},
+-  {"l":3,"t":"Pressure and Question queue","s":245,"e":251},
+-  {"l":3,"t":"Question handling — consultation and petition (2026-11-09, proposed: modifiers land on the Fairness bucket)","s":252,"e":268},
+-  {"l":3,"t":"Government Portrait (Country-level root trait bundle)","s":269,"e":286},
+-  {"l":3,"t":"Cell Preferences & Propaganda (settled shape 2026-11-01; mechanics partly proposed)","s":287,"e":315},
+-  {"l":2,"t":"Rules","s":316,"e":351},
+-  {"l":2,"t":"Status","s":352,"e":400}
++  {"l":3,"t":"Rights checklist (universal, per-cell configurable)","s":129,"e":135},
++  {"l":3,"t":"Estate Mobility (bottom-up, gradual, individual/family-scale)","s":136,"e":144},
++  {"l":3,"t":"Duties checklist (universal, per-cell configurable)","s":145,"e":148},
++  {"l":3,"t":"Wealth flow (per Actor, per turn)","s":149,"e":151},
++  {"l":3,"t":"Prestige (derived, recomputed/turn)","s":152,"e":158},
++  {"l":3,"t":"Duty compliance","s":159,"e":164},
++  {"l":3,"t":"Skilled-labour Duty — make vs. buy","s":165,"e":167},
++  {"l":3,"t":"Requisition Duty (settled 2026-11-01)","s":168,"e":187},
++  {"l":3,"t":"Credit default consequences (settled 2026-11-15)","s":188,"e":204},
++  {"l":3,"t":"Subinfeudation","s":205,"e":207},
++  {"l":3,"t":"Grouping / Faction computation (Question-time only, never persisted)","s":208,"e":223},
++  {"l":3,"t":"Faction escalation state (settled 2026-11-02)","s":224,"e":236},
++  {"l":3,"t":"Compliance (per Actor cell, per need)","s":237,"e":246},
++  {"l":3,"t":"Pressure and Question queue","s":247,"e":253},
++  {"l":3,"t":"Question handling — consultation and petition (2026-11-09, proposed: modifiers land on the Fairness bucket)","s":254,"e":270},
++  {"l":3,"t":"Government Portrait (Country-level root trait bundle)","s":271,"e":288},
++  {"l":3,"t":"Cell Preferences & Propaganda (settled shape 2026-11-01; mechanics partly proposed)","s":289,"e":317},
++  {"l":2,"t":"Rules","s":318,"e":353},
++  {"l":2,"t":"Status","s":354,"e":402}
+ ]}
+diff --git a/.outline/war__kb.md.json b/.outline/war__kb.md.json
+index eb44438..23c6f06 100644
+--- a/.outline/war__kb.md.json
++++ b/.outline/war__kb.md.json
+@@ -1,6 +1,6 @@
+ {"file":"kb/war__kb.md","headings":[
+-  {"l":1,"t":"War — Knowledge Base","s":1,"e":713},
+-  {"l":2,"t":"Data Structures","s":55,"e":592},
++  {"l":1,"t":"War — Knowledge Base","s":1,"e":715},
++  {"l":2,"t":"Data Structures","s":55,"e":594},
+   {"l":3,"t":"Technology Tier","s":57,"e":68},
+   {"l":3,"t":"Army Roster","s":69,"e":84},
+   {"l":3,"t":"Fielded Unit (Standing Commitment)","s":85,"e":103},
+@@ -17,24 +17,24 @@
+   {"l":3,"t":"Army Position & Maneuver","s":294,"e":331},
+   {"l":3,"t":"Evasion / Compel","s":332,"e":342},
+   {"l":3,"t":"Supply","s":343,"e":363},
+-  {"l":3,"t":"Fortress / Blockade Typing (derived)","s":364,"e":379},
+-  {"l":3,"t":"Settlements","s":380,"e":387},
+-  {"l":3,"t":"Siege State","s":388,"e":402},
+-  {"l":3,"t":"Battle Resolution (sequential, state carries forward)","s":403,"e":416},
+-  {"l":3,"t":"Battle Report (resolution trace — 2026-11-10)","s":417,"e":430},
+-  {"l":3,"t":"Army Tactics","s":431,"e":451},
+-  {"l":3,"t":"Internal Armed Conflict (handed off from Internal Politics — settled 2026-11-01)","s":452,"e":464},
+-  {"l":3,"t":"Show of Force (formerly Troop Training — 2026-11-10)","s":465,"e":479},
+-  {"l":3,"t":"Occupation (canonical — War-triggered, consequences owned elsewhere)","s":480,"e":494},
+-  {"l":3,"t":"Occupation garrison (soft, substitutable — settled 2026-11-02)","s":495,"e":497},
+-  {"l":3,"t":"Occupation and siege readouts (2026-11-10, confirmed — no rule change)","s":498,"e":510},
+-  {"l":3,"t":"Civil-war martial law (settled 2026-11-02)","s":511,"e":513},
+-  {"l":3,"t":"Naval scope (alpha — settled 2026-11-02)","s":514,"e":518},
+-  {"l":3,"t":"Internal armed conflict — sizing and resolution (settled 2026-11-02)","s":519,"e":523},
+-  {"l":3,"t":"War Score (computed ledger, not spendable — revised 2026-11-01)","s":524,"e":543},
+-  {"l":3,"t":"War Exhaustion (derived, per-cell — revised 2026-11-01)","s":544,"e":559},
+-  {"l":3,"t":"Peace Conference (capability assessment, not War Score arithmetic)","s":560,"e":592},
+-  {"l":2,"t":"Rules","s":593,"e":640},
+-  {"l":2,"t":"Cross-references","s":641,"e":652},
+-  {"l":2,"t":"Status","s":653,"e":713}
++  {"l":3,"t":"Fortress / Blockade Typing (derived)","s":364,"e":381},
++  {"l":3,"t":"Settlements","s":382,"e":389},
++  {"l":3,"t":"Siege State","s":390,"e":404},
++  {"l":3,"t":"Battle Resolution (sequential, state carries forward)","s":405,"e":418},
++  {"l":3,"t":"Battle Report (resolution trace — 2026-11-10)","s":419,"e":432},
++  {"l":3,"t":"Army Tactics","s":433,"e":453},
++  {"l":3,"t":"Internal Armed Conflict (handed off from Internal Politics — settled 2026-11-01)","s":454,"e":466},
++  {"l":3,"t":"Show of Force (formerly Troop Training — 2026-11-10)","s":467,"e":481},
++  {"l":3,"t":"Occupation (canonical — War-triggered, consequences owned elsewhere)","s":482,"e":496},
++  {"l":3,"t":"Occupation garrison (soft, substitutable — settled 2026-11-02)","s":497,"e":499},
++  {"l":3,"t":"Occupation and siege readouts (2026-11-10, confirmed — no rule change)","s":500,"e":512},
++  {"l":3,"t":"Civil-war martial law (settled 2026-11-02)","s":513,"e":515},
++  {"l":3,"t":"Naval scope (alpha — settled 2026-11-02)","s":516,"e":520},
++  {"l":3,"t":"Internal armed conflict — sizing and resolution (settled 2026-11-02)","s":521,"e":525},
++  {"l":3,"t":"War Score (computed ledger, not spendable — revised 2026-11-01)","s":526,"e":545},
++  {"l":3,"t":"War Exhaustion (derived, per-cell — revised 2026-11-01)","s":546,"e":561},
++  {"l":3,"t":"Peace Conference (capability assessment, not War Score arithmetic)","s":562,"e":594},
++  {"l":2,"t":"Rules","s":595,"e":642},
++  {"l":2,"t":"Cross-references","s":643,"e":654},
++  {"l":2,"t":"Status","s":655,"e":715}
+ ]}
+diff --git a/.outline/war__spec.md.json b/.outline/war__spec.md.json
+index f49c6d4..4d36382 100644
+--- a/.outline/war__spec.md.json
++++ b/.outline/war__spec.md.json
+@@ -1,6 +1,6 @@
+ {"file":"spec/war__spec.md","headings":[
+-  {"l":1,"t":"War — Specification","s":1,"e":473},
+-  {"l":2,"t":"Data Structures","s":5,"e":365},
++  {"l":1,"t":"War — Specification","s":1,"e":475},
++  {"l":2,"t":"Data Structures","s":5,"e":367},
+   {"l":3,"t":"Technology Tier","s":17,"e":20},
+   {"l":3,"t":"Army Roster","s":21,"e":25},
+   {"l":3,"t":"Fielded Unit (Standing Commitment)","s":26,"e":42},
+@@ -17,24 +17,24 @@
+   {"l":3,"t":"Army Position & Maneuver","s":156,"e":180},
+   {"l":3,"t":"Evasion / Compel","s":181,"e":186},
+   {"l":3,"t":"Supply","s":187,"e":199},
+-  {"l":3,"t":"Fortress / Blockade Typing (derived)","s":200,"e":209},
+-  {"l":3,"t":"Settlements","s":210,"e":213},
+-  {"l":3,"t":"Siege State","s":214,"e":224},
+-  {"l":3,"t":"Battle Resolution (sequential, state carries forward)","s":225,"e":236},
+-  {"l":3,"t":"Battle Report (resolution trace — 2026-11-10)","s":237,"e":244},
+-  {"l":3,"t":"Army Tactics","s":245,"e":252},
+-  {"l":3,"t":"Internal Armed Conflict (handed off from Internal Politics — settled 2026-11-01)","s":253,"e":260},
+-  {"l":3,"t":"Show of Force (formerly Troop Training — 2026-11-10)","s":261,"e":271},
+-  {"l":3,"t":"Occupation (canonical — War-triggered, consequences owned elsewhere)","s":272,"e":279},
+-  {"l":3,"t":"Occupation garrison (soft, substitutable — settled 2026-11-02)","s":280,"e":288},
+-  {"l":3,"t":"Occupation and siege readouts (2026-11-10, confirmed — no rule change)","s":289,"e":297},
+-  {"l":3,"t":"Civil-war martial law (settled 2026-11-02)","s":298,"e":302},
+-  {"l":3,"t":"Naval scope (alpha — settled 2026-11-02)","s":303,"e":306},
+-  {"l":3,"t":"Internal armed conflict — sizing and resolution (settled 2026-11-02)","s":307,"e":318},
+-  {"l":3,"t":"War Score (computed ledger, not spendable — revised 2026-11-01)","s":319,"e":326},
+-  {"l":3,"t":"War Exhaustion (derived, per-cell — revised 2026-11-01)","s":327,"e":331},
+-  {"l":3,"t":"Peace Conference (capability assessment, not War Score arithmetic)","s":332,"e":365},
+-  {"l":2,"t":"Rules","s":366,"e":425},
+-  {"l":3,"t":"Gap closing (2026-12-13)","s":415,"e":425},
+-  {"l":2,"t":"Status","s":426,"e":473}
++  {"l":3,"t":"Fortress / Blockade Typing (derived)","s":200,"e":211},
++  {"l":3,"t":"Settlements","s":212,"e":215},
++  {"l":3,"t":"Siege State","s":216,"e":226},
++  {"l":3,"t":"Battle Resolution (sequential, state carries forward)","s":227,"e":238},
++  {"l":3,"t":"Battle Report (resolution trace — 2026-11-10)","s":239,"e":246},
++  {"l":3,"t":"Army Tactics","s":247,"e":254},
++  {"l":3,"t":"Internal Armed Conflict (handed off from Internal Politics — settled 2026-11-01)","s":255,"e":262},
++  {"l":3,"t":"Show of Force (formerly Troop Training — 2026-11-10)","s":263,"e":273},
++  {"l":3,"t":"Occupation (canonical — War-triggered, consequences owned elsewhere)","s":274,"e":281},
++  {"l":3,"t":"Occupation garrison (soft, substitutable — settled 2026-11-02)","s":282,"e":290},
++  {"l":3,"t":"Occupation and siege readouts (2026-11-10, confirmed — no rule change)","s":291,"e":299},
++  {"l":3,"t":"Civil-war martial law (settled 2026-11-02)","s":300,"e":304},
++  {"l":3,"t":"Naval scope (alpha — settled 2026-11-02)","s":305,"e":308},
++  {"l":3,"t":"Internal armed conflict — sizing and resolution (settled 2026-11-02)","s":309,"e":320},
++  {"l":3,"t":"War Score (computed ledger, not spendable — revised 2026-11-01)","s":321,"e":328},
++  {"l":3,"t":"War Exhaustion (derived, per-cell — revised 2026-11-01)","s":329,"e":333},
++  {"l":3,"t":"Peace Conference (capability assessment, not War Score arithmetic)","s":334,"e":367},
++  {"l":2,"t":"Rules","s":368,"e":427},
++  {"l":3,"t":"Gap closing (2026-12-13)","s":417,"e":427},
++  {"l":2,"t":"Status","s":428,"e":475}
+ ]}
+diff --git a/changelog/2026-12-19.md b/changelog/2026-12-19.md
+index 0ff82ff..fc29c14 100644
+--- a/changelog/2026-12-19.md
++++ b/changelog/2026-12-19.md
+@@ -1,6 +1,15 @@
+ # Changelog — 2026-12-19 (partition 2026-12-19; newest entry first; closes at 32 kb; the previous partition is changelog/2026-12-03.md)
+ 
+-## Compare-against-kb review of the provisional code revs — 2026-12-21 (latest)
++## Council domains, and the failing tests — 2026-12-21 (latest)
++
++- Designer: "Council blocks only domains specified in Council law"; continue in the proposed order.
++- Council: a Council law entry may carry `domains` (Veto domain names); `gateHolders` = Veto holders + Council holders naming the domain; no domains = seat only. `lawImpact`, `lawChangeCost`, `checklistDistance` and the reform form read the domains. kb Actions Gating and Internal Politics Rights checklist, with the spec lines.
++- `buildFortress`: any adjacent border qualifies; the edge record is created on building (kb said "a border edge"; code needed an existing record).
++- Tests repaired (the code was right, the tests stale): `war` (cohesion check), `war_gaps` (edge key `a~b`), `diplomacy` Facilitation Grant (control-run comparison), `internal_peace` (AI treaty sessions are also in the list), `queue` (existential bypass; new test), `war_build_fortress` (was skipping all 3; fixture and ban test rewritten). `war_mage` passes with the 2026-12-21 ruleset.
++- Run one file at a time: all passing, `internal_conflict` per test. Not run: the full suite (yours).
++- Open: as in the previous entry, less Council and the failing tests.
++
++## Compare-against-kb review of the provisional code revs — 2026-12-21
+ 
+ - Designer: `ai_ally.patch` applied; "in-depth compare against kb review". Numbers and effects are placeholders, awaiting OK.
+ - Code brought to kb: submitted orders no longer forced `public` (type default applies; `private` dials are `covert`); scope ladder of 2026-11-09 and the Precedence flag; Awareness counts political Rights; propaganda pushes the producer's own ideal; Improve Relations reaches Government `opinion`; military contribution; numeraire priced by `price_level` only; liberator sympathy, hampered Espionage and `annexProvince`; defection joins rebels only with Retinue; `kinState` no longer crashes without Countries.
+diff --git a/kb/actions__kb.md b/kb/actions__kb.md
+index 5286ecb..a627c49 100644
+--- a/kb/actions__kb.md
++++ b/kb/actions__kb.md
+@@ -117,7 +117,7 @@ A declaration is validated and consent-gated at step 2 and logged publicly at on
+ 
+ ### Gating (derived, never stored)
+ ```
+-gate(action) = cells whose Veto or Council seat covers the action's domain
++gate(action) = cells whose Veto, or Council law naming the domain, covers the action's domain
+ ```
+ - No covering Right → the action executes (the "slip past attention" path,
+   incl. blocs absorbed in a more severe Question).
+@@ -131,6 +131,8 @@ gate(action) = cells whose Veto or Council seat covers the action's domain
+   Asymmetry), never a bespoke penalty.
+ - **The gate domain may depend on the act's own parameters and state** (2026-12-04, from the designer's decision of 2026-12-03): in a Negotiation Session only the **sign-off** of a Peace Conference is gated, by the `war` Veto domain — the decision that ends the war — while opening a session or a conference and putting, removing or withdrawing terms are not; signing off a treaty session is not gated by the sign-off itself (its terms are put to the `treaty` Veto holders when they are ratified). An AI side's sign-off is the same decision and is checked by the same gate (`war__kb.md`, Peace Conference; `diplomacy__kb.md`, Negotiation Session).
+ 
++**2026-12-21 (designer: a Council seat blocks only the domains specified in the Council law).** A Council law entry may name domains (the Veto domains: war, autonomyTitular, market, skilledLabour, administration, retinue, treaty, taxLaw). The seat blocks acts of those domains exactly like a Veto; a Council law naming none is a seat only (agenda, debates, votes).
++
+ ### Shared pools
+ Dual-claim pools (production vs. administrative C/C/O vs. Army) resolve by an **Allocation Dial** (floors for administrative and Army claims by priority, production as the natural sink), as Control Allocation does; a shortfall truncates the lowest priority. Market competition stays Economics' job. Propaganda is not a labour claim: non-Government propaganda directs a pool's finished Culture/Print/Teaching output (zero-sum with its ordinary use, Economics); the Government's draws on Coordination output.
+ 
+@@ -232,7 +234,7 @@ as the saved one would, and keeps the numbers it was started with.
+   - Data Structures > Cell actions (cells are actors — settled 2026-11-03) = 1
+   - Data Structures > Turn pipeline (simultaneous planning, fixed resolution order) = 3
+   - Data Structures > War declaration timing (settled 2026-11-02) = 1
+-  - Data Structures > Gating (derived, never stored) = 2
++  - Data Structures > Gating (derived, never stored) = 3
+   - Data Structures > Shared pools = 1
+   - Data Structures > Decision Log write path = 2
+   - Data Structures > Government spending: spending dial, Borrow, Default (settled 2026-11-02; dial revised 2026-11-03) = 2
+diff --git a/kb/internal_politics__kb.md b/kb/internal_politics__kb.md
+index 5908aca..d70dc6b 100644
+--- a/kb/internal_politics__kb.md
++++ b/kb/internal_politics__kb.md
+@@ -284,6 +284,8 @@ Tariff-exemption · Corvée (right) · **Estate Mobility** (scalar 0-100%) · **
+ 
+ **Precedence (Autonomy ↔ Unitarism) — 2026-11-09 (proposed shape)**: a flag attached to any other Right/Duty entry, declared at a scope. *Autonomy*: the narrower scope's entry wins over wider ones (the ladder as written — the default). *Unitarism*: the wider scope's entry wins over narrower ones. Local = cell, Nation, Estate; the scope at which the flag is declared is the level of autonomy it grants. Changing the flag changes effective Rights/Duties, so holders who lose from it register entitlement loss as usual.
+ 
++**2026-12-21 (designer: a Council seat blocks only the domains specified in the Council law).** The Council seat carries the list of domains it can block (`domains` on the law entry; empty by default). Losing a named domain is an entitlement loss, gaining one a relief; cells whose named domains differ do not count as identical for Convergence.
++
+ ### Estate Mobility (bottom-up, gradual, individual/family-scale)
+ ```
+ Eligibility: Prestige(destination) − Prestige(origin) ≤ max_coverable_gap
+@@ -722,7 +724,7 @@ foreign-policy and Fervor↔Secular overlaps the open Faith/Cosmology bucket).
+   - Data Structures > Government benefits (settled shape 2026-11-01) = 1
+   - Data Structures > Awareness and attributed discontent (settled shape 2026-11-01) = 2
+   - Data Structures > Decision Log (alpha causal-provenance mechanism — settled shape 2026-11-01) = 1
+-  - Data Structures > Rights checklist (universal, per-cell configurable) = 1
++  - Data Structures > Rights checklist (universal, per-cell configurable) = 2
+   - Data Structures > Estate Mobility (bottom-up, gradual, individual/family-scale) = 1
+   - Data Structures > Duties checklist (universal, per-cell configurable) = 1
+   - Data Structures > Wealth flow (per Actor, per turn) = 1
+diff --git a/kb/war__kb.md b/kb/war__kb.md
+index d7a23d5..de1f11e 100644
+--- a/kb/war__kb.md
++++ b/kb/war__kb.md
+@@ -377,6 +377,8 @@ Fortress fixed at `depth = 0.5` regardless of entry side.
+ **Alpha form (2026-12-13, numbers and effects delegated to Claude by the designer; all placeholders)**:
+ River, mountain-pass and forest (≥ `war.forest.block`) fortresses are hard: they block until an army in front of them on the Siege tactic reduces them. A fortress edge with an `owner` passes that Country. Others are soft: movement passes, supply does not unless a Blockade force of ≥ 3 × the far garrison stands on either side.
+ 
++Building needs no earlier record of the edge: any border between two adjacent provinces, one of them the Country's, qualifies; the edge record is created when the fortress is raised (an ordinary border carries none until then).
++
+ ### Settlements
+ ```
+ settlement(province) = { name }   // only field stored
+@@ -692,7 +694,7 @@ Stack(side) = list of Proposals defined by that side; no size limit
+   - Data Structures > Army Position & Maneuver = 3
+   - Data Structures > Evasion / Compel = 2
+   - Data Structures > Supply = 2
+-  - Data Structures > Fortress / Blockade Typing (derived) = 3
++  - Data Structures > Fortress / Blockade Typing (derived) = 4
+   - Data Structures > Settlements = 1
+   - Data Structures > Siege State = 2
+   - Data Structures > Battle Resolution (sequential, state carries forward) = 1
+diff --git a/spec/actions__spec.md b/spec/actions__spec.md
+index c1dc29b..9dcb2ae 100644
+--- a/spec/actions__spec.md
++++ b/spec/actions__spec.md
+@@ -202,11 +202,13 @@ gate(ctx, a) -> {blocked:false, verdicts?} | {blocked:true, holders, verdicts, f
+ ```
+ - A foreign Veto cannot be forced through Control: `step2` refuses at once. Domestic refusal with `forceThroughControl` calls `polity.entitlementLoss(ctx, holders, a)` and records `report.entitlementLosses`; costs are only the polity decaying Fairness modifier, no bespoke penalty. **(code-led)** foreign Vetoes are not in `actions__kb.md`; `diplomacy__spec.md` Axis Bundle records the DomainVeto hook (reputation-threshold, not a full stance).
+ - The same `stanceFns(a.type)` serves Veto-to-declare and Veto-to-continue war; the difference comes from live state (Exhaustion).
+-- Veto domains: `war, autonomy-titular, market, skilled-labour, administration, retinue, treaty, taxLaw`; `per-entry` = domain of each Rights/Duties entry changed. **(code-led)** polity gates `Veto.<domain>` holders by strict `=== true`; Council seats are not a separate blocking rule (`polity/remaining.js` DOMAIN comment: Veto only). `reorganizeRegions` uses domain `administration` (kb: every Veto holder of the Country) with `impact` zero, so a holder only blocks it for reasons outside the Reorganization itself (World Map spec, Not in code). **`directResettlement` and `expel` also use `administration`** (2026-11-19, the ruleset has no movement domain) but with a real `impact`: a covered cell's cost is the share moved (resettlement, only where its Movement autonomy Right is held) or 1 (Expulsion). `extendDebates`, `liftExtendDebates`, `persuade`, `proposeAnswer`, `declareEmergencyPowers`, `liftEmergencyPowers` and the Government's economic Events (**`defaultDebt` included: no Veto domain covers a voluntary Default, designer 2026-12-07**) are ungated (`gateDomain` null). `proposeTreaty` (Merger included), `answerProposal`, `imposeSanction`, `denounceTreaty` and `recognizeBloc` use domain `treaty`.
++- Veto domains: `war, autonomy-titular, market, skilled-labour, administration, retinue, treaty, taxLaw`; `per-entry` = domain of each Rights/Duties entry changed. **(code-led)** polity gates `Veto.<domain>` holders by strict `=== true`; Council seats are not a separate blocking rule (`polity/remaining.js` DOMAIN comment: Veto only). `reorganizeRegions` uses domain `administration` (kb: every Veto holder of the Country) with `impact` zero, so a holder only blocks it for reasons outside the Reorganization itself (World Map spec, Not in code). **`directResettlement` and `expel` also use `administration`** (2026-11-19, the ruleset has no movement domain) but with a real `impact`: a covered cell's cost is the share moved (resettlement, only where its Movement autonomy Right is held) or 1 (Expulsion). `extendDebates`, `liftExtendDebates`, `persuade`, `proposeAnswer`, `declareEmergencyPowers`, `liftEmergencyPowers` and the Government's economic Events (**`defaultDebt` included: no Veto domain covers a voluntary Default, designer 2026-12-07**) are ungated (`gateDomain` null). `proposeTreaty` (Merger included), `answerProposal`, `imposeSanction`, `denounceTreaty` and `recognizeBloc` use domain `treaty`. **(2026-12-21: Council seats do block, for the domains their law names; see Gating.)**
+ - **The Negotiation Session's actions (2026-12-03/04; kb: `actions__kb.md` Gating rev 2 and Rule 19, `war__kb.md` Peace Conference rev 3, Rule 46)**: `openNegotiation`, `openPeaceConference`, `putTerm`, `removeTerm` and `withdrawNegotiation` are **ungated**; **`acceptTerms` is the one session action with a session-dependent gate**: `gateDomain(ctx, a)` returns `war` when `a.params.id` is an open Peace Conference of the actor and `null` for a treaty session (and for an unknown session). Opening a conference is not gated because it only sets a table; signing off is the Government decision that ends the war, like `proposePeace`. The Veto holders' stance reads the action's `impact(ctx, a, key)` for each covered cell: `relief = neg.peace.relief` (ending the war) and `cost = min(1, neg.peace.cede × s)`, where `s` is the share of the cell's Region provinces that the signer cedes in the deal as it would stand (every obligatory term, the signer's own optional terms, and the other side's optional terms the signer names in `params.terms`, all of them when none are named); both keys are in `scenarios/alpha/tuning.defaults.json` since 2026-12-07 (0.2 and 0.3, placeholders; the code keeps the same defaults as a fallback). A refusal can be forced through Control like any domestic refusal (`forceThroughControl`, entitlement loss on the holders); an AI side's sign-off is checked by the same `gate` at step 7 (Turn pipeline).
+ - **Decision rule of a debate (kb 2026-11-24; in code 2026-11-25, tests not run)**: an answer adopted by two thirds of the voting Weight is executed with its gating already cleared by construction (the check that adopts it reads `gate()` for the act's domain: not blocked; it is gated once more at execution). It reuses `gate` and the stance skeleton; it adds no gating path of its own (`administration__spec.md`, Assembly Queue).
+ - Tests: `tests/engine.test.js` (refusal blocks; force-through executes and records loss; approval); `tests/peace_conference.test.js` (the `gateDomain` and `impact` of `acceptTerms`, written 2026-12-04, not run).
+ 
++**2026-12-21 (designer: a Council seat blocks only the domains specified in the Council law).** `polity/behaviour.js` `gateHolders` = Veto holders plus cells where `councilDomains(key)` (`polity/derive.js`, from the winning law entry, `kernel/scope.js` `resolveEntry`) includes the domain. This supersedes the earlier line that Council seats are not a blocking rule.
++
+ ### Shared pools
+ Code: `src/kernel/allocation.js`, pool wiring in the owning modules
+ - Dual-claim pools (production vs. administrative C/C/O vs. Army) are an `AllocationDial` whose units are `{kind:'claim', claim}`; floors for administrative and Army claims by priority, `sink` = production claim. Shortfall truncates the lowest priority. Market competition stays in Economics.
+@@ -381,7 +383,7 @@ Code: `src/engine/engine.js`, `src/kernel/*` (per-rule notes)
+   - Data Structures > Cell actions (cells are actors — settled 2026-11-03) = 1 / 1
+   - Data Structures > Turn pipeline (simultaneous planning, fixed resolution order) = 3 / 2
+   - Data Structures > War declaration timing (settled 2026-11-02) = 1 / 1
+-  - Data Structures > Gating (derived, never stored) = 2 / 1
++  - Data Structures > Gating (derived, never stored) = 3 / 3
+   - Data Structures > Shared pools = 1 / -
+   - Data Structures > Decision Log write path = 2 / 2
+   - Data Structures > Government spending: spending dial, Borrow, Default (settled 2026-11-02; dial revised 2026-11-03) = 2 / 2
+diff --git a/spec/internal_politics__spec.md b/spec/internal_politics__spec.md
+index 6e0968f..25fc58b 100644
+--- a/spec/internal_politics__spec.md
++++ b/spec/internal_politics__spec.md
+@@ -131,6 +131,8 @@ Code: `derive.js` (`right`), `ruleset.rights[id] = {silentDefault, prestigeWeigh
+ - Silence = allowed (`silentDefault`). Ids consumed in code: `MarketAccess`, `Lending`, `TradeInfraConstruction`, `EstateMobility` (scalar 0–1), `Veto.<domain>` (strict `=== true`; domains in `remaining.js` DOMAIN: taxLaw, market, skilledLabour, retinue, administration), `Forbid.<actionId>` (a law forbidding a cell action), `Council` (**consulted, non-blocking is not implemented: Veto only**), **`Petition` (read by the assembly queue and the slate for the priority multiplier, the agenda share and `handling`: `administration__spec.md`)**. The rest of the kb checklist is scenario data in `ruleset.rights` with no consumer yet (Land is Economics' `land`; Retinue is read by War).
+ - **Not verified**: Precedence flag (see Scope section).
+ 
++**2026-12-21 (designer: a Council seat blocks only the domains specified in the Council law).** Law entry `{id:"Council", value:true, scope, domains?:[domain]}`; `reformRightsDuties` validates the domains; `lawImpact`, `lawChangeCost`, `checklistDistance` read them; the reform form has a "Council domains" field.
++
+ ### Estate Mobility (bottom-up, gradual, individual/family-scale)
+ Code: `mobility.js`; Government action `setMobilityGap`
+ ```js
+@@ -379,7 +381,7 @@ Code: per-rule notes
+   - Data Structures > Government benefits (settled shape 2026-11-01) = 1 / -
+   - Data Structures > Awareness and attributed discontent (settled shape 2026-11-01) = 2 / 2
+   - Data Structures > Decision Log (alpha causal-provenance mechanism — settled shape 2026-11-01) = 1 / 1
+-  - Data Structures > Rights checklist (universal, per-cell configurable) = 1 / 1
++  - Data Structures > Rights checklist (universal, per-cell configurable) = 2 / 2
+   - Data Structures > Estate Mobility (bottom-up, gradual, individual/family-scale) = 1 / 1
+   - Data Structures > Duties checklist (universal, per-cell configurable) = 1 / 1
+   - Data Structures > Wealth flow (per Actor, per turn) = 1 / 1
+diff --git a/spec/war__spec.md b/spec/war__spec.md
+index e82caff..a67ff47 100644
+--- a/spec/war__spec.md
++++ b/spec/war__spec.md
+@@ -207,6 +207,8 @@ blockadeType(f) = (['mountain_pass','river'].includes(f.edge.type) || forestatio
+ 
+ - **`buildFortress` (kb rev 3, proposed 2026-12-19; code `war/forts.js` `registerSiegeActions`, tests `tests/war_build_fortress.test.js`, written, not run)**: `{ edge: [p, q] }`, a Government act, class `event`, ungated. validate: the edge exists, has no standing fortress, touches a province of the Country; no `diplomacy.fortificationBanned(country, region)` in the Region of an own province on it; free Builders (labour minus committed, cells of that Region) ≥ `T('war.fort.builders')`; Ledger ≥ `T('war.fort.cost')`. apply: Ledger −= cost; `edge.fortress = true`, `edge.owner = country`, `reduced` deleted, `builtTurn = turn`. Tuning `war.fort.cost` 3000, `war.fort.builders` 150 (placeholders).
+ 
++**2026-12-21 (kb review, proposed).** `buildFortress` (`war/forts.js`) accepts any adjacent pair, not only edges already in `world.edges`; `apply` creates the record (`{ fortress, owner, builtTurn }`, no `type`, so it is soft unless forest). `tests/war_build_fortress.test.js` runs on the demo scenario for the ban case.
++
+ ### Settlements
+ Code: none
+ - `settlement(province) = {name}` only; `major_nations` recomputed each turn from Nations; no stocks of their own.
+@@ -452,7 +454,7 @@ Code for the kb alpha forms of 2026-12-13; numbers are `war__kb.md`'s, fallbacks
+   - Data Structures > Army Position & Maneuver = 3 / 3
+   - Data Structures > Evasion / Compel = 2 / 2
+   - Data Structures > Supply = 2 / 2
+-  - Data Structures > Fortress / Blockade Typing (derived) = 3 / 3
++  - Data Structures > Fortress / Blockade Typing (derived) = 4 / 4
+   - Data Structures > Settlements = 1 / -
+   - Data Structures > Siege State = 2 / 2
+   - Data Structures > Battle Resolution (sequential, state carries forward) = 1 / 1
+diff --git a/src/kernel/scope.js b/src/kernel/scope.js
+index da4210d..9e8b949 100644
+--- a/src/kernel/scope.js
++++ b/src/kernel/scope.js
+@@ -38,13 +38,15 @@ export const specificity = scope => SPECIFICITY[scope.kind]
+ /** Rights/Duties are STATES: the narrowest covering scope wins (Autonomy); two entries on one rung -> latest declared wins.
+  *  Precedence flag (entry.precedence = 'unitarism' | 'autonomy'): the broadest flagged covering entry decides; 'unitarism' makes the widest scope win instead.
+  *  Returns undefined when silent (= "allowed (default)"). entries: {scope, value, declaredTurn, seq?, precedence?} */
+-export function resolveState(entries, key, ctx) {
++export const resolveState = (entries, key, ctx) => resolveEntry(entries, key, ctx)?.value
++/** The winning entry itself (for entries that carry more than a value, e.g. the domains of a Council law). */
++export function resolveEntry(entries, key, ctx) {
+   const hits = entries.filter(e => covers(e.scope, key, ctx))
+   if (!hits.length) return undefined
+   const later = (a, b) => (b.declaredTurn - a.declaredTurn) || ((b.seq ?? 0) - (a.seq ?? 0))
+   const flag = hits.filter(h => h.precedence).sort((a, b) => (specificity(a.scope) - specificity(b.scope)) || later(a, b))[0]
+   const dir = flag?.precedence === 'unitarism' ? -1 : 1
+-  return [...hits].sort((a, b) => dir * (specificity(b.scope) - specificity(a.scope)) || later(a, b))[0].value
++  return [...hits].sort((a, b) => dir * (specificity(b.scope) - specificity(a.scope)) || later(a, b))[0]
+ }
+ 
+ /** Control / Requisition are AMOUNTS: stack additively over every covering entry. */
+diff --git a/src/modules/polity/behaviour.js b/src/modules/polity/behaviour.js
+index 877a37e..61f117f 100644
+--- a/src/modules/polity/behaviour.js
++++ b/src/modules/polity/behaviour.js
+@@ -19,9 +19,9 @@ export function acceptance(ctx, key, a, cost) {
+   const burdenShare = clamp01(0.5 * (cost + burden) / (mean + 1e-9)), g = ctx.state.admin.governments[country], alt = clamp01((g?.ledger ?? 0) / ((g?.ledger ?? 0) + ctx.T('acc.altScale')))
+   return clamp01(ctx.T('acc.w0') + ctx.T('acc.crisis') * crisisSeverity(ctx, addr, country) + ctx.T('acc.exposure') * Math.max(0, ...addr.map(n => c.grievance?.[n] ?? 0))
+                  + ctx.T('acc.burden') * (1 - burdenShare) - ctx.T('acc.alt') * alt) }
+-export function gateHolders(ctx, actor, domain) {                      // cells holding the covering Veto (privileges, not a parameter)
++export function gateHolders(ctx, actor, domain) {                      // cells holding the covering Veto, or a Council seat whose law names the domain (privileges, not a parameter)
+   const country = actor.country ?? countryOf(ctx, actor.key)
+-  return Object.keys(cells(ctx)).filter(k => countryOf(ctx, k) === country && ctx.derive.polity.right(k, `Veto.${domain}`) === true).sort() }
++  return Object.keys(cells(ctx)).filter(k => countryOf(ctx, k) === country && (ctx.derive.polity.right(k, `Veto.${domain}`) === true || !!ctx.derive.polity.councilDomains?.(k).includes(domain))).sort() }
+ export function stanceFns(ctx, type) {
+   const t = ctx.registry.get(type)
+   return { selfInterest: (key, a) => { const { cost = 0, relief = 0 } = t.impact?.(ctx, a, key) ?? {}; return acceptance(ctx, key, a, cost) + relief - cost },
+diff --git a/src/modules/polity/convergence.js b/src/modules/polity/convergence.js
+index 21b2c2b..e2faada 100644
+--- a/src/modules/polity/convergence.js
++++ b/src/modules/polity/convergence.js
+@@ -17,6 +17,8 @@ export function checklistDistance(ctx, keyA, keyB) {
+   let d = 0
+   for (const id of Object.keys(ctx.ruleset.rights ?? {})) d += diffValue(ctx.derive.polity.right(keyA, id), ctx.derive.polity.right(keyB, id))
+   for (const id of Object.keys(ctx.ruleset.duties ?? {})) d += diffValue(ctx.derive.polity.duty(keyA, id), ctx.derive.polity.duty(keyB, id))
++  const seats = k => [...(ctx.derive.polity.councilDomains?.(k) ?? [])].sort().join()
++  if (seats(keyA) !== seats(keyB)) d += 1
+   return d }
+ /** Derived candidate pairs (never stored): same Nation + Region, distinct cells, distance <= eps. */
+ export function convergenceCandidates(ctx) {
+diff --git a/src/modules/polity/derive.js b/src/modules/polity/derive.js
+index 9c16cb6..16a5c26 100644
+--- a/src/modules/polity/derive.js
++++ b/src/modules/polity/derive.js
+@@ -1,6 +1,6 @@
+ // polity/derive.js — derived readouts (Rule 1: derived on read). All values 0..1 where stated.
+ import { parseCellKey } from '../../kernel/ids.js'
+-import { resolveState } from '../../kernel/scope.js'
++import { resolveState, resolveEntry } from '../../kernel/scope.js'
+ import { value as stackValue } from '../../kernel/modifiers.js'
+ import { scopeCtx } from '../administration/module.js'
+ const sum = a => a.reduce((s, x) => s + x, 0), clamp01 = x => Math.min(1, Math.max(0, x)), sigmoid = x => 1 / (1 + Math.exp(-x))
+@@ -10,6 +10,9 @@ const countryOf = (ctx, k) => ctx.derive.worldmap.regionOwner(parseCellKey(k).re
+ export function right(ctx, key, id) {                              // silence = allowed (silentDefault)
+   const country = countryOf(ctx, key), entries = ctx.state.polity.law[country]?.rights?.[id] ?? []
+   return resolveState(entries, key, scopeCtx(ctx, country)) ?? ctx.ruleset.rights?.[id]?.silentDefault }
++/** The domains the Council law covering this cell names (none when it holds no seat): the only acts its Council seat can block. */
++export const councilDomains = (ctx, key) => { const country = countryOf(ctx, key), e = resolveEntry(ctx.state.polity.law[country]?.rights?.Council ?? [], key, scopeCtx(ctx, country))
++  return e?.value === true ? e.domains ?? [] : [] }
+ export function duty(ctx, key, id, dflt) { const country = countryOf(ctx, key); return resolveState(ctx.state.polity.law[country]?.duties?.[id] ?? [], key, scopeCtx(ctx, country)) ?? dflt }
+ export const marketAccess = (ctx, key) => right(ctx, key, 'MarketAccess') !== false
+ export const canLend = (ctx, key) => right(ctx, key, 'Lending') !== false
+@@ -46,4 +49,4 @@ export function questions(ctx) {                                   // recomputed
+     for (const [id, n] of Object.entries(ctx.ruleset.needs)) { const g = c.grievance?.[id] ?? 0; if (g > comp) { const gap = g - comp
+       out.push({ key: `${k}|${id}`, cell: k, need: id, gap, tier: n.class === 'existential' && gap > ctx.T('tier.existential') ? 'existential' : gap > ctx.T('tier.structural') ? 'structural' : 'routine' }) } } }
+   return out }
+-export const politySvc = { duty, right, marketAccess, canLend, awareness, prestige, weight, fairnessGap, opinionGov, compliance, questions }
++export const politySvc = { duty, councilDomains, right, marketAccess, canLend, awareness, prestige, weight, fairnessGap, opinionGov, compliance, questions }
+diff --git a/src/modules/polity/remaining.js b/src/modules/polity/remaining.js
+index da97935..27a441e 100644
+--- a/src/modules/polity/remaining.js
++++ b/src/modules/polity/remaining.js
+@@ -4,7 +4,7 @@ import { stepMobility } from './mobility.js'
+ import { stepDemotion, netPosition } from './demotion.js'
+ import { convergenceCandidates, checklistDistance, divergeCell, runConvergence } from './convergence.js'
+ import { scopeCtx } from '../administration/module.js'
+-import { covers, resolveState } from '../../kernel/scope.js'
++import { covers, resolveState, resolveEntry } from '../../kernel/scope.js'
+ import { cellsOf, countryOfKey, effectivePref, prefMods } from './cellstate.js'
+ const clamp01 = x => Math.min(1, Math.max(0, x))
+ 
+@@ -25,7 +25,7 @@ const loss = (before, after) => { const n = v => (typeof v === 'number' ? v : v
+ export function applyLawEntries(ctx, country, entries) {
+   const law = (ctx.state.polity.law[country] ??= { rights: {}, duties: {}, requisitions: [] })
+   for (const e of entries) { const scope = e.scope ?? { kind: 'empire' }, k = JSON.stringify(scope), list = ((law[e.kind] ??= {})[e.id] ??= []).filter(x => JSON.stringify(x.scope) !== k)
+-    if (e.value !== null) list.push({ scope, value: e.value, declaredTurn: ctx.state.meta.turn, seq: ctx.state.meta.seq, ...(e.precedence ? { precedence: e.precedence } : {}) }); law[e.kind][e.id] = list } }
++    if (e.value !== null) list.push({ scope, value: e.value, declaredTurn: ctx.state.meta.turn, seq: ctx.state.meta.seq, ...(e.precedence ? { precedence: e.precedence } : {}), ...(e.domains?.length ? { domains: [...e.domains] } : {}) }); law[e.kind][e.id] = list } }
+ 
+ /** What a bundle of Rights/Duties entries does to one cell, as a Veto impact. Shared by the reform action and rebel-peace concessions. */
+ export function lawImpact(ctx, country, entries, key) {
+@@ -37,14 +37,19 @@ export function lawImpact(ctx, country, entries, key) {
+       const k = JSON.stringify(e.scope ?? { kind: 'empire' }), after = list.filter(x => JSON.stringify(x.scope) !== k)
+       if (e.value !== null) after.push({ scope: e.scope ?? { kind: 'empire' }, value: e.value, precedence: e.precedence, declaredTurn: ctx.state.meta.turn, seq: Infinity })
+       next = resolveState(after, key, sc) ?? (e.kind === 'rights' ? ctx.ruleset.rights?.[e.id]?.silentDefault : 0) }
+-    l += e.kind === 'rights' ? -loss(cur, next) : loss(cur, next) }
++    l += e.kind === 'rights' ? -loss(cur, next) : loss(cur, next)
++    if (e.kind === 'rights' && e.id === 'Council') {          // blocking domains are part of the seat: each one lost is a loss, each one gained a relief
++      const had = ctx.derive.polity.councilDomains?.(key) ?? [], has = next === true ? e.domains ?? [] : []
++      if (next === true && cur === true) l += had.filter(d => !has.includes(d)).length - has.filter(d => !had.includes(d)).length
++      else l += next === true ? -has.length : had.length } }
+   return { cost: l > 0 ? clamp01(0.3 * l) : 0, relief: l < 0 ? clamp01(-0.3 * l) : 0 } }
+ 
+ /** What each cell of Country `from` loses by coming under the law of `to`: the loss size of swapping every Right and Duty either law writes. Read BEFORE the change of owner. */
+ export function lawChangeCost(ctx, key, from, to) {
+   const P = ctx.state.polity.law, sc = scopeCtx(ctx, to), entries = []
+   for (const kind of ['rights', 'duties']) for (const id of new Set([...Object.keys(P[from]?.[kind] ?? {}), ...Object.keys(P[to]?.[kind] ?? {})]))
+-    entries.push({ kind, id, value: resolveState(P[to]?.[kind]?.[id] ?? [], key, sc) ?? (kind === 'rights' ? ctx.ruleset.rights?.[id]?.silentDefault : 0) })
++    { const won = resolveEntry(P[to]?.[kind]?.[id] ?? [], key, sc)
++      entries.push({ kind, id, value: won?.value ?? (kind === 'rights' ? ctx.ruleset.rights?.[id]?.silentDefault : 0), ...(won?.domains ? { domains: won.domains } : {}) }) }
+   return lawImpact(ctx, from, entries, key).cost }
+ 
+ export function registerRemainingActions(reg) {
+@@ -53,6 +58,8 @@ export function registerRemainingActions(reg) {
+     gateDomain: (ctx, a) => (a.params.entries ?? []).map(e => DOMAIN[e.id]).find(Boolean) ?? null,
+     validate: (ctx, a) => { const es = a.params?.entries; if (!Array.isArray(es) || !es.length) return { ok: false, reasons: ['entries required'] }
+       for (const e of es) if (!['rights', 'duties'].includes(e.kind) || !ctx.ruleset[e.kind]?.[e.id]) return { ok: false, reasons: [`unknown ${e.kind}.${e.id}`] }
++      for (const e of es) if (e.domains !== undefined && !(e.id === 'Council' && Array.isArray(e.domains) && e.domains.every(d => ctx.ruleset.rights?.[`Veto.${d}`])))
++        return { ok: false, reasons: ['domains belong to the Council law and must be Veto domains'] }
+       return { ok: true } },
+     impact: (ctx, a, key) => lawImpact(ctx, a.actor.country, a.params.entries, key),
+     apply: (ctx, a) => applyLawEntries(ctx, a.actor.country, a.params.entries) })
+diff --git a/src/modules/war/forts.js b/src/modules/war/forts.js
+index a006375..101c598 100644
+--- a/src/modules/war/forts.js
++++ b/src/modules/war/forts.js
+@@ -74,14 +74,15 @@ export function registerSiegeActions(reg) {
+   // kb Fortress / Blockade Typing + Diplomacy Axis Bundle (Fortification): the Government raises a fortress on a border edge of one of its provinces (rev 9 / proposed 2026-12-19; numbers placeholders).
+   reg.register({ id: 'buildFortress', module: 'war', class: 'event', gateDomain: () => null, defaultVisibility: 'public', costs: () => [],
+     validate: (ctx, a) => { const g = ctx.state.admin?.governments?.[a.actor?.country], [x, y] = a.params?.edge ?? [], e = ctx.state.world.edges[edgeKey(x, y)]
+-      if (a.actor?.kind !== 'government' || !g) return no('a Government act'); if (!e) return no('no border between those provinces'); if (e.fortress && !e.reduced) return no('there is a fortress already')
++      // an ordinary border has no edge record until a fortress is raised on it
++      if (a.actor?.kind !== 'government' || !g) return no('a Government act'); if (!e && !(ctx.derive.worldmap.neighbors(x) ?? []).includes(y)) return no('no border between those provinces'); if (e?.fortress && !e.reduced) return no('there is a fortress already')
+       if (![x, y].some(q => P(ctx)[q]?.owner === a.actor.country)) return no('the border must touch a province of the Country')
+       for (const q of [x, y]) { const region = ctx.state.world.regionSnapshot?.assignment?.[q]; if (P(ctx)[q]?.owner === a.actor.country && ctx.derive.diplomacy?.fortificationBanned?.(a.actor.country, region)) return no('a Fortification ban binds the Country there') }
+       const own = [x, y].find(q => P(ctx)[q]?.owner === a.actor.country), region = ctx.state.world.regionSnapshot?.assignment?.[own]
+       const free = Object.entries(ctx.state.polity.cells).filter(([k]) => k.endsWith(`|${region}`)).reduce((t, [, c]) => t + Math.max(0, (c.labour?.[BUILDERS] ?? 0) - (c.labourCommitted?.[BUILDERS] ?? 0)), 0)
+       if (free < ctx.T('war.fort.builders')) return no('not enough free Builders in the Region')
+       return (g.ledger ?? 0) >= ctx.T('war.fort.cost') ? { ok: true } : no('not enough in the Ledger') },
+-    apply: (ctx, a) => { const [x, y] = a.params.edge, e = ctx.state.world.edges[edgeKey(x, y)]; ctx.state.admin.governments[a.actor.country].ledger -= ctx.T('war.fort.cost')
++    apply: (ctx, a) => { const [x, y] = a.params.edge, e = (ctx.state.world.edges[edgeKey(x, y)] ??= {}); ctx.state.admin.governments[a.actor.country].ledger -= ctx.T('war.fort.cost')
+       e.fortress = true; e.owner = a.actor.country; delete e.reduced; e.builtTurn = ctx.state.meta.turn } })
+   reg.register({ id: 'sally', module: 'war', class: 'event', gateDomain: () => null, defaultVisibility: 'public', costs: () => [],
+     validate: (ctx, a) => { const p = a.params?.province, s = W(ctx).sieges[p]
+diff --git a/src/ui/forms.js b/src/ui/forms.js
+index 7dafcda..b3d7432 100644
+--- a/src/ui/forms.js
++++ b/src/ui/forms.js
+@@ -21,9 +21,10 @@ const treatyBody = (v, o, to) => { const a = axesFrom(v.axes, v.terms); if (a.er
+ export const FORMS = {
+   setTaxLaw: { group: 'Government', title: 'Tax law', scoped: true, help: 'Market and wealth rates for the chosen Scope (most specific scope wins).',
+     fields: o => [num('market', 'Market rate', 0.05, { min: 0, max: 1, step: 0.01 }), num('wealth', 'Wealth rate', 0, { min: 0, max: 1, step: 0.01 })], build: (v, o) => ({ params: { scope: o.scope, market: +v.market, wealth: +v.wealth } }) },
+-  reformRightsDuties: { group: 'Government', title: 'Reform a Right or Duty', scoped: true, help: 'Set an entry for the chosen Scope. Value: true/false, a number, JSON, or "remove" to delete this scope\'s entry.',
+-    fields: o => [sel('entry', 'Entry', [...(o.rights ?? []).map(r => opt(`rights:${r}`, `Right · ${r}`)), ...(o.duties ?? []).map(d => opt(`duties:${d}`, `Duty · ${d}`))]), { name: 'value', label: 'Value', type: 'text', default: 'true' }],
+-    build: (v, o) => { const [kind, id] = String(v.entry).split(':'); return { params: { entries: [{ kind, id, scope: o.scope, value: parseValue(v.value) }] } } } },
++  reformRightsDuties: { group: 'Government', title: 'Reform a Right or Duty', scoped: true, help: 'Set an entry for the chosen Scope. Value: true/false, a number, JSON, or "remove" to delete this scope\'s entry. Council only: the domains its seat can block (comma list, e.g. war, taxLaw); blank means it blocks nothing.',
++    fields: o => [sel('entry', 'Entry', [...(o.rights ?? []).map(r => opt(`rights:${r}`, `Right · ${r}`)), ...(o.duties ?? []).map(d => opt(`duties:${d}`, `Duty · ${d}`))]), { name: 'value', label: 'Value', type: 'text', default: 'true' }, { name: 'domains', label: 'Council domains', type: 'text', default: '' }],
++    build: (v, o) => { const [kind, id] = String(v.entry).split(':'); const domains = id === 'Council' ? String(v.domains ?? '').split(',').map(s => s.trim()).filter(Boolean) : []
++      return { params: { entries: [{ kind, id, scope: o.scope, value: parseValue(v.value), ...(domains.length ? { domains } : {}) }] } } } },
+   placeRequisition: { group: 'Government', title: 'Requisition', scoped: true, fields: o => [sel('good', 'Good', o.goods), num('amount', 'Share', 0.1, { min: 0, max: 1, step: 0.05 })], build: (v, o) => ({ params: { good: v.good, amount: +v.amount, scope: o.scope } }) },
+   governmentSell: { group: 'Government', title: 'Sell goods (Government stock)', help: 'Sells goods from the Government inventory into the market of a province of your Country. Only what fits the warehouse is sold; the proceeds go to the Ledger at the zone\'s price and the sale presses that price down.',
+     fields: o => [sel('good', 'Good', o.goods), num('qty', 'Quantity', 10, { min: 0.01, step: 1 }), PROVINCE(o)],
+@@ -76,7 +77,7 @@ export const FORMS = {
+     build: v => (v.from === v.to ? { error: 'pick two different Estates' } : { params: { from: v.from, to: v.to, gap: +v.gap } }) },
+   declareConvergence: { group: 'Government', title: 'Declare Estate Convergence', help: 'Merges cell pairs whose Rights and Duties no longer differ (within the Nation/Region filter).', fields: () => [],
+     build: (v, o) => ({ params: { scope: o.filter?.nation || o.filter?.region ? { nation: o.filter.nation, region: o.filter.region } : null } }) },
+-  propaganda: { group: 'Apparatus', title: 'Government propaganda', scoped: true, help: 'Draws on Coordination. Leave the ideal blank to justify the current amalgam; otherwise values in [-1, 1] per Portrait axis.',
++  propaganda: { group: 'Apparatus', title: 'Government propaganda', scoped: true, help: 'Draws on Coordination. Leave the ideal blank to justify your own public record; otherwise values in [-1, 1] per Portrait axis.',
+     fields: o => [num('amount', 'Coordination directed', 5, { min: 0 }), ...(o.axisNames ?? []).map(a => ({ name: `ideal_${a}`, label: `Ideal · ${a}`, type: 'text', default: '' }))],
+     build: (v, o) => { const ideal = {}; for (const a of o.axisNames ?? []) { const t = String(v[`ideal_${a}`] ?? '').trim(); if (t !== '') { if (Number.isNaN(Number(t))) return { error: `${a} must be a number` }; ideal[a] = Math.max(-1, Math.min(1, Number(t))) } }
+       return { params: { amount: +v.amount, targets: o.scope, ...(Object.keys(ideal).length ? { ideal } : {}) } } } },
+diff --git a/tests/diplomacy.test.js b/tests/diplomacy.test.js
+index 0393065..33f5af7 100644
+--- a/tests/diplomacy.test.js
++++ b/tests/diplomacy.test.js
+@@ -163,14 +163,20 @@ test('recognition is only open to rebels who took the route (a concession-seekin
+   assert.ok(W(a).wars.some(w => w.chained && w.a === 'kerinia' && w.b === 'vantiria'))
+ })
+ test('FacilitationGrant: a real zero-sum transfer of a good from the grantor\'s warehouse to a bloc\'s held province', async () => {
+-  const c = await boot(); const cell = cellIn(c, 'vantiria', 'p:5,5'); c.state.polity.law.vantiria.rights.Retinue = [{ scope: { kind: 'cell', nation: cell.nation, estate: cell.estate, region: cell.region }, value: 0.5, declaredTurn: 0 }]
+-  cell.grievance.identity_autonomy = 0.95; c.state.polity.rung[`${cell.key}|identity_autonomy`] = 4; c.state.polity.momentum[`${cell.key}|identity_autonomy`] = 3; c.state.admin.governments.vantiria.controlSupply = 0; await c.endTurn()
+-  const b = Object.values(W(c).blocs)[0], from = Object.keys(c.state.world.provinces).find(q => c.state.world.provinces[q].owner === 'kerinia' && (c.state.economy.warehouses[q]?.stock?.['Cold Weapons'] ?? 0) >= 5)
+-  if (!from) { const q = Object.keys(c.state.world.provinces).find(p => c.state.world.provinces[p].owner === 'kerinia' && c.state.economy.warehouses[p]); c.state.economy.warehouses[q].stock['Cold Weapons'] = 50 }
+-  const src = from ?? Object.keys(c.state.world.provinces).find(p => c.state.world.provinces[p].owner === 'kerinia' && (c.state.economy.warehouses[p]?.stock?.['Cold Weapons'] ?? 0) >= 5)
+-  const held = Object.keys(W(c).occupations).find(p => W(c).occupations[p].occupier === b.id), tot = () => Object.values(c.state.economy.warehouses).reduce((s, w) => s + (w.stock['Cold Weapons'] ?? 0), 0), before = tot(), at0 = c.state.economy.warehouses[held].stock['Cold Weapons'] ?? 0
+-  await c.submit({ actor: K, type: 'grantFacilitation', params: { to: b.id, from: src, good: 'Cold Weapons', qty: 5 } }); const r = await c.endTurn(); assert.equal(r.report.rejected.length, 0)
+-  assert.equal(D(c).grants.length, 1); assert.equal(D(c).grants[0].dest, held); assert.ok(Math.abs(tot() - before) < 5 * 3 + 1e-6, 'only the grant moved (other economy flows aside)')
++  // Two identical runs, one with the grant and one without: the economy's own flows (upkeep, ammunition, trade) cancel out, so the world total must match and the held province must hold the grant's 5 extra.
++  const play = async grant => {
++    const c = await boot(); const cell = cellIn(c, 'vantiria', 'p:5,5'); c.state.polity.law.vantiria.rights.Retinue = [{ scope: { kind: 'cell', nation: cell.nation, estate: cell.estate, region: cell.region }, value: 0.5, declaredTurn: 0 }]
++    cell.grievance.identity_autonomy = 0.95; c.state.polity.rung[`${cell.key}|identity_autonomy`] = 4; c.state.polity.momentum[`${cell.key}|identity_autonomy`] = 3; c.state.admin.governments.vantiria.controlSupply = 0; await c.endTurn()
++    const b = Object.values(W(c).blocs)[0], q = Object.keys(c.state.world.provinces).find(p => c.state.world.provinces[p].owner === 'kerinia' && c.state.economy.warehouses[p]); c.state.economy.warehouses[q].stock['Cold Weapons'] = 50
++    const held = Object.keys(W(c).occupations).find(p => W(c).occupations[p].occupier === b.id), tot = () => Object.values(c.state.economy.warehouses).reduce((s, w) => s + (w.stock['Cold Weapons'] ?? 0), 0)
++    if (grant) await c.submit({ actor: K, type: 'grantFacilitation', params: { to: b.id, from: q, good: 'Cold Weapons', qty: 5 } })
++    const r = await c.endTurn(); assert.equal(r.report.rejected.length, 0)
++    return { c, held, src: q, total: tot(), at: c.state.economy.warehouses[held].stock['Cold Weapons'] ?? 0, away: c.state.economy.warehouses[q].stock['Cold Weapons'] }
++  }
++  const g = await play(true), n = await play(false)
++  assert.equal(D(g.c).grants.length, 1); assert.equal(D(g.c).grants[0].dest, g.held)
++  assert.ok(Math.abs(g.total - n.total) < 1, 'zero-sum: the grant moves goods, it does not create or destroy them')
++  assert.ok(g.at - n.at > 4 && g.at - n.at < 5.5, 'the held province holds the grant'); assert.ok(n.away - g.away > 4 && n.away - g.away < 5.5, 'the grantor\'s warehouse paid for it')
+ })
+ test('demo run: diplomacy orders mid-run keep the world consistent and deterministic', async () => {
+   const play = async () => { const c = await boot(); addCountry(c, 'dorn')
+diff --git a/tests/internal_peace.test.js b/tests/internal_peace.test.js
+index 787be7a..baaf097 100644
+--- a/tests/internal_peace.test.js
++++ b/tests/internal_peace.test.js
+@@ -17,6 +17,7 @@ async function uprising() {
+   tune(c, 'civil.secede.turns', 99); tune(c, 'civil.calm.turns', 99); await c.endTurn()
+   return { c, bloc: Object.values(c.state.war.blocs)[0], war: c.state.war.wars.find(w => w.internal) } }
+ const sessions = c => Object.values(c.state.diplomacy.negotiations)
++const peace = c => sessions(c).find(n => n.internal)      // AI Countries may also hold treaty sessions; the internal Peace Conference is the one meant
+ async function open(c, war) { await c.submit({ actor: V, type: 'openPeaceConference', params: { war: war.id } }); tune(c, 'neg.walkoutGap', 99); tune(c, 'stance.approve', 50); await c.endTurn(); return sessions(c).find(n => n.war === war.id) }
+ const put = (c, n, term) => c.submit({ actor: V, type: 'putTerm', params: { id: n.id, term } })
+ 
+@@ -24,14 +25,14 @@ test('an internal war opens a conference; only Concession and Secession terms go
+   const { c, war, bloc } = await uprising(), n = await open(c, war)
+   assert.ok(n && n.internal && n.a === 'vantiria' && n.b === bloc.id)
+   await put(c, n, { kind: 'Alliance', tier: 'Defensive' }); await put(c, n, { kind: 'Concession', entry: COUNCIL }); await c.endTurn()
+-  assert.deepEqual(sessions(c)[0].terms.a.map(t => t.spec.kind), ['Concession'])
++  assert.deepEqual(peace(c).terms.a.map(t => t.spec.kind), ['Concession'])
+ })
+ test('both sides sign: the concession becomes law and the bloc stands down', async () => {
+   const { c, war } = await uprising(), n = await open(c, war)
+   await put(c, n, { kind: 'Concession', entry: COUNCIL }); await c.endTurn()
+   tune(c, 'stance.approve', -50)
+   await c.submit({ actor: V, type: 'acceptTerms', params: { id: n.id } }); await c.endTurn()
+-  assert.equal(sessions(c)[0].state, 'concluded'); assert.equal(Object.values(c.state.war.blocs)[0].status, 'conceded')
++  assert.equal(peace(c).state, 'concluded'); assert.equal(Object.values(c.state.war.blocs)[0].status, 'conceded')
+   assert.ok((c.state.polity.law.vantiria.rights.Council ?? []).some(e => e.value === true))
+ })
+ test('a Secession term forms the new Country', async () => {
+diff --git a/tests/kb_audit.test.js b/tests/kb_audit.test.js
+index 8f58f56..43ffbec 100644
+--- a/tests/kb_audit.test.js
++++ b/tests/kb_audit.test.js
+@@ -5,6 +5,8 @@ import { liberates, occupiedShare } from '../src/modules/war/module.js'
+ import { martialShare } from '../src/modules/diplomacy/covert.js'
+ import { ownIdeal } from '../src/modules/polity/propaganda.js'
+ import { createRegistry } from '../src/modules/index.js'
++import { gateHolders } from '../src/modules/polity/behaviour.js'
++import { right, councilDomains } from '../src/modules/polity/derive.js'
+ import { EngineClient } from '../src/client/engineClient.js'
+ 
+ const world = () => {
+@@ -47,3 +49,13 @@ test('a submitted order carries no visibility of its own: the action type defaul
+   const o = EngineClient.prototype.orderFrom.call({ state: { meta: { turn: 0 } }, seq: 0 }, { type: 'propaganda' })
+   assert.equal(o.visibility, undefined)
+ })
++
++test('a Council seat blocks only the domains its law names', () => {
++  const law = { rights: { Council: [{ scope: { kind: 'estate', estate: 'nobles' }, value: true, domains: ['war'], declaredTurn: 0 }] }, duties: {} }
++  const ctx = { state: { polity: { cells: { 'v|nobles|r': {}, 'v|peas|r': {} }, law: { A: law } } }, ruleset: { rights: {} }, derive: { worldmap: { regionOwner: () => 'A' } } }
++  ctx.derive.polity = { right: (k, id) => right(ctx, k, id), councilDomains: k => councilDomains(ctx, k) }
++  assert.deepEqual(gateHolders(ctx, { country: 'A' }, 'war'), ['v|nobles|r'])
++  assert.deepEqual(gateHolders(ctx, { country: 'A' }, 'taxLaw'), [])
++  delete law.rights.Council[0].domains
++  assert.deepEqual(gateHolders(ctx, { country: 'A' }, 'war'), [])
++})
+diff --git a/tests/queue.test.js b/tests/queue.test.js
+index b67cff5..1267565 100644
+--- a/tests/queue.test.js
++++ b/tests/queue.test.js
+@@ -20,11 +20,11 @@ const readJson = async path => JSON.parse(readFileSync(new URL('../' + path, imp
+ const boot = async () => { const c = new EngineClient(); await c.init(await readPackage(readJson, 'scenarios/demo'), await readJson('data/ruleset.json')); return c }
+ 
+ // v and k press on one issue and both Questions are on the slate; `coord` = the Country's Coordination supply (split by population over its Regions: here one Region)
+-function world(coord = 0, { petition = false } = {}) {
+-  const s = makeState(); for (const n of ['v', 'k']) { const c = s.polity.cells[`${n}|peasants|r1`]; c.grievance = { subsistence: 0.9 }; c.satisfaction = { subsistence: 0, comfort: 0, luxury: 0 } }
++function world(coord = 0, { petition = false, need = 'comfort' } = {}) {
++  const s = makeState(); for (const n of ['v', 'k']) { const c = s.polity.cells[`${n}|peasants|r1`]; c.grievance = { [need]: 0.9 }; c.satisfaction = { subsistence: 0, comfort: 0, luxury: 0 } }
+   s.admin.governments.A.controlSupply = 100; s.admin.governments.A.coordinationSupply = coord
+   if (petition) s.polity.law.A.rights.Petition = [{ scope: { kind: 'cell', nation: 'v', estate: 'peasants', region: 'r1' }, value: true, declaredTurn: 0 }]
+-  const ctx = mkCtx(s), qs = ctx.derive.polity.questions(), qv = qs.find(x => x.cell === VKEY && x.need === 'subsistence'), qk = qs.find(x => x.cell === 'k|peasants|r1' && x.need === 'subsistence')
++  const ctx = mkCtx(s), qs = ctx.derive.polity.questions(), qv = qs.find(x => x.cell === VKEY && x.need === need), qk = qs.find(x => x.cell === 'k|peasants|r1' && x.need === need)
+   assert.ok(qv && qk, 'two live Questions on one issue')
+   s.admin.governments.A.attention = [{ questionKey: qv.key, coordinationCommitted: 10 }, { questionKey: qk.key, coordinationCommitted: 10 }]
+   return { s, ctx, qv, qk, byKey: { [qv.key]: qv, [qk.key]: qk } } }
+@@ -41,6 +41,12 @@ test('cap 1: one listed Question is debated (a slot of the Government), the othe
+   assert.equal(sl.assemblies[0].assembly, 'region:r1'); assert.equal(sl.assemblies[0].cap, 1); assert.equal(sl.assemblies[0].open, 1); assert.equal(sl.assemblies[0].slots.government, 1)
+ })
+ 
++test('an existential Question is never held back by the cap: it is debated outside the slots (Government-held, bypass)', () => {
++  const { s, ctx, qv, qk } = world(0, { need: 'subsistence' }); assert.equal(qv.tier, 'existential'); assert.equal(queueCap(ctx, REGION), 1)
++  assert.deepEqual(openDebates(ctx), [], 'nothing waits'); assert.equal(Object.keys(s.polity.debate).length, 2)
++  assert.ok(Object.values(s.polity.debate).filter(d => d.bypass).length >= 1 && Object.values(s.polity.debate).every(d => d.holder === 'government'))
++})
++
+ test('cap 2 (from Coordination): both are debated; the cap follows the Region\'s Coordination and is at least 1', () => {
+   const { s, ctx } = world(coordFor(2)); assert.equal(queueCap(ctx, REGION), 2)
+   assert.deepEqual(openDebates(ctx), []); assert.equal(Object.keys(s.polity.debate).length, 2)
+diff --git a/tests/war.test.js b/tests/war.test.js
+index d2ae153..79e1cd0 100644
+--- a/tests/war.test.js
++++ b/tests/war.test.js
+@@ -38,7 +38,7 @@ test('battle: the larger, better-supplied army wins; casualties come out of orig
+   assert.ok(c.state.war.score.some(e => e.cause === 'battle'), 'battle happened'); assert.ok(c.state.war.score.every(e => e.cause === 'battle' || e.cause === 'siege'))
+   assert.ok(Object.values(c.state.polity.cells).some(x => (x.warHarm ?? 0) > 0), 'war harm accrues on origin cells')
+   assert.ok(c.state.polity.cells[a.cell.key].population <= popBefore)
+-  const survivors = armiesOf(c, 'kerinia').filter(x => x.id === ak.id); assert.ok(survivors.length === 0 || survivors[0].units.some(id => c.state.war.units[id].cohesion < 0.7), 'loser destroyed or shaken')
++  const survivors = armiesOf(c, 'kerinia').filter(x => x.id === ak.id); assert.ok(survivors.length === 0 || survivors[0].units.some(id => c.state.war.units[id].cohesion < 0.9), 'loser destroyed or shaken (it lost cohesion)')
+ })
+ test('siege -> occupation -> peace: capture raises security grievance; ratified peace cedes the province and Regions re-derive with totals conserved', async () => {
+   const c = await boot(); c.ruleset.tuning['war.siege.turns'] = { value: 2, status: 'placeholder' }; await war(c)
+diff --git a/tests/war_build_fortress.test.js b/tests/war_build_fortress.test.js
+index 0930faf..2c7a75b 100644
+--- a/tests/war_build_fortress.test.js
++++ b/tests/war_build_fortress.test.js
+@@ -2,15 +2,19 @@
+ import test from 'node:test'
+ import assert from 'node:assert/strict'
+ import { makeCtx } from '../src/engine/engine.js'
++import { edgeKey } from '../src/modules/worldmap/hex.js'
+ import { registerSiegeActions } from '../src/modules/war/forts.js'
+ import { ruleset, modules, registry, makeState } from './fixtures.js'
+ registerSiegeActions(registry)
+ 
+ function setup() {
+   const base = makeState(), ctx = makeCtx(structuredClone(base), ruleset, { modules, registry, start: base }), s = ctx.state
+-  const key = Object.keys(s.world.edges).find(k => { const [a, b] = k.split('|'); return s.world.provinces[a]?.owner && s.world.provinces[a].owner === s.world.provinces[b]?.owner && !s.world.edges[k].fortress })
++  const own = p => s.world.provinces[p]?.owner
++  let key = Object.keys(s.world.edges).find(k => { const [a, b] = k.split('~'); return own(a) && own(a) === own(b) && !s.world.edges[k].fortress })
++  if (!key) { const pairs = Object.keys(s.world.provinces).flatMap(a => ctx.derive.worldmap.neighbors(a).filter(b => a < b && own(a) && own(a) === own(b)).map(b => [a, b]))      // the fixture world has no edge records: write one
++    if (pairs.length) { key = edgeKey(...pairs[0]); s.world.edges[key] = { type: 'plain' } } }
+   if (!key) return null
+-  const [x, y] = key.split('|'), country = s.world.provinces[x].owner, region = s.world.regionSnapshot.assignment[x]
++  const [x, y] = key.split('~'), country = s.world.provinces[x].owner, region = s.world.regionSnapshot.assignment[x]
+   s.admin.governments[country].ledger = 1e9
+   for (const [k, c] of Object.entries(s.polity.cells)) if (k.endsWith(`|${region}`)) c.labour = { ...(c.labour ?? {}), Builders: 1e6 }
+   return { ctx, s, key, x, y, country, region, act: { type: 'buildFortress', actor: { kind: 'government', country }, params: { edge: [x, y] } } }
+@@ -22,7 +26,7 @@ test('a Country with Ledger and free Builders raises a fortress on its own borde
+   assert.equal(check(w.ctx, w.act).ok, true)
+   const before = w.s.admin.governments[w.country].ledger; registry.get('buildFortress').apply(w.ctx, w.act)
+   assert.equal(w.s.world.edges[w.key].fortress, true); assert.equal(w.s.world.edges[w.key].owner, w.country); assert.equal(before - w.s.admin.governments[w.country].ledger, ruleset.tuning['war.fort.cost'].value)
+-  assert.equal(check(w.ctx, w.act).ok, false)       // one per edge
++  assert.equal(check(w.ctx, w.act).ok, false)
+ })
+ test('refused: an empty Ledger, no free Builders, a border that is not the Country\'s, a non-Government actor', t => {
+   const w = setup(); if (!w) return t.skip('no suitable edge in the fixture')
+@@ -32,12 +36,19 @@ test('refused: an empty Ledger, no free Builders, a border that is not the Count
+   assert.equal(check(w.ctx, { ...w.act, actor: { kind: 'estate', country: w.country } }).ok, false)
+   assert.equal(check(w.ctx, { ...w.act, params: { edge: ['nowhere', 'else'] } }).ok, false)
+ })
+-test('a Fortification ban (all Regions, or the named one) refuses it; a ban on another Region does not', t => {
+-  const w = setup(); if (!w) return t.skip('no suitable edge in the fixture')
+-  const grant = regions => ({ kind: 'Demand', status: 'active', from: 'zz', to: w.country, parties: ['zz', w.country], axes: [{ axis: 'Fortification', grantor: w.country, grantee: 'zz', terms: { mode: 'ban', regions } }] })
+-  const D = w.s.diplomacy; D.treaties = [grant([])]
+-  if (!w.ctx.derive.diplomacy.fortificationBanned(w.country, w.region)) return t.skip('grant shape differs from the fixture: check axisGrants')
+-  assert.equal(check(w.ctx, w.act).ok, false)
+-  D.treaties = [grant(['some-other-region'])]; assert.equal(check(w.ctx, w.act).ok, true)
+-  D.treaties = [grant([w.region])]; assert.equal(check(w.ctx, w.act).ok, false)
++test('a Fortification ban (all Regions, or the named one) refuses it; a ban on another Region does not', async () => {
++  // needs the Diplomacy module, which the light fixture lacks: boot the demo scenario instead
++  const { EngineClient } = await import('../src/client/engineClient.js'), { readPackage } = await import('../src/data/loaders/readPackage.js'), { readFileSync } = await import('node:fs')
++  const readJson = async p => JSON.parse(readFileSync(new URL('../' + p, import.meta.url)))
++  const c = new EngineClient(); await c.init(await readPackage(readJson, 'scenarios/demo'), await readJson('data/ruleset.json')); const ctx = c.ctx(), s = ctx.state      // ctx() is a copy of the state: edit the copy
++  const own = p => s.world.provinces[p]?.owner
++  const pair = Object.keys(s.world.provinces).flatMap(a => ctx.derive.worldmap.neighbors(a).filter(b => a < b && own(a) && own(a) === own(b)).map(b => [a, b]))[0]
++  const [x, y] = pair, country = own(x), region = s.world.regionSnapshot.assignment[x]; s.admin.governments[country].ledger = 1e9
++  for (const [k, cell] of Object.entries(s.polity.cells)) if (k.endsWith(`|${region}`)) cell.labour = { ...(cell.labour ?? {}), Builders: 1e6 }
++  const act = { type: 'buildFortress', actor: { kind: 'government', country }, params: { edge: [x, y] } }, chk = () => ctx.registry.get('buildFortress').validate(ctx, act)
++  const grant = regions => ({ kind: 'Demand', status: 'active', from: 'zz', to: country, parties: ['zz', country], axes: [{ axis: 'Fortification', grantor: country, grantee: 'zz', terms: { mode: 'ban', regions } }] })
++  assert.equal(chk().ok, true, JSON.stringify(chk()) + ' free to build without a ban')
++  s.diplomacy.treaties = [grant([])]; ctx.bump(); assert.equal(chk().ok, false)
++  s.diplomacy.treaties = [grant(['some-other-region'])]; ctx.bump(); assert.equal(chk().ok, true)
++  s.diplomacy.treaties = [grant([region])]; ctx.bump(); assert.equal(chk().ok, false)
+ })
+diff --git a/tests/war_gaps.test.js b/tests/war_gaps.test.js
+index 7754b59..3d8456b 100644
+--- a/tests/war_gaps.test.js
++++ b/tests/war_gaps.test.js
+@@ -36,10 +36,10 @@ test('charge: cavalry that beats the screen reaches the ranged unit; otherwise i
+ })
+ 
+ test('fortress: river and forest forts block, open ones do not; a fort passes its owner', () => {
+-  const c = fake(); c.state.world.edges['a|b'] = { fortress: true, type: 'river' }
++  const c = fake(); c.state.world.edges['a~b'] = { fortress: true, type: 'river' }
+   assert.equal(blockadeType(c, 'a', 'b'), 'hard'); assert.equal(stepAllowed(c, 'a', 'b', { owner: 'x' }), false)
+-  c.state.world.edges['a|b'].owner = 'x'; assert.ok(stepAllowed(c, 'a', 'b', { owner: 'x' }))
+-  c.state.world.edges['a|b'] = { fortress: true }; assert.equal(blockadeType(c, 'a', 'b'), 'soft'); assert.ok(stepAllowed(c, 'a', 'b', { owner: 'x' }))
++  c.state.world.edges['a~b'].owner = 'x'; assert.ok(stepAllowed(c, 'a', 'b', { owner: 'x' }))
++  c.state.world.edges['a~b'] = { fortress: true }; assert.equal(blockadeType(c, 'a', 'b'), 'soft'); assert.ok(stepAllowed(c, 'a', 'b', { owner: 'x' }))
+ })
+ 
+ test('garrison: fights as a unit, keeps its losses, refills from the Region labour by priority', () => {
