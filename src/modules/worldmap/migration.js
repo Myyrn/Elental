@@ -4,21 +4,22 @@
 // -> queued Reorganizations -> ownership re-derivation. Only provinces that already belong to a Region can receive people (unowned land has no cell to hold them).
 import { cellKey, parseCellKey } from '../../kernel/ids.js'
 import { covers } from '../../kernel/scope.js'
-import { transferCohort, opinionModDecay } from '../polity/transfer.js'
+import { transferCohort, opinionModDecay, withDebtIndex } from '../polity/transfer.js'
 import { addOpinionMod } from '../polity/cellstate.js'
 import { neighbors, parseId } from './hex.js'
 import { growthFactor } from './population.js'
 import { runClaim } from './claim.js'
+import { provincesOfRegion } from './regions.js'
 const sum = a => a.reduce((s, x) => s + x, 0), clamp01 = x => Math.min(1, Math.max(0, x))
 const ceilingOf = p => (p.maxPopulationDensity !== undefined && p.maxArea !== undefined ? p.maxPopulationDensity * p.maxArea : Infinity)
 const nbrs = (ctx, p) => { const { x, y } = parseId(p), g = ctx.state.world.grid, P = ctx.state.world.provinces; return neighbors(x, y, g.w, g.h).map(n => `p:${n.x},${n.y}`).filter(q => P[q]) }
 const cellCountry = (ctx, key) => ctx.derive.worldmap.regionOwner(parseCellKey(key).region)
-const regionProvinces = (ctx, r) => Object.entries(ctx.state.world.regionSnapshot.assignment).filter(([, x]) => x === r).map(([p]) => p).sort()
+const regionProvinces = provincesOfRegion
 
 /** The scope context `covers` needs (same as administration.scopeCtx; fold the two when it moves to a shared file, as with propaganda.js). */
 export function scopeFor(ctx, country) {
-  const owner = k => cellCountry(ctx, k), keys = Object.keys(ctx.state.polity.cells).filter(k => owner(k) === country)
-  return { country, cellKeys: () => keys, cellCountry: owner, T: ctx.T } }
+  const owner = k => cellCountry(ctx, k); let keys                        // listed on first use
+  return { country, cellKeys: () => (keys ??= Object.keys(ctx.state.polity.cells).filter(k => owner(k) === country)), cellCountry: owner, T: ctx.T } }
 
 /** Water needs the capability flag (kb: `capability.settleSea` / `settleLake`, not in the data yet); every land province can be settled. */
 export function canSettle(ctx, p) {
@@ -80,7 +81,8 @@ function payArrivals(ctx, g, region, nation, amount) {
 /** pull(p->q, n) = regionSat(q, n) + (q not Settled ? mig.frontierPull + colonize.pullK x incentive(owner q) : 0) - regionSat(p, n);  flow = presence[p][n] x mig.rate x pull x autonomy(p's Region, n).
  *  A LaborMigrationBan between different owners blocks the pair. Computed from the state at the start of the pass, applied in sorted order; arrivals in unsettled provinces are paid the incentive
  *  from the Government's ledger (to the arriving Nation's cells there). Returns the flows that happened. */
-export function stepMigration(ctx) {
+export const stepMigration = ctx => withDebtIndex(ctx, () => migrate(ctx))
+function migrate(ctx) {
   const rate = ctx.T('mig.rate'); if (!(rate > 0)) return []
   const st = ctx.state, P = st.world.provinces, asg = st.world.regionSnapshot.assignment, pres = st.nations.presence ?? {}
   const byRegion = {}; for (const c of Object.values(st.polity.cells)) (byRegion[c.region] ??= []).push(c)
@@ -190,7 +192,8 @@ function runForced(ctx, m) {
   return moved.length ? { kind: m.kind, country: m.country, province: m.params.province, moved } : null }
 
 /** step 8: apply the queued orders once, each re-validated against the current state (one that no longer holds is dropped whole). */
-export function applyPendingMoves(ctx) {
+export const applyPendingMoves = ctx => withDebtIndex(ctx, () => applyQueued(ctx))
+function applyQueued(ctx) {
   const w = ctx.state.world, queue = w.pendingMoves; if (!queue) return []
   w.pendingMoves = []; const out = [], hired = {}
   for (const m of queue) { const r = m.kind === 'claim' || m.kind === 'claimLand' ? runClaim(ctx, m, hired) : m.kind === 'settle' ? runSettle(ctx, m) : runForced(ctx, m); if (r) out.push(r) }

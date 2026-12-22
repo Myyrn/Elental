@@ -8,8 +8,9 @@ import { openDebates, agendaOf, parseAssembly, regionOf } from './queue.js'
 import { decideDebates, onAct as concede } from './decision.js'
 import { emergencyFactors, applyEmergencyCosts, emergencyReadout } from './emergency.js'
 export function scopeCtx(ctx, country) {
-  const keys = Object.keys(ctx.state.polity.cells).filter(k => ctx.derive.worldmap.regionOwner(parseCellKey(k).region) === country)
-  return { country, cellKeys: () => keys, cellCountry: k => ctx.derive.worldmap.regionOwner(parseCellKey(k).region), T: ctx.T }
+  const owner = k => ctx.derive.worldmap.regionOwner(parseCellKey(k).region)
+  let keys                                                                   // listed on first use: a Right or Duty lookup never needs the Country's cells
+  return { country, cellKeys: () => (keys ??= Object.keys(ctx.state.polity.cells).filter(k => owner(k) === country)), cellCountry: owner, T: ctx.T }
 }
 const gov = (ctx, c) => ctx.state.admin.governments[c]
 const TIER = { existential: 0, structural: 1, routine: 2 }

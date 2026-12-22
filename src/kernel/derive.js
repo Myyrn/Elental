@@ -3,6 +3,10 @@ export function makeMemo() {
   let cache = new Map()
   return {
     bump() { cache = new Map() },
-    fn(name, f) { return (...args) => { const k = name + '|' + JSON.stringify(args); if (!cache.has(k)) cache.set(k, f(...args)); return cache.get(k) } },
+    // one table per derive; a single string argument (nearly every call) is its own key, so no key text is built
+    fn(name, f) { return (...args) => {
+      let t = cache.get(name); if (!t) cache.set(name, t = { one: new Map(), many: new Map() })
+      const single = args.length === 1 && typeof args[0] === 'string', m = single ? t.one : t.many, k = single ? args[0] : JSON.stringify(args)
+      let v = m.get(k); if (v === undefined && !m.has(k)) m.set(k, v = f(...args)); return v } },
   }
 }

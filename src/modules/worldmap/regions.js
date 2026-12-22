@@ -3,6 +3,17 @@ import { parseId, neighbors } from './hex.js'
 
 /** world: {w,h}; owners: Record<provId, countryId|null>  (land provinces only; unowned provinces get no Region)
  *  prev: {assignment: Record<provId,regionId>, next: number} | null  ->  {assignment, regions, next} */
+/** Region -> its province ids, sorted; built once per derive epoch instead of scanning every province on each lookup. Held on `ctx`, rebuilt when the assignment
+ *  object is replaced, dropped by `ctx.bump()`; code that edits the assignment in place calls `dropRegionIndex`. Returns a fresh array. */
+export function provincesOfRegion(ctx, region) {
+  const asg = ctx.state.world.regionSnapshot.assignment
+  let x = ctx._regIdx
+  if (!x || x.asg !== asg) { const map = new Map()
+    for (const [p, r] of Object.entries(asg)) { let l = map.get(r); if (!l) map.set(r, l = []); l.push(p) }
+    for (const l of map.values()) l.sort()
+    x = ctx._regIdx = { asg, map } }
+  return x.map.get(region)?.slice() ?? [] }
+export const dropRegionIndex = ctx => { ctx._regIdx = null }
 export function deriveRegions(world, owners, prev = null, {target = 7, minSize = 6, maxSize = 8} = {}) {
   const provs = Object.keys(owners).filter(p => owners[p])
   const memo = new Map()                                                  // owners are fixed for the whole call: each adjacency list is built once (large Countries)

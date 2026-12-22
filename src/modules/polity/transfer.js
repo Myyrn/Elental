@@ -21,8 +21,8 @@ const sameTerms = (a, b) => { const ka = Object.keys(a).filter(k => !IDENT.has(k
  *  A share that would make a cell its own creditor is extinguished. **A share joins an existing record with the same terms** (debtor, creditor, rate, … equal; that record must not name the source)
  *  instead of becoming a new one, so repeated small transfers (gradual migration, every turn) do not multiply the records: their number stays bounded by the pairs of cells. */
 export function splitObligations(ctx, fromKey, toKey, frac) {
-  const obs = ctx.state.economy.obligations, added = []
-  for (const o of obs.slice()) {
+  const obs = ctx.state.economy.obligations, added = [], X = ctx.debtIndex?.obs === obs ? ctx.debtIndex : null
+  for (const o of X ? (X.byCell.get(fromKey) ?? []).slice() : obs.slice()) {
     if (o.debtor !== fromKey && o.creditor !== fromKey) continue
     const part = { ...o, id: `${o.id}~${toKey}`, principal: o.principal * frac, arrears: (o.arrears ?? 0) * frac }
     if (o.debtor === fromKey) part.debtor = toKey
@@ -30,8 +30,18 @@ export function splitObligations(ctx, fromKey, toKey, frac) {
     o.principal -= part.principal; o.arrears = (o.arrears ?? 0) - part.arrears
     if (part.debtor === part.creditor) continue
     const fits = x => x !== o && x.debtor === part.debtor && x.creditor === part.creditor && x.debtor !== fromKey && x.creditor !== fromKey && sameTerms(x, part)
-    const twin = obs.find(fits) ?? added.find(fits)
-    if (twin) { twin.principal += part.principal; twin.arrears = (twin.arrears ?? 0) + part.arrears } else added.push(part) }
+    const twin = X ? X.byPair.get(pairOf(part))?.find(fits) : obs.find(fits) ?? added.find(fits)
+    if (twin) { twin.principal += part.principal; twin.arrears = (twin.arrears ?? 0) + part.arrears } else { added.push(part); if (X) indexDebt(X, part) } }
   for (const p of added) obs.push(p)      // not push(...added): a long list overflows the argument stack
 }
+const pairOf = o => `${o.debtor}\n${o.creditor}`
+const listIn = (m, k) => { let l = m.get(k); if (!l) m.set(k, l = []); return l }
+function indexDebt(X, o) { listIn(X.byCell, o.debtor).push(o); if (o.creditor !== o.debtor) listIn(X.byCell, o.creditor).push(o); listIn(X.byPair, pairOf(o)).push(o) }
+/** Runs `fn` with the debts indexed by cell and by (debtor, creditor), in list order, so a batch of cohort moves does not rescan every debt. Inside `fn` only
+ *  `splitObligations` may add, remove or re-address records. Same result as without the index. */
+export function withDebtIndex(ctx, fn) {
+  const obs = ctx.state.economy?.obligations; if (!obs || ctx.debtIndex) return fn()
+  const X = { obs, byCell: new Map(), byPair: new Map() }; for (const o of obs) indexDebt(X, o)
+  ctx.debtIndex = X
+  try { return fn() } finally { ctx.debtIndex = null } }
 export const opinionModDecay = { kind: 'exp', rateKey: 'opinion.modDecay' }

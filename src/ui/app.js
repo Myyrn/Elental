@@ -28,6 +28,7 @@ export async function boot(root = document) {
   if (scn.startsWith('idb:')) { const docs = await loadPackage(scn.slice(4)); if (!docs) throw new Error(`no saved package ${scn}`); ({ ruleset, ...pkg } = docs) }
   else { pkg = await readPackage(readJson, `scenarios/${scn}`); ruleset = await readJson('data/ruleset.json') }
   await app.client.init(pkg, ruleset); app.ui.country = pkg.scenario.playerCountry; app.pkg = pkg; app.rules = await app.q('rules')
+  if (typeof Worker === 'function') app.client.enablePrecompute(() => new Worker(new URL('../client/turnWorker.js', import.meta.url), { type: 'module' }))
   window.elental = app                                  // handle for tests and the console (read-only use)
   $('scn').textContent = pkg.manifest.name; buildTop(); await renderAll(); return app }
 
@@ -43,8 +44,9 @@ function buildTop() {
   $('ledgertoggle').onclick = async () => { app.ui.ledgerOpen = !app.ui.ledgerOpen; await renderTray() } }
 
 export async function run(n) {
-  $('status').textContent = 'resolving…'; let rep
-  for (let i = 0; i < n; i++) rep = (await app.client.endTurn()).report
+  if (app.client.resolving) return
+  $('status').textContent = 'resolving…'; document.body.inert = true; let rep      // no orders or clicks while the turn is resolved
+  try { for (let i = 0; i < n; i++) rep = (await app.client.endTurn()).report } finally { document.body.inert = false }
   app.ui.report = rep; $('status').textContent = ''; await renderAll(); showReport(rep) }
 
 function showReport(rep) {

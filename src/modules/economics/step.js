@@ -57,7 +57,7 @@ function production(ctx) {
     for (const p of Object.keys(ctx.state.world.provinces)) {
       const base = D.extract(ctx, p, g); if (base <= 0) continue
       const region = ctx.state.world.regionSnapshot.assignment[p], pool = def.extractPool, out = base * harvestBonus(ctx, region, pool)
-      const ks = Object.keys(cells(ctx)).filter(k => parseCellKey(k).region === region)
+      const ks = D.regionCells(ctx, region)
       const w = ks.map(k => D.poolLabour(ctx, k, pool) * W(ctx).cellProvShare(k, p)), tw = sum(w)
       ks.forEach((k, i) => credit(k, g, out * w[i] / (tw || 1)))
       ctx.scratch.lastOutput[p] = (ctx.scratch.lastOutput[p] ?? 0) + out
@@ -255,9 +255,10 @@ import { stepDefection } from './defection.js'
 const friction = (ctx, a, b) => ctx.T('flow.friction') * (1 + (ctx.ruleset.tuning?.['flow.infraFriction']?.value ?? 1) * (1 - clamp01(Math.min(ctx.state.economy.tradeInfra[a] ?? 0, ctx.state.economy.tradeInfra[b] ?? 0) / 100)))
 export function step3(ctx) {
   ctx.scratch = {}; ctx._grav = null
+  D.openSteady(ctx)                                   // lookups that cannot change within this step; dropped at its end
   const L0 = Object.fromEntries(Object.entries(ctx.state.admin.governments).map(([c, g]) => [c, g.ledger]))
   production(ctx); landSplit(ctx); paySubsidies(ctx, L0, k => countryOfCell(ctx, k)); requisition(ctx); pricePass(ctx); applyPriceBands(ctx, { add: (z, g, q) => zoneAdd(ctx, ctx.scratch.zs, z, g, q) }, L0); cascade(ctx); taxation(ctx); collectTariffs(ctx); collectEstateTariffs(ctx); resolveRituals(ctx); debtService(ctx); creditClearing(ctx); stepTeaching(ctx); stepNonMaterial(ctx); ledgerUpdate(ctx, L0); stepDefection(ctx); warehouseUpkeep(ctx); spoilage(ctx)
-  ctx.state.economy.lastOutput = ctx.scratch.lastOutput; ctx._grav = null
+  ctx.state.economy.lastOutput = ctx.scratch.lastOutput; ctx._grav = null; ctx._eco = null
   for (const p of Object.keys(ctx.state.economy.tradeInfra)) ctx.state.economy.tradeInfra[p] = Math.max(0, ctx.state.economy.tradeInfra[p] - ctx.T('infra.decay'))   // trade infrastructure decays without upkeep
   ctx.state.economy.coinage.lastVolume = Math.max(1e-9, sum(Object.values(cells(ctx)).map(c => c.salesValueBase ?? 0)))
 }

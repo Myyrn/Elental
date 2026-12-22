@@ -12,7 +12,7 @@ async function boot() {
   let pkg, ruleset
   if (scn.startsWith('idb:')) { const docs = await loadPackage(scn.slice(4)); if (!docs) throw new Error(`no saved package ${scn}`); ({ ruleset, ...pkg } = docs) }   // launched from the Editor
   else { pkg = await readPackage(readJson, `scenarios/${scn}`); ruleset = await readJson('data/ruleset.json') }
-  await client.init(pkg, ruleset); $('scn').textContent = pkg.manifest.name
+  await client.init(pkg, ruleset); if (typeof Worker === 'function') client.enablePrecompute(() => new Worker(new URL('../client/turnWorker.js', import.meta.url), { type: 'module' })); $('scn').textContent = pkg.manifest.name
   const cs = pkg.countries.countries; for (const [id, c] of Object.entries(cs)) $('country').add(new Option(c.name, id)); $('country').value = pkg.scenario.playerCountry
   for (const k of Object.keys(LENSES)) $('lens').add(new Option(k, k)); $('lens').value = 'Owner'
   for (const g of Object.keys(ruleset.goods).filter(g => ['raw', 'semi'].includes(ruleset.goods[g].tier))) $('reqgood').add(new Option(g, g))
@@ -36,8 +36,8 @@ async function boot() {
 }
 async function queue(o) { await client.submit(o); queued.push(o); renderOrders() }
 const renderOrders = () => { $('orders').textContent = queued.length ? queued.map(o => `${o.actor.country}: ${o.type} ${JSON.stringify(o.params).slice(0, 60)}`).join('\n') : 'no orders queued'; $('orders').style.whiteSpace = 'pre-wrap' }
-async function run(n) { $('status').textContent = 'resolving…'; let rep
-  for (let i = 0; i < n; i++) { rep = (await client.endTurn()).report; queued = [] }
+async function run(n) { if (client.resolving) return; $('status').textContent = 'resolving…'; document.body.inert = true; let rep
+  try { for (let i = 0; i < n; i++) { rep = (await client.endTurn()).report; queued = [] } } finally { document.body.inert = false }
   $('report').textContent = `executed ${rep.executed.length}, rejected ${rep.rejected.length}${rep.rejected.length ? ' (' + rep.rejected.map(r => r.type + ': ' + r.reasons.join(',')).join('; ') + ')' : ''}, refused ${rep.refused.length}`
   renderOrders(); $('status').textContent = ''; await refresh() }
 async function refresh() {

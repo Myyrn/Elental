@@ -1,42 +1,56 @@
 // client/engineClient.js — async API, main-thread implementation (a Worker can implement the same interface later).
-import { resolveTurn, makeCtx } from '../engine/engine.js'
+import { makeCtx } from '../engine/engine.js'
 import { preview, preflight, listActions } from '../engine/preview.js'
 import { makeSnapshot, readSnapshot } from './saveGames.js'
 import { createModules, createRegistry } from '../modules/index.js'
 import { buildState } from '../data/loaders/buildState.js'
 import { effectiveRuleset } from '../data/loaders/readPackage.js'
 import * as D from '../modules/economics/derive.js'
-import { aiOrders } from '../modules/ai/index.js'
+import { runTurn } from './turnJob.js'
+import { Precompute } from './precompute.js'
 import { readouts } from './readouts.js'
 import { adminReadouts } from './readoutsAdmin.js'
 import { diplomacyReadouts } from './readoutsDiplomacy.js'
 import { playerStatus, switchPlayer, observeOnly } from '../modules/countries/lifecycle.js'
 const sum = a => a.reduce((s, x) => s + x, 0), READOUTS = { ...readouts, ...adminReadouts, ...diplomacyReadouts }
 export class EngineClient {
-  constructor() { this.modules = createModules(); this.registry = createRegistry(); this.orders = []; this.history = [] }
-  async init(pkg, baseRuleset) { this.version = 0; this.ruleset = effectiveRuleset(baseRuleset, pkg.overrides); this.state = buildState(pkg, this.ruleset); this.seq = 0; this.orders = []; this.history = []; this._view = null; return this.snapshotMeta() }
+  constructor() { this.modules = createModules(); this.registry = createRegistry(); this.orders = []; this.history = []; this.background = null; this.resolving = false }
+  async init(pkg, baseRuleset) { this.background?.invalidate(); this.version = 0; this.ruleset = effectiveRuleset(baseRuleset, pkg.overrides); this.state = buildState(pkg, this.ruleset); this.seq = 0; this.orders = []; this.history = []; this._view = null; this.prepare(); return this.snapshotMeta() }
+  /** Compute turns in a background worker: ahead of End Turn, and without freezing the page. `spawn()` returns a module Worker running client/turnWorker.js.
+   *  Without it (Node, tests) turns resolve on this thread, with the same result. */
+  enablePrecompute(spawn, options) { this.background = new Precompute(spawn, options); this.prepare() }
+  turnRequest() { return { state: this.state, ruleset: this.ruleset, orders: this.orders } }
+  prepare() { if (this.state && !this.resolving) this.background?.schedule(() => this.turnRequest()) }
+  /** Orders and the state may not change while a turn is being resolved. */
+  guard() { if (this.resolving) throw new Error('the turn is being resolved') }
   snapshotMeta() { return { turn: this.state.meta.turn, player: this.state.player } }
   /** A cached read-only ctx: one clone per state version (init / end of turn), so many UI queries in a render share derive memoisation. */
   viewCtx() { if (!this._view || this._viewTurn !== this.version) { this._view = this.ctx(); this._viewTurn = this.version } return this._view }
   ctx() { return makeCtx(structuredClone(this.state), this.ruleset, { modules: this.modules, registry: this.registry, start: this.state }) }
   orderFrom(order) { return { id: `o${this.state.meta.turn}.${this.seq++}`, ...order } }
-  async submit(order) { this.orders.push(this.orderFrom(order)); return this.orders.length }
-  async setOrders(orders) { this.orders = orders.map(o => this.orderFrom(o)); return this.orders.length }
+  async submit(order) { this.guard(); this.orders.push(this.orderFrom(order)); this.prepare(); return this.orders.length }
+  async setOrders(orders) { this.guard(); this.orders = orders.map(o => this.orderFrom(o)); this.prepare(); return this.orders.length }
   async getOrders() { return structuredClone(this.orders) }
-  async clearOrders() { this.orders = [] }
-  async removeOrder(id) { this.orders = this.orders.filter(o => o.id !== id) }
-  async endTurn() { const r = resolveTurn(this.state, this.ruleset, this.orders, { modules: this.modules, registry: this.registry, aiOrders: (s0, rs) => { const c = makeCtx(structuredClone(s0), rs, { modules: this.modules, registry: this.registry, start: s0 }); return aiOrders(c) } }); this.state = r.state; this.orders = []
-    this.version++; this.history.push(this.summary()); return { report: r.report, turn: this.state.meta.turn } }
+  async clearOrders() { this.guard(); this.orders = []; this.prepare() }
+  async removeOrder(id) { this.guard(); this.orders = this.orders.filter(o => o.id !== id); this.prepare() }
+  async endTurn() { this.guard(); this.resolving = true
+    try { const r = await this.resolve(); this.background?.invalidate(); this.state = r.state; this.orders = []
+      this.version++; this.history.push(this.summary()); return { report: r.report, turn: this.state.meta.turn } }
+    finally { this.resolving = false; this.prepare() } }
+  /** The prepared background result when there is one; otherwise, or if the worker fails, the turn is resolved here. */
+  async resolve() {
+    if (this.background) { try { return await this.background.run(this.turnRequest()) } catch (e) { console.warn('background turn failed, resolving on the page', e); this.background.invalidate() } }
+    return runTurn(this.turnRequest(), { modules: this.modules, registry: this.registry }) }
   async runTurns(n) { for (let i = 0; i < n; i++) await this.endTurn(); return this.snapshotMeta() }
   /** Dry run of the queued (or given) orders for one Country, the player's by default. Nothing is changed. */
   async preview(orders = this.orders, viewer = this.state.player) { return preview(this.state, this.ruleset, orders, viewer, { modules: this.modules, registry: this.registry }) }
   async preflight(viewer = this.state.player) { return preflight(this.state, this.ruleset, this.orders, viewer, { modules: this.modules, registry: this.registry }) }
   async listActions(actor = { kind: 'government', country: this.state.player }) { return listActions(this.viewCtx(), actor) }
   /** A plain-JSON snapshot; storage is the caller's (client/saveGames.js). */
-  async switchPlayer(country) { const r = switchPlayer(this.state, country); if (r.ok) { this.orders = []; this.version++; this._view = null } return r }
-  async observe() { const r = observeOnly(this.state); this.orders = []; this.version++; this._view = null; return r }
+  async switchPlayer(country) { this.guard(); const r = switchPlayer(this.state, country); if (r.ok) { this.orders = []; this.version++; this._view = null; this.background?.invalidate(); this.prepare() } return r }
+  async observe() { this.guard(); const r = observeOnly(this.state); this.orders = []; this.version++; this._view = null; this.background?.invalidate(); this.prepare(); return r }
   async save() { return makeSnapshot(this) }
-  async load(snapshot) { Object.assign(this, readSnapshot(snapshot)); this.version = (this.version ?? 0) + 1; this._view = null; return this.snapshotMeta() }
+  async load(snapshot) { this.guard(); this.background?.invalidate(); Object.assign(this, readSnapshot(snapshot)); this.version = (this.version ?? 0) + 1; this._view = null; this.prepare(); return this.snapshotMeta() }
   async rawObject(path = '') { return structuredClone(path.split('.').filter(Boolean).reduce((o, k) => o?.[k], this.state)) }
   summary() { const ctx = this.ctx(), out = { turn: this.state.meta.turn, countries: {} }
     for (const cid of Object.keys(this.state.countries)) { const cs = Object.values(this.state.polity.cells).filter(c => ctx.derive.worldmap.regionOwner(c.region) === cid), pop = sum(cs.map(c => c.population)) || 1

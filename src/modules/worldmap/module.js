@@ -1,7 +1,7 @@
 // worldmap/module.js — read services other modules use through ctx.derive.worldmap.*; step 8: growth, migration and queued moves, then the one end-of-turn Region pass.
 import { parseCellKey } from '../../kernel/ids.js'
 import { neighbors, parseId } from './hex.js'
-import { deriveRegions, splitCell, mergeCells } from './regions.js'
+import { deriveRegions, splitCell, mergeCells, provincesOfRegion } from './regions.js'
 import { applyReorg, retargetLaws, regionCapitalOf } from './reorg.js'
 import { stepPopulation } from './population.js'
 import { stepEpidemics } from './epidemic.js'
@@ -49,7 +49,7 @@ export function step8(ctx) {
   w.regionSnapshot = { assignment: next.assignment, next: next.next, owners: Object.fromEntries(Object.entries(next.regions).map(([r, v]) => [r, v.owner])) }
 }
 export const worldmapModule = { id: 'worldmap', steps: { 1: stepEpidemics, 8: step8 }, derive: {
-  regionProvinces: (ctx, region) => Object.entries(ctx.state.world.regionSnapshot.assignment).filter(([, r]) => r === region).map(([p]) => p).sort(),
+  regionProvinces: (ctx, region) => provincesOfRegion(ctx, region),
   regionOwner: (ctx, region) => { const o = ctx.state.world.regionSnapshot.owners?.[region]; if (o !== undefined) return o; const p = ctx.derive.worldmap.regionProvinces(region)[0]; return p ? ctx.state.world.provinces[p].owner : null },
   regionCapital: (ctx, region) => regionCapitalOf(ctx.state.world, region),
   presence: (ctx, p, nation) => ctx.state.nations.presence[p]?.[nation] ?? 0,

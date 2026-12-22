@@ -24,6 +24,10 @@ const publicPortrait = (ctx, country) => Object.fromEntries(Object.entries(ctx.d
 
 /** Share of a Nation's people (all provinces) who live in the Country's provinces; 0 when the Nation has no presence. */
 export function nationShare(ctx, nation, country) {
+  const memo = ctx._eco?.shares, k = memo && `${nation}>${country}`
+  if (memo) { let v = memo.get(k); if (v === undefined) memo.set(k, v = shareNow(ctx, nation, country)); return v }
+  return shareNow(ctx, nation, country) }
+function shareNow(ctx, nation, country) {
   let inside = 0, total = 0
   for (const [p, byNation] of Object.entries(ctx.state.nations?.presence ?? {})) { const n = byNation?.[nation] ?? 0; if (!n) continue; total += n; if (ctx.state.world.provinces[p]?.owner === country) inside += n }
   return total > 0 ? inside / total : 0 }

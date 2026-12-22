@@ -2,6 +2,7 @@
 // Two routes, one rule: an unowned land province that borders the claimant joins that neighbouring Region as frontier, paid in money and free Builders labour.
 // The Government pays from its Ledger; a cell (Settlement not forbidden) pays from its Wealth, goes there with a cohort, and does so only when grievance, land
 // scarcity or low standing gives it a motive. Both are queued and applied at step 8 (migration.js applyPendingMoves), so a Builder funds one claim per turn.
+import { dropRegionIndex } from './regions.js'
 import { parseCellKey } from '../../kernel/ids.js'
 import { neighbors, parseId } from './hex.js'
 import { canSettle, moveCohort, queueMove } from './migration.js'
@@ -24,7 +25,7 @@ function hire(ctx, region, cost, used) {
 function take(ctx, q, country, region) {
   const w = ctx.state.world, pr = w.provinces[q]
   pr.owner = country; if (pr.habitability !== 'Settled') pr.habitability = 'Claimed/Frontier'
-  w.regionSnapshot.assignment[q] = region }
+  w.regionSnapshot.assignment[q] = region; dropRegionIndex(ctx) }
 
 /** Government route, pure dry run: {ok, reasons, region}. The Region is the bordering one with free Builders: under 8 provinces first, then the longest shared border, then id. */
 export function planClaim(ctx, country, q, used = {}) {
@@ -83,7 +84,7 @@ export function runClaim(ctx, m, used) {
   const c = ctx.state.polity.cells[m.cell], pr = ctx.state.world.provinces[m.province], before = { owner: pr.owner, habitability: pr.habitability }, cost = ctx.T('claim.cost')
   take(ctx, m.province, check.country, c.region); ctx.bump?.()
   const moved = moveCohort(ctx, c, m.amount, m.province).moved
-  if (!(moved > 0)) { Object.assign(pr, before); delete ctx.state.world.regionSnapshot.assignment[m.province]; ctx.bump?.(); return null }
+  if (!(moved > 0)) { Object.assign(pr, before); delete ctx.state.world.regionSnapshot.assignment[m.province]; dropRegionIndex(ctx); ctx.bump?.(); return null }
   c.wealth -= cost; hire(ctx, c.region, cost, used)
   return { kind: 'claimLand', cell: m.cell, country: check.country, province: m.province, moved, cost } }
 

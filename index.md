@@ -11,7 +11,7 @@ reading whole files**. Don't read file body, read only its headers first.
 ```
 index.md                    # this file (authoritative copy)
 changelog.md                # changelog partition 2026-11-01 (see Changelog partitions)
-changelog/ <YYYY-MM-DD>.md  # later changelog partitions, named by their first day, actual changelog partition is changelog/2026-12-19.md
+changelog/ <YYYY-MM-DD>.md  # later changelog partitions, named by their first day, actual changelog partition is changelog/2026-12-22.md
 kb/    <module>__kb.md      # ground truth, incl. cross_module_notes__kb.md
 spec/  <module>__spec.md    # implementation-ready interfaces/schemas
 src/   kernel/ engine/ modules/ ui/ editor/ worldgen/   # worldgen/ since 2026-11-25 (slice 3c: terrain.js)
@@ -82,6 +82,7 @@ The changelog is split in next partition whenever its size exceeds 32 kb so that
 
 - **Files**: a partition is named by its first day. `changelog.md` (repo root) is the partition **2026-11-01** and also keeps every earlier entry. `changelog/2026-11-16.md` holds 2026-11-16 to 2026-11-18 and `changelog/2026-11-19.md` holds 2026-11-19 to 2026-11-21: both are **closed**; **from 2026-11-22 new entries go to `changelog/2026-11-22.md`** (the 32 kb rule applies; about 12 KB on 2026-11-25). A finished partition is never edited again except to fix an error.
 - **2026-12-19**: `changelog/2026-12-03.md` passed 32 kb (about 35 KB) and is **closed**; new entries go to `changelog/2026-12-19.md`. The header line of `changelog/2026-12-03.md` was not updated (the layout above is the pointer).
+- **2026-12-22**: `changelog/2026-12-19.md` (about 30 KB) is **closed**; new entries go to `changelog/2026-12-22.md`.
 - **Which partition a session writes to**: the one containing the day the session **started**. If its size will exceed 32 kb, the last message is written into the current partition and the next one is started.
 - **Inside a partition**: newest entry first, one section per change with `## <title> — <date>`; the file opens with one line naming the partition and the rule.
 - **Reading**: task intake reads only the top entry of the latest partition; older partitions only when a question points at them.

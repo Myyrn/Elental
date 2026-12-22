@@ -1,5 +1,6 @@
 // ai/diplomacyAgent.js — AI-Diplomacy (ai_diplomacy__kb / ai_diplomacy__spec): deterministic utility AI, same Action API as the player, no LLM at runtime.
 // Opt-in: runs only when ruleset.aiDiplomacy.enabled === true (see ai/index.js).
+import { steady } from '../economics/derive.js'
 import { reads } from './diplomacy/reads.js'
 import { config } from './diplomacy/config.js'
 import { shared, weights, derivePosture } from './diplomacy/posture.js'
@@ -22,7 +23,8 @@ export function planDiplomacy(ctx, a, rd = reads, cache = ctx.state.ai?.diplomac
 export function diplomacyOrders(ctx, rd = reads) {
   if (ctx.ruleset?.aiDiplomacy?.enabled !== true) return []
   const out = [], turn = rd.turn(ctx)
-  for (const a of rd.countries(ctx)) { if (rd.isPlayer(ctx, a)) continue
-    const { orders, cache } = planDiplomacy(ctx, a, rd)
-    out.push(...orders, { id: `ai.${a}.memo.${turn}`, actor: { kind: 'government', country: a }, type: 'aiMemo', params: { country: a, cache } }) }
-  return out }
+  return steady(ctx, () => {                                   // planning only reads, so trade zones and Nation shares are worked out once
+    for (const a of rd.countries(ctx)) { if (rd.isPlayer(ctx, a)) continue
+      const { orders, cache } = planDiplomacy(ctx, a, rd)
+      out.push(...orders, { id: `ai.${a}.memo.${turn}`, actor: { kind: 'government', country: a }, type: 'aiMemo', params: { country: a, cache } }) }
+    return out }) }
