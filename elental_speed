@@ -1,0 +1,721 @@
+From 4c7164c270ba2ae2ce365fb20f9b16993a15a678 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 20:46:41 +0000
+Subject: [PATCH] engine: faster turn resolution, background precompute (same
+ results)
+
+---
+ .outline/kernel_engine__spec.md.json | 12 +++----
+ changelog/2026-12-22.md              | 11 +++++++
+ index.md                             |  3 +-
+ package.json                         |  2 +-
+ spec/kernel_engine__spec.md          |  6 +++-
+ src/client/engineClient.js           | 40 +++++++++++++++--------
+ src/client/precompute.js             | 32 +++++++++++++++++++
+ src/client/turnJob.js                | 16 ++++++++++
+ src/client/turnWorker.js             |  4 +++
+ src/engine/engine.js                 |  2 +-
+ src/kernel/derive.js                 |  6 +++-
+ src/modules/administration/module.js |  5 +--
+ src/modules/ai/diplomacyAgent.js     | 10 +++---
+ src/modules/countries/standing.js    |  4 +++
+ src/modules/economics/derive.js      | 48 +++++++++++++++++++++++-----
+ src/modules/economics/step.js        |  5 +--
+ src/modules/polity/transfer.js       | 18 ++++++++---
+ src/modules/worldmap/claim.js        |  5 +--
+ src/modules/worldmap/migration.js    | 15 +++++----
+ src/modules/worldmap/module.js       |  4 +--
+ src/modules/worldmap/regions.js      | 11 +++++++
+ src/ui/app.js                        |  6 ++--
+ src/ui/debugShell.js                 |  6 ++--
+ tests/precompute.test.mjs            | 41 ++++++++++++++++++++++++
+ 24 files changed, 253 insertions(+), 59 deletions(-)
+ create mode 100644 changelog/2026-12-22.md
+ create mode 100644 src/client/precompute.js
+ create mode 100644 src/client/turnJob.js
+ create mode 100644 src/client/turnWorker.js
+ create mode 100644 tests/precompute.test.mjs
+
+diff --git a/.outline/kernel_engine__spec.md.json b/.outline/kernel_engine__spec.md.json
+index 9f51ff3..b9fec49 100644
+--- a/.outline/kernel_engine__spec.md.json
++++ b/.outline/kernel_engine__spec.md.json
+@@ -1,6 +1,6 @@
+ {"file":"spec/kernel_engine__spec.md","headings":[
+-  {"l":1,"t":"Kernel & Engine — Specification","s":1,"e":146},
+-  {"l":2,"t":"Data Structures","s":5,"e":126},
++  {"l":1,"t":"Kernel & Engine — Specification","s":1,"e":150},
++  {"l":2,"t":"Data Structures","s":5,"e":130},
+   {"l":3,"t":"1. Keys and Scope (`kernel/ids.js`, `kernel/scope.js`)","s":7,"e":37},
+   {"l":3,"t":"2. ModifierStack (`kernel/modifiers.js`) — the one shape behind Prestige, Opinion, Preference, Sympathy, Portrait, Cell Preference, entitlement-loss, Reputational Leverage","s":38,"e":51},
+   {"l":3,"t":"3. AllocationDial — moved to `actions__spec.md` (Allocation Dial).","s":52,"e":53},
+@@ -9,8 +9,8 @@
+   {"l":3,"t":"6. Stance skeleton (`kernel/stance.js`) — the shared \"skin/skeleton\" mechanic","s":66,"e":74},
+   {"l":3,"t":"7. GameState root","s":75,"e":104},
+   {"l":3,"t":"8–12. Action system, Gating, Decision Log, Scheduler, Engine API and turn pipeline — moved to `actions__spec.md`.","s":105,"e":106},
+-  {"l":3,"t":"13. EngineClient protocol (`client/engineClient.js`)","s":107,"e":126},
+-  {"l":2,"t":"Rules","s":127,"e":134},
+-  {"l":2,"t":"Cross-references","s":135,"e":140},
+-  {"l":2,"t":"Status","s":141,"e":146}
++  {"l":3,"t":"13. EngineClient protocol (`client/engineClient.js`)","s":107,"e":130},
++  {"l":2,"t":"Rules","s":131,"e":138},
++  {"l":2,"t":"Cross-references","s":139,"e":144},
++  {"l":2,"t":"Status","s":145,"e":150}
+ ]}
+diff --git a/changelog/2026-12-22.md b/changelog/2026-12-22.md
+new file mode 100644
+index 0000000..23933a7
+--- /dev/null
++++ b/changelog/2026-12-22.md
+@@ -0,0 +1,11 @@
++# Changelog — 2026-12-22 (partition 2026-12-22; newest entry first; closes at 32 kb; the previous partition is changelog/2026-12-19.md)
++
++## Turn speed, and turns computed in the background — 2026-12-22 (latest)
++
++- Designer: "do all optimization but without gameplay changes"; prepare values before "End turn" is pressed.
++- Same results: state, report and history hashes equal to the previous code on demo and alpha (turns 1-5) and elental (turns 1-2).
++- Elental turn: about 200 s -> 6-8 s (turns 1-5, Node, one core); alpha about 3.4 s -> 1 s.
++- Code: lazy scope cell lists; per-derive memo tables; Region index; steady-pass caches and reused trade zones; debt index during migration; single pull per neighbour in the hub climb (`kernel/derive.js`, `economics/`, `administration/module.js`, `worldmap/`, `polity/transfer.js`, `countries/standing.js`, `ai/diplomacyAgent.js`).
++- New: `client/{turnJob,turnWorker,precompute}.js`; the UI resolves turns in a module Worker, ahead of End Turn (spec `kernel_engine` §13). In Chromium on elental: 0.2 s after a pause, 5 s if pressed at once, page not frozen.
++- Tests: `tests/precompute.test.mjs` (3, in `npm test`). Related files run one at a time, green; `merger_debts` fails 2 of 3 with and without this change. Not run: the full suite (yours).
++- Not done: merging loans with the same terms (would reorder debt service, so results could differ). Debts still grow each turn (elental: 24k after turn 1, 60k after turn 5). No kb change.
+diff --git a/index.md b/index.md
+index 1277221..5e46fe6 100644
+--- a/index.md
++++ b/index.md
+@@ -11,7 +11,7 @@ reading whole files**. Don't read file body, read only its headers first.
+ ```
+ index.md                    # this file (authoritative copy)
+ changelog.md                # changelog partition 2026-11-01 (see Changelog partitions)
+-changelog/ <YYYY-MM-DD>.md  # later changelog partitions, named by their first day, actual changelog partition is changelog/2026-12-19.md
++changelog/ <YYYY-MM-DD>.md  # later changelog partitions, named by their first day, actual changelog partition is changelog/2026-12-22.md
+ kb/    <module>__kb.md      # ground truth, incl. cross_module_notes__kb.md
+ spec/  <module>__spec.md    # implementation-ready interfaces/schemas
+ src/   kernel/ engine/ modules/ ui/ editor/ worldgen/   # worldgen/ since 2026-11-25 (slice 3c: terrain.js)
+@@ -82,6 +82,7 @@ The changelog is split in next partition whenever its size exceeds 32 kb so that
+ 
+ - **Files**: a partition is named by its first day. `changelog.md` (repo root) is the partition **2026-11-01** and also keeps every earlier entry. `changelog/2026-11-16.md` holds 2026-11-16 to 2026-11-18 and `changelog/2026-11-19.md` holds 2026-11-19 to 2026-11-21: both are **closed**; **from 2026-11-22 new entries go to `changelog/2026-11-22.md`** (the 32 kb rule applies; about 12 KB on 2026-11-25). A finished partition is never edited again except to fix an error.
+ - **2026-12-19**: `changelog/2026-12-03.md` passed 32 kb (about 35 KB) and is **closed**; new entries go to `changelog/2026-12-19.md`. The header line of `changelog/2026-12-03.md` was not updated (the layout above is the pointer).
++- **2026-12-22**: `changelog/2026-12-19.md` (about 30 KB) is **closed**; new entries go to `changelog/2026-12-22.md`.
+ - **Which partition a session writes to**: the one containing the day the session **started**. If its size will exceed 32 kb, the last message is written into the current partition and the next one is started.
+ - **Inside a partition**: newest entry first, one section per change with `## <title> — <date>`; the file opens with one line naming the partition and the rule.
+ - **Reading**: task intake reads only the top entry of the latest partition; older partitions only when a question points at them.
+diff --git a/package.json b/package.json
+index f882d92..1ad21fb 100644
+--- a/package.json
++++ b/package.json
+@@ -3,7 +3,7 @@
+   "private": true,
+   "type": "module",
+   "scripts": {
+-    "test": "node --test tests/kernel.test.js tests/kb_audit.test.js tests/worldmap.test.js tests/engine.test.js tests/econ_polity.test.js tests/client.test.js tests/behaviour.test.js tests/war.test.js tests/editor.test.js tests/politics_remaining.test.js tests/internal_conflict.test.js tests/internal_peace.test.js tests/countries_lifecycle.test.js tests/player_loss.test.js tests/observation.test.js tests/admin_investigate.test.js tests/nations_autonomy.test.js tests/naval_epidemic.test.js tests/diplomacy.test.js tests/population.test.js tests/ui.test.js tests/espionage.test.js tests/ai_diplomacy.test.js tests/economics_upkeep.test.js tests/economics_zones.test.js tests/polity_queue.test.js tests/portrait.test.js tests/portrait_outcome.test.js tests/administration.test.js tests/worldmap_reorg.test.js tests/worldmap_migration.test.js tests/worldmap_claim.test.js tests/slate_colonize.test.js tests/debate.test.js tests/queue.test.js tests/handling.test.js tests/decision.test.js tests/worldgen_terrain.test.js tests/worldgen_imagemap.test.js tests/worldmap_sea.test.js tests/worldmap_reverse_fish.test.js tests/alpha_world.test.js tests/alpha_estates.test.js tests/emergency.test.js tests/countries.test.js tests/emergency_ui.test.js tests/merger.test.js tests/economics_gov.test.js tests/merger_debts.test.js tests/forms_gov.test.js tests/negotiation.test.js tests/negotiation_ui.test.js tests/peace_conference.test.js tests/ai_peace.test.js tests/ai_peace_soften.test.js tests/trade_acts.test.js tests/enact_peace.test.js tests/default_debt.test.js tests/default_cb.test.js tests/govcard_debts.test.js tests/nations.test.js tests/nations_profile.test.js tests/war_mage.test.js tests/nations_needs.test.js tests/nations_standing.test.js tests/war_showofforce.test.js tests/war_readouts.test.js tests/ai_answer.test.js tests/war_mobilize.test.js tests/war_reinforce.test.js tests/war_armor.test.js tests/war_retinue.test.js tests/war_templates.test.js tests/war_standing.test.js tests/war_generation.test.js tests/war_formation.test.js tests/war_depths.test.js tests/war_tactics.test.js tests/ai_war.test.js tests/war_supply_report.test.js tests/war_gaps.test.js tests/war_build_fortress.test.js tests/economics_gaps.test.js tests/economics_planning.test.js tests/economics_treasury.test.js tests/economics_ritual.test.js tests/economics_cells.test.js tests/politics_reforms.test.js tests/politics_more.test.js tests/diplomacy_relations.test.js tests/diplomacy_demands.test.js tests/ai_talks.test.js tests/casus_belli.test.js tests/engine_interface.test.js tests/ai_economy.test.js tests/ai_security.test.js tests/ai_relations.test.js tests/economics_alternatives.test.js tests/ai_posture.test.js tests/economics_supply.test.js tests/ai_treasury.test.js tests/ai_policy.test.js tests/ai_formation.test.js",
++    "test": "node --test tests/precompute.test.mjs tests/kernel.test.js tests/kb_audit.test.js tests/worldmap.test.js tests/engine.test.js tests/econ_polity.test.js tests/client.test.js tests/behaviour.test.js tests/war.test.js tests/editor.test.js tests/politics_remaining.test.js tests/internal_conflict.test.js tests/internal_peace.test.js tests/countries_lifecycle.test.js tests/player_loss.test.js tests/observation.test.js tests/admin_investigate.test.js tests/nations_autonomy.test.js tests/naval_epidemic.test.js tests/diplomacy.test.js tests/population.test.js tests/ui.test.js tests/espionage.test.js tests/ai_diplomacy.test.js tests/economics_upkeep.test.js tests/economics_zones.test.js tests/polity_queue.test.js tests/portrait.test.js tests/portrait_outcome.test.js tests/administration.test.js tests/worldmap_reorg.test.js tests/worldmap_migration.test.js tests/worldmap_claim.test.js tests/slate_colonize.test.js tests/debate.test.js tests/queue.test.js tests/handling.test.js tests/decision.test.js tests/worldgen_terrain.test.js tests/worldgen_imagemap.test.js tests/worldmap_sea.test.js tests/worldmap_reverse_fish.test.js tests/alpha_world.test.js tests/alpha_estates.test.js tests/emergency.test.js tests/countries.test.js tests/emergency_ui.test.js tests/merger.test.js tests/economics_gov.test.js tests/merger_debts.test.js tests/forms_gov.test.js tests/negotiation.test.js tests/negotiation_ui.test.js tests/peace_conference.test.js tests/ai_peace.test.js tests/ai_peace_soften.test.js tests/trade_acts.test.js tests/enact_peace.test.js tests/default_debt.test.js tests/default_cb.test.js tests/govcard_debts.test.js tests/nations.test.js tests/nations_profile.test.js tests/war_mage.test.js tests/nations_needs.test.js tests/nations_standing.test.js tests/war_showofforce.test.js tests/war_readouts.test.js tests/ai_answer.test.js tests/war_mobilize.test.js tests/war_reinforce.test.js tests/war_armor.test.js tests/war_retinue.test.js tests/war_templates.test.js tests/war_standing.test.js tests/war_generation.test.js tests/war_formation.test.js tests/war_depths.test.js tests/war_tactics.test.js tests/ai_war.test.js tests/war_supply_report.test.js tests/war_gaps.test.js tests/war_build_fortress.test.js tests/economics_gaps.test.js tests/economics_planning.test.js tests/economics_treasury.test.js tests/economics_ritual.test.js tests/economics_cells.test.js tests/politics_reforms.test.js tests/politics_more.test.js tests/diplomacy_relations.test.js tests/diplomacy_demands.test.js tests/ai_talks.test.js tests/casus_belli.test.js tests/engine_interface.test.js tests/ai_economy.test.js tests/ai_security.test.js tests/ai_relations.test.js tests/economics_alternatives.test.js tests/ai_posture.test.js tests/economics_supply.test.js tests/ai_treasury.test.js tests/ai_policy.test.js tests/ai_formation.test.js",
+     "serve": "python3 serve.py",
+     "headless": "node tools/headless.mjs demo 20",
+     "build:data": "node tools/buildRuleset.mjs && node tools/makeDemo.mjs && node tools/makeAlpha.mjs && node tools/makeElental.mjs",
+diff --git a/spec/kernel_engine__spec.md b/spec/kernel_engine__spec.md
+index d50e69d..15a51fa 100644
+--- a/spec/kernel_engine__spec.md
++++ b/spec/kernel_engine__spec.md
+@@ -121,7 +121,11 @@ class EngineClient {                                  // identical API for Worke
+ // query names map 1:1 to module `derive` exports: 'polity.cellCard', 'economy.price', 'world.lens', ...
+ // visibility stamp computed by engine from committed Observation (inside the Country) or detection (abroad); unknown is never guessed.
+ ```
+-Code today (`src/client/engineClient.js`, main-thread only): `init(pkg, baseRuleset)`, `submit(order)`, `setOrders`, `getOrders`, `clearOrders()`, `removeOrder(id)`, `preview(orders?, viewer?)`, `preflight(viewer?)`, `listActions(actor?)`, `endTurn()`, `runTurns(n)`, `query(name, args)` (plain JSON, no `stamp`), `save()`, `load(snapshot | JSON text)`, `rawObject('a.b.c')`. Preview and listing: `actions__spec.md` Determinism and preview. Missing: the stamp; the worker.
++Code today (`src/client/engineClient.js`): `init(pkg, baseRuleset)`, `submit(order)`, `setOrders`, `getOrders`, `clearOrders()`, `removeOrder(id)`, `preview(orders?, viewer?)`, `preflight(viewer?)`, `listActions(actor?)`, `endTurn()`, `runTurns(n)`, `query(name, args)` (plain JSON, no `stamp`), `save()`, `load(snapshot | JSON text)`, `rawObject('a.b.c')`. Preview and listing: `actions__spec.md` Determinism and preview. Missing: the stamp.
++
++**Background turns (2026-12-22, spec decision).** `enablePrecompute(spawn)` (the UI passes a module Worker running `client/turnWorker.js`) resolves turns off the page's thread and ahead of End Turn: `client/precompute.js` runs one job per queued-order list, 400 ms after the last change, keeps the AI plan of the turn across jobs (AI orders depend only on the start-of-turn state), and hands the finished `{state, report}` to `endTurn` when the orders are unchanged. `client/turnJob.js` is the job used by both threads, so results are identical; without a Worker, or if it fails, `endTurn` resolves on the page. Every state change (`init`, `load`, `endTurn`, `switchPlayer`, `observe`) invalidates the job; changing orders or state while a turn is resolving throws (the UI is inert meanwhile). `preview`, `preflight` and queries still run on the page.
++
++**Lookup caches (2026-12-22, no change of results).** Derive memo: one table per derive, cleared by `ctx.bump()`. Region -> provinces index (`worldmap/regions.js` `provincesOfRegion`): per epoch; code editing `regionSnapshot.assignment` in place must call `dropRegionIndex(ctx)`. Steady passes (`economics/derive.js` `steady` / `openSteady`: the economy step, AI diplomacy planning) cache hubs, cell zones, cells by Region, zone edges and Nation shares — only for code that changes no cells, provinces, owners or presence. `zones(ctx)` lives with the gravity cache and is reused while no province changes owner. `polity/transfer.js` `withDebtIndex` indexes debts during migration and queued moves; inside it only `splitObligations` may add or re-address records.
+ Save (`client/saveGames.js`): `{format: 'elental.save', version: 1, turn, ruleset, state, orders, seq, history}`, plain JSON; another format or version is refused. `saveSlots(backend)` gives `save/load/remove/list` by name over `idbBackend()` (IndexedDB, not exercised by tests) or `memoryBackend()`.
+ 
+ ## Rules
+diff --git a/src/client/engineClient.js b/src/client/engineClient.js
+index fad88d1..c917bf2 100644
+--- a/src/client/engineClient.js
++++ b/src/client/engineClient.js
+@@ -1,42 +1,56 @@
+ // client/engineClient.js — async API, main-thread implementation (a Worker can implement the same interface later).
+-import { resolveTurn, makeCtx } from '../engine/engine.js'
++import { makeCtx } from '../engine/engine.js'
+ import { preview, preflight, listActions } from '../engine/preview.js'
+ import { makeSnapshot, readSnapshot } from './saveGames.js'
+ import { createModules, createRegistry } from '../modules/index.js'
+ import { buildState } from '../data/loaders/buildState.js'
+ import { effectiveRuleset } from '../data/loaders/readPackage.js'
+ import * as D from '../modules/economics/derive.js'
+-import { aiOrders } from '../modules/ai/index.js'
++import { runTurn } from './turnJob.js'
++import { Precompute } from './precompute.js'
+ import { readouts } from './readouts.js'
+ import { adminReadouts } from './readoutsAdmin.js'
+ import { diplomacyReadouts } from './readoutsDiplomacy.js'
+ import { playerStatus, switchPlayer, observeOnly } from '../modules/countries/lifecycle.js'
+ const sum = a => a.reduce((s, x) => s + x, 0), READOUTS = { ...readouts, ...adminReadouts, ...diplomacyReadouts }
+ export class EngineClient {
+-  constructor() { this.modules = createModules(); this.registry = createRegistry(); this.orders = []; this.history = [] }
+-  async init(pkg, baseRuleset) { this.version = 0; this.ruleset = effectiveRuleset(baseRuleset, pkg.overrides); this.state = buildState(pkg, this.ruleset); this.seq = 0; this.orders = []; this.history = []; this._view = null; return this.snapshotMeta() }
++  constructor() { this.modules = createModules(); this.registry = createRegistry(); this.orders = []; this.history = []; this.background = null; this.resolving = false }
++  async init(pkg, baseRuleset) { this.background?.invalidate(); this.version = 0; this.ruleset = effectiveRuleset(baseRuleset, pkg.overrides); this.state = buildState(pkg, this.ruleset); this.seq = 0; this.orders = []; this.history = []; this._view = null; this.prepare(); return this.snapshotMeta() }
++  /** Compute turns in a background worker: ahead of End Turn, and without freezing the page. `spawn()` returns a module Worker running client/turnWorker.js.
++   *  Without it (Node, tests) turns resolve on this thread, with the same result. */
++  enablePrecompute(spawn, options) { this.background = new Precompute(spawn, options); this.prepare() }
++  turnRequest() { return { state: this.state, ruleset: this.ruleset, orders: this.orders } }
++  prepare() { if (this.state && !this.resolving) this.background?.schedule(() => this.turnRequest()) }
++  /** Orders and the state may not change while a turn is being resolved. */
++  guard() { if (this.resolving) throw new Error('the turn is being resolved') }
+   snapshotMeta() { return { turn: this.state.meta.turn, player: this.state.player } }
+   /** A cached read-only ctx: one clone per state version (init / end of turn), so many UI queries in a render share derive memoisation. */
+   viewCtx() { if (!this._view || this._viewTurn !== this.version) { this._view = this.ctx(); this._viewTurn = this.version } return this._view }
+   ctx() { return makeCtx(structuredClone(this.state), this.ruleset, { modules: this.modules, registry: this.registry, start: this.state }) }
+   orderFrom(order) { return { id: `o${this.state.meta.turn}.${this.seq++}`, ...order } }
+-  async submit(order) { this.orders.push(this.orderFrom(order)); return this.orders.length }
+-  async setOrders(orders) { this.orders = orders.map(o => this.orderFrom(o)); return this.orders.length }
++  async submit(order) { this.guard(); this.orders.push(this.orderFrom(order)); this.prepare(); return this.orders.length }
++  async setOrders(orders) { this.guard(); this.orders = orders.map(o => this.orderFrom(o)); this.prepare(); return this.orders.length }
+   async getOrders() { return structuredClone(this.orders) }
+-  async clearOrders() { this.orders = [] }
+-  async removeOrder(id) { this.orders = this.orders.filter(o => o.id !== id) }
+-  async endTurn() { const r = resolveTurn(this.state, this.ruleset, this.orders, { modules: this.modules, registry: this.registry, aiOrders: (s0, rs) => { const c = makeCtx(structuredClone(s0), rs, { modules: this.modules, registry: this.registry, start: s0 }); return aiOrders(c) } }); this.state = r.state; this.orders = []
+-    this.version++; this.history.push(this.summary()); return { report: r.report, turn: this.state.meta.turn } }
++  async clearOrders() { this.guard(); this.orders = []; this.prepare() }
++  async removeOrder(id) { this.guard(); this.orders = this.orders.filter(o => o.id !== id); this.prepare() }
++  async endTurn() { this.guard(); this.resolving = true
++    try { const r = await this.resolve(); this.background?.invalidate(); this.state = r.state; this.orders = []
++      this.version++; this.history.push(this.summary()); return { report: r.report, turn: this.state.meta.turn } }
++    finally { this.resolving = false; this.prepare() } }
++  /** The prepared background result when there is one; otherwise, or if the worker fails, the turn is resolved here. */
++  async resolve() {
++    if (this.background) { try { return await this.background.run(this.turnRequest()) } catch (e) { console.warn('background turn failed, resolving on the page', e); this.background.invalidate() } }
++    return runTurn(this.turnRequest(), { modules: this.modules, registry: this.registry }) }
+   async runTurns(n) { for (let i = 0; i < n; i++) await this.endTurn(); return this.snapshotMeta() }
+   /** Dry run of the queued (or given) orders for one Country, the player's by default. Nothing is changed. */
+   async preview(orders = this.orders, viewer = this.state.player) { return preview(this.state, this.ruleset, orders, viewer, { modules: this.modules, registry: this.registry }) }
+   async preflight(viewer = this.state.player) { return preflight(this.state, this.ruleset, this.orders, viewer, { modules: this.modules, registry: this.registry }) }
+   async listActions(actor = { kind: 'government', country: this.state.player }) { return listActions(this.viewCtx(), actor) }
+   /** A plain-JSON snapshot; storage is the caller's (client/saveGames.js). */
+-  async switchPlayer(country) { const r = switchPlayer(this.state, country); if (r.ok) { this.orders = []; this.version++; this._view = null } return r }
+-  async observe() { const r = observeOnly(this.state); this.orders = []; this.version++; this._view = null; return r }
++  async switchPlayer(country) { this.guard(); const r = switchPlayer(this.state, country); if (r.ok) { this.orders = []; this.version++; this._view = null; this.background?.invalidate(); this.prepare() } return r }
++  async observe() { this.guard(); const r = observeOnly(this.state); this.orders = []; this.version++; this._view = null; this.background?.invalidate(); this.prepare(); return r }
+   async save() { return makeSnapshot(this) }
+-  async load(snapshot) { Object.assign(this, readSnapshot(snapshot)); this.version = (this.version ?? 0) + 1; this._view = null; return this.snapshotMeta() }
++  async load(snapshot) { this.guard(); this.background?.invalidate(); Object.assign(this, readSnapshot(snapshot)); this.version = (this.version ?? 0) + 1; this._view = null; this.prepare(); return this.snapshotMeta() }
+   async rawObject(path = '') { return structuredClone(path.split('.').filter(Boolean).reduce((o, k) => o?.[k], this.state)) }
+   summary() { const ctx = this.ctx(), out = { turn: this.state.meta.turn, countries: {} }
+     for (const cid of Object.keys(this.state.countries)) { const cs = Object.values(this.state.polity.cells).filter(c => ctx.derive.worldmap.regionOwner(c.region) === cid), pop = sum(cs.map(c => c.population)) || 1
+diff --git a/src/client/precompute.js b/src/client/precompute.js
+new file mode 100644
+index 0000000..e45aac0
+--- /dev/null
++++ b/src/client/precompute.js
+@@ -0,0 +1,32 @@
++// client/precompute.js — computes the coming turn in a background worker while the player is still deciding.
++// One job at a time, keyed by the queued orders. A job made stale by a new order is killed and replaced; the AI plan, which does not depend on
++// the orders, is kept for the whole turn. `invalidate()` must be called whenever the game state changes.
++export class Precompute {
++  constructor(spawn, { delay = 400 } = {}) { Object.assign(this, { spawn, delay, worker: null, job: null, ai: null, timer: null, seq: 0, broken: false }) }
++  /** Start (or keep) the job for this request after `delay` ms without further changes. */
++  schedule(request) { clearTimeout(this.timer); if (this.broken) return
++    this.timer = setTimeout(() => { this.run(request()).catch(() => {}) }, this.delay) }
++  /** Promise of {state, report} for exactly these orders; reuses the running or finished job when the orders are unchanged. */
++  run({ state, ruleset, orders }) {
++    clearTimeout(this.timer)
++    const key = JSON.stringify(orders)
++    if (this.job?.key === key) return this.job.promise
++    if (this.broken) return Promise.reject(new Error('background worker unavailable'))
++    if (this.job && !this.job.settled) this.kill()
++    const id = ++this.seq, job = this.job = { id, key, settled: false }
++    job.promise = new Promise((resolve, reject) => {
++      const fail = error => { job.settled = true; if (this.job === job) this.job = null; reject(error) }
++      job.cancel = () => fail(new Error('superseded'))
++      try {
++        const w = this.worker ??= this.spawn()
++        w.onmessage = ({ data }) => { if (data.id !== job.id || job.settled) return
++          if (data.ai) this.ai = data.ai
++          else if (data.error) fail(new Error(data.error))
++          else { job.settled = true; resolve(data.result) } }
++        w.onerror = e => { this.broken = true; this.kill(); fail(new Error(e?.message ?? 'background worker failed')) }
++        w.postMessage({ id, job: { state, ruleset, orders, ai: this.ai } })
++      } catch (error) { this.broken = true; fail(error) } })
++    return job.promise }
++  kill() { this.worker?.terminate(); this.worker = null; const j = this.job; this.job = null; if (j && !j.settled) j.cancel() }
++  invalidate() { clearTimeout(this.timer); if (this.job && !this.job.settled) this.kill(); this.job = null; this.ai = null }
++}
+diff --git a/src/client/turnJob.js b/src/client/turnJob.js
+new file mode 100644
+index 0000000..e746a71
+--- /dev/null
++++ b/src/client/turnJob.js
+@@ -0,0 +1,16 @@
++// client/turnJob.js — one turn as a pure job, shared by the main thread and the background worker (client/turnWorker.js). No DOM.
++import { resolveTurn, makeCtx } from '../engine/engine.js'
++import { createModules, createRegistry } from '../modules/index.js'
++import { aiOrders } from '../modules/ai/index.js'
++
++export const makeDeps = () => ({ modules: createModules(), registry: createRegistry() })
++/** AI orders depend only on the start-of-turn state (never on the player's queue), so they can be computed once and reused. */
++export const planAi = (state, ruleset, { modules, registry }) => aiOrders(makeCtx(structuredClone(state), ruleset, { modules, registry, start: state }))
++/** Resolve the turn. `ai` = orders already planned for this same state; `onAi` receives a fresh plan before resolution touches it. */
++export function runTurn({ state, ruleset, orders, ai }, deps, onAi) {
++  const r = resolveTurn(state, ruleset, orders, { ...deps, aiOrders: () => { if (ai) return ai; const plan = planAi(state, ruleset, deps); onAi?.(plan); return plan } })
++  return { state: r.state, report: r.report } }
++/** The worker's message handler: `{id, job}` in; `{id, ai}` (early, when newly planned) and then `{id, result}` or `{id, error}` out. */
++export function handleJob({ id, job }, post, deps) {
++  try { post({ id, result: runTurn(job, deps, ai => post({ id, ai })) }) }
++  catch (e) { post({ id, error: String(e?.stack ?? e) }) } }
+diff --git a/src/client/turnWorker.js b/src/client/turnWorker.js
+new file mode 100644
+index 0000000..9795b2f
+--- /dev/null
++++ b/src/client/turnWorker.js
+@@ -0,0 +1,4 @@
++// client/turnWorker.js — module worker: resolves turns off the page's thread (client/precompute.js).
++import { handleJob, makeDeps } from './turnJob.js'
++const deps = makeDeps()
++self.onmessage = e => handleJob(e.data, m => self.postMessage(m), deps)
+diff --git a/src/engine/engine.js b/src/engine/engine.js
+index 2964274..e50a145 100644
+--- a/src/engine/engine.js
++++ b/src/engine/engine.js
+@@ -16,7 +16,7 @@ export function makeCtx(state, ruleset, {modules, registry, start, viewer}) {
+   const ctx = { state, ruleset, start, viewer, rng, modules, registry,
+     T: key => { const t = ruleset.tuning[key]; if (!t) throw new Error(`missing tuning key ${key}`); return t.value },
+     derive: {}, handlers: {}, decayFns: Object.assign({}, ...modules.map(m => m.decayFns ?? {})), report: null, harmQueue: [], polityQueue: {requisitionHits: []},
+-    bump: () => memo.bump(), module: id => modules.find(m => m.id === id), schedule: spec => schedule(ctx, spec), nextId: prefix => nextId(ctx, prefix) }
++    bump: () => { memo.bump(); ctx._regIdx = null }, module: id => modules.find(m => m.id === id), schedule: spec => schedule(ctx, spec), nextId: prefix => nextId(ctx, prefix) }
+   ctx.services = {}
+   for (const m of modules) { ctx.services[m.id] = Object.fromEntries(Object.entries(m.services ?? {}).map(([k, f]) => [k, (...a) => f(ctx, ...a)])); ctx.derive[m.id] = {}; for (const [k, f] of Object.entries(m.derive ?? {})) ctx.derive[m.id][k] = memo.fn(`${m.id}.${k}`, (...a) => f(ctx, ...a)); Object.assign(ctx.handlers, m.handlers ?? {}) }
+   return ctx
+diff --git a/src/kernel/derive.js b/src/kernel/derive.js
+index fee3f93..1693d90 100644
+--- a/src/kernel/derive.js
++++ b/src/kernel/derive.js
+@@ -3,6 +3,10 @@ export function makeMemo() {
+   let cache = new Map()
+   return {
+     bump() { cache = new Map() },
+-    fn(name, f) { return (...args) => { const k = name + '|' + JSON.stringify(args); if (!cache.has(k)) cache.set(k, f(...args)); return cache.get(k) } },
++    // one table per derive; a single string argument (nearly every call) is its own key, so no key text is built
++    fn(name, f) { return (...args) => {
++      let t = cache.get(name); if (!t) cache.set(name, t = { one: new Map(), many: new Map() })
++      const single = args.length === 1 && typeof args[0] === 'string', m = single ? t.one : t.many, k = single ? args[0] : JSON.stringify(args)
++      let v = m.get(k); if (v === undefined && !m.has(k)) m.set(k, v = f(...args)); return v } },
+   }
+ }
+diff --git a/src/modules/administration/module.js b/src/modules/administration/module.js
+index e025b1c..5d63a09 100644
+--- a/src/modules/administration/module.js
++++ b/src/modules/administration/module.js
+@@ -8,8 +8,9 @@ import { openDebates, agendaOf, parseAssembly, regionOf } from './queue.js'
+ import { decideDebates, onAct as concede } from './decision.js'
+ import { emergencyFactors, applyEmergencyCosts, emergencyReadout } from './emergency.js'
+ export function scopeCtx(ctx, country) {
+-  const keys = Object.keys(ctx.state.polity.cells).filter(k => ctx.derive.worldmap.regionOwner(parseCellKey(k).region) === country)
+-  return { country, cellKeys: () => keys, cellCountry: k => ctx.derive.worldmap.regionOwner(parseCellKey(k).region), T: ctx.T }
++  const owner = k => ctx.derive.worldmap.regionOwner(parseCellKey(k).region)
++  let keys                                                                   // listed on first use: a Right or Duty lookup never needs the Country's cells
++  return { country, cellKeys: () => (keys ??= Object.keys(ctx.state.polity.cells).filter(k => owner(k) === country)), cellCountry: owner, T: ctx.T }
+ }
+ const gov = (ctx, c) => ctx.state.admin.governments[c]
+ const TIER = { existential: 0, structural: 1, routine: 2 }
+diff --git a/src/modules/ai/diplomacyAgent.js b/src/modules/ai/diplomacyAgent.js
+index 46ac43d..092a036 100644
+--- a/src/modules/ai/diplomacyAgent.js
++++ b/src/modules/ai/diplomacyAgent.js
+@@ -1,5 +1,6 @@
+ // ai/diplomacyAgent.js — AI-Diplomacy (ai_diplomacy__kb / ai_diplomacy__spec): deterministic utility AI, same Action API as the player, no LLM at runtime.
+ // Opt-in: runs only when ruleset.aiDiplomacy.enabled === true (see ai/index.js).
++import { steady } from '../economics/derive.js'
+ import { reads } from './diplomacy/reads.js'
+ import { config } from './diplomacy/config.js'
+ import { shared, weights, derivePosture } from './diplomacy/posture.js'
+@@ -22,7 +23,8 @@ export function planDiplomacy(ctx, a, rd = reads, cache = ctx.state.ai?.diplomac
+ export function diplomacyOrders(ctx, rd = reads) {
+   if (ctx.ruleset?.aiDiplomacy?.enabled !== true) return []
+   const out = [], turn = rd.turn(ctx)
+-  for (const a of rd.countries(ctx)) { if (rd.isPlayer(ctx, a)) continue
+-    const { orders, cache } = planDiplomacy(ctx, a, rd)
+-    out.push(...orders, { id: `ai.${a}.memo.${turn}`, actor: { kind: 'government', country: a }, type: 'aiMemo', params: { country: a, cache } }) }
+-  return out }
++  return steady(ctx, () => {                                   // planning only reads, so trade zones and Nation shares are worked out once
++    for (const a of rd.countries(ctx)) { if (rd.isPlayer(ctx, a)) continue
++      const { orders, cache } = planDiplomacy(ctx, a, rd)
++      out.push(...orders, { id: `ai.${a}.memo.${turn}`, actor: { kind: 'government', country: a }, type: 'aiMemo', params: { country: a, cache } }) }
++    return out }) }
+diff --git a/src/modules/countries/standing.js b/src/modules/countries/standing.js
+index c8c7c32..30d323a 100644
+--- a/src/modules/countries/standing.js
++++ b/src/modules/countries/standing.js
+@@ -24,6 +24,10 @@ const publicPortrait = (ctx, country) => Object.fromEntries(Object.entries(ctx.d
+ 
+ /** Share of a Nation's people (all provinces) who live in the Country's provinces; 0 when the Nation has no presence. */
+ export function nationShare(ctx, nation, country) {
++  const memo = ctx._eco?.shares, k = memo && `${nation}>${country}`
++  if (memo) { let v = memo.get(k); if (v === undefined) memo.set(k, v = shareNow(ctx, nation, country)); return v }
++  return shareNow(ctx, nation, country) }
++function shareNow(ctx, nation, country) {
+   let inside = 0, total = 0
+   for (const [p, byNation] of Object.entries(ctx.state.nations?.presence ?? {})) { const n = byNation?.[nation] ?? 0; if (!n) continue; total += n; if (ctx.state.world.provinces[p]?.owner === country) inside += n }
+   return total > 0 ? inside / total : 0 }
+diff --git a/src/modules/economics/derive.js b/src/modules/economics/derive.js
+index 519f96d..35a559c 100644
+--- a/src/modules/economics/derive.js
++++ b/src/modules/economics/derive.js
+@@ -5,9 +5,23 @@ const W = ctx => ctx.derive.worldmap
+ 
+ export const poolLabour = (ctx, key, pool) => {                    // production side of the dual-claim split
+   const c = ctx.state.polity.cells[key]; return Math.max(0, Math.max(0, (c.labour[pool] ?? 0) - (c.labourCommitted?.[pool] ?? 0)) * (1 - 0.5 * (c.defiance?.duty ?? 0)) + (ctx.scratch?.refocus?.[key]?.[pool] ?? 0)) }      // a strike idles half the withheld share; market re-focus (adapt.js) adds or removes effective effort this turn
++/** Holds the lookup tables of `ctx._eco` (hubs, cell zones, cells by Region, zone edges, Nation shares) while `fn` runs. ONLY for passes that change no cells,
++ *  provinces, owners or presence: the economy step, and read-only planning. */
++export function steady(ctx, fn) {
++  if (ctx._eco || !ctx.state?.polity) return fn()
++  openSteady(ctx)
++  try { return fn() } finally { ctx._eco = null } }
++export const openSteady = ctx => { ctx._eco = { cells: ctx.state.polity.cells, hubs: new Map(), cellZones: new Map(), byRegion: null, edges: null, shares: new Map() } }
++/** Cell keys of one Region, in state order. Inside a steady pass (`ctx._eco`) the grouping is made once. */
++export function regionCells(ctx, region) {
++  const cells = ctx.state.polity.cells, E = ctx._eco
++  if (!E || E.cells !== cells) return Object.keys(cells).filter(k => parseCellKey(k).region === region)
++  if (!E.byRegion) { E.byRegion = new Map()
++    for (const k of Object.keys(cells)) { const r = parseCellKey(k).region; let l = E.byRegion.get(r); if (!l) E.byRegion.set(r, l = []); l.push(k) } }
++  return E.byRegion.get(region) ?? [] }
+ export const labourAt = (ctx, p, pool) => {
+   const region = ctx.state.world.regionSnapshot.assignment[p]; if (!region) return 0
+-  return sum(Object.keys(ctx.state.polity.cells).filter(k => parseCellKey(k).region === region).map(k => poolLabour(ctx, k, pool) * W(ctx).cellProvShare(k, p))) }
++  return sum(regionCells(ctx, region).map(k => poolLabour(ctx, k, pool) * W(ctx).cellProvShare(k, p))) }
+ export function resourceYield(ctx, prov, good) {
+   if (good === 'Timber') return ctx.T('yield.timberPerForest') * prov.forestation
+   const t = ctx.ruleset.terrain[prov.terrain], favored = !(t?.coastalOnly ?? []).includes(good) || prov.waterSource === 'coastal'      // Arctic Fish: the favor counts only on the coast (kb World Map Resource Extraction)
+@@ -34,23 +48,41 @@ const openness = (ctx, a, b) => {
+   const c = (ctx._grav ??= {}), k = a < b ? `#open|${a}|${b}` : `#open|${b}|${a}`
+   if (c[k] === undefined) { const o = ctx.derive.diplomacy?.borderOpenness?.(a, b) ?? 1; c[k] = o >= ctx.T('zone.openFloor') ? o : 0 }
+   return c[k] }
+-export function hubOf(ctx, p) {                                       // hill-climb over ALL neighbours by pull = gravity x openness (ties by id); gravity strictly rises each step, so it terminates
++export function hubOf(ctx, p) {                                       // inside the economy step a province's hub is found once (gravity, openness and owners hold still there)
++  const E = ctx._eco
++  if (!E || E.cells !== ctx.state.polity.cells) return climb(ctx, p)
++  let h = E.hubs.get(p); if (h === undefined) E.hubs.set(p, h = climb(ctx, p))
++  return h }
++function climb(ctx, p) {                                              // hill-climb over ALL neighbours by pull = gravity x openness (ties by id); gravity strictly rises each step, so it terminates
+   const P = ctx.state.world.provinces; let cur = p
+   for (let i = 0; i < 64; i++) {
+     const pull = q => gravity(ctx, q) * openness(ctx, P[cur].owner, P[q].owner)
+-    const nb = W(ctx).neighbors(cur).filter(q => pull(q) > 0).sort()
+-    const best = nb.reduce((b, q) => (b === null || pull(q) > pull(b)) ? q : b, null)
+-    if (best === null || pull(best) <= gravity(ctx, cur)) return cur
++    const nb = []; for (const q of W(ctx).neighbors(cur)) { const v = pull(q); if (v > 0) nb.push([q, v]) }
++    nb.sort((a, b) => (a[0] < b[0] ? -1 : 1))
++    let best = null, top = 0; for (const [q, v] of nb) if (best === null || v > top) { best = q; top = v }
++    if (best === null || top <= gravity(ctx, cur)) return cur
+     cur = best
+   }
+   return cur
+ }
+ export const zoneOf = (ctx, p) => hubOf(ctx, p)
+-export const zones = ctx => { const z = {}; for (const p of Object.keys(ctx.state.world.provinces)) (z[zoneOf(ctx, p)] ??= []).push(p); return z }
+-export function cellZone(ctx, key) {                                // ASSUME: zone of the Region's province with the cell Nation's largest presence
++/** hub -> its provinces. Kept with the gravity cache and reused while that cache lives and no province has changed owner (the only other input that moves a hub). */
++export const zones = ctx => {
++  const P = ctx.state.world.provinces, hit = ctx._grav?.['#zones']
++  if (hit && hit.P === P && hit.list.every((pr, i) => pr.owner === hit.owners[i])) return hit.z
++  const z = {}; for (const p of Object.keys(P)) (z[zoneOf(ctx, p)] ??= []).push(p)
++  const list = Object.values(P); (ctx._grav ??= {})['#zones'] = { P, list, owners: list.map(pr => pr.owner), z }
++  return z }
++export function cellZone(ctx, key) {
++  const E = ctx._eco
++  if (!E || E.cells !== ctx.state.polity.cells) return zoneOfCell(ctx, key)
++  let z = E.cellZones.get(key); if (z === undefined) E.cellZones.set(key, z = zoneOfCell(ctx, key))
++  return z }
++function zoneOfCell(ctx, key) {                                       // ASSUME: zone of the Region's province with the cell Nation's largest presence
+   const { nation, region } = parseCellKey(key), ps = W(ctx).regionProvinces(region)
+   return zoneOf(ctx, ps.reduce((b, p) => W(ctx).presence(p, nation) > W(ctx).presence(b, nation) ? p : b, ps[0])) }
+-export const zoneEdges = ctx => { const zs = zones(ctx), zi = {}, out = {}
++export const zoneEdges = ctx => { const E = ctx._eco; return E && E.cells === ctx.state.polity.cells ? (E.edges ??= edgesNow(ctx)) : edgesNow(ctx) }
++const edgesNow = ctx => { const zs = zones(ctx), zi = {}, out = {}
+   for (const [z, ps] of Object.entries(zs)) ps.forEach(p => zi[p] = z)
+   for (const p of Object.keys(zi)) for (const q of W(ctx).neighbors(p)) if (zi[q] && zi[q] !== zi[p]) { const k = [zi[p], zi[q]].sort().join('~'); out[k] = [zi[p], zi[q]].sort() }
+   return Object.values(out) }
+diff --git a/src/modules/economics/step.js b/src/modules/economics/step.js
+index b6a0351..fd5b192 100644
+--- a/src/modules/economics/step.js
++++ b/src/modules/economics/step.js
+@@ -57,7 +57,7 @@ function production(ctx) {
+     for (const p of Object.keys(ctx.state.world.provinces)) {
+       const base = D.extract(ctx, p, g); if (base <= 0) continue
+       const region = ctx.state.world.regionSnapshot.assignment[p], pool = def.extractPool, out = base * harvestBonus(ctx, region, pool)
+-      const ks = Object.keys(cells(ctx)).filter(k => parseCellKey(k).region === region)
++      const ks = D.regionCells(ctx, region)
+       const w = ks.map(k => D.poolLabour(ctx, k, pool) * W(ctx).cellProvShare(k, p)), tw = sum(w)
+       ks.forEach((k, i) => credit(k, g, out * w[i] / (tw || 1)))
+       ctx.scratch.lastOutput[p] = (ctx.scratch.lastOutput[p] ?? 0) + out
+@@ -255,9 +255,10 @@ import { stepDefection } from './defection.js'
+ const friction = (ctx, a, b) => ctx.T('flow.friction') * (1 + (ctx.ruleset.tuning?.['flow.infraFriction']?.value ?? 1) * (1 - clamp01(Math.min(ctx.state.economy.tradeInfra[a] ?? 0, ctx.state.economy.tradeInfra[b] ?? 0) / 100)))
+ export function step3(ctx) {
+   ctx.scratch = {}; ctx._grav = null
++  D.openSteady(ctx)                                   // lookups that cannot change within this step; dropped at its end
+   const L0 = Object.fromEntries(Object.entries(ctx.state.admin.governments).map(([c, g]) => [c, g.ledger]))
+   production(ctx); landSplit(ctx); paySubsidies(ctx, L0, k => countryOfCell(ctx, k)); requisition(ctx); pricePass(ctx); applyPriceBands(ctx, { add: (z, g, q) => zoneAdd(ctx, ctx.scratch.zs, z, g, q) }, L0); cascade(ctx); taxation(ctx); collectTariffs(ctx); collectEstateTariffs(ctx); resolveRituals(ctx); debtService(ctx); creditClearing(ctx); stepTeaching(ctx); stepNonMaterial(ctx); ledgerUpdate(ctx, L0); stepDefection(ctx); warehouseUpkeep(ctx); spoilage(ctx)
+-  ctx.state.economy.lastOutput = ctx.scratch.lastOutput; ctx._grav = null
++  ctx.state.economy.lastOutput = ctx.scratch.lastOutput; ctx._grav = null; ctx._eco = null
+   for (const p of Object.keys(ctx.state.economy.tradeInfra)) ctx.state.economy.tradeInfra[p] = Math.max(0, ctx.state.economy.tradeInfra[p] - ctx.T('infra.decay'))   // trade infrastructure decays without upkeep
+   ctx.state.economy.coinage.lastVolume = Math.max(1e-9, sum(Object.values(cells(ctx)).map(c => c.salesValueBase ?? 0)))
+ }
+diff --git a/src/modules/polity/transfer.js b/src/modules/polity/transfer.js
+index 197d190..1092859 100644
+--- a/src/modules/polity/transfer.js
++++ b/src/modules/polity/transfer.js
+@@ -21,8 +21,8 @@ const sameTerms = (a, b) => { const ka = Object.keys(a).filter(k => !IDENT.has(k
+  *  A share that would make a cell its own creditor is extinguished. **A share joins an existing record with the same terms** (debtor, creditor, rate, … equal; that record must not name the source)
+  *  instead of becoming a new one, so repeated small transfers (gradual migration, every turn) do not multiply the records: their number stays bounded by the pairs of cells. */
+ export function splitObligations(ctx, fromKey, toKey, frac) {
+-  const obs = ctx.state.economy.obligations, added = []
+-  for (const o of obs.slice()) {
++  const obs = ctx.state.economy.obligations, added = [], X = ctx.debtIndex?.obs === obs ? ctx.debtIndex : null
++  for (const o of X ? (X.byCell.get(fromKey) ?? []).slice() : obs.slice()) {
+     if (o.debtor !== fromKey && o.creditor !== fromKey) continue
+     const part = { ...o, id: `${o.id}~${toKey}`, principal: o.principal * frac, arrears: (o.arrears ?? 0) * frac }
+     if (o.debtor === fromKey) part.debtor = toKey
+@@ -30,8 +30,18 @@ export function splitObligations(ctx, fromKey, toKey, frac) {
+     o.principal -= part.principal; o.arrears = (o.arrears ?? 0) - part.arrears
+     if (part.debtor === part.creditor) continue
+     const fits = x => x !== o && x.debtor === part.debtor && x.creditor === part.creditor && x.debtor !== fromKey && x.creditor !== fromKey && sameTerms(x, part)
+-    const twin = obs.find(fits) ?? added.find(fits)
+-    if (twin) { twin.principal += part.principal; twin.arrears = (twin.arrears ?? 0) + part.arrears } else added.push(part) }
++    const twin = X ? X.byPair.get(pairOf(part))?.find(fits) : obs.find(fits) ?? added.find(fits)
++    if (twin) { twin.principal += part.principal; twin.arrears = (twin.arrears ?? 0) + part.arrears } else { added.push(part); if (X) indexDebt(X, part) } }
+   for (const p of added) obs.push(p)      // not push(...added): a long list overflows the argument stack
+ }
++const pairOf = o => `${o.debtor}\n${o.creditor}`
++const listIn = (m, k) => { let l = m.get(k); if (!l) m.set(k, l = []); return l }
++function indexDebt(X, o) { listIn(X.byCell, o.debtor).push(o); if (o.creditor !== o.debtor) listIn(X.byCell, o.creditor).push(o); listIn(X.byPair, pairOf(o)).push(o) }
++/** Runs `fn` with the debts indexed by cell and by (debtor, creditor), in list order, so a batch of cohort moves does not rescan every debt. Inside `fn` only
++ *  `splitObligations` may add, remove or re-address records. Same result as without the index. */
++export function withDebtIndex(ctx, fn) {
++  const obs = ctx.state.economy?.obligations; if (!obs || ctx.debtIndex) return fn()
++  const X = { obs, byCell: new Map(), byPair: new Map() }; for (const o of obs) indexDebt(X, o)
++  ctx.debtIndex = X
++  try { return fn() } finally { ctx.debtIndex = null } }
+ export const opinionModDecay = { kind: 'exp', rateKey: 'opinion.modDecay' }
+diff --git a/src/modules/worldmap/claim.js b/src/modules/worldmap/claim.js
+index 6d28dfb..390a205 100644
+--- a/src/modules/worldmap/claim.js
++++ b/src/modules/worldmap/claim.js
+@@ -2,6 +2,7 @@
+ // Two routes, one rule: an unowned land province that borders the claimant joins that neighbouring Region as frontier, paid in money and free Builders labour.
+ // The Government pays from its Ledger; a cell (Settlement not forbidden) pays from its Wealth, goes there with a cohort, and does so only when grievance, land
+ // scarcity or low standing gives it a motive. Both are queued and applied at step 8 (migration.js applyPendingMoves), so a Builder funds one claim per turn.
++import { dropRegionIndex } from './regions.js'
+ import { parseCellKey } from '../../kernel/ids.js'
+ import { neighbors, parseId } from './hex.js'
+ import { canSettle, moveCohort, queueMove } from './migration.js'
+@@ -24,7 +25,7 @@ function hire(ctx, region, cost, used) {
+ function take(ctx, q, country, region) {
+   const w = ctx.state.world, pr = w.provinces[q]
+   pr.owner = country; if (pr.habitability !== 'Settled') pr.habitability = 'Claimed/Frontier'
+-  w.regionSnapshot.assignment[q] = region }
++  w.regionSnapshot.assignment[q] = region; dropRegionIndex(ctx) }
+ 
+ /** Government route, pure dry run: {ok, reasons, region}. The Region is the bordering one with free Builders: under 8 provinces first, then the longest shared border, then id. */
+ export function planClaim(ctx, country, q, used = {}) {
+@@ -83,7 +84,7 @@ export function runClaim(ctx, m, used) {
+   const c = ctx.state.polity.cells[m.cell], pr = ctx.state.world.provinces[m.province], before = { owner: pr.owner, habitability: pr.habitability }, cost = ctx.T('claim.cost')
+   take(ctx, m.province, check.country, c.region); ctx.bump?.()
+   const moved = moveCohort(ctx, c, m.amount, m.province).moved
+-  if (!(moved > 0)) { Object.assign(pr, before); delete ctx.state.world.regionSnapshot.assignment[m.province]; ctx.bump?.(); return null }
++  if (!(moved > 0)) { Object.assign(pr, before); delete ctx.state.world.regionSnapshot.assignment[m.province]; dropRegionIndex(ctx); ctx.bump?.(); return null }
+   c.wealth -= cost; hire(ctx, c.region, cost, used)
+   return { kind: 'claimLand', cell: m.cell, country: check.country, province: m.province, moved, cost } }
+ 
+diff --git a/src/modules/worldmap/migration.js b/src/modules/worldmap/migration.js
+index 9dfe875..754c0ca 100644
+--- a/src/modules/worldmap/migration.js
++++ b/src/modules/worldmap/migration.js
+@@ -4,21 +4,22 @@
+ // -> queued Reorganizations -> ownership re-derivation. Only provinces that already belong to a Region can receive people (unowned land has no cell to hold them).
+ import { cellKey, parseCellKey } from '../../kernel/ids.js'
+ import { covers } from '../../kernel/scope.js'
+-import { transferCohort, opinionModDecay } from '../polity/transfer.js'
++import { transferCohort, opinionModDecay, withDebtIndex } from '../polity/transfer.js'
+ import { addOpinionMod } from '../polity/cellstate.js'
+ import { neighbors, parseId } from './hex.js'
+ import { growthFactor } from './population.js'
+ import { runClaim } from './claim.js'
++import { provincesOfRegion } from './regions.js'
+ const sum = a => a.reduce((s, x) => s + x, 0), clamp01 = x => Math.min(1, Math.max(0, x))
+ const ceilingOf = p => (p.maxPopulationDensity !== undefined && p.maxArea !== undefined ? p.maxPopulationDensity * p.maxArea : Infinity)
+ const nbrs = (ctx, p) => { const { x, y } = parseId(p), g = ctx.state.world.grid, P = ctx.state.world.provinces; return neighbors(x, y, g.w, g.h).map(n => `p:${n.x},${n.y}`).filter(q => P[q]) }
+ const cellCountry = (ctx, key) => ctx.derive.worldmap.regionOwner(parseCellKey(key).region)
+-const regionProvinces = (ctx, r) => Object.entries(ctx.state.world.regionSnapshot.assignment).filter(([, x]) => x === r).map(([p]) => p).sort()
++const regionProvinces = provincesOfRegion
+ 
+ /** The scope context `covers` needs (same as administration.scopeCtx; fold the two when it moves to a shared file, as with propaganda.js). */
+ export function scopeFor(ctx, country) {
+-  const owner = k => cellCountry(ctx, k), keys = Object.keys(ctx.state.polity.cells).filter(k => owner(k) === country)
+-  return { country, cellKeys: () => keys, cellCountry: owner, T: ctx.T } }
++  const owner = k => cellCountry(ctx, k); let keys                        // listed on first use
++  return { country, cellKeys: () => (keys ??= Object.keys(ctx.state.polity.cells).filter(k => owner(k) === country)), cellCountry: owner, T: ctx.T } }
+ 
+ /** Water needs the capability flag (kb: `capability.settleSea` / `settleLake`, not in the data yet); every land province can be settled. */
+ export function canSettle(ctx, p) {
+@@ -80,7 +81,8 @@ function payArrivals(ctx, g, region, nation, amount) {
+ /** pull(p->q, n) = regionSat(q, n) + (q not Settled ? mig.frontierPull + colonize.pullK x incentive(owner q) : 0) - regionSat(p, n);  flow = presence[p][n] x mig.rate x pull x autonomy(p's Region, n).
+  *  A LaborMigrationBan between different owners blocks the pair. Computed from the state at the start of the pass, applied in sorted order; arrivals in unsettled provinces are paid the incentive
+  *  from the Government's ledger (to the arriving Nation's cells there). Returns the flows that happened. */
+-export function stepMigration(ctx) {
++export const stepMigration = ctx => withDebtIndex(ctx, () => migrate(ctx))
++function migrate(ctx) {
+   const rate = ctx.T('mig.rate'); if (!(rate > 0)) return []
+   const st = ctx.state, P = st.world.provinces, asg = st.world.regionSnapshot.assignment, pres = st.nations.presence ?? {}
+   const byRegion = {}; for (const c of Object.values(st.polity.cells)) (byRegion[c.region] ??= []).push(c)
+@@ -190,7 +192,8 @@ function runForced(ctx, m) {
+   return moved.length ? { kind: m.kind, country: m.country, province: m.params.province, moved } : null }
+ 
+ /** step 8: apply the queued orders once, each re-validated against the current state (one that no longer holds is dropped whole). */
+-export function applyPendingMoves(ctx) {
++export const applyPendingMoves = ctx => withDebtIndex(ctx, () => applyQueued(ctx))
++function applyQueued(ctx) {
+   const w = ctx.state.world, queue = w.pendingMoves; if (!queue) return []
+   w.pendingMoves = []; const out = [], hired = {}
+   for (const m of queue) { const r = m.kind === 'claim' || m.kind === 'claimLand' ? runClaim(ctx, m, hired) : m.kind === 'settle' ? runSettle(ctx, m) : runForced(ctx, m); if (r) out.push(r) }
+diff --git a/src/modules/worldmap/module.js b/src/modules/worldmap/module.js
+index 6e14bc0..8de6870 100644
+--- a/src/modules/worldmap/module.js
++++ b/src/modules/worldmap/module.js
+@@ -1,7 +1,7 @@
+ // worldmap/module.js — read services other modules use through ctx.derive.worldmap.*; step 8: growth, migration and queued moves, then the one end-of-turn Region pass.
+ import { parseCellKey } from '../../kernel/ids.js'
+ import { neighbors, parseId } from './hex.js'
+-import { deriveRegions, splitCell, mergeCells } from './regions.js'
++import { deriveRegions, splitCell, mergeCells, provincesOfRegion } from './regions.js'
+ import { applyReorg, retargetLaws, regionCapitalOf } from './reorg.js'
+ import { stepPopulation } from './population.js'
+ import { stepEpidemics } from './epidemic.js'
+@@ -49,7 +49,7 @@ export function step8(ctx) {
+   w.regionSnapshot = { assignment: next.assignment, next: next.next, owners: Object.fromEntries(Object.entries(next.regions).map(([r, v]) => [r, v.owner])) }
+ }
+ export const worldmapModule = { id: 'worldmap', steps: { 1: stepEpidemics, 8: step8 }, derive: {
+-  regionProvinces: (ctx, region) => Object.entries(ctx.state.world.regionSnapshot.assignment).filter(([, r]) => r === region).map(([p]) => p).sort(),
++  regionProvinces: (ctx, region) => provincesOfRegion(ctx, region),
+   regionOwner: (ctx, region) => { const o = ctx.state.world.regionSnapshot.owners?.[region]; if (o !== undefined) return o; const p = ctx.derive.worldmap.regionProvinces(region)[0]; return p ? ctx.state.world.provinces[p].owner : null },
+   regionCapital: (ctx, region) => regionCapitalOf(ctx.state.world, region),
+   presence: (ctx, p, nation) => ctx.state.nations.presence[p]?.[nation] ?? 0,
+diff --git a/src/modules/worldmap/regions.js b/src/modules/worldmap/regions.js
+index 13cf29f..785c0f5 100644
+--- a/src/modules/worldmap/regions.js
++++ b/src/modules/worldmap/regions.js
+@@ -3,6 +3,17 @@ import { parseId, neighbors } from './hex.js'
+ 
+ /** world: {w,h}; owners: Record<provId, countryId|null>  (land provinces only; unowned provinces get no Region)
+  *  prev: {assignment: Record<provId,regionId>, next: number} | null  ->  {assignment, regions, next} */
++/** Region -> its province ids, sorted; built once per derive epoch instead of scanning every province on each lookup. Held on `ctx`, rebuilt when the assignment
++ *  object is replaced, dropped by `ctx.bump()`; code that edits the assignment in place calls `dropRegionIndex`. Returns a fresh array. */
++export function provincesOfRegion(ctx, region) {
++  const asg = ctx.state.world.regionSnapshot.assignment
++  let x = ctx._regIdx
++  if (!x || x.asg !== asg) { const map = new Map()
++    for (const [p, r] of Object.entries(asg)) { let l = map.get(r); if (!l) map.set(r, l = []); l.push(p) }
++    for (const l of map.values()) l.sort()
++    x = ctx._regIdx = { asg, map } }
++  return x.map.get(region)?.slice() ?? [] }
++export const dropRegionIndex = ctx => { ctx._regIdx = null }
+ export function deriveRegions(world, owners, prev = null, {target = 7, minSize = 6, maxSize = 8} = {}) {
+   const provs = Object.keys(owners).filter(p => owners[p])
+   const memo = new Map()                                                  // owners are fixed for the whole call: each adjacency list is built once (large Countries)
+diff --git a/src/ui/app.js b/src/ui/app.js
+index 7fed5e9..5b9b623 100644
+--- a/src/ui/app.js
++++ b/src/ui/app.js
+@@ -28,6 +28,7 @@ export async function boot(root = document) {
+   if (scn.startsWith('idb:')) { const docs = await loadPackage(scn.slice(4)); if (!docs) throw new Error(`no saved package ${scn}`); ({ ruleset, ...pkg } = docs) }
+   else { pkg = await readPackage(readJson, `scenarios/${scn}`); ruleset = await readJson('data/ruleset.json') }
+   await app.client.init(pkg, ruleset); app.ui.country = pkg.scenario.playerCountry; app.pkg = pkg; app.rules = await app.q('rules')
++  if (typeof Worker === 'function') app.client.enablePrecompute(() => new Worker(new URL('../client/turnWorker.js', import.meta.url), { type: 'module' }))
+   window.elental = app                                  // handle for tests and the console (read-only use)
+   $('scn').textContent = pkg.manifest.name; buildTop(); await renderAll(); return app }
+ 
+@@ -43,8 +44,9 @@ function buildTop() {
+   $('ledgertoggle').onclick = async () => { app.ui.ledgerOpen = !app.ui.ledgerOpen; await renderTray() } }
+ 
+ export async function run(n) {
+-  $('status').textContent = 'resolving…'; let rep
+-  for (let i = 0; i < n; i++) rep = (await app.client.endTurn()).report
++  if (app.client.resolving) return
++  $('status').textContent = 'resolving…'; document.body.inert = true; let rep      // no orders or clicks while the turn is resolved
++  try { for (let i = 0; i < n; i++) rep = (await app.client.endTurn()).report } finally { document.body.inert = false }
+   app.ui.report = rep; $('status').textContent = ''; await renderAll(); showReport(rep) }
+ 
+ function showReport(rep) {
+diff --git a/src/ui/debugShell.js b/src/ui/debugShell.js
+index e52c61f..3f94ab0 100644
+--- a/src/ui/debugShell.js
++++ b/src/ui/debugShell.js
+@@ -12,7 +12,7 @@ async function boot() {
+   let pkg, ruleset
+   if (scn.startsWith('idb:')) { const docs = await loadPackage(scn.slice(4)); if (!docs) throw new Error(`no saved package ${scn}`); ({ ruleset, ...pkg } = docs) }   // launched from the Editor
+   else { pkg = await readPackage(readJson, `scenarios/${scn}`); ruleset = await readJson('data/ruleset.json') }
+-  await client.init(pkg, ruleset); $('scn').textContent = pkg.manifest.name
++  await client.init(pkg, ruleset); if (typeof Worker === 'function') client.enablePrecompute(() => new Worker(new URL('../client/turnWorker.js', import.meta.url), { type: 'module' })); $('scn').textContent = pkg.manifest.name
+   const cs = pkg.countries.countries; for (const [id, c] of Object.entries(cs)) $('country').add(new Option(c.name, id)); $('country').value = pkg.scenario.playerCountry
+   for (const k of Object.keys(LENSES)) $('lens').add(new Option(k, k)); $('lens').value = 'Owner'
+   for (const g of Object.keys(ruleset.goods).filter(g => ['raw', 'semi'].includes(ruleset.goods[g].tier))) $('reqgood').add(new Option(g, g))
+@@ -36,8 +36,8 @@ async function boot() {
+ }
+ async function queue(o) { await client.submit(o); queued.push(o); renderOrders() }
+ const renderOrders = () => { $('orders').textContent = queued.length ? queued.map(o => `${o.actor.country}: ${o.type} ${JSON.stringify(o.params).slice(0, 60)}`).join('\n') : 'no orders queued'; $('orders').style.whiteSpace = 'pre-wrap' }
+-async function run(n) { $('status').textContent = 'resolving…'; let rep
+-  for (let i = 0; i < n; i++) { rep = (await client.endTurn()).report; queued = [] }
++async function run(n) { if (client.resolving) return; $('status').textContent = 'resolving…'; document.body.inert = true; let rep
++  try { for (let i = 0; i < n; i++) { rep = (await client.endTurn()).report; queued = [] } } finally { document.body.inert = false }
+   $('report').textContent = `executed ${rep.executed.length}, rejected ${rep.rejected.length}${rep.rejected.length ? ' (' + rep.rejected.map(r => r.type + ': ' + r.reasons.join(',')).join('; ') + ')' : ''}, refused ${rep.refused.length}`
+   renderOrders(); $('status').textContent = ''; await refresh() }
+ async function refresh() {
+diff --git a/tests/precompute.test.mjs b/tests/precompute.test.mjs
+new file mode 100644
+index 0000000..e74cc34
+--- /dev/null
++++ b/tests/precompute.test.mjs
+@@ -0,0 +1,41 @@
++// Background turn computation (client/precompute.js): same result as resolving on the spot, stale jobs replaced, worker failure tolerated.
++import { test } from 'node:test'
++import assert from 'node:assert/strict'
++import { readFileSync } from 'node:fs'
++import { readPackage } from '../src/data/loaders/readPackage.js'
++import { EngineClient } from '../src/client/engineClient.js'
++import { handleJob, makeDeps } from '../src/client/turnJob.js'
++const readJson = async p => JSON.parse(readFileSync(new URL('../' + p, import.meta.url)))
++const fresh = async () => { const c = new EngineClient(); await c.init(await readPackage(readJson, 'scenarios/demo'), await readJson('data/ruleset.json')); return c }
++/** Stands in for a module Worker: messages are copied both ways, as between threads. */
++const fakeWorker = log => () => ({ dead: false, terminate() { this.dead = true; log.killed++ },
++  postMessage(m) { const msg = structuredClone(m); log.jobs.push(msg)
++    setImmediate(() => { if (!this.dead) handleJob(msg, r => this.onmessage({ data: structuredClone(r) }), makeDeps()) }) } })
++const order = c => ({ actor: { kind: 'government', country: c.state.player }, type: 'setTaxLaw', params: { market: 0.1, wealth: 0.01 } })
++const newLog = () => ({ jobs: [], killed: 0 })
++
++test('a background turn equals a turn resolved on the page', async () => {
++  const a = await fresh(), b = await fresh(), log = newLog()
++  b.enablePrecompute(fakeWorker(log), { delay: 0 })
++  for (let i = 0; i < 2; i++) { await a.submit(order(a)); await b.submit(order(b)); await a.endTurn(); await b.endTurn()
++    assert.deepEqual(b.state, a.state) }
++  b.background.invalidate()
++})
++test('a changed queue replaces the job and keeps the AI plan', async () => {
++  const c = await fresh(), log = newLog()
++  c.enablePrecompute(fakeWorker(log), { delay: 0 })
++  await c.background.run(c.turnRequest())
++  await c.submit(order(c))
++  await c.endTurn()
++  const last = log.jobs.at(-1)
++  assert.equal(last.job.orders.length, 1)
++  assert.ok(last.job.ai, 'the plan of the first job is reused')
++  c.background.invalidate()
++})
++test('a broken worker falls back to the page', async () => {
++  const c = await fresh()
++  c.enablePrecompute(() => { throw new Error('no workers here') }, { delay: 0 })
++  const warn = console.warn; console.warn = () => {}
++  try { await c.endTurn() } finally { console.warn = warn }
++  assert.equal(c.state.meta.turn, (await fresh()).state.meta.turn + 1)
++})
+-- 
+2.43.0
