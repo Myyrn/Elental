@@ -41,7 +41,7 @@ try:
         pg.click('#ws-Map'); pg.wait_for_timeout(400); box = pg.locator('#map').bounding_box(); pg.mouse.click(box['x'] + box['width'] * 0.3, box['y'] + box['height'] * 0.4); pg.wait_for_timeout(500); check('Map click docks a province card', 'Province p:' in pg.inner_text('#dock'), pg.inner_text('#dock')[:80])
         pg.select_option('#lens', 'goods'); pg.wait_for_timeout(500); check('Goods lens exposes its good selector', pg.locator('#lensparam').count() == 1)
         # 6 World: declare war through the draft menu, resolve, see it in Military
-        pg.click('#ws-World'); pg.wait_for_timeout(300); pg.select_option('#draftmenu', 'declareWar'); pg.wait_for_selector('#draftSheet'); pg.click('#draft-queue'); pg.wait_for_timeout(400); pg.click('#end'); pg.wait_for_timeout(1500)
+        pg.click('#ws-World'); pg.wait_for_timeout(300); pg.click('#draftmenu'); pg.click('#actionMenu >> text=Military'); pg.click('#actionMenu >> button:has-text("War ›")'); pg.click('[data-action=declareWar]'); pg.wait_for_selector('#draftSheet'); pg.click('#draft-queue'); pg.wait_for_timeout(400); pg.click('#end'); pg.wait_for_timeout(1500)
         if pg.locator('#modal .sheet').count(): pg.click('#modal button.primary')
         check('war declared via the UI', ev("elental.client.state.war.wars.length") == 1)
         pg.click('button.tab:text-is("Military")'); pg.wait_for_timeout(300); check('Military lists the war', 'ACTIVE' in pg.inner_text('#main') or 'declared' in pg.inner_text('#main'))

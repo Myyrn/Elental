@@ -24,7 +24,7 @@ export const tierTone = t => ({ existential: 'bad', structural: 'warn', routine:
 
 /** Sortable table: columns [{key,label,render?(row),num?,sort?(row)}]; rows are plain objects; onRow(row) makes rows selectable.
  *  Long tables are drawn `page` rows at a time (sorting still covers every row); `max` cuts the table off instead. */
-export function table(columns, rows, { onRow, selected, sortKey, empty = 'nothing to show', max, page = 200 } = {}) {
+export function table(columns, rows, { onRow, selected, sortKey, empty = 'nothing to show', max, page = 6 } = {}) {
   let key = sortKey ?? null, dir = -1, shown = page; const body = h('tbody'), head = h('tr')
   const draw = () => { body.replaceChildren()
     let rs = [...rows]; if (key) { const c = columns.find(c => c.key === key), f = c?.sort ?? (r => r[key]); rs.sort((a, b) => { const x = f(a), y = f(b); return (typeof x === 'number' && typeof y === 'number' ? x - y : String(x).localeCompare(String(y))) * dir }) }
@@ -36,7 +36,11 @@ export function table(columns, rows, { onRow, selected, sortKey, empty = 'nothin
   for (const c of columns) head.append(h('th', { class: c.num ? 'num' : '', onclick: () => { dir = key === c.key ? -dir : -1; key = c.key; draw() } }, c.label))
   draw(); return h('table', { class: 'grid' }, h('thead', null, head), body) }
 export const tabs = (names, active, onChange) => h('div', { class: 'tabs' }, names.map(n => h('button', { class: n === active ? 'tab on' : 'tab', onclick: () => onChange(n) }, n)))
-export const card = (title, ...kids) => h('section', { class: 'card' }, title ? h('h3', null, title) : null, kids)
+// Disclosure (ui__kb, Rule 30): a titled card folds; what the player opened or closed survives re-renders (UI-local).
+const folded = new Map()
+export const card = (title, ...kids) => { if (!title) return h('section', { class: 'card' }, kids)
+  const key = String(title).replace(/[\d(·].*$/, '').trim(), el = h('details', { class: 'card', open: folded.get(key) ?? true }, h('summary', null, h('h3', null, title)), kids)
+  el.addEventListener('toggle', () => folded.set(key, el.open)); return el }
 export const kv = obj => h('dl', { class: 'kv' }, Object.entries(obj).flatMap(([k, v]) => [h('dt', null, k), h('dd', null, v?.nodeType ? v : fmt(v))]))
 export const rawView = (obj, on) => (on ? h('details', { class: 'raw' }, h('summary', null, 'View raw'), h('pre', null, JSON.stringify(obj, null, 1))) : null)
 /** Radar of Portrait-axis Preference vector (values in [-1, 1]). */

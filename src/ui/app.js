@@ -5,7 +5,7 @@ import { EngineClient } from '../client/engineClient.js'
 import { loadPackage } from '../editor/bundle.js'
 import { h, card, fmt, short, badge, tabs, kv, rawView, table } from './dom.js'
 import { scopeOf, scopeLabel, SLICE_ORDERS } from './scope.js'
-import { FORMS, FORM_GROUPS, formsIn, buildOrder, defaults, describeOrder } from './forms.js'
+import { FORMS, ACTION_MENU, buildOrder, defaults, describeOrder } from './forms.js'
 import * as mapView from './views/map.js'
 import * as polityView from './views/polity.js'
 import * as apparatusView from './views/apparatus.js'
@@ -109,8 +109,10 @@ async function renderTray() {
 async function draftOptions() {
   const me = app.me(), [est, gov, mil, tre, rules, world, laws, slate, neg] = await Promise.all([app.q('estates', { country: me }), app.q('govCard', { country: me }), app.q('military', { country: me }), app.q('treaties', { country: me }), app.q('rules'), app.q('world', { country: me }), app.q('laws', { country: me }), app.q('slate', { country: me }), app.q('negotiations', { country: me })])
   const sc = app.scope(), sel = app.ui.selected?.kind === 'province' ? app.ui.selected.id : null, map = await app.q('provinceCard', { id: sel ?? Object.keys(app.pkg ? {} : {})[0] ?? 'p:0,0' }).catch(() => null)
+  const world2 = await app.q('map'), owners = Object.fromEntries(Object.entries(world2.regions).map(([p, r]) => [r, world2.provinces[p]?.owner])), held = await app.q('commitments', { country: me })
   const openNeg = neg.filter(n => n.state === 'open'), otherOf = n => (n.a === me ? n.b : n.a)
-  return { me, scope: sc.scope, scopeError: sc.error, filter: app.ui.filter, gov, rights: rules.rights, duties: rules.duties, goods: rules.goods, armyPools: rules.armyPools, axes: rules.axes, axisNames: rules.axisNames,
+  return { regionOwner: owners, foreignRegions: Object.entries(owners).filter(([, c]) => c && c !== me).map(([r, c]) => ({ v: r, l: `${r} (${c})` })), units: mil.mine.flatMap(a => (a.units ?? []).map(u => ({ v: u.id, l: `${a.id}: ${u.pool} ${u.n}` }))), covert: held.filter(c => c.kind === 'covert' || c.kind === 'counterIntel').map(c => ({ v: c.id, l: c.text })),
+    me, scope: sc.scope, scopeError: sc.error, filter: app.ui.filter, gov, rights: rules.rights, duties: rules.duties, goods: rules.goods, armyPools: rules.armyPools, axes: rules.axes, axisNames: rules.axisNames,
     estates: [...new Set(est.flatMap(e => e.estate.split('+')))].sort(), myCells: est.map(e => e.key), armies: mil.mine.map(a => a.id), wars: mil.wars.filter(w => w.active && !w.ended).map(w => ({ v: w.id, l: `${w.a} vs ${w.b}${w.internal ? ' (internal)' : ''}` })),
     countries: world.others.map(o => ({ v: o.id, l: o.name })), counterparts: world.others.map(o => ({ v: o.id, l: o.name })), granteeIds: [...world.others.map(o => ({ v: o.id, l: o.name })), ...mil.blocs.filter(b => b.status === 'active').map(b => ({ v: b.id, l: `bloc ${b.id}` }))],
     treaties: tre.active.map(t => ({ v: t.id, l: `${t.kind}${t.tier ? ' ' + t.tier : ''} ${t.id}` })), proposals: tre.proposals.filter(p => p.incoming).map(p => ({ v: p.id, l: `${p.kind} ${p.tier ?? ''} from ${p.from}` })), blocs: mil.blocs.filter(b => b.status === 'active' && b.country !== me).map(b => ({ v: b.id, l: `${b.id} (vs ${b.country})` })),
@@ -140,4 +142,9 @@ export async function openDraft(type, preset = {}) {
   sheet.replaceChildren(h('div', { class: 'sheet', id: 'draftSheet' }, h('h3', null, f.title, ' ', f.scoped ? h('span', { class: 'chip' }, 'scope: ' + (o.scopeError ? '⚠' : scopeLabel(o.scope))) : null), f.help ? h('p', { class: 'muted' }, f.help) : null,
     h('div', { class: 'fields' }, f.fields(o).map(field)), result, h('div', { class: 'row' }, h('button', { id: 'draft-preview', onclick: preview }, 'Preview'), h('button', { id: 'draft-queue', class: 'primary', onclick: queue }, 'Queue order'), h('button', { onclick: () => sheet.replaceChildren() }, 'Cancel')))) }
 
-export function draftMenu() { return h('span', { class: 'menu' }, h('select', { id: 'draftmenu', onchange: e => { if (e.target.value) openDraft(e.target.value); e.target.value = '' } }, h('option', { value: '' }, 'Draft…'), FORM_GROUPS.map(g => h('optgroup', { label: g }, formsIn(g).map(f => h('option', { value: f.id }, f.title)))))) }
+export function draftMenu() { return h('button', { id: 'draftmenu', class: 'primary', onclick: () => actionMenu() }, 'Actions…') }
+function actionMenu(path = []) {
+  const sheet = $('draft'), node = path.reduce((n, k) => n[k], ACTION_MENU), leaf = Array.isArray(node)
+  const items = leaf ? node.map(id => h('button', { 'data-action': id, onclick: () => openDraft(id) }, FORMS[id].title)) : Object.keys(node).map(k => h('button', { onclick: () => actionMenu([...path, k]) }, k, ' ›'))
+  sheet.replaceChildren(h('div', { class: 'sheet', id: 'actionMenu' }, h('h3', null, ['Actions', ...path].join(' › ')), h('div', { class: 'menuGrid' }, items),
+    h('div', { class: 'row' }, path.length ? h('button', { onclick: () => actionMenu(path.slice(0, -1)) }, '‹ Back') : null, h('button', { onclick: () => sheet.replaceChildren() }, 'Close')))) }

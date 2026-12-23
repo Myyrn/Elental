@@ -208,6 +208,7 @@ Code: per-rule notes
 22–27. Symbols, click-to-move, occupation hatch, Battle Report, Mobilization, Veto factors: not in code (see sections).
 28. The withdraw draft shows the restart-from-scratch warning in its help text before it can be queued (in code since 2026-12-01; not a separate confirmation step).
 29. **A Peace Conference row shows White Peace with its explanation whenever the readout's `whitePeace` is true, never an empty list; the Sign off button opens the `acceptTerms` draft, which goes through Preview and the `war` gate like any draft (in code since 2026-12-03/04, not run).**
+30. Disclosure: `dom.card` folds (state by title, UI-local), `dom.table` pages by 6, `forms.ACTION_MENU` + `app.actionMenu` give category > topic > action (replaces the Draft select). Every Government ActionType has a form except the internal `ratifyTreaty`, `aiMemo` and the AI-only `setStance`. Borders: `views/map.js drawBorders`.
 
 ## Status
 - **Implemented (debug shell)**: five workspaces, global Scope filter with six slice orders and the population treemap with hottest-child marker, twelve lenses over a canvas hex map with armies as circles, table and detail modes, docked province/cell/country/army cards, Orders tray with preview verdicts, Commitments ledger, 20 Event Draft forms with Preview and Queue, Laws matrix with override highlighting, Questions/Estates/Government tables, World workspace (relations graph, treaties, mirror, military), Debug raw view. Tests: `tests/ui.test.js`, `tests/client.test.js` (files checked, names not).

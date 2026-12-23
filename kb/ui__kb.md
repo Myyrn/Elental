@@ -103,7 +103,7 @@ that resolution, not smoothed to provinces; aggregation follows Scope rules.
 
 Lens detail (carried over): Terrain fill + forestation stipple, rivers/passes/
 sea-lanes, roads weighted by `infrastructure_level`, fortress icons;
-**Borders: Country border bold, Region (administrative region) border thin, always both, in every lens**; Political adds capital
+**Borders: Country border bold, Region (administrative region) border thin, always both, in every lens; on the Political (Owner) lens the Region borders inside a Country are bold too, the Country border staying heavier (2026-12-23)**; Political adds capital
 markers; Military adds warehouse food/ammo icons within Supply range and a
 concealment overlay; Trade Zones weights edges by flow; Cultural uses opacity/
 saturation toward core strength. Cataclysm hazard pattern is reserved
@@ -361,7 +361,7 @@ ledger · Open a Peace Conference / Edit its table / Sign off / Edit Peace Confe
 15. Edges render identically across lenses; icon/overlay density is threshold-gated.
 16. Debug Mode is a single global toggle; View Raw shows the exact object already rendering it.
 17. End Turn Preflight is advisory and derived from `preview`; it never blocks, marks estimates, and excludes shocks and unobserved state.
-18. Borders: Country bold + Region thin, in every lens; foreign Countries are pale and un-subdivided in the Regions rendering.
+18. Borders: Country bold + Region thin, in every lens (Owner lens: Region bold, Country heavier); foreign Countries are pale and un-subdivided in the Regions rendering.
 19. The Scope is always visible on the map (highlight); the scope tree sits under the map.
 20. Turn results are a non-modal Message Feed; attention is shown as red badges on the owning tabs.
 21. The Laws UI offers only ruleset-declared choices; free-text/JSON values exist only in Debug Mode.
@@ -373,6 +373,7 @@ ledger · Open a Peace Conference / Edit its table / Sign off / Edit Peace Confe
 27. The gating panel includes a Veto factors panel; unobservable factors show `unknown` (2026-11-10).
 28. Withdrawing from a negotiation always shows the restart-from-scratch warning first (2026-11-10).
 29. **A Peace Conference that would conclude with no obligatory and no accepted optional term is shown as White Peace with its explanation — never as an empty list or a lack of terms; signing off a peace deal goes through the gating panel because the `war` Veto gates it (2026-12-03).**
+30. **Progressive disclosure (2026-12-23): a level offers about 4-6 objects (exceptions allowed); long lists show 6 rows and expand on demand; cards fold; actions are reached as category > topic > action. Every object stays explorable in full depth.**
 
 ## Cross-references
 - **World Map** — sole source of terrain/edge/Region/ownership ground truth, administrative Region partition (including each Region's stored capital province) and the grid substrate; both infrastructure stocks are rendered as separate lenses; sea and lake provinces render as water (2026-11-10).
@@ -403,7 +404,7 @@ ledger · Open a Peace Conference / Edit its table / Sign off / Edit Peace Confe
   - Data Structures > Shell (persistent across workspaces) = 1
   - Data Structures > Workspace (top-level enum, replaces Screen) = 1
   - Data Structures > Scope (one syntax, shared with Rights/Duties/Control/Requisition) = 2
-  - Data Structures > Lens System (Map workspace — togglable, instant, non-destructive) = 1
+  - Data Structures > Lens System (Map workspace — togglable, instant, non-destructive) = 2
   - Data Structures > Map Symbols and Army Markers (2026-11-10) = 1
   - Data Structures > Army Orders (click-to-move — 2026-11-10) = 1
   - Data Structures > Occupation and Siege Display (2026-11-10, confirmed) = 1
@@ -422,4 +423,4 @@ ledger · Open a Peace Conference / Edit its table / Sign off / Edit Peace Confe
   - Data Structures > Docked Detail Panel (live from owning module) = 1
   - Data Structures > Debug Mode = 1
   - Data Structures > Actions (UI-level) = 2
-  - Rules = 3
+  - Rules = 4

@@ -153,6 +153,41 @@ export const FORMS = {
   grantFacilitation: { group: 'Diplomacy', title: 'Facilitation Grant', help: 'A real transfer of goods from one of your provinces to the grantee.', fields: o => [sel('to', 'Grantee', o.granteeIds), { name: 'from', label: 'From province', type: 'text', default: o.selectedProvince ?? '' }, sel('good', 'Good', o.goods), num('qty', 'Quantity', 10, { min: 1 })],
     build: v => ({ params: { to: v.to, from: v.from, good: v.good, qty: +v.qty } }) },
 }
+// ---- 2026-12-23: the remaining Government actions of the registry
+const txt = (name, label, def = '') => ({ name, label, type: 'text', default: def }), list = s => String(s ?? '').split(',').map(x => x.trim()).filter(Boolean)
+const ARMY = o => sel('armyId', 'Army', o.armies), THEIRS = o => sel('region', 'Target Region', o.foreignRegions)
+const trade = v => ({ ...(list(v.goods).length ? { goods: list(v.goods) } : {}), ...(+v.duration > 0 ? { duration: +v.duration } : {}) })
+const form = (id, group, title, fields, params, extra = {}) => { FORMS[id] = { group, title, fields, build: (v, o) => { const p = params(v, o), miss = Object.entries(p).find(([, x]) => x === '' || x === undefined || (Array.isArray(x) && !x.length)); return miss ? { error: `${miss[0]} is required` } : { params: p } }, ...extra } }
+form('claimProvince', 'War', 'Claim unowned land', o => [PROVINCE(o)], v => ({ province: v.province }))
+form('mobilize', 'War', 'Mobilize', () => [num('armor', 'Armour share (0 to 1)', 0, { min: 0, max: 1 })], (v, o) => ({ scope: o.scope, armor: +v.armor }), { scoped: true, help: 'Raises the levy of every cell in the Scope.' })
+form('demobilize', 'War', 'Demobilize', () => [], (v, o) => ({ scope: o.scope }), { scoped: true })
+form('setStandingShare', 'War', 'Standing army share', () => [num('value', 'Share kept standing (0 to 1)', 0.2, { min: 0, max: 1, step: 0.05 })], (v, o) => ({ scope: o.scope, value: +v.value }), { scoped: true })
+form('refitArmor', 'War', 'Refit armour', o => [ARMY(o), num('value', 'Armour share (0 to 1)', 0.5)], v => ({ armyId: v.armyId, value: +v.value }))
+form('resortArmy', 'War', 'Re-sort army by template', o => [ARMY(o), txt('templateId', 'Template', 'Default')], v => ({ armyId: v.armyId, templateId: v.templateId }))
+form('reassignContingent', 'War', 'Move a Contingent', o => [ARMY(o), sel('unitId', 'Contingent', o.units), sel('to', 'To', ['vanguard', 'center', 'rearguard'])], v => ({ armyId: v.armyId, unitId: v.unitId, to: v.to }))
+form('mergeArmies', 'War', 'Merge armies', o => [sel('from', 'From', o.armies), sel('into', 'Into', o.armies, o.armies?.[1])], v => ({ from: v.from, into: v.into }))
+form('splitArmy', 'War', 'Split an army', o => [ARMY(o), { name: 'unitIds', label: 'Contingents that leave', type: 'multi', options: opts(o.units) }], v => ({ armyId: v.armyId, unitIds: v.unitIds ?? [] }))
+form('buildFortress', 'War', 'Build a fortress', o => [txt('a', 'Your province', o.selectedProvince ?? ''), txt('b', 'Neighbouring province')], v => ({ edge: v.a && v.b ? [v.a, v.b] : [] }))
+form('foreignPropaganda', 'Diplomacy', 'Foreign propaganda', o => [THEIRS(o), num('labour', 'Espionage labour', 10), sel('tier', 'Tier', ['overt', 'covert'])], (v, o) => ({ target: o.regionOwner?.[v.region], region: v.region, labour: +v.labour, tier: v.tier }))
+form('covertInfluence', 'Diplomacy', 'Covert influence', o => [THEIRS(o), num('labour', 'Espionage labour', 10), sel('concealment', 'Concealment', ['low', 'medium', 'high']), num('opinion', 'Opinion push (-1 to 1)', -0.5), sel('grievanceNeed', 'Stir a grievance', [opt('', 'none'), 'subsistence', 'fairness', 'security'])],
+  (v, o) => ({ target: o.regionOwner?.[v.region], region: v.region, labour: +v.labour, concealment: v.concealment, opinion: +v.opinion, ...(v.grievanceNeed ? { grievanceNeed: v.grievanceNeed } : {}) }))
+form('counterIntelligence', 'Diplomacy', 'Counter-intelligence', o => [sel('region', 'Your Region', o.regions), num('labour', 'Espionage labour', 10)], v => ({ region: v.region, labour: +v.labour }))
+form('liftCovert', 'Diplomacy', 'Lift a covert operation', o => [sel('id', 'Operation', o.covert)], v => ({ id: v.id }))
+form('imposeTariff', 'Diplomacy', 'Impose a tariff', o => [sel('target', 'Country', o.countries), num('tariff', 'Tariff (-100 prohibitive, 0 lifts)', -20), txt('goods', 'Goods (blank: all)'), num('duration', 'Turns (0: open)', 0)], v => ({ target: v.target, tariff: +v.tariff, ...trade(v) }))
+form('proposeTradeAgreement', 'Diplomacy', 'Trade agreement', o => [sel('to', 'Country', o.countries), num('access', 'Access (1 to 100)', 50), num('duration', 'Turns (0: open)', 0)], v => ({ to: v.to, access: +v.access, ...trade(v) }))
+form('proposeTariffExemption', 'Diplomacy', 'Tariff exemption', o => [sel('to', 'Country', o.countries), num('exemption', 'Exemption (1 to 100)', 50), txt('goods', 'Goods (blank: all)'), num('duration', 'Turns (0: open)', 0)], v => ({ to: v.to, exemption: +v.exemption, ...trade(v) }))
+form('setObservationAllocation', 'Apparatus', 'Observation allocation', () => [num('floor', 'Floor', 0), num('priority', 'Priority', 1), num('surplusWeight', 'Surplus weight', 1)],
+  (v, o) => ({ entries: [...(o.gov?.observationDial?.entries ?? []).filter(e => JSON.stringify(e.target) !== JSON.stringify(o.scope)), { target: o.scope, floor: +v.floor, priority: +v.priority, surplusWeight: +v.surplusWeight }] }), { scoped: true, help: 'Adds or replaces the entry for the current Scope.' })
+
+/** Action menu (ui__kb, Rule 30): category > topic > action, at most six on every level. */
+const T = s => s.split(' ')
+export const ACTION_MENU = {
+  Economy: { Taxes: T('setTaxLaw placeRequisition setTariff setSubsidy setPriceBand setPlanningPosture'), Treasury: T('setSpendingDial borrow defaultDebt mint forgiveDebts grantWealth'), Goods: T('governmentBuy governmentSell governmentGrant'), Building: T('constructTradeInfra buildWarehouse claimProvince performRitual'), Labour: T('structuralReform fundIncentive freeColonization liftFreeColonization') },
+  Society: { Law: T('reformRightsDuties setBorderPolicy setMobilityGap declareConvergence'), Nations: T('setTitularNations forceTitularNations setAssimilationPolicy answerAutonomy'), Persuasion: T('persuade setStandingPersuasion propaganda liftPropaganda'), People: T('directResettlement expel'), Regions: T('setRegionCapital reorganizeRegions') },
+  Government: { Debates: T('proposeAnswer extendDebates liftExtendDebates'), Control: T('setControlAllocation setObservationAllocation'), Emergency: T('declareEmergencyPowers liftEmergencyPowers'), Insight: T('investigateCell commissionAudit') },
+  Military: { Raise: T('mobilize demobilize fieldUnits setStandingShare'), Orders: T('orderMove setTactic setGarrisonPriority assault sally'), Organise: T('mergeArmies splitArmy reassignContingent resortArmy refitArmor'), Forts: T('buildFortress'), War: T('declareWar proposePeace openPeaceConference annexProvince') },
+  Foreign: { Treaties: T('proposeTreaty answerProposal denounceTreaty recognizeBloc'), Talks: T('openNegotiation putTerm removeTerm acceptTerms withdrawNegotiation'), Trade: T('proposeTradeAgreement proposeTariffExemption imposeTariff'), Pressure: T('imposeSanction improveRelations grantFacilitation'), Covert: T('foreignPropaganda covertInfluence counterIntelligence liftCovert') },
+}
 export const FORM_GROUPS = ['Government', 'Apparatus', 'War', 'Diplomacy']
 export const formsIn = group => Object.entries(FORMS).filter(([, f]) => f.group === group).map(([id, f]) => ({ id, title: f.title }))
 /** Build the order for a form. Returns { order } or { error }. */
