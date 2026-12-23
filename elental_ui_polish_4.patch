@@ -1,0 +1,369 @@
+diff --git a/.outline/ui__kb.md.json b/.outline/ui__kb.md.json
+index 7db7e3c..63af739 100644
+--- a/.outline/ui__kb.md.json
++++ b/.outline/ui__kb.md.json
+@@ -1,5 +1,5 @@
+ {"file":"kb/ui__kb.md","headings":[
+-  {"l":1,"t":"UI — Knowledge Base","s":1,"e":428},
++  {"l":1,"t":"UI — Knowledge Base","s":1,"e":432},
+   {"l":2,"t":"Data Structures","s":17,"e":344},
+   {"l":3,"t":"Shell (persistent across workspaces)","s":19,"e":42},
+   {"l":3,"t":"Workspace (top-level enum, replaces Screen)","s":43,"e":55},
+@@ -23,7 +23,7 @@
+   {"l":3,"t":"Docked Detail Panel (live from owning module)","s":323,"e":329},
+   {"l":3,"t":"Debug Mode","s":330,"e":337},
+   {"l":3,"t":"Actions (UI-level)","s":338,"e":344},
+-  {"l":2,"t":"Rules","s":345,"e":378},
+-  {"l":2,"t":"Cross-references","s":379,"e":389},
+-  {"l":2,"t":"Status","s":390,"e":428}
++  {"l":2,"t":"Rules","s":345,"e":382},
++  {"l":2,"t":"Cross-references","s":383,"e":393},
++  {"l":2,"t":"Status","s":394,"e":432}
+ ]}
+diff --git a/.outline/ui__spec.md.json b/.outline/ui__spec.md.json
+index e1ebe9b..4bfd068 100644
+--- a/.outline/ui__spec.md.json
++++ b/.outline/ui__spec.md.json
+@@ -1,5 +1,5 @@
+ {"file":"spec/ui__spec.md","headings":[
+-  {"l":1,"t":"UI — Specification","s":1,"e":253},
++  {"l":1,"t":"UI — Specification","s":1,"e":254},
+   {"l":2,"t":"Data Structures","s":5,"e":184},
+   {"l":3,"t":"Shell (persistent across workspaces)","s":17,"e":30},
+   {"l":3,"t":"Workspace (top-level enum, replaces Screen)","s":31,"e":41},
+@@ -23,6 +23,6 @@
+   {"l":3,"t":"Docked Detail Panel (live from owning module)","s":173,"e":176},
+   {"l":3,"t":"Debug Mode","s":177,"e":180},
+   {"l":3,"t":"Actions (UI-level)","s":181,"e":184},
+-  {"l":2,"t":"Rules","s":185,"e":214},
+-  {"l":2,"t":"Status","s":215,"e":253}
++  {"l":2,"t":"Rules","s":185,"e":215},
++  {"l":2,"t":"Status","s":216,"e":254}
+ ]}
+diff --git a/changelog/2026-12-22.md b/changelog/2026-12-22.md
+index 6aecba6..b9e06ca 100644
+--- a/changelog/2026-12-22.md
++++ b/changelog/2026-12-22.md
+@@ -1,5 +1,10 @@
+ # Changelog — 2026-12-22 (partition 2026-12-22; newest entry first; closes at 32 kb; the previous partition is changelog/2026-12-19.md)
+ 
++## ui: ledgers, Military workspace, supply and demand — 2026-12-24
++
++- Designer corrections: ledgers exempt from the 4-6 rule; ledgers in Polity and Diplomacy; Military tab; supply/demand; labour; forts.
++- See ui kb Rules 32-35, spec note 33.
++
+ ## ui: pickers, tooltips, remaining kb widgets — 2026-12-23
+ 
+ - Designer: the rest except visibility stamps; nothing typed except numbers; every action a named or tooltipped button.
+diff --git a/kb/ui__kb.md b/kb/ui__kb.md
+index 44b65ed..31ca5d6 100644
+--- a/kb/ui__kb.md
++++ b/kb/ui__kb.md
+@@ -373,8 +373,12 @@ ledger · Open a Peace Conference / Edit its table / Sign off / Edit Peace Confe
+ 27. The gating panel includes a Veto factors panel; unobservable factors show `unknown` (2026-11-10).
+ 28. Withdrawing from a negotiation always shows the restart-from-scratch warning first (2026-11-10).
+ 29. **A Peace Conference that would conclude with no obligatory and no accepted optional term is shown as White Peace with its explanation — never as an empty list or a lack of terms; signing off a peace deal goes through the gating panel because the `war` Veto gates it (2026-12-03).**
+-30. **Progressive disclosure (2026-12-23): a level offers about 4-6 objects (exceptions allowed); long lists show 6 rows and expand on demand; cards fold; actions are reached as category > topic > action. Every object stays explorable in full depth.**
++30. **Progressive disclosure (2026-12-23): a level offers about 4-6 objects (exceptions allowed); long lists of objects expand on demand; **the 4-6 limit never applies to ledgers and statistics tables, which show as much as possible, paginated (2026-12-24)**; cards fold; actions are reached as category > topic > action. Every object stays explorable in full depth.**
+ 31. **Nothing is typed except numbers (2026-12-23): every other choice is a button, select or tick box; every button is named plainly or carries a tooltip.**
++32. **Ledgers (2026-12-24): Polity has Region, Nation and Estate ledgers (population, grievance, compliance and other key values); Diplomacy (renamed from World) has a Country ledger (population, military strength, output, all four Leverages).**
++33. **Military is its own workspace (2026-12-24): armies, strength per army, detachment and army type, compositions, resource consumption, mobilization potential. A mobilization line shows the current state first and bold (mobilized red, demobilized green), the other state after it; the standing army is always red.**
++34. **Economy goods show supply (production) and demand (consumption); a surplus is written green in the supply column, e.g. 500 (+50), a deficit red in the demand column, e.g. 200 (-20). No per-zone prices: one average price for the selected province, Region or Empire. Labour pools show who is working in production, committed to army/administration, or idle (2026-12-24).**
++35. **Fortresses are drawn in the Terrain, Owner and Military lenses (and any other) at every zoom (2026-12-24).**
+ 
+ ## Cross-references
+ - **World Map** — sole source of terrain/edge/Region/ownership ground truth, administrative Region partition (including each Region's stored capital province) and the grid substrate; both infrastructure stocks are rendered as separate lenses; sea and lake provinces render as water (2026-11-10).
+@@ -424,4 +428,4 @@ ledger · Open a Peace Conference / Edit its table / Sign off / Edit Peace Confe
+   - Data Structures > Docked Detail Panel (live from owning module) = 1
+   - Data Structures > Debug Mode = 1
+   - Data Structures > Actions (UI-level) = 2
+-  - Rules = 5
++  - Rules = 6
+diff --git a/spec/ui__spec.md b/spec/ui__spec.md
+index 4d53b56..132db35 100644
+--- a/spec/ui__spec.md
++++ b/spec/ui__spec.md
+@@ -211,6 +211,7 @@ Code: per-rule notes
+ 30. Disclosure: `dom.card` folds (state by title, UI-local), `dom.table` pages by 6, `forms.ACTION_MENU` + `app.actionMenu` give category > topic > action (replaces the Draft select). Every Government ActionType has a form except the internal `ratifyTreaty`, `aiMemo` and the AI-only `setStance`. Borders: `views/map.js drawBorders`.
+ 31. `ui/extras.js`: Message Feed (tray, non-modal) and badges, Preflight sheet, Allocation Dial widget, `explore` tree, Region card, Nations tab; queries `route`, `regionCard`, `nations`. Click army then province queues `orderMove`; Scope Back/Forward and treemap drill-down; Run 1-100 stops on an urgent message.
+ 32. `proposeAnswer` takes a queued order as the act. `ui/pickers.js`: `pick` replaces text/JSON fields, `TIPS` + `dom.h` give every button a tooltip. Also: occupation hatch, siege ring, capital circle, fortress triangle, army arrow, scope dimming, Why?, flow chain, threshold meter (covert ops), Veto factors and force-through, pending-law outline, spending dial. JSON concessions/treaties of the one-shot peace are no longer offered (use the Peace Conference). Visibility stamps excluded by the designer.
++33. Readouts `forces`, `countries`, `balance`; `views/military.js`; workspaces Map, Apparatus, Polity, Economy, Military, Diplomacy (`views/world.js`); `dom.table` paginates by 50. Strength = men x cohesion x supply; coin = upkeep goods at base value x price level; Country 'output' = last output of its provinces; 'working' = free labour of a pool some good of the Region employs (display only, the engine's commitment is unchanged).
+ 
+ ## Status
+ - **Implemented (debug shell)**: five workspaces, global Scope filter with six slice orders and the population treemap with hottest-child marker, twelve lenses over a canvas hex map with armies as circles, table and detail modes, docked province/cell/country/army cards, Orders tray with preview verdicts, Commitments ledger, 20 Event Draft forms with Preview and Queue, Laws matrix with override highlighting, Questions/Estates/Government tables, World workspace (relations graph, treaties, mirror, military), Debug raw view. Tests: `tests/ui.test.js`, `tests/client.test.js` (files checked, names not).
+diff --git a/src/client/readouts.js b/src/client/readouts.js
+index 67d4689..5957d7c 100644
+--- a/src/client/readouts.js
++++ b/src/client/readouts.js
+@@ -1,13 +1,15 @@
+ // client/readouts.js — the UI's read side: named, JSON-serialisable queries over a read-only ctx. No game data is stored here (UI Rule 4); every number is a derived readout
+ // or a field of State. Every query takes (client, ctx, args). The UI never touches State or the engine directly.
+ import { validate, gate } from '../engine/engine.js'
++import { needOf } from '../modules/war/logistics.js'
++import { mobilizationPlan } from '../modules/war/mobilization.js'
+ import { findPath } from '../modules/war/graph.js'
+ import { observationAt, opThreshold } from '../modules/diplomacy/covert.js'
+ import { covers } from '../kernel/scope.js'
+ import { parseCellKey } from '../kernel/ids.js'
+ import { scopeCtx } from '../modules/administration/module.js'
+ import { effectivePref } from '../modules/polity/cellstate.js'
+-import { zones, zoneEdges, throughputCap } from '../modules/economics/derive.js'
++import { zones, zoneEdges, throughputCap, extract } from '../modules/economics/derive.js'
+ import { activeCBs, reputation, leverage, greatPowerBacked, treatyTier, power } from '../modules/diplomacy/readouts.js'
+ import { convergenceCandidates } from '../modules/polity/convergence.js'
+ import { amalgam } from '../modules/polity/propaganda.js'
+@@ -67,7 +69,8 @@ export const readouts = {
+         return s ? { subject: t.subject, overlord: t.overlord, standing: r2(s.standing), material: r2(s.material), rival: r2(s.rival), value: r2(s.value) } : null }).filter(Boolean) } },
+   economy(client, ctx, { country }) {
+     const cells = cellsOf(ctx, country), ps = provincesOf(ctx, country), W = ctx.state.economy.warehouses, lvl = ctx.derive.economics.priceLevel(), M = ctx.state.economy.lastMarket ?? {}
+-    const pools = Object.entries(ctx.ruleset.pools).map(([id, d]) => { const total = sum(cells.map(c => c.labour[id] ?? 0)), com = sum(cells.map(c => c.labourCommitted?.[id] ?? 0)); return { id, kind: d.kind, total: Math.round(total), committed: Math.round(com), free: Math.round(total - com) } })
++    const pools = Object.entries(ctx.ruleset.pools).map(([id, d]) => { const total = sum(cells.map(c => c.labour[id] ?? 0)), com = sum(cells.map(c => c.labourCommitted?.[id] ?? 0)); const working = sum(cells.filter(c => ctx.state.world.regionSnapshot && Object.entries(ctx.ruleset.goods).some(([g, x]) => (x.extractPool ?? x.pool ?? x.labourPool) === id && (x.tier !== 'raw' || ctx.derive.worldmap.regionProvinces(c.region).some(p => extract(ctx, p, g) > 0)))).map(c => Math.max(0, (c.labour[id] ?? 0) - (c.labourCommitted?.[id] ?? 0))))
++      return { working: Math.round(working), idle: Math.round(total - com - working), id, kind: d.kind, total: Math.round(total), committed: Math.round(com), free: Math.round(total - com) } })
+     const zs = zones(ctx), zoneIds = Object.keys(zs).filter(z => ctx.state.world.provinces[z]?.owner === country || zs[z].some(p => ps.includes(p)))
+     const goods = Object.entries(ctx.ruleset.goods).map(([id, d]) => ({ id, tier: d.tier, baseValue: d.baseValue, perishable: !!d.perishable, stock: Math.round(sum(ps.map(p => W[p]?.stock?.[id] ?? 0))),
+       zones: Object.fromEntries(zoneIds.map(z => [z, { stock: Math.round(M[z]?.[id]?.stock ?? 0), demand: Math.round(M[z]?.[id]?.demand ?? 0), price: r2(M[z]?.[id]?.price ?? d.baseValue * lvl) }])) }))
+@@ -162,6 +165,31 @@ export const readouts = {
+     return [...new Set(cs.map(c => c.nation))].map(n => { const mine = cs.filter(c => c.nation === n), pop = sum(mine.map(c => c.population)), regions = {}
+       for (const c of mine) regions[c.region] = (regions[c.region] ?? 0) + Math.round(c.population)
+       return { nation: n, population: Math.round(pop), share: r2(pop / total), heat: r2(sum(mine.map(c => Math.max(0, ...Object.values(c.grievance ?? {})) * c.population)) / (pop || 1)), titular: titular.includes(n), regions } }).sort((a, b) => b.population - a.population) },
++  /** Military ledgers: strength = men x cohesion x supply; coin = upkeep goods at base value x price level (standing pay included). */
++  forces(client, ctx, { country }) {
++    const W = ctx.state.war, lvl = ctx.derive.economics.priceLevel(), price = g => (ctx.ruleset.goods[g]?.baseValue ?? 1) * lvl
++    const use = units => { const g = needOf(ctx, units); return { coin: r2(Object.entries(g).reduce((s, [k, q]) => s + q * price(k), 0)), goods: Object.fromEntries(Object.entries(g).map(([k, v]) => [k, r2(v)])) } }
++    const str = us => Math.round(sum(us.map(u => u.n * u.cohesion * u.supply))), men = us => Math.round(sum(us.map(u => u.n)))
++    const mine = Object.values(W.armies).filter(a => a.owner === country), all = mine.flatMap(a => a.units.map(i => W.units[i]))
++    const armies = mine.map(a => { const us = a.units.map(i => W.units[i]), det = d => men(us.filter(u => (u.detachment ?? 'center') === d))
++      return { id: a.id, position: a.position, men: men(us), strength: str(us), vanguard: det('vanguard'), center: det('center'), rearguard: det('rearguard'), composition: Object.fromEntries([...new Set(us.map(u => u.pool))].map(p => [p, men(us.filter(u => u.pool === p))])), consumption: use(us), supply: r2(sum(us.map(u => u.supply)) / (us.length || 1)) } })
++    const types = [...new Set(all.map(u => u.pool))].map(pool => { const us = all.filter(u => u.pool === pool); return { pool, men: men(us), standing: men(us.filter(u => u.kind === 'standing')), levy: men(us.filter(u => u.kind !== 'standing')), strength: str(us), consumption: use(us) } })
++    const standing = all.filter(u => u.kind === 'standing'), cells = ctx.state.polity.cells
++    const regions = [...new Set(cellsOf(ctx, country).map(c => c.region))].sort().map(region => { const levy = all.filter(u => u.kind !== 'standing' && cells[u.originCell]?.region === region), plan = mobilizationPlan(ctx, country, { kind: 'region', region }), potential = Math.round(sum(plan.map(p => p.men)))
++      const would = plan.flatMap(p => p.parts.map(x => ({ pool: x.pool, n: x.n, originCell: x.cell, kind: 'levy' })))
++      return { region, levy: men(levy), potential, mobilized: levy.length > 0, on: use(levy.length ? levy : would) } })
++    return { armies, types, regions, standing: { men: men(standing), cost: use(standing) }, total: { men: men(all), strength: str(all), consumption: use(all) } } },
++  countries(client, ctx, { country }) {
++    const W = ctx.state.war
++    return Object.keys(ctx.state.countries).filter(c => ctx.state.countries[c].dissolved === undefined).map(id => { const L = id === country ? {} : leverage(ctx, country, id)
++      return { id, name: ctx.state.countries[id].name, population: Math.round(sum(cellsOf(ctx, id).map(c => c.population))), strength: Math.round(sum(Object.values(W.armies).filter(a => a.owner === id).flatMap(a => a.units.map(u => W.units[u].n * W.units[u].cohesion * W.units[u].supply)))),
++        income: Math.round(sum(provincesOf(ctx, id).map(p => ctx.state.economy.lastOutput?.[p] ?? 0))), ...Object.fromEntries(['economic', 'diplomatic', 'military', 'cultural'].map(k => [k, id === country ? null : r2(L[k])])) } }) },
++  /** Supply (market stock) and demand per good, summed over the trade zones of the area; price = their plain average. */
++  balance(client, ctx, { country, province, region }) {
++    const zs = zones(ctx), M = ctx.state.economy.lastMarket ?? {}, asg = ctx.state.world.regionSnapshot.assignment, lvl = ctx.derive.economics.priceLevel()
++    const inArea = p => (province ? p === province : region ? asg[p] === region : ctx.state.world.provinces[p].owner === country), ids = Object.keys(zs).filter(z => zs[z].some(inArea))
++    return Object.entries(ctx.ruleset.goods).map(([id, d]) => { const supply = Math.round(sum(ids.map(z => M[z]?.[id]?.stock ?? 0))), demand = Math.round(sum(ids.map(z => M[z]?.[id]?.demand ?? 0))), prices = ids.map(z => M[z]?.[id]?.price ?? d.baseValue * lvl)
++      return { id, tier: d.tier, supply, demand, diff: supply - demand, price: r2(sum(prices) / (prices.length || 1)) } }).filter(g => g.supply || g.demand) },
+   orders(client) { return structuredClone(client.orders) },
+   catalog(client) { return governmentTypes(client.registry).map(t => ({ id: t.id, module: t.module, class: t.class, gated: !!t.gateDomain })) },
+   /** Event Draft preview: validation, class, gating verdict (who refuses) — nothing is executed. */
+diff --git a/src/ui/app.js b/src/ui/app.js
+index 226131a..5677912 100644
+--- a/src/ui/app.js
++++ b/src/ui/app.js
+@@ -10,6 +10,7 @@ import * as mapView from './views/map.js'
+ import * as polityView from './views/polity.js'
+ import * as apparatusView from './views/apparatus.js'
+ import * as economyView from './views/economy.js'
++import * as militaryView from './views/military.js'
+ import * as worldView from './views/world.js'
+ import { pick, TIPS } from './pickers.js'
+ import * as X from './extras.js'
+@@ -17,7 +18,7 @@ import { dockContent } from './views/dock.js'
+ 
+ const params = new URLSearchParams(location.search), scn = params.get('scenario') ?? 'demo'
+ const readJson = async url => { const r = await fetch(url); if (!r.ok) throw new Error(`${url}: ${r.status}`); return r.json() }
+-export const WORKSPACES = { Map: mapView, Apparatus: apparatusView, Polity: polityView, Economy: economyView, World: worldView }
++export const WORKSPACES = { Map: mapView, Apparatus: apparatusView, Polity: polityView, Economy: economyView, Military: militaryView, Diplomacy: worldView }
+ const LIFT = { propaganda: 'liftPropaganda', freeColonization: 'liftFreeColonization', extendDebates: 'liftExtendDebates' }      // standing commitments the ledger can release, and the form that does it
+ export const app = { client: new EngineClient(), ui: { workspace: 'Map', tab: {}, filter: {}, sliceOrder: 0, lens: 'owner', lensParam: null, mapMode: 'Map', selected: null, mapView: null, mapHeight: null, debug: false, country: null, report: null, trayOpen: false, ledgerOpen: false, feed: [], feedOpen: false, armed: null, back: [], fwd: [], runN: 5 }, rules: null }
+ app.q = (name, args = {}) => app.client.query(name, args)
+diff --git a/src/ui/dom.js b/src/ui/dom.js
+index 993fe55..4849d7d 100644
+--- a/src/ui/dom.js
++++ b/src/ui/dom.js
+@@ -26,15 +26,16 @@ export const tierTone = t => ({ existential: 'bad', structural: 'warn', routine:
+ 
+ /** Sortable table: columns [{key,label,render?(row),num?,sort?(row)}]; rows are plain objects; onRow(row) makes rows selectable.
+  *  Long tables are drawn `page` rows at a time (sorting still covers every row); `max` cuts the table off instead. */
+-export function table(columns, rows, { onRow, selected, sortKey, empty = 'nothing to show', max, page = 6 } = {}) {
+-  let key = sortKey ?? null, dir = -1, shown = page; const body = h('tbody'), head = h('tr')
++export function table(columns, rows, { onRow, selected, sortKey, empty = 'nothing to show', max, page = 50 } = {}) {
++  let key = sortKey ?? null, dir = -1, at = 0; const body = h('tbody'), head = h('tr')
+   const draw = () => { body.replaceChildren()
+     let rs = [...rows]; if (key) { const c = columns.find(c => c.key === key), f = c?.sort ?? (r => r[key]); rs.sort((a, b) => { const x = f(a), y = f(b); return (typeof x === 'number' && typeof y === 'number' ? x - y : String(x).localeCompare(String(y))) * dir }) }
+     if (max) rs = rs.slice(0, max)
+     if (!rs.length) body.append(h('tr', null, h('td', { colspan: columns.length, class: 'muted' }, empty)))
+-    const rest = rs.length - shown; if (rest > 0) rs = rs.slice(0, shown)
++    const total = rs.length, pages = Math.ceil(total / page); at = Math.max(0, Math.min(at, pages - 1)); rs = rs.slice(at * page, (at + 1) * page)
+     for (const r of rs) body.append(h('tr', { class: `${onRow ? 'click' : ''} ${selected && selected(r) ? 'sel' : ''}`, onclick: onRow ? () => onRow(r) : null }, columns.map(c => h('td', { class: c.num ? 'num' : '' }, c.render ? c.render(r) : fmt(r[c.key])))))
+-    if (rest > 0) body.append(h('tr', null, h('td', { colspan: columns.length }, h('button', { class: 'more', onclick: () => { shown += page; draw() } }, `Show ${Math.min(page, rest)} more (${rest} not shown)`)))) }
++    const turn = (label, d) => h('button', { disabled: at + d < 0 || at + d >= pages, title: `${label} page`, onclick: () => { at += d; draw() } }, label)
++    if (pages > 1) body.append(h('tr', null, h('td', { colspan: columns.length }, turn('Previous', -1), ` page ${at + 1} of ${pages} (${total} rows) `, turn('Next', 1)))) }
+   for (const c of columns) head.append(h('th', { class: c.num ? 'num' : '', onclick: () => { dir = key === c.key ? -dir : -1; key = c.key; draw() } }, c.label))
+   draw(); return h('table', { class: 'grid' }, h('thead', null, head), body) }
+ export const tabs = (names, active, onChange) => h('div', { class: 'tabs' }, names.map(n => h('button', { class: n === active ? 'tab on' : 'tab', onclick: () => onChange(n) }, n)))
+diff --git a/src/ui/extras.js b/src/ui/extras.js
+index ed91da2..1570637 100644
+--- a/src/ui/extras.js
++++ b/src/ui/extras.js
+@@ -10,8 +10,8 @@ export function collect(app, rep, turn) {
+   for (const r of rep.executed) if (r.actor?.country === app.me()) add('order', 'Map', `${r.type} executed`)
+   for (const r of rep.rejected) add('rejected', 'Map', `${r.type}: ${(r.reasons ?? []).join(', ')}`, true)
+   for (const r of rep.refused) add('refused', 'Polity', `${r.type ?? r.a?.type} refused by ${(r.holders ?? r.g?.holders ?? []).join(', ') || 'Veto'}`, true)
+-  for (const b of rep.battles ?? []) if (Object.values(b.battle.sides).includes(app.me())) { add('battle', 'World', `Battle at ${b.battle.province}: ${b.battle.sides[b.winner]} won`, true); app.ui.feed[0].battle = b }
+-  for (const d of rep.disengagements ?? []) if (d.owner === app.me()) add('battle', 'World', `${d.outcome} at ${d.province}`)
++  for (const b of rep.battles ?? []) if (Object.values(b.battle.sides).includes(app.me())) { add('battle', 'Military', `Battle at ${b.battle.province}: ${b.battle.sides[b.winner]} won`, true); app.ui.feed[0].battle = b }
++  for (const d of rep.disengagements ?? []) if (d.owner === app.me()) add('battle', 'Military', `${d.outcome} at ${d.province}`)
+   if (rep.entitlementLosses?.length) add('entitlement', 'Polity', `${rep.entitlementLosses.length} entitlement loss(es)`)
+   app.ui.feed.length = Math.min(app.ui.feed.length, 200)
+   return app.ui.feed.some(m => m.turn === turn && m.urgent) }
+diff --git a/src/ui/hexmap.js b/src/ui/hexmap.js
+index ff160c5..74872a7 100644
+--- a/src/ui/hexmap.js
++++ b/src/ui/hexmap.js
+@@ -7,4 +7,4 @@ export function pickHex(canvas, event, grid, hexes) { const r = canvas.getBoundi
+   for (const h of Object.values(hexes)) { const [cx, cy] = g.ctr(h.x, h.y), d = (cx - mx) ** 2 + (cy - my) ** 2; if (d < bd) { bd = d; best = h } } return best }
+ export function drawEdges(ctx, g, edges, k = 1) { for (const e of edges) { const A = e.a.slice(2).split(',').map(Number), B = e.b.slice(2).split(',').map(Number), [ax, ay] = g.ctr(...A), [bx, by] = g.ctr(...B)
+   ctx.strokeStyle = e.type === 'river' ? '#1d5fa8' : e.type === 'sea_lane' ? '#6ec1e4' : '#222'; ctx.lineWidth = 3 * k; ctx.setLineDash((e.type === 'mountain_pass' ? [4, 3] : e.type === 'sea_lane' ? [2, 5] : []).map(d => d * k)); ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.stroke(); ctx.setLineDash([])
+-  if (e.fortress) { const x = (ax + bx) / 2, y = (ay + by) / 2; ctx.fillStyle = '#000'; ctx.beginPath(); ctx.moveTo(x, y - 7 * k); ctx.lineTo(x + 6 * k, y + 4 * k); ctx.lineTo(x - 6 * k, y + 4 * k); ctx.fill() } } }
++  if (e.fortress) { const x = (ax + bx) / 2, y = (ay + by) / 2; ctx.fillStyle = '#000'; ctx.beginPath(); ctx.moveTo(x, y - 7 * k); ctx.lineTo(x + 6 * k, y + 4 * k); ctx.lineTo(x - 6 * k, y + 4 * k); ctx.closePath(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2 * k; ctx.stroke(); ctx.fill() } } }
+diff --git a/src/ui/style.css b/src/ui/style.css
+index 87de99f..d6d1a9a 100644
+--- a/src/ui/style.css
++++ b/src/ui/style.css
+@@ -28,3 +28,4 @@ details.card>summary{cursor:pointer} details.card>summary h3{display:inline} det
+ .menuGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px} .menuGrid button{padding:10px;text-align:left}
+ .dot{background:var(--bad);color:#fff;border-radius:8px;padding:0 5px;margin-left:4px;font-size:10px} .dialrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;border-bottom:1px solid var(--line);padding:3px 0} .dialrow input[type=number]{width:70px} .dialrow.under{opacity:.55;border-top:2px dashed var(--bad)} .tree{padding-left:12px} .tmnode{cursor:pointer}
+ .flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.flow span{border:1px solid var(--line);border-radius:6px;padding:4px 8px} td.pendOk{outline:3px solid var(--ok)} td.pendNo{outline:3px solid var(--warn)} button.bad{border-color:var(--bad);color:var(--bad)}
++b.red{color:var(--bad)} b.green{color:var(--ok)}
+diff --git a/src/ui/views/economy.js b/src/ui/views/economy.js
+index 9abd993..60c9901 100644
+--- a/src/ui/views/economy.js
++++ b/src/ui/views/economy.js
+@@ -5,10 +5,10 @@ const TABS = ['Pools', 'Goods & Prices', 'Trade Zones', 'Flow', 'Ledger & Credit
+ export async function render(app) {
+   const u = app.ui, tab = u.tab.Economy ?? 'Pools', e = await app.q('economy', { country: app.me() }), head = h('div', { class: 'row toolbar' }, tabs(TABS, tab, async t => { u.tab.Economy = t; await renderAll() }))
+   if (tab === 'Pools') { const mx = Math.max(1, ...e.pools.map(p => p.total))
+-    return h('div', null, head, card('Labour Pools (committed = Bureaucrats/armies/retinues; free = production)', table([{ key: 'id', label: 'pool' }, { key: 'kind', label: 'kind' }, { key: 'total', label: 'total', num: true }, { key: 'bar', label: 'free ▮ committed', render: p => h('span', { class: 'stackbar', title: `${p.free} free · ${p.committed} committed` }, h('i', { class: 'ok', style: { width: `${(p.free / mx) * 100}%` } }), h('i', { class: 'warn', style: { width: `${(p.committed / mx) * 100}%` } })), sort: p => p.total }, { key: 'free', label: 'free', num: true }, { key: 'committed', label: 'committed', num: true }], e.pools, { sortKey: 'total' }))) }
+-  if (tab === 'Goods & Prices') { const zs = e.zones.map(z => z.hub), shown = e.goods.filter(g => g.stock > 0 || zs.some(z => g.zones[z].demand > 0))
+-    return h('div', null, head, card(`Goods & Prices · price level ${e.priceLevel}`, h('p', { class: 'muted' }, e.note), table([{ key: 'id', label: 'good' }, { key: 'tier', label: 'tier' }, { key: 'baseValue', label: 'base', num: true }, { key: 'stock', label: 'stock', num: true }, ...zs.slice(0, 4).flatMap(z => [{ key: `p${z}`, label: `price @${z}`, num: true, render: g => fmt(g.zones[z].price, 3), sort: g => g.zones[z].price }, { key: `d${z}`, label: `demand @${z}`, num: true, render: g => fmt(g.zones[z].demand, 0), sort: g => g.zones[z].demand }])],
+-      shown, { sortKey: 'stock', max: 60 }))) }
++    return h('div', null, head, card('Labour Pools (committed = Bureaucrats/armies/retinues; free = production)', table([{ key: 'id', label: 'pool' }, { key: 'kind', label: 'kind' }, { key: 'total', label: 'total', num: true }, { key: 'bar', label: 'free ▮ army / admin', render: p => h('span', { class: 'stackbar', title: `${p.free} free · ${p.committed} committed` }, h('i', { class: 'ok', style: { width: `${(p.free / mx) * 100}%` } }), h('i', { class: 'warn', style: { width: `${(p.committed / mx) * 100}%` } })), sort: p => p.total }, { key: 'working', label: 'working in production', num: true }, { key: 'committed', label: 'army / admin', num: true }, { key: 'idle', label: 'idle', num: true }], e.pools, { sortKey: 'total' }))) }
++  if (tab === 'Goods & Prices') { const sel = u.selected?.kind === 'province' ? u.selected.id : null, region = sel ? null : u.filter.region, rows = await app.q('balance', { country: app.me(), province: sel, region })
++    const side = (value, diff, show, cls) => h('span', null, `${value}`, show ? h('b', { class: cls }, ` (${diff > 0 ? '+' : ''}${diff})`) : null)
++    return h('div', null, head, card(`Goods · ${sel ?? region ?? 'Empire'}`, h('p', { class: 'muted' }, 'Supply includes stored goods. Price is the average of the area\u2019s trade zones: click a province or pick a Region to narrow it.'), table([{ key: 'id', label: 'good' }, { key: 'tier', label: 'tier' }, { key: 'supply', label: 'production (supply)', num: true, render: g => side(g.supply, g.diff, g.diff > 0, 'green') }, { key: 'demand', label: 'consumption (demand)', num: true, render: g => side(g.demand, g.diff, g.diff < 0, 'red') }, { key: 'diff', label: 'balance', num: true }, { key: 'price', label: 'average price', num: true }], rows, { sortKey: 'demand' }))) }
+   if (tab === 'Trade Zones') return h('div', null, head, card('Zones (hub provinces)', table([{ key: 'hub', label: 'hub' }, { key: 'provinces', label: 'provinces', num: true }, { key: 'owner', label: 'hub owner' }], e.zones)), card('Edges (throughput caps)', table([{ key: 'a', label: 'from' }, { key: 'b', label: 'to' }, { key: 'cap', label: 'cap', num: true }, { key: 'cross', label: 'cross-border', render: r => (r.cross ? badge('cross-border', 'warn') : '') }], e.edges, { empty: 'No edges.', sortKey: 'cap' })))
+   if (tab === 'Flow') return h('div', null, head, card('Resolution order (step 3)', h('div', { class: 'flow' }, ['Extraction by pool labour (Timber by forestation)', 'Production runs (recipes, Crafting/Industry)', 'Cross-zone flows (capped by throughput and treaty axes), price from post-flow balances', 'Consumption cascade: subsistence → comfort → luxury (spillover only after the tier below is met)', 'Taxation and Duties', 'Debt service and credit clearing', 'Teaching (the only pool conversion)', 'Ledger update'].flatMap((x, i) => [i ? h('b', null, '→') : null, h('span', { title: `Step ${i + 1} of the resolution order` }, x)])), kv({ 'Output value last turn (your provinces)': e.lastOutput })))
+   if (tab === 'Ledger & Credit') return h('div', null, head, card('Government Ledger', kv({ Ledger: e.ledger })), card(`Identified obligations (${e.obligations.length})`, e.obligations.length ? table([{ key: 'id', label: 'id' }, { key: 'creditor', label: 'creditor' }, { key: 'debtor', label: 'debtor' }, { key: 'principal', label: 'principal', num: true, render: o => fmt(o.principal, 1) }, { key: 'arrears', label: 'arrears', num: true, render: o => fmt(o.arrears ?? 0, 1) }], e.obligations) : h('p', { class: 'muted' }, 'No debts: every claim is between named cells (no anonymous credit).')))
+diff --git a/src/ui/views/military.js b/src/ui/views/military.js
+new file mode 100644
+index 0000000..619f1f4
+--- /dev/null
++++ b/src/ui/views/military.js
+@@ -0,0 +1,20 @@
++// ui/views/military.js — Military workspace (ui__kb, Rule 33): Armies | Strength | Mobilization | Wars. Every number comes from the `forces` readout.
++import { h, card, tabs, table, fmt, bar, badge } from '../dom.js'
++import { select, openDraft, renderAll } from '../app.js'
++const goods = g => Object.entries(g).map(([k, v]) => `${k} ${fmt(v, 1)}`).join(', ') || '—'
++const cost = c => `${fmt(c.coin, 1)} coin (${goods(c.goods)})`
++// current state on the left, bold; red = mobilized, green = demobilized
++const both = r => h('span', null, h('b', { class: r.mobilized ? 'red' : 'green', title: 'Current state' }, r.mobilized ? `Mobilized: ${cost(r.on)}` : 'Demobilized: 0 coin'), h('span', { class: 'muted', title: 'The other state' }, r.mobilized ? ' | Demobilized: 0 coin' : ` | Mobilized: ${cost(r.on)}`))
++export async function render(app) {
++  const u = app.ui, tab = u.tab.Military ?? 'Armies', f = await app.q('forces', { country: app.me() }), go = (label, type, preset) => h('button', { onclick: () => openDraft(type, preset) }, label)
++  const head = h('div', { class: 'row toolbar' }, tabs(['Armies', 'Strength', 'Mobilization', 'Wars'], tab, async t => { u.tab.Military = t; await renderAll() }))
++  const num = (key, label) => ({ key, label, num: true }), open = async r => { await select('army', r.id); await renderAll() }
++  if (tab === 'Armies') return h('div', null, head, card(`Armies (${f.armies.length}) · ${f.total.men} men · strength ${f.total.strength}`, table([{ key: 'id', label: 'army' }, { key: 'position', label: 'at' }, num('men', 'men'), num('strength', 'strength'), num('vanguard', 'vanguard'), num('center', 'center'), num('rearguard', 'rearguard'), { key: 'composition', label: 'composition', render: r => goods(r.composition) }, { key: 'consumption', label: 'consumes per turn', render: r => cost(r.consumption) }, { key: 'supply', label: 'supply', render: r => bar(r.supply) }], f.armies, { onRow: open, empty: 'No armies in the field.' }),
++    h('div', { class: 'row' }, go('Field an army', 'fieldUnits'), go('Order move', 'orderMove'), go('Tactic', 'setTactic'), go('Merge', 'mergeArmies'), go('Split', 'splitArmy'))))
++  if (tab === 'Strength') return h('div', null, head, card('Strength by army type', table([{ key: 'pool', label: 'type' }, num('men', 'men'), num('standing', 'standing'), num('levy', 'levy'), num('strength', 'strength'), { key: 'c', label: 'consumes per turn', render: r => cost(r.consumption) }], f.types, { empty: 'No troops.' })), card('Total resource consumption per turn', h('p', null, cost(f.total.consumption))))
++  if (tab === 'Mobilization') return h('div', null, head, card('Standing army', h('b', { class: 'red' }, `${f.standing.men} men: ${cost(f.standing.cost)}`), h('div', { class: 'row' }, go('Set standing share', 'setStandingShare'))),
++    card('Levies by Region', table([{ key: 'region', label: 'Region' }, num('levy', 'levies in the field'), num('potential', 'can still mobilize'), { key: 'state', label: 'consumption per turn', render: both, sort: r => (r.mobilized ? 1 : 0) }, { key: 'x', label: '', render: r => go(r.mobilized ? 'Demobilize' : 'Mobilize', r.mobilized ? 'demobilize' : 'mobilize') }], f.regions)))
++  const m = await app.q('military', { country: app.me() })
++  return h('div', null, head, card('Wars', table([{ key: 'a', label: 'attacker' }, { key: 'b', label: 'defender' }, { key: 'state', label: 'state', render: w => (w.ended != null ? `ended t${w.ended}` : w.active ? 'ACTIVE' : 'declared') }], m.wars, { empty: 'At peace.' }), h('div', { class: 'row' }, go('Declare war', 'declareWar'), go('Propose peace', 'proposePeace'), go('Open a Peace Conference', 'openPeaceConference'))),
++    card('Occupations', table([{ key: 'province', label: 'province' }, { key: 'occupier', label: 'occupier' }], m.occupations, { empty: 'None.' })), m.blocs.length ? card('Rebel blocs', table([{ key: 'id', label: 'bloc' }, { key: 'status', label: 'status', render: b => badge(b.status) }, { key: 'x', label: '', render: b => (b.status === 'active' && b.country !== app.me() ? go('Recognise', 'recognizeBloc', { bloc: b.id }) : '') }], m.blocs)) : null)
++}
+diff --git a/src/ui/views/polity.js b/src/ui/views/polity.js
+index 507a9a6..fa30327 100644
+--- a/src/ui/views/polity.js
++++ b/src/ui/views/polity.js
+@@ -3,14 +3,19 @@ import { h, card, tabs, table, fmt, bar, badge, tierTone, kv, rawView } from '..
+ import { nationsTab } from '../extras.js'
+ import { select, openDraft, renderAll } from '../app.js'
+ import { matchesFilter, scopeLabel } from '../scope.js'
+-const TABS = ['Questions', 'Estates', 'Nations', 'Laws', 'Government']
++const TABS = ['Ledgers', 'Questions', 'Estates', 'Nations', 'Laws', 'Government']
+ export async function render(app, { ests }) {
+-  const u = app.ui, tab = u.tab.Polity ?? 'Questions', rows = ests.filter(e => matchesFilter(e, u.filter)), me = app.me()
++  const u = app.ui, tab = u.tab.Polity ?? 'Ledgers', rows = ests.filter(e => matchesFilter(e, u.filter)), me = app.me()
+   const head = h('div', { class: 'row toolbar' }, tabs(TABS, tab, async t => { u.tab.Polity = t; await renderAll() }))
+   if (tab === 'Questions') { const q = await app.q('questions', { country: me }), vis = q.questions.filter(x => x.cells.some(k => matchesFilter(parse(k), u.filter)))
+     return h('div', null, head, card(`Questions (${vis.length} in scope${q.routine ? `, ${q.routine} routine` : ''})`, vis.length ? table([{ key: 'tier', label: 'tier', render: r => badge(r.tier, tierTone(r.tier)), sort: r => ['existential', 'structural', 'routine'].indexOf(r.tier) }, { key: 'name', label: 'faction' }, { key: 'cells', label: 'cells', num: true, render: r => r.cells.length, sort: r => r.cells.length }, { key: 'gap', label: 'gap', num: true, render: r => bar(r.gap, { tone: 'bad' }), sort: r => r.gap },
+       { key: 'momentum', label: 'momentum', num: true, render: r => r.momentum ?? '\u2014' }, { key: 'rung', label: 'rung', num: true, render: r => r.rung ?? '\u2014' }, { key: 'stamp', label: 'seen', render: r => (r.stamp === 'stale' ? `stale (turn ${r.asOfTurn})` : r.stamp ?? 'live') }, { key: 'population', label: 'pop', num: true }], vis, { onRow: async r => { await select('question', r.key); await renderAll() }, selected: r => u.selected?.id === r.key, empty: 'No live Questions.' }) : h('p', { class: 'muted' }, 'No live Questions: every cell\'s grievance is below its compliance.'), h('p', { class: 'muted' }, q.note))) }
+   if (tab === 'Nations') return h('div', null, head, await nationsTab(app))
++  if (tab === 'Ledgers') return h('div', null, head, ['region', 'nation', 'estate'].map(k => { const by = {}; for (const e of rows) (by[e[k]] ??= []).push(e)
++    const data = Object.entries(by).map(([name, cs]) => { const pop = cs.reduce((s, c) => s + c.population, 0), avg = f => +(cs.reduce((s, c) => s + f(c) * c.population, 0) / (pop || 1)).toFixed(2)
++      return { name, population: pop, grievance: avg(c => Math.max(0, ...Object.values(c.grievance))), compliance: avg(c => c.compliance.total), opinion: avg(c => c.opinion), wealth: cs.reduce((s, c) => s + c.wealth, 0), cells: cs.length } })
++    const n = (key, label) => ({ key, label, num: true })
++    return card(`${k[0].toUpperCase() + k.slice(1)} ledger (${data.length})`, table([{ key: 'name', label: k }, n('population', 'population'), n('grievance', 'grievance'), n('compliance', 'compliance'), n('opinion', 'opinion'), n('wealth', 'wealth'), n('cells', 'cells')], data, { sortKey: 'population', onRow: async r => { u.filter = { [k]: r.name }; if (k === 'region') await select('region', r.name); await renderAll() } })) }))
+   if (tab === 'Estates') return h('div', null, head, card(`Estates · ${scopeLabel(app.scope().scope ?? { kind: 'empire' })} (${rows.length} cells)`, table([{ key: 'nation', label: 'Nation' }, { key: 'estate', label: 'Estate' }, { key: 'region', label: 'Region' }, { key: 'population', label: 'pop', num: true }, { key: 'weight', label: 'Weight', num: true }, { key: 'prestige', label: 'Prestige', num: true },
+     { key: 'opinion', label: 'Opinion', render: r => bar(r.opinion, { min: -1, max: 1, signed: true, tone: r.opinion < 0 ? 'bad' : 'ok' }), sort: r => r.opinion }, { key: 'sub', label: 'Subsistence', render: r => bar(r.satisfaction.subsistence ?? 0, { tone: 'ok' }), sort: r => r.satisfaction.subsistence ?? 0 },
+     { key: 'grv', label: 'Grievance', render: r => bar(Math.max(0, ...Object.values(r.grievance)), { tone: 'bad' }), sort: r => Math.max(0, ...Object.values(r.grievance)) }, { key: 'compl', label: 'Compliance', render: r => bar(r.compliance.total), sort: r => r.compliance.total }, { key: 'rung', label: 'rung', num: true }],
+diff --git a/src/ui/views/world.js b/src/ui/views/world.js
+index ce97d76..d856d4a 100644
+--- a/src/ui/views/world.js
++++ b/src/ui/views/world.js
+@@ -1,7 +1,7 @@
+ // ui/views/world.js — World workspace: Relations (ego graph + pair sheet) | Treaties | Mirror | Military.
+ import { h, svg, card, tabs, table, fmt, bar, badge, kv, tierTone, rawView } from '../dom.js'
+ import { select, openDraft, renderAll } from '../app.js'
+-const TABS = ['Relations', 'Treaties', 'Mirror', 'Military'], KIND_COLOR = { Alliance: '#2e8b57', Confederation: '#1e6fb5', Dependency: '#b5651e', Sanction: '#c0392b', Cooperation: '#7a7a2e' }
++const TABS = ['Countries', 'Relations', 'Treaties', 'Mirror'], KIND_COLOR = { Alliance: '#2e8b57', Confederation: '#1e6fb5', Dependency: '#b5651e', Sanction: '#c0392b', Cooperation: '#7a7a2e' }
+ const entryText = e => `${e.id} \u2192 ${e.value === null ? 'removed' : JSON.stringify(e.value)}${e.scope && e.scope.kind !== 'empire' ? ` (${e.scope.kind})` : ''}`
+ const termText = t => (t.spec.kind === 'Concession' ? `Concession: ${entryText(t.spec.entry)}` : t.spec.kind === 'Cede' ? `Cede ${t.spec.province} \u2192 ${t.spec.recipient}` : `${t.spec.kind}${t.spec.tier ? ' ' + t.spec.tier : ''}${t.spec.overlord ? ' (overlord ' + t.spec.overlord + ')' : ''}${t.spec.senior ? ' (senior ' + t.spec.senior + ')' : ''}${(t.spec.axes ?? []).length ? ' [' + t.spec.axes.map(a => a.axis).join(', ') + ']' : ''}`) + (t.spec.class === 'optional' ? ' (optional)' : '')
+ // A Peace Conference that would conclude with no obligatory and no accepted optional term is a White Peace (ui__kb, Analysis Widgets, Rule 29): it is named and explained, never shown as an empty list. Working draft of the wording.
+@@ -21,7 +21,7 @@ function negotiationsCard(ng, me) {
+   return card(`Negotiations (${open.length} open)`, rows, h('div', { class: 'row' }, h('button', { id: 'open-negotiation', onclick: () => openDraft('openNegotiation') }, 'Open a negotiation'), h('button', { id: 'open-peace', onclick: () => openDraft('openPeaceConference') }, 'Open a Peace Conference')))
+ }
+ export async function render(app) {
+-  const u = app.ui, tab = u.tab.World ?? 'Relations', me = app.me(), head = h('div', { class: 'row toolbar' }, tabs(TABS, tab, async t => { u.tab.World = t; await renderAll() }))
++  const u = app.ui, tab = u.tab.Diplomacy ?? 'Countries', me = app.me(), head = h('div', { class: 'row toolbar' }, tabs(TABS, tab, async t => { u.tab.Diplomacy = t; await renderAll() }))
+   if (tab === 'Relations') { const w = await app.q('world', { country: me }), n = w.others.length, R = 110, C = 140, pos = Object.fromEntries(w.others.map((o, i) => { const a = (2 * Math.PI * i) / Math.max(1, n) - Math.PI / 2; return [o.id, [C + R * Math.cos(a), C + R * Math.sin(a)]] })); pos[me] = [C, C]
+     const g = svg('svg', { viewBox: '0 0 280 280', width: 280, height: 280, id: 'egograph' }, w.edges.flatMap(e => { const ps = e.parties.filter(p => pos[p]); return ps.length >= 2 ? [svg('line', { x1: pos[ps[0]][0], y1: pos[ps[0]][1], x2: pos[ps[1]][0], y2: pos[ps[1]][1], stroke: KIND_COLOR[e.kind] ?? '#888', 'stroke-width': 3 })] : [] }),
+       w.others.map(o => svg('g', { class: 'node', onclick: async () => { await select('country', o.id); await renderAll() } }, svg('circle', { cx: pos[o.id][0], cy: pos[o.id][1], r: 14 + 60 * o.power, fill: o.color, stroke: '#fff', 'stroke-width': 2 }), svg('text', { x: pos[o.id][0], y: pos[o.id][1] + 4, 'text-anchor': 'middle', 'font-size': 9, fill: '#fff' }, o.id.slice(0, 8)))),
+@@ -39,11 +39,6 @@ export async function render(app) {
+       card('CBs held against you', m.cbsAgainstMe.length ? m.cbsAgainstMe.map(x => h('div', null, h('b', null, x.holder), ' ', x.cbs.map(c => h('span', null, badge(c.tier, tierTone(c.tier)), ` ${c.reason} (${c.class})`, c.recognised === false ? ' \u00b7 not externally recognised' : '', ' ')))) : h('p', { class: 'muted' }, 'None: nobody holds a CB against you.')),
+       card('Observed Portrait', h('p', { class: 'muted' }, m.portrait.observed), h('div', { class: 'col' }, Object.entries(m.portrait.amalgam).map(([a, v]) => h('div', { class: 'row' }, h('span', { class: 'lbl' }, a), bar(v, { min: -1, max: 1, signed: true }))))))
+   }
+-  const m = await app.q('military', { country: me }), plain = { v: 1 }
+-  return h('div', null, head, card(`Armies (${m.mine.length} yours \u00b7 war exhaustion ${m.exhaustion})`, table([{ key: 'id', label: 'army' }, { key: 'owner', label: 'owner' }, { key: 'position', label: 'at' }, { key: 'destination', label: '\u2192', render: r => r.destination ?? '\u2014' }, { key: 'men', label: 'men', num: true }, { key: 'cohesion', label: 'cohesion', render: r => bar(r.cohesion) }, { key: 'supply', label: 'supply', render: r => bar(r.supply) }, { key: 'tactic', label: 'tactic', render: r => (r.tactics ? 'mixed' : r.tactic) }], m.armies, { empty: 'No armies fielded.', onRow: async r => { await select('army', r.id); await renderAll() } }),
+-    h('div', { class: 'row' }, h('button', { onclick: () => openDraft('fieldUnits') }, 'Field an army'), h('button', { onclick: () => openDraft('orderMove') }, 'Order move'), h('button', { onclick: () => openDraft('setTactic') }, 'Tactic'))),
+-    card('Wars', m.wars.length ? table([{ key: 'id', label: 'id' }, { key: 'a', label: 'a' }, { key: 'b', label: 'b' }, { key: 'state', label: 'state', render: w => (w.ended != null ? `ended t${w.ended}${w.result ? ' \u00b7 ' + w.result : ''}` : w.active ? 'ACTIVE' : 'declared') }, { key: 'goals', label: 'goals', render: w => (w.goals ?? []).map(g => g.type).join(', ') || '\u2014' }, { key: 'flags', label: '', render: w => [w.internal ? badge('internal', 'warn') : null, w.chained ? badge('chained', 'muted') : null] }], m.wars) : h('p', { class: 'muted' }, 'At peace.'),
+-      h('div', { class: 'row' }, h('button', { onclick: () => openDraft('declareWar') }, 'Declare war'), h('button', { onclick: () => openDraft('proposePeace') }, 'Propose peace'), h('button', { id: 'open-peace-military', onclick: () => openDraft('openPeaceConference') }, 'Open a Peace Conference'))),
+-    m.blocs.length ? card('Rebel blocs', table([{ key: 'id', label: 'bloc' }, { key: 'country', label: 'against' }, { key: 'need', label: 'cause' }, { key: 'goal', label: 'goal' }, { key: 'status', label: 'status', render: b => badge(b.status, b.status === 'active' ? 'warn' : 'muted') }, { key: 'recognisers', label: 'recognised by', render: b => b.recognisers.join(', ') || '\u2014' }, { key: 'x', label: '', render: b => (b.status === 'active' && b.country !== me ? h('button', { onclick: () => openDraft('recognizeBloc', { bloc: b.id }) }, 'recognise') : '') }], m.blocs)) : null,
+-    m.occupations.length ? card('Occupations', h('div', { class: 'chips' }, m.occupations.map(o => h('span', { class: 'chip' }, `${o.province} \u2190 ${o.occupier}`)))) : null)
++  const rows = await app.q('countries', { country: me }), n = (key, label) => ({ key, label, num: true })
++  return h('div', null, head, card(`Countries (${rows.length}) · leverage is yours over them`, table([{ key: 'name', label: 'Country' }, n('population', 'population'), n('strength', 'military strength'), n('income', 'output last turn'), n('economic', 'economic lev.'), n('diplomatic', 'diplomatic lev.'), n('military', 'military lev.'), n('cultural', 'cultural lev.')], rows, { sortKey: 'population', onRow: async r => { if (r.id !== me) { await select('country', r.id); await renderAll() } } })))
+ }
+diff --git a/tools/ui_smoke.py b/tools/ui_smoke.py
+index 2eb5e5e..713b8c6 100644
+--- a/tools/ui_smoke.py
++++ b/tools/ui_smoke.py
+@@ -15,7 +15,7 @@ try:
+         pg.goto('http://localhost:8766/index.html'); pg.wait_for_selector('#map', timeout=20000)
+         ev = lambda js: pg.evaluate(js)
+         # 1 every workspace/tab renders without a view error
+-        for ws, tabs in {'Map': [], 'Polity': ['Questions', 'Estates', 'Laws', 'Government'], 'Apparatus': [], 'Economy': ['Pools', 'Goods & Prices', 'Trade Zones', 'Flow', 'Ledger & Credit', 'Money'], 'World': ['Relations', 'Treaties', 'Mirror', 'Military']}.items():
++        for ws, tabs in {'Map': [], 'Polity': ['Questions', 'Estates', 'Laws', 'Government'], 'Apparatus': [], 'Economy': ['Pools', 'Goods & Prices', 'Trade Zones', 'Flow', 'Ledger & Credit', 'Money'], 'Military': ['Armies', 'Strength', 'Mobilization', 'Wars'], 'Diplomacy': ['Countries', 'Relations', 'Treaties', 'Mirror']}.items():
+             pg.click(f'#ws-{ws}'); pg.wait_for_timeout(250)
+             for t in tabs: pg.click(f'button.tab:text-is("{t}")'); pg.wait_for_timeout(200)
+             check(f'{ws} renders ({len(tabs)} tabs)', pg.locator('pre.err').count() == 0, pg.locator('pre.err').first.inner_text() if pg.locator('pre.err').count() else '')
+@@ -41,10 +41,10 @@ try:
+         pg.click('#ws-Map'); pg.wait_for_timeout(400); box = pg.locator('#map').bounding_box(); pg.mouse.click(box['x'] + box['width'] * 0.3, box['y'] + box['height'] * 0.4); pg.wait_for_timeout(500); check('Map click docks a province card', 'Province p:' in pg.inner_text('#dock'), pg.inner_text('#dock')[:80])
+         pg.select_option('#lens', 'goods'); pg.wait_for_timeout(500); check('Goods lens exposes its good selector', pg.locator('#lensparam').count() == 1)
+         # 6 World: declare war through the draft menu, resolve, see it in Military
+-        pg.click('#ws-World'); pg.wait_for_timeout(300); pg.click('#draftmenu'); pg.click('#actionMenu >> text=Military'); pg.click('#actionMenu >> button:has-text("War ›")'); pg.click('[data-action=declareWar]'); pg.wait_for_selector('#draftSheet'); pg.click('#draft-queue'); pg.wait_for_timeout(400); pg.click('#end'); pg.wait_for_timeout(1500); (pg.click('#preflight-go') if pg.query_selector('#preflight-go') else None); pg.wait_for_timeout(1500)
++        pg.click('#ws-Diplomacy'); pg.wait_for_timeout(300); pg.click('#draftmenu'); pg.click('#actionMenu >> text=Military'); pg.click('#actionMenu >> button:has-text("War ›")'); pg.click('[data-action=declareWar]'); pg.wait_for_selector('#draftSheet'); pg.click('#draft-queue'); pg.wait_for_timeout(400); pg.click('#end'); pg.wait_for_timeout(1500); (pg.click('#preflight-go') if pg.query_selector('#preflight-go') else None); pg.wait_for_timeout(1500)
+         if pg.locator('#modal .sheet').count(): pg.click('#modal button.primary')
+         check('war declared via the UI', ev("elental.client.state.war.wars.length") == 1)
+-        pg.click('button.tab:text-is("Military")'); pg.wait_for_timeout(300); check('Military lists the war', 'ACTIVE' in pg.inner_text('#main') or 'declared' in pg.inner_text('#main'))
++        pg.click('#ws-Military'); pg.click('button.tab:text-is("Wars")'); pg.wait_for_timeout(300); check('Military lists the war', 'ACTIVE' in pg.inner_text('#main') or 'declared' in pg.inner_text('#main'))
+         # 7 Debug toggle reveals raw views
+         pg.check('#debug'); pg.wait_for_timeout(500); pg.click('#ws-Polity'); pg.click('button.tab:text-is("Government")'); pg.wait_for_timeout(400); check('Debug shows View raw', pg.locator('details.raw').count() >= 1)
+         b.close()
