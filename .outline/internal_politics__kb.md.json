@@ -1,6 +1,6 @@
 {"file":"kb/internal_politics__kb.md","headings":[
-  {"l":1,"t":"Internal Politics — Knowledge Base","s":1,"e":745},
-  {"l":2,"t":"Data Structures","s":37,"e":617},
+  {"l":1,"t":"Internal Politics — Knowledge Base","s":1,"e":747},
+  {"l":2,"t":"Data Structures","s":37,"e":619},
   {"l":3,"t":"Actor (base unit)","s":39,"e":68},
   {"l":3,"t":"Government and Ledger (resource-holder, not a will — settled 2026-11-02)","s":69,"e":89},
   {"l":3,"t":"Government values and Government-to-Government standing (settled 2026-11-03)","s":90,"e":102},
@@ -26,11 +26,11 @@
   {"l":3,"t":"Grouping / Faction computation (Question-time only, never persisted)","s":392,"e":439},
   {"l":3,"t":"Faction escalation state (settled 2026-11-02)","s":440,"e":455},
   {"l":3,"t":"Compliance (per Actor cell, per need)","s":456,"e":466},
-  {"l":3,"t":"Pressure and Question queue","s":467,"e":496},
-  {"l":3,"t":"Question handling — consultation and petition (2026-11-09, proposed: modifiers land on the Fairness bucket)","s":497,"e":519},
-  {"l":3,"t":"Government Portrait (Country-level root trait bundle)","s":520,"e":550},
-  {"l":3,"t":"Cell Preferences & Propaganda (settled shape 2026-11-01; mechanics partly proposed)","s":551,"e":617},
-  {"l":2,"t":"Rules","s":618,"e":670},
-  {"l":2,"t":"Cross-references","s":671,"e":685},
-  {"l":2,"t":"Status","s":686,"e":745}
+  {"l":3,"t":"Pressure and Question queue","s":467,"e":498},
+  {"l":3,"t":"Question handling — consultation and petition (2026-11-09, proposed: modifiers land on the Fairness bucket)","s":499,"e":521},
+  {"l":3,"t":"Government Portrait (Country-level root trait bundle)","s":522,"e":552},
+  {"l":3,"t":"Cell Preferences & Propaganda (settled shape 2026-11-01; mechanics partly proposed)","s":553,"e":619},
+  {"l":2,"t":"Rules","s":620,"e":672},
+  {"l":2,"t":"Cross-references","s":673,"e":687},
+  {"l":2,"t":"Status","s":688,"e":747}
 ]}

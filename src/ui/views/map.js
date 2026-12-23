@@ -1,32 +1,69 @@
-// ui/views/map.js — Map workspace: lens map (native resolution; Region-resolution values spread over the Region's provinces, never smoothed), Table and Detail modes, scope treemap.
+// ui/views/map.js — Map workspace: lens map (native resolution; Region-resolution values spread over the Region's provinces, never smoothed), Table and Detail modes, scope treemap (below the map).
 import { h, card, tabs, table, fmt, bar, ramp, hue, badge } from '../dom.js'
-import { TERRAIN, SURFACE, geometry as geom, hexPath, pickHex, drawEdges } from '../hexmap.js'
+import { TERRAIN, SURFACE, geometry as geom, hexPath, drawEdges } from '../hexmap.js'
+import { fit, zoomAt, panBy, toMap, nearestHex } from '../mapview.js'
 import { select, renderAll } from '../app.js'
 import { SLICE_ORDERS } from '../scope.js'
 export const LENSES = { Terrain: 'terrain', Owner: 'owner', Population: 'population', Subsistence: 'subsistence', Unrest: 'unrest', Grievance: 'grievance', Goods: 'goods', Roads: 'roads', Commerce: 'commerce', Claims: 'claims', Military: 'military', Cultural: 'cultural' }
+const TREE_CELLS = 50                                   // the scope tree shows only the Country's biggest cells
 export async function render(app) {
   const u = app.ui, map = await app.q('map'), lensKey = u.lens, lens = lensKey === 'terrain' || lensKey === 'owner' ? null : await app.q('lens', { lens: lensKey, param: u.lensParam })
-  const rules = app.rules, mil = await app.q('military', { country: app.me() }), tree = await app.q('scopeTree', { country: app.me(), order: SLICE_ORDERS[u.sliceOrder] })
+  const rules = app.rules, mil = await app.q('military', { country: app.me() }), tree = await app.q('scopeTree', { country: app.me(), order: SLICE_ORDERS[u.sliceOrder], top: TREE_CELLS })
   const lensSel = h('select', { id: 'lens', onchange: async e => { u.lens = e.target.value; u.lensParam = u.lens === 'goods' ? 'Grain' : u.lens === 'grievance' ? 'subsistence' : null; await renderAll() } }, Object.entries(LENSES).map(([l, k]) => h('option', { value: k, selected: k === lensKey }, l)))
   const paramSel = lensKey === 'goods' || lensKey === 'grievance' ? h('select', { id: 'lensparam', onchange: async e => { u.lensParam = e.target.value; await renderAll() } }, (lensKey === 'goods' ? rules.goods : rules.needs).map(g => h('option', { value: g, selected: g === u.lensParam }, g))) : null
-  const cv = h('canvas', { id: 'map' }), g = geom(map.grid); cv.width = g.W; cv.height = g.H
-  const ctx = cv.getContext('2d'), nationColor = n => hue(n)
-  for (const hx of Object.values(map.hexes)) { const [cx, cy] = g.ctr(hx.x, hx.y), id = `p:${hx.x},${hx.y}`, p = map.provinces[id]; let col
-    if (hx.surface !== 'land') col = SURFACE[hx.surface]
-    else if (lensKey === 'terrain') col = TERRAIN[p.terrain]
-    else if (lensKey === 'owner') col = map.countries[p.owner]?.color ?? '#999'
-    else if (lensKey === 'cultural') col = lens.values[id] ? nationColor(lens.values[id]) : '#777'
-    else col = ramp((lens.values[id] ?? 0) / lens.max)
-    hexPath(ctx, cx, cy, g.s); ctx.fillStyle = col; ctx.fill(); const sel = u.selected?.kind === 'province' && u.selected.id === id; ctx.strokeStyle = sel ? '#fff' : 'rgba(0,0,0,.25)'; ctx.lineWidth = sel ? 3 : 1; ctx.stroke() }
-  for (const a of mil.armies) { const [x, y] = a.position.slice(2).split(',').map(Number), [cx, cy] = g.ctr(x, y); ctx.beginPath(); ctx.arc(cx, cy, 7, 0, 7); ctx.fillStyle = map.countries[a.owner]?.color ?? '#555'; ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke() }
-  drawEdges(ctx, g, Object.values(map.edges))
-  cv.onclick = async e => { const best = pickHex(cv, e, map.grid, map.hexes); if (best && map.provinces[`p:${best.x},${best.y}`]) await select('province', `p:${best.x},${best.y}`).then(async () => { await renderAll() }) }
+  const g = geom(map.grid), hexes = Object.values(map.hexes), nationColor = n => hue(n)
+  const colour = (hx, id) => { if (hx.surface !== 'land') return SURFACE[hx.surface]
+    if (lensKey === 'terrain') return TERRAIN[map.provinces[id].terrain]
+    if (lensKey === 'owner') return map.countries[map.provinces[id].owner]?.color ?? '#999'
+    if (lensKey === 'cultural') return lens.values[id] ? nationColor(lens.values[id]) : '#777'
+    return ramp((lens.values[id] ?? 0) / lens.max) }
+  const draw = (ctx, scale, shown) => {
+    const k = Math.min(1, 2 / scale)
+    for (const hx of hexes) { const [cx, cy] = g.ctr(hx.x, hx.y); if (!shown(cx, cy)) continue
+      const id = `p:${hx.x},${hx.y}`, sel = u.selected?.kind === 'province' && u.selected.id === id
+      hexPath(ctx, cx, cy, g.s); ctx.fillStyle = colour(hx, id); ctx.fill(); ctx.strokeStyle = sel ? '#fff' : 'rgba(0,0,0,.25)'; ctx.lineWidth = (sel ? 3 : 1) * k; ctx.stroke() }
+    for (const a of mil.armies) { const [x, y] = a.position.slice(2).split(',').map(Number), [cx, cy] = g.ctr(x, y), r = 7 * Math.max(k, Math.min(1, 4 / scale)); ctx.beginPath(); ctx.arc(cx, cy, r, 0, 7); ctx.fillStyle = map.countries[a.owner]?.color ?? '#555'; ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2 * k; ctx.stroke() }
+    drawEdges(ctx, g, Object.values(map.edges), k) }
+  const pick = async (mx, my) => { const best = nearestHex(g, hexes, mx, my), id = best && `p:${best.x},${best.y}`
+    if (id && map.provinces[id]) { await select('province', id); await renderAll() } }
   const legend = h('div', { class: 'legend' }, lens && lens.max > 0 && lensKey !== 'cultural' ? [h('span', null, '0'), h('i', { class: 'grad' }), h('span', null, fmt(lens.max, 1))] : lensKey === 'owner' ? Object.entries(map.countries).map(([id, c]) => h('span', { class: 'chip', style: { borderColor: c.color } }, c.name)) : lensKey === 'cultural' ? [...new Set(Object.values(lens.values).filter(Boolean))].map(n => h('span', { class: 'chip', style: { borderColor: nationColor(n) } }, n)) : null)
   const modes = tabs(['Map', 'Table', 'Detail'], u.mapMode, async m => { u.mapMode = m; await renderAll() })
   const provRows = Object.entries(map.provinces).map(([id, p]) => ({ id, owner: p.owner, terrain: p.terrain, population: Math.round(p.population), value: lens ? lens.values[id] : null, region: map.regions[id] }))
   const body = u.mapMode === 'Table' ? card('Provinces', table([{ key: 'id', label: 'province' }, { key: 'owner', label: 'owner' }, { key: 'terrain', label: 'terrain' }, { key: 'region', label: 'region' }, { key: 'population', label: 'pop', num: true }, ...(lens ? [{ key: 'value', label: lensKey, num: true, render: r => fmt(r.value, 1) }] : [])], provRows, { sortKey: 'population', onRow: async r => { await select('province', r.id); await renderAll() }, selected: r => u.selected?.id === r.id }))
-    : u.mapMode === 'Detail' ? card('Selected province', u.selected?.kind === 'province' ? h('p', null, 'See the docked panel for the full province card.') : h('p', { class: 'muted' }, 'Click a hex first.')) : h('div', { class: 'card', id: 'mapwrap' }, cv)
-  return h('div', { class: 'split' }, h('div', null, h('div', { class: 'row toolbar' }, 'Lens', lensSel, paramSel, modes), legend, body), h('div', { class: 'side' }, card(`Scope tree · ${tree.order.join(' › ')}`, treemap(tree.tree, tree.total))))
+    : u.mapMode === 'Detail' ? card('Selected province', u.selected?.kind === 'province' ? h('p', null, 'See the docked panel for the full province card.') : h('p', { class: 'muted' }, 'Click a hex first.')) : mapViewport(u, g, draw, pick)
+  const { shown, all } = tree.cells
+  return h('div', null, h('div', { class: 'row toolbar' }, 'Lens', lensSel, paramSel, modes), legend, body, card(`Scope tree · ${tree.order.join(' › ')}${shown < all ? ` · ${shown} biggest of ${all} cells` : ''}`, treemap(tree.tree, tree.total)))
+}
+/** The map in its own viewport: wheel zooms toward the cursor, drag pans, two fingers pinch; the view survives re-renders (app.ui.mapView). */
+function mapViewport(u, g, draw, pick) {
+  const cv = h('canvas', { id: 'map' }), box = h('div', { id: 'mapview', title: 'Wheel: zoom · drag: pan · drag the lower right corner to resize' }, cv)
+  if (u.mapHeight) box.style.height = `${u.mapHeight}px`
+  const size = () => ({ w: box.clientWidth, h: box.clientHeight }), at = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top] }
+  let frame = 0
+  const paint = () => { frame = 0; const v = size(); if (!v.w || !v.h) return
+    const view = fit(u.mapView, g, v), dpr = window.devicePixelRatio || 1, ctx = cv.getContext('2d'), W = Math.round(v.w * dpr), H = Math.round(v.h * dpr)
+    if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H }
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, W, H)
+    const k = view.scale * dpr; ctx.setTransform(k, 0, 0, k, W / 2 - view.cx * k, H / 2 - view.cy * k)
+    const [x0, y0] = toMap(view, v, 0, 0), [x1, y1] = toMap(view, v, v.w, v.h), m = 2 * g.s
+    draw(ctx, view.scale, (x, y) => x > x0 - m && x < x1 + m && y > y0 - m && y < y1 + m) }
+  const redraw = () => { frame ||= requestAnimationFrame(paint) }
+  const set = view => { u.mapView = view; redraw() }
+  const zoom = (factor, x, y) => { const v = size(); set(zoomAt(u.mapView, g, v, factor, x ?? v.w / 2, y ?? v.h / 2)) }
+  cv.addEventListener('wheel', e => { e.preventDefault(); zoom(Math.exp(-e.deltaY * (e.deltaMode === 1 ? 16 : 1) * 0.0015), ...at(e)) }, { passive: false })
+  const pointers = new Map(); let moved = 0
+  cv.addEventListener('pointerdown', e => { if (e.button) return; if (!pointers.size) moved = 0; pointers.set(e.pointerId, at(e)); cv.setPointerCapture(e.pointerId) })
+  cv.addEventListener('pointermove', e => { const p = pointers.get(e.pointerId); if (!p) return
+    const q = at(e), other = [...pointers].find(([id]) => id !== e.pointerId)?.[1], dist = a => Math.hypot(a[0] - other[0], a[1] - other[1])
+    moved += Math.hypot(q[0] - p[0], q[1] - p[1]); pointers.set(e.pointerId, q)
+    if (other) { moved += 5; zoom(dist(q) / (dist(p) || 1), (q[0] + other[0]) / 2, (q[1] + other[1]) / 2) }
+    else if (moved >= 5) { const v = size(); set(panBy(fit(u.mapView, g, v), g, v, q[0] - p[0], q[1] - p[1])) } })
+  cv.addEventListener('pointerup', e => { if (!pointers.delete(e.pointerId) || pointers.size || moved >= 5) return
+    const v = size(); pick(...toMap(fit(u.mapView, g, v), v, ...at(e))) })
+  cv.addEventListener('pointercancel', e => pointers.delete(e.pointerId))
+  new ResizeObserver(() => { if (!box.isConnected) return; if (box.style.height) u.mapHeight = box.offsetHeight; redraw() }).observe(box)
+  const btn = (label, title, fn) => h('button', { title, onclick: fn }, label)
+  return h('div', { class: 'card', id: 'mapwrap' }, h('div', { class: 'row' }, btn('+', 'Zoom in', () => zoom(1.5)), btn('−', 'Zoom out', () => zoom(1 / 1.5)), btn('Fit', 'Whole map', () => set(null)), h('span', { class: 'muted' }, 'wheel over the map to zoom, drag to pan')), box)
 }
 /** Slice-and-dice treemap: area = population; the hottest child (max grievance) is marked at every level. */
 function treemap(nodes, total, depth = 0) {

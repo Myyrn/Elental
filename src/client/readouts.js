@@ -51,7 +51,7 @@ export const readouts = {
     return { columns: cols, rows, convergence: convergenceCandidates(ctx), mobilityGap: structuredClone(ctx.state.polity.mobilityGap?.[country] ?? {}) } },
   govCard(client, ctx, { country }) {
     const g = ctx.state.admin.governments[country], cco = ctx.derive.economics.produceCCO(country), law = ctx.state.polity.law[country] ?? {}
-    return { country, ledger: r2(g.ledger), upkeepFraction: r2(g.upkeepFraction ?? 0), cco, controlSupply: r2(ctx.derive.administration.controlSupply(country)), controlBonus: r2(g.controlBonus ?? 0), martialCost: r2(ctx.derive.war.martialCost(country)),
+    return { country, pressure: ctx.derive.polity.pressure(country), ledger: r2(g.ledger), upkeepFraction: r2(g.upkeepFraction ?? 0), cco, controlSupply: r2(ctx.derive.administration.controlSupply(country)), controlBonus: r2(g.controlBonus ?? 0), martialCost: r2(ctx.derive.war.martialCost(country)),
       controlDial: structuredClone(g.controlDial ?? { entries: [] }), observationDial: structuredClone(g.observationDial ?? { entries: [] }), spendingDial: structuredClone(g.spendingDial ?? { entries: [] }),
       tax: structuredClone(law.duties?.Taxation ?? []), requisitions: structuredClone(law.requisitions ?? []), amalgam: Object.fromEntries(Object.entries(amalgam(ctx, country)).map(([k, v]) => [k, r2(v)])),
       propaganda: ctx.state.commitments.filter(c => c.type === 'propaganda' && c.actor.kind === 'government' && c.actor.country === country).map(c => ({ id: c.id, amount: c.params.amount, ideal: c.params.ideal ?? null, targets: c.params.targets })), propagandaDraw: ctx.derive.polity.propagandaDraw(country),
@@ -134,12 +134,14 @@ export const readouts = {
       val[id] = v }
     return { lens, param: param ?? null, values: val, max: Math.max(1e-9, ...Object.values(val).filter(x => typeof x === 'number')) } },
   /** Scope tree (Nation > Estate > Region by default; the order is the player's SliceOrder) with any extensive measure; the hottest child marks where unrest concentrates. */
-  scopeTree(client, ctx, { country, order = ['nation', 'estate', 'region'], measure = 'population' }) {
+  scopeTree(client, ctx, { country, order = ['nation', 'estate', 'region'], measure = 'population', top }) {
     const cells = cellsOf(ctx, country), val = c => (measure === 'wealth' ? c.wealth : c.population), heat = c => Math.max(0, ...Object.values(c.grievance ?? {}), 0)
+    // with `top`, only the biggest cells decide which groups appear; a shown group still reads all of its cells
+    const shown = new Set([...cells].sort((a, b) => val(b) - val(a) || (a.key < b.key ? -1 : 1)).slice(0, top ?? cells.length))
     const build = (cs, depth) => { if (depth === order.length) return null; const by = {}; for (const c of cs) (by[c[order[depth]]] ??= []).push(c)
-      return Object.entries(by).map(([k, list]) => ({ key: k, level: order[depth], value: Math.round(sum(list.map(val))), heat: r2(Math.max(...list.map(heat))), children: build(list, depth + 1) })).sort((a, b) => b.value - a.value) }
+      return Object.entries(by).filter(([, list]) => list.some(c => shown.has(c))).map(([k, list]) => ({ key: k, level: order[depth], value: Math.round(sum(list.map(val))), heat: r2(Math.max(...list.map(heat))), children: build(list, depth + 1) })).sort((a, b) => b.value - a.value) }
     const tree = build(cells, 0), mark = nodes => { if (!nodes?.length) return; const hot = nodes.reduce((a, b) => (b.heat > a.heat ? b : a)); hot.hottest = true; nodes.forEach(n => mark(n.children)) }; mark(tree)
-    return { order, measure, tree, total: Math.round(sum(cells.map(val))) } },
+    return { order, measure, tree, total: Math.round(sum(cells.map(val))), cells: { shown: shown.size, all: cells.length } } },
   /** Ruleset lists the forms need (ids only). */
   rules(client) { const r = client.ruleset; return { rights: Object.keys(r.rights ?? {}), duties: Object.keys(r.duties ?? {}), goods: Object.keys(r.goods ?? {}), armyPools: Object.entries(r.pools).filter(([, v]) => v.kind === 'army').map(([k]) => k),
     axes: Object.entries(r.axes ?? {}).map(([id, d]) => ({ id, doc: d.doc, postAlpha: !!d.postAlpha })), axisNames: PORTRAIT_AXES, needs: Object.keys(r.needs ?? {}), terrain: Object.keys(r.terrain ?? {}) } },

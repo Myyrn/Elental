@@ -25,6 +25,12 @@ export const awareness = (ctx, key) => { const c = cell(ctx, key), tot = sum(Obj
   const R = ctx.derive?.polity?.right, held = !R ? 0 : ['Council', 'Petition'].filter(id => R(key, id) === true).length
     + (Object.keys(ctx.ruleset.rights ?? {}).some(id => id.startsWith('Veto.') && R(key, id) === true) ? 1 : 0)      // political Rights held: Council seat / Petition / any Veto
   return clamp01((ctx.ruleset.tuning?.['aware.rights']?.value ?? 0.03) * held + ctx.T('aware.base') + ctx.T('aware.k') * share + (ctx.ruleset.tuning?.['aware.print']?.value ?? 0.1) * (c.satisfaction?.luxury ?? 0) + (ctx.ruleset.tuning?.['aware.urban']?.value ?? 0) * urbanizationOf(ctx, c.region)) }   // printed goods are a luxury-tier good
+/** kb Pressure(Country): Σ severity × Population × Weight over the Country's cells; severity = the sum of the grievance buckets (proposed). `mean` is that severity averaged by Population × Weight. */
+export function pressure(ctx, country) {
+  let total = 0, base = 0
+  for (const [k, c] of Object.entries(ctx.state.polity.cells)) { if (countryOf(ctx, k) !== country) continue
+    const w = c.population * ctx.derive.polity.weight(k); base += w; total += w * sum(Object.values(c.grievance ?? {})) }
+  return { total, mean: base > 0 ? total / base : 0 } }
 export const prestige = (ctx, key) => { const c = cell(ctx, key), R = ctx.ruleset.rights ?? {}, Du = ctx.ruleset.duties ?? {}
   let p = 0; for (const id of Object.keys(R)) { const v = right(ctx, key, id); p += (R[id].prestigeWeight ?? 0) * (typeof v === 'number' ? v : v ? 1 : 0) }
   const country = countryOf(ctx, key)
@@ -49,4 +55,4 @@ export function questions(ctx) {                                   // recomputed
     for (const [id, n] of Object.entries(ctx.ruleset.needs)) { const g = c.grievance?.[id] ?? 0; if (g > comp) { const gap = g - comp
       out.push({ key: `${k}|${id}`, cell: k, need: id, gap, tier: n.class === 'existential' && gap > ctx.T('tier.existential') ? 'existential' : gap > ctx.T('tier.structural') ? 'structural' : 'routine' }) } } }
   return out }
-export const politySvc = { duty, councilDomains, right, marketAccess, canLend, awareness, prestige, weight, fairnessGap, opinionGov, compliance, questions }
+export const politySvc = { duty, councilDomains, right, marketAccess, canLend, awareness, prestige, weight, fairnessGap, opinionGov, compliance, questions, pressure }

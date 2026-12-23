@@ -65,6 +65,7 @@ ScopeTree(country, SliceOrder) = nested groups of the actor-cell cube
   scope, placed **below** the map box (not to its right). Tile area = any extensive readout (population, Wealth, output); tile
   colour = any intensive readout (grievance − compliance, Opinion-toward-
   Government, ...). Click drills down; breadcrumbs go up.
+  **Size limit (2026-12-23)**: the tree shows only the **50 biggest cells** (by population) of the Country; a group with none of them is left out, and a group shown still reads the totals of all its cells.
 - **Back / Forward** (2026-11-09): arrows beside the ScopePicker on every screen that can descend to smaller scopes (treemap, Estates, Laws, Regions rendering). They walk the scope history like a browser; breadcrumbs still go up. History is UI-local state.
 - **Scope highlight on the map**: whatever the global Scope covers is highlighted — a Region scope outlines and brightens its provinces; a Nation / Estate scope shades provinces by that group's presence share; a cell scope highlights its Region. Out-of-scope provinces are dimmed.
 - **Aggregation**: extensive readouts sum; intensive readouts are
@@ -157,6 +158,8 @@ Part of the Event Draft **gating panel**. For each covering Veto/Council holder 
 Pointy-top, odd-r offset hex, 25×20 at alpha; **every hex is a province** (Sea and lake hexes included, 2026-11-09/10 — 500 provinces), sourced from
 World Map's 157×114 @16px/cell raw terrain grid by majority-vote/centroid
 sampling. World Map owns the substrate; this is its render.
+
+**Map viewport (2026-12-23)**: the map has its own zoom, independent of the page zoom. The **mouse wheel over the map** zooms toward the cursor, dragging pans. Range: from the **bird view** (the whole map fits the viewport) to a **single hex filling the viewport**. The viewport height is resizable by the player. Zoom, centre and height are UI-local state and survive re-renders.
 
 ### Edge Rendering (structural, identical across lenses)
 River/bridge: line on the shared hex edge, bridge marked distinctly · Mountain
@@ -354,7 +357,7 @@ ledger · Open a Peace Conference / Edit its table / Sign off / Edit Peace Confe
 11. Factions appear only as Question-scoped derived groupings; the Government is shown as a resource-holder with a record, never as a person.
 12. Escalation and the Government's slate lag one turn; the UI telegraphs ("acts next turn").
 13. Skin/skeleton modules (Administration, Diplomacy, War's Peace Conference) keep distinct vocabularies; the underlying shared mechanic is never named or explained in UI.
-14. Any screen/panel exceeding viewport height scrolls vertically; the Map canvas alone also scrolls/pans horizontally.
+14. Any screen/panel exceeding viewport height scrolls vertically; the Map canvas alone is zoomed and panned inside its own viewport (Grid (rendering), Map viewport).
 15. Edges render identically across lenses; icon/overlay density is threshold-gated.
 16. Debug Mode is a single global toggle; View Raw shows the exact object already rendering it.
 17. End Turn Preflight is advisory and derived from `preview`; it never blocks, marks estimates, and excludes shocks and unobserved state.
@@ -395,10 +398,11 @@ ledger · Open a Peace Conference / Edit its table / Sign off / Edit Peace Confe
 - **2026-12-01 — Negotiation Session placement (Analysis Widgets rev 2, Workspace Specs rev 2)**: the Negotiation meter and Withdraw warning of 2026-11-10 render in a **Negotiations card** in the World workspace's Treaties tab (table of terms with the player's own removable, both sign-offs, the meter, the outcome of closed sessions; actions open / put term / remove term / accept / withdraw).
 - **2026-12-03 — Negotiations card and Peace Conference rows, designer-confirmed (Analysis Widgets rev 3, Workspace Specs rev 3, Rule 29)**: the card's placement is **confirmed** and the Peace Conference rows (class of each term, the Open a Peace Conference button also on the Military tab, explicit Sign off through the gating panel) are **confirmed as proposed**, with the designer's change that a white peace is displayed as **White Peace** with an explanation, never as a lack of terms. **Open**: the card's final layout (a card or a dedicated tab); how a refused sign-off lists the `war` Veto holders beyond the "order refused" message; the exact wording of the White Peace explanation (the text above is a working draft).
 - **kb gap still open**: the Question slate and debates card, the Emergency Powers card and the Persuade / `proposeAnswer` / Emergency Powers drafts have no UI-kb section of their own (the Administration kb describes the mechanics; the Apparatus workspace line above names Emergency Powers only).
+- **2026-12-23 — designer input**: the scope tree shows only the Country's 50 biggest cells; the map is zoomable (mouse wheel over it) from a single hex filling the viewport to a bird view, independently of the page.
 - **Rev:** (tracked = every `###` under Data Structures; `Rules` as one section while it has no `###`; bootstrap 2026-11-14)
   - Data Structures > Shell (persistent across workspaces) = 1
   - Data Structures > Workspace (top-level enum, replaces Screen) = 1
-  - Data Structures > Scope (one syntax, shared with Rights/Duties/Control/Requisition) = 1
+  - Data Structures > Scope (one syntax, shared with Rights/Duties/Control/Requisition) = 2
   - Data Structures > Lens System (Map workspace — togglable, instant, non-destructive) = 1
   - Data Structures > Map Symbols and Army Markers (2026-11-10) = 1
   - Data Structures > Army Orders (click-to-move — 2026-11-10) = 1
@@ -406,7 +410,7 @@ ledger · Open a Peace Conference / Edit its table / Sign off / Edit Peace Confe
   - Data Structures > Battle Report message (2026-11-10) = 1
   - Data Structures > Mobilization and Standing Army controls (2026-11-10) = 1
   - Data Structures > Veto Factors Panel (2026-11-10) = 1
-  - Data Structures > Grid (rendering) = 1
+  - Data Structures > Grid (rendering) = 2
   - Data Structures > Edge Rendering (structural, identical across lenses) = 1
   - Data Structures > Habitability Visual States / Resource Iconography = 1
   - Data Structures > Visibility Stamp (on every political, covert or foreign readout) = 1
@@ -418,4 +422,4 @@ ledger · Open a Peace Conference / Edit its table / Sign off / Edit Peace Confe
   - Data Structures > Docked Detail Panel (live from owning module) = 1
   - Data Structures > Debug Mode = 1
   - Data Structures > Actions (UI-level) = 2
-  - Rules = 2
+  - Rules = 3

@@ -467,6 +467,8 @@ touches `involuntary_compliance`.
 ### Pressure and Question queue
 ```
 Pressure(Country) = Σ over actors [grievance_bucket_severity × Population × Weight]
+   // (proposed, 2026-12-23) severity of an actor = sum of its grievance buckets over all needs, covered or not.
+   // Readout only; beside it, mean severity = Pressure / Σ (Population × Weight), comparable between Countries
 Question generated per (actor/faction, need) once:
   grievance_bucket_severity(need) > compliance(cell, need)
 queue_priority = f(severity [existential > secondary], Weight) × Petition_multiplier
@@ -737,7 +739,7 @@ foreign-policy and Fervor↔Secular overlaps the open Faith/Cosmology bucket).
   - Data Structures > Grouping / Faction computation (Question-time only, never persisted) = 2
   - Data Structures > Faction escalation state (settled 2026-11-02) = 2
   - Data Structures > Compliance (per Actor cell, per need) = 3
-  - Data Structures > Pressure and Question queue = 1
+  - Data Structures > Pressure and Question queue = 2
   - Data Structures > Question handling — consultation and petition (2026-11-09, proposed: modifiers land on the Fairness bucket) = 3
   - Data Structures > Government Portrait (Country-level root trait bundle) = 4
   - Data Structures > Cell Preferences & Propaganda (settled shape 2026-11-01; mechanics partly proposed) = 4

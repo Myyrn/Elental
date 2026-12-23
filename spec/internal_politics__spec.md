@@ -245,11 +245,12 @@ opinionGov = opinion.perf × (mean satisfaction − opinion.satNeutral) + opinio
 - `opinionGovMods` also receives the requisition and credit-default hits (above) besides attributed discontent, Mobility, Demotion, civil-war suppression and persuasion.
 
 ### Pressure and Question queue
-Code: `derive.js` (`questions`)
+Code: `derive.js` (`questions`, `pressure`)
 ```js
 questions = for each cell and need with grievance > compliance.total: {key: `${cell}|${need}`, cell, need, gap, tier}          // independent of the Government slate
 ```
-- **Not in code**: `Pressure(Country) = Σ severity × population × weight`, `queue_priority = f(severity, Weight) × Petition_multiplier` (the slate lives in Administration, `administration__spec.md`; its `priority = gap × Weight × (Petition ? queue.petitionMult : 1)` is the instantiation), routine-tier minor-issue handling cost, Observation-gated visibility of off-slate escalation (Administration side).
+- `derive.polity.pressure(country) = {total, mean}` (2026-12-23): total = Σ over the Country's cells of (Σ grievance buckets) × population × weight; mean = total / Σ (population × weight), 0 with no cells. Shown in the Apparatus slate card (query `govCard`, field `pressure`).
+- **Not in code**: `queue_priority = f(severity, Weight) × Petition_multiplier` (the slate lives in Administration, `administration__spec.md`; its `priority = gap × Weight × (Petition ? queue.petitionMult : 1)` is the instantiation), routine-tier minor-issue handling cost, Observation-gated visibility of off-slate escalation (Administration side).
 
 ### Question handling — consultation and petition (2026-11-09, proposed: modifiers land on the Fairness bucket)
 Code: cell action `petition` (`polity/actions.js`); **handling, the petition clock and the expiry modifiers (2026-11-22, confirmed 2026-11-24): `polity/step.js` (`updateMomentum`, `petitionRefusal`, `expiryModifier`) and the readout `derive.administration.slate`; not yet run**
@@ -394,7 +395,7 @@ Code: per-rule notes
   - Data Structures > Grouping / Faction computation (Question-time only, never persisted) = 2 / 2
   - Data Structures > Faction escalation state (settled 2026-11-02) = 2 / 2
   - Data Structures > Compliance (per Actor cell, per need) = 3 / 3
-  - Data Structures > Pressure and Question queue = 1 / 1
+  - Data Structures > Pressure and Question queue = 2 / 2
   - Data Structures > Question handling — consultation and petition (2026-11-09, proposed: modifiers land on the Fairness bucket) = 3 / 2
   - Data Structures > Government Portrait (Country-level root trait bundle) = 4 / 4
   - Data Structures > Cell Preferences & Propaganda (settled shape 2026-11-01; mechanics partly proposed) = 4 / 4
