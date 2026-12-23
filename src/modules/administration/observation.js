@@ -26,13 +26,13 @@ export function recordObservations(ctx) {
   for (const q of ctx.derive.polity.questions()) {
     const region = regionOf(ctx, q.cell), country = ctx.derive.worldmap.regionOwner(region), g = ctx.state.admin.governments[country]; if (!g) continue
     const audited = auditsNow(ctx, country).some(a => a.region === region || a.cell === q.cell), k = `${q.cell}|${q.need}`
-    if (isListed(q, g) || audited || seenAt(ctx, country, region) >= liveThreshold(ctx, region)) (g.observationCache ??= {})[k] = { turn: turnOf(ctx), audited, rung: P.rung[k] ?? 0, momentum: P.momentum[k] ?? 0 } } }
+    if (isListed(ctx, q, g) || audited || seenAt(ctx, country, region) >= liveThreshold(ctx, region)) (g.observationCache ??= {})[k] = { turn: turnOf(ctx), audited, rung: P.rung[k] ?? 0, momentum: P.momentum[k] ?? 0 } } }
 
 /** {stamp: 'live'|'estimated'|'stale'|'unknown', rung, momentum, asOfTurn} of one Question. 'estimated' knows the rung only; 'stale' repeats what was last seen. */
 export function observedEscalation(ctx, country, q) {
   const k = `${q.cell}|${q.need}`, g = ctx.state.admin.governments[country], region = regionOf(ctx, q.cell), seen = g?.observationCache?.[k]
   const rung = ctx.state.polity.rung[k] ?? 0, momentum = ctx.state.polity.momentum[k] ?? 0, need = liveThreshold(ctx, region), now = seenAt(ctx, country, region)
-  if (!g || isListed(q, g) || now >= need || (seen?.audited && seen.turn >= turnOf(ctx) - 1) || investigated(ctx, country, q.cell)) return { stamp: 'live', rung, momentum, asOfTurn: turnOf(ctx) }
+  if (!g || isListed(ctx, q, g) || now >= need || (seen?.audited && seen.turn >= turnOf(ctx) - 1) || investigated(ctx, country, q.cell)) return { stamp: 'live', rung, momentum, asOfTurn: turnOf(ctx) }
   if (now >= ctx.T('observe.estimateFraction') * need) return { stamp: 'estimated', rung, momentum: null, asOfTurn: turnOf(ctx) }
   return seen ? { stamp: 'stale', rung: seen.rung, momentum: seen.momentum, asOfTurn: seen.turn } : { stamp: 'unknown', rung: null, momentum: null, asOfTurn: null } }
 

@@ -104,7 +104,7 @@ covert action there**, alongside counter-intelligence Espionage (two ways of
 noticing: official observation vs. counterintelligence). Tiers, sender
 attribution and false flags: `diplomacy__kb.md`.
 
-**Stamps and audits (confirmed by the designer 2026-12-17)**: a Question the Government is attending to is always known. Off the slate, its escalation (rung, momentum) is **live** when the Observation on its Region reaches `observe.liveThresholdPerPop` × population, **estimated** (rung only) from `observe.estimateFraction` of that, otherwise **stale** (what was last seen live) or **unknown**. The Question and its cell's need stay listed. An **audit** of one of the Country's Regions (covert, ungated) spends that threshold of Observation for one turn and shows the Region live. **Investigating a lead (2026-12-19, proposed — awaiting OK; numbers placeholders)**: there are no rumor objects; a rumor is a lead about one cell, and the Government **looks into that cell** (`investigateCell`, covert, ungated). It spends `observe.liveThresholdPerPop` × the cell's population of Observation for one turn and shows that cell's Questions live (and only that cell: a Region audit shows the whole Region). One look per cell per turn; not while the cell's Region is being audited. The cell card shows how much of the cell the Government sees (live / estimated / unseen), still presentation only. Stamps are presentation: nothing in the simulation reads them.
+**Stamps and audits (confirmed by the designer 2026-12-17)**: a Question the Government is attending to is always known. Off the slate, its escalation (rung, momentum) is **live** when the Observation on its Region reaches `observe.liveThresholdPerPop` × population, **estimated** (rung only) from `observe.estimateFraction` of that, otherwise **stale** (what was last seen live) or **unknown**. The Question and its cell's need stay listed. An **audit** of one of the Country's Regions (covert, ungated) spends that threshold of Observation for one turn and shows the Region live. **Investigating a lead (2026-12-19, proposed — awaiting OK; numbers placeholders)**: there are no rumor objects; a rumor is a lead about one cell, and the Government **looks into that cell** (`investigateCell`, covert, ungated). It spends `observe.liveThresholdPerPop` × the cell's population of Observation for one turn and shows that cell's escalation live (and only that cell: a Region audit shows the whole Region). One look per cell per turn; not while the cell's Region is being audited. The cell card shows how much of the cell the Government sees (live / estimated / unseen), still presentation only. Stamps are presentation: nothing in the simulation reads them.
 
 ### Question Active Slate (attention commitment — revised 2026-11-02)
 ```
@@ -126,6 +126,8 @@ state). This is the module's core pacing mechanism, and makes "escalate an
 external Question to bump weaker internal ones" a legible but risky tool:
 neglected factions act. Observation (above) governs visibility of off-slate
 escalation.
+
+**Faction Questions (designer 2026-12-23)**: the slate, the assembly slots, debates and every Government order (`persuade`, `proposeAnswer`, `extendDebates`) work on one Question per (Country, issue), raised by its faction (`internal_politics__kb.md`, Grouping / Faction computation). So attention and slots are spent per issue, not per cell.
 
 **Routine tier (settled 2026-11-02)**: routine-severity Questions are handled
 by standing administration without a slate commitment, at a continuous
@@ -153,7 +155,7 @@ agenda_share(holder) — Government by default 100%;
   a cell with a Council seat or Petition Right takes a share ∝ Weight × right strength;
   unclaimed share reverts to the Government
 ```
-  Within a holder's share, waiting Questions are ordered by the existing `queue_priority` (severity, Weight, Petition multiplier). A holder opens the Questions raised by its own cell; the others are opened by the Government. When the queue is full a new Question **waits** for a slot in the share of the holder who would open it (and is not addressed meanwhile). Petition is therefore both a priority multiplier and an agenda share.
+  Within a holder's share, waiting Questions are ordered by the existing `queue_priority` (severity, Weight, Petition multiplier). A Question is opened by the biggest contributor of its faction that has a free slot in its share, else by the Government (2026-12-23). When the queue is full a new Question **waits** for a slot in the share of the holder who would open it (and is not addressed meanwhile). Petition is therefore both a priority multiplier and an agenda share.
 - **Resolution time** depends on the scope of the Question (above):
 ```
 duration(Question) = 1 turn    scope: a single Region
@@ -298,8 +300,8 @@ The cost lands as the usual decaying Opinion/Fairness modifier. When crisis seve
 - **Rev:** (tracked = every `###` under Data Structures; `Rules` as one section while it has no `###`; bootstrap 2026-11-12)
   - Data Structures > Control Allocation (settled; Allocation Dial semantics settled 2026-11-03) = 1
   - Data Structures > Observation Allocation (settled 2026-11-01; detection settled 2026-11-02) = 2
-  - Data Structures > Question Active Slate (attention commitment — revised 2026-11-02) = 6
-  - Data Structures > Assembly Queue and Question Resolution Time (2026-11-10) = 6
+  - Data Structures > Question Active Slate (attention commitment — revised 2026-11-02) = 7
+  - Data Structures > Assembly Queue and Question Resolution Time (2026-11-10) = 7
   - Data Structures > Government upkeep (execution side — settled 2026-11-02) = 1
   - Data Structures > Emergency Powers (settled 2026-11-02) = 1
   - Data Structures > Administration actions (execution layer; classes per `actions__kb.md`) = 6

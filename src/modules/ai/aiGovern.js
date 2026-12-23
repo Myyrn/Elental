@@ -7,7 +7,7 @@ export function aiGovernOrders(ctx) {
   if (ctx.ruleset?.aiPolity?.enabled !== true) return []
   const out = [], turn = ctx.state.meta.turn, me = country => ({ kind: 'government', country })
   const valid = o => ctx.registry.get(o.type).validate(ctx, { actor: o.actor, params: o.params }).ok
-  for (const q of ctx.derive.polity.questions().sort((a, b) => (a.key < b.key ? -1 : 1))) {
+  for (const q of ctx.derive.polity.factionQuestions().sort((a, b) => (a.key < b.key ? -1 : 1))) {
     const d = ctx.state.polity.debate?.[q.key], country = countryOf(ctx, q), co = ctx.state.countries[country]
     if (!d || d.decided || d.expired || !co || co.isPlayer || !addressed(ctx, q, ctx.state.admin?.governments?.[country])) continue
     if (d.proposal && turn - d.since >= (d.duration ?? Infinity) - 1) {                               // the vote is pending and time is short: keep it open

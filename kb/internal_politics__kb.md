@@ -437,6 +437,9 @@ aligned" for cross-Estate/cross-Nation blocs (partial coalitions settled
 2026-11-01, replacing strict unanimity).
 **The faction that raised a Question, for debates (settled 2026-11-22)**: the cells of the Country that hold a live Question on the same issue. Its **scope** — one Region, several Regions, or cells from more than half of the Country's Regions — fixes the length and the assembly of the Question's debate (`administration__kb.md`, Assembly Queue).
 
+**The Question belongs to the faction (designer, 2026-12-23).** No Question is ever shown or handled for an individual cell: there is **one Question per (Country, issue)**, raised by the faction of all the Country's cells whose grievance on that issue exceeds their compliance; a faction may have a single member. It is named by the issue and its **top three contributing cells** (+N for the rest); contribution = gap × Weight (× the Petition multiplier). The cell stays the unit of grievance, compliance, escalation momentum and the grievance modifiers.
+**Proposed (awaiting OK)**: tier = the most severe member's; priority = Σ member contributions; a petitioning member makes the handling `debated`; a debate that ended (decided or expired) can be **opened again after 5 turns**, because a faction of many cells may never stop being live. Alignment blocs and Nation fracture (above) do not split a Question.
+
 ### Faction escalation state (settled 2026-11-02)
 ```
 momentum(cell, need) = decaying accumulation of max(0, grievance − compliance)
@@ -467,9 +470,9 @@ touches `involuntary_compliance`.
 ### Pressure and Question queue
 ```
 Pressure(Country) = Σ over actors [grievance_bucket_severity × Population × Weight]
-   // (proposed, 2026-12-23) severity of an actor = sum of its grievance buckets over all needs, covered or not.
+   // (confirmed 2026-12-23) severity of an actor = sum of its grievance buckets over all needs, covered or not.
    // Readout only; beside it, mean severity = Pressure / Σ (Population × Weight), comparable between Countries
-Question generated per (actor/faction, need) once:
+Question raised by a faction, one per (Country, need), once for any member cell:
   grievance_bucket_severity(need) > compliance(cell, need)
 queue_priority = f(severity [existential > secondary], Weight) × Petition_multiplier
 unaddressed existential Questions escalate → drastic action (Duty-shirking,
@@ -631,7 +634,7 @@ foreign-policy and Fervor↔Secular overlaps the open Faith/Cosmology bucket).
 11. **Outcome Asymmetry**: ruler-initiated vs. actor-forced escalation must differ only via existing timing/Weight/Control/Pressure state — never a bespoke penalty/bonus.
 12. Estate Mobility and Demotion Duty share the Prestige-gap derivation but are independent checklist entries: for Demotion, net position is the trigger and the Prestige gap decides the destination cell.
 13. Government Portrait axes are root causal traits (feed policy defaults); outcomes feed back via the same decaying-modifier channel as Prestige/Sympathy — both directions must trace to real events.
-14. A Question spawns per (actor, need) once Grievance severity exceeds `compliance(cell, need)`.
+14. A Question spawns per (Country, need), raised by the faction of the cells whose Grievance severity exceeds `compliance(cell, need)`; it is never a single cell's in its own name (2026-12-23).
 15. The Ledger is a stock, never negative, not an Actor — it has no will, spawns no Questions, and holds no Grievance/Opinion/Prestige of its own.
 16. Debt forgiveness via the Ledger costs the creditor Estate(s) Opinion/Grievance, not Ledger Wealth — nothing is actually paid out.
 17. An action only draws on the Ledger when it spends no other Actor's resources; any action touching another Actor's Wealth/Labor/goods is an ordinary Control/Duty/Rights interaction, not a Ledger action.
@@ -736,11 +739,11 @@ foreign-policy and Fervor↔Secular overlaps the open Faith/Cosmology bucket).
   - Data Structures > Requisition Duty (settled 2026-11-01) = 4
   - Data Structures > Credit default consequences (settled 2026-11-15) = 1
   - Data Structures > Subinfeudation = 1
-  - Data Structures > Grouping / Faction computation (Question-time only, never persisted) = 2
+  - Data Structures > Grouping / Faction computation (Question-time only, never persisted) = 3
   - Data Structures > Faction escalation state (settled 2026-11-02) = 2
   - Data Structures > Compliance (per Actor cell, per need) = 3
-  - Data Structures > Pressure and Question queue = 2
+  - Data Structures > Pressure and Question queue = 3
   - Data Structures > Question handling — consultation and petition (2026-11-09, proposed: modifiers land on the Fairness bucket) = 3
   - Data Structures > Government Portrait (Country-level root trait bundle) = 4
   - Data Structures > Cell Preferences & Propaganda (settled shape 2026-11-01; mechanics partly proposed) = 4
-  - Rules = 3
+  - Rules = 4

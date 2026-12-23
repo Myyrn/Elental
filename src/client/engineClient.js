@@ -56,7 +56,7 @@ export class EngineClient {
   summary() { const ctx = makeCtx(this.state, this.ruleset, { modules: this.modules, registry: this.registry, start: this.state }), out = { turn: this.state.meta.turn, countries: {} }
     for (const cid of Object.keys(this.state.countries)) { const cs = Object.values(this.state.polity.cells).filter(c => ctx.derive.worldmap.regionOwner(c.region) === cid), pop = sum(cs.map(c => c.population)) || 1
       out.countries[cid] = { population: pop, ledger: this.state.admin.governments[cid].ledger, subsistence: sum(cs.map(c => c.satisfaction.subsistence * c.population)) / pop,
-        grievance: sum(cs.map(c => (c.grievance.subsistence ?? 0) * c.population)) / pop, questions: ctx.derive.polity.questions().filter(q => ctx.derive.worldmap.regionOwner(this.state.polity.cells[q.cell].region) === cid).length } }
+        grievance: sum(cs.map(c => (c.grievance.subsistence ?? 0) * c.population)) / pop, questions: ctx.derive.polity.factionQuestions().filter(q => q.country === cid).length } }
     return out }
   async query(name, args = {}) {      // no query copies the state by itself: the ones needing a ctx share the read-only one of this state version
     if (name === 'cells') { const ctx = this.viewCtx(); return Object.values(this.state.polity.cells).filter(c => !args.country || ctx.derive.worldmap.regionOwner(c.region) === args.country).map(c => ({ key: c.key, population: Math.round(c.population), wealth: Math.round(c.wealth),

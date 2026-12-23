@@ -5,7 +5,7 @@ import { tick, push, makeStack } from '../../kernel/modifiers.js'
 import { stepRemainingPolity } from './remaining.js'
 import { addOpinionMod } from './cellstate.js'
 import { tickPortrait, reinforcePortraitFromActs, judgePortrait } from './portrait.js'
-import { isListed, addressed, factionOf } from '../administration/step.js'
+import { isListed, addressed, factionOf, questionKeyOf } from '../administration/step.js'
 const sum = a => a.reduce((s, x) => s + x, 0), clamp01 = x => Math.min(1, Math.max(0, x))
 
 export function updateGrievance(ctx, key) {
@@ -63,10 +63,10 @@ const rungOf = (ctx, m, prev) => { const en = ctx.T('rung.enter'), ex = ctx.T('r
  *  neither does a debate that was DECIDED by an adopted answer (kb 2026-11-24, administration/decision.js). */
 function expiryModifier(ctx, q, d) {
   if ((d.conceded ?? 0) >= ctx.T('petition.comparable')) return
-  const P = ctx.state.polity, turn = ctx.state.meta.turn
+  const P = ctx.state.polity, turn = ctx.state.meta.turn, key = questionKeyOf(ctx, q)
   for (const k of factionOf(ctx, q).cells) { const c = P.cells[k]; if (!c) continue
     const mult = ctx.derive.polity.right(k, 'Petition') ? ctx.T('petition.expiryMult') : 1
-    ;(c.fairnessMods ??= []).push({ id: `debate.${q.key}`, value: ctx.T('debate.expiryGrievance') * mult, decay: { kind: 'exp', rateKey: 'opinion.modDecay' }, turn, source: 'debate' }) } }
+    ;(c.fairnessMods ??= []).push({ id: `debate.${key}`, value: ctx.T('debate.expiryGrievance') * mult, decay: { kind: 'exp', rateKey: 'opinion.modDecay' }, turn, source: 'debate' }) } }
 /** A petitioning cell asked to be heard and nobody listens (kb 2026-11-22, confirmed 2026-11-24): after `petition.grace` turns without being discussed its Question takes a LARGE, slowly decaying Fairness modifier on that cell, once. */
 function petitionRefusal(ctx, q) {
   const P = ctx.state.polity, turn = ctx.state.meta.turn, e = ((P.petitionClock ??= {})[q.key] ??= { since: turn }), c = P.cells[q.cell]
@@ -77,15 +77,16 @@ function petitionRefusal(ctx, q) {
  *  (`extendDebates`); a Question on the slate that the queue has not given a slot (`polity.waiting`) is not addressed; the momentum still decays. When the debate ends and the Question is still live, the rise resumes,
  *  the debate is marked `expired` and the faction's cells take the expiry modifier ONCE (not after a decision); it is not addressed again until it has stopped being live. A petitioning cell whose Question is never discussed takes the refusal modifier.
  *  Debates are recorded in `polity.debate[key] = {since, duration, assembly?, holder?, scope?, conceded?, expired?, proposal?, decided?}`. */
-export function updateMomentum(ctx, q) {
-  const P = ctx.state.polity, m0 = P.momentum[q.key] ?? 0, g = ctx.state.admin?.governments?.[ctx.derive.worldmap.regionOwner(parseCellKey(q.cell).region)]
-  if (g && isListed(q, g) && !P.debate?.[q.key] && !P.waiting?.[q.key]) (P.debate ??= {})[q.key] = { since: ctx.state.meta.turn, duration: ctx.T('question.turns.region') }      // standing administration (or a direct call): a debate starts without a queue slot
-  const on = addressed(ctx, q, g), d = P.debate?.[q.key]
-  if (d && !d.expired && !on) { d.expired = true; if (!d.decided) expiryModifier(ctx, q, d) }                         // the debate ended: once; a decided debate was resolved, so it leaves no modifier
+export function updateMomentum(ctx, q) {      // q = one cell's claim; its debate is the one of the faction Question it belongs to
+  const P = ctx.state.polity, m0 = P.momentum[q.key] ?? 0, g = ctx.state.admin?.governments?.[ctx.derive.worldmap.regionOwner(parseCellKey(q.cell).region)], key = questionKeyOf(ctx, q)
+  if (g && isListed(ctx, q, g) && !P.debate?.[key] && !P.waiting?.[key]) (P.debate ??= {})[key] = { since: ctx.state.meta.turn, duration: ctx.T('question.turns.region') }      // standing administration (or a direct call): a debate starts without a queue slot
+  const on = addressed(ctx, q, g), d = P.debate?.[key]
+  if (d && !d.expired && !on) { d.expired = true; d.ended = ctx.state.meta.turn; if (!d.decided) expiryModifier(ctx, q, d) }                         // the debate ended: once for the whole faction; a decided debate was resolved, so it leaves no modifier
   if (on) delete P.petitionClock?.[q.key]; else if (!d && ctx.derive.polity.right(q.cell, 'Petition')) petitionRefusal(ctx, q)      // heard, or asked and refused
   const rise = ctx.T('mom.rise') * q.gap * (on ? ctx.T('slate.addressedRise') : 1)
   const m = m0 * (1 - ctx.T('mom.decay')) + rise
   P.momentum[q.key] = m; P.rung[q.key] = rungOf(ctx, m, P.rung[q.key] ?? 0) }
+export const QUESTION_REOPEN = 5      // turns after a debate ended before the same faction Question can be taken up again (tuning `question.reopen`; proposed)
 export function step5(ctx) {
   const P = ctx.state.polity; P.rung ??= {}
   stepRemainingPolity(ctx)                                  // propaganda, Mobility, Demotion, divergence: before grievance/opinion read the new cells
@@ -102,7 +103,8 @@ export function step5(ctx) {
   ctx.bump()
   const qs = ctx.derive.polity.questions(), live = new Set(qs.map(q => q.key))
   for (const q of qs) updateMomentum(ctx, q)
-  for (const key of Object.keys(P.debate ?? {})) if (!live.has(key)) delete P.debate[key]      // a Question that stopped being live ends its debate record (resolved or faded: no modifier) ...
+  const asked = new Set(qs.map(q => questionKeyOf(ctx, q))), reopen = ctx.ruleset.tuning?.['question.reopen']?.value ?? QUESTION_REOPEN
+  for (const [key, d] of Object.entries(P.debate ?? {})) if (!asked.has(key) || (d.expired && ctx.state.meta.turn - (d.ended ?? d.since) >= reopen)) delete P.debate[key]      // no longer live (no modifier), or over long enough to be raised again ...
   for (const key of Object.keys(P.petitionClock ?? {})) if (!live.has(key)) delete P.petitionClock[key]      // ... and its petition clock
-  ctx.state.commitments = ctx.state.commitments.filter(c => c.type !== 'extendDebates' || live.has(c.params.questionKey))      // ... and its extension lapses
+  ctx.state.commitments = ctx.state.commitments.filter(c => c.type !== 'extendDebates' || asked.has(c.params.questionKey))      // ... and its extension lapses
   for (const key of Object.keys(P.momentum)) if (!live.has(key)) { P.momentum[key] *= 1 - ctx.T('mom.decay'); if (P.momentum[key] < ctx.T('eps.modifier')) { delete P.momentum[key]; delete P.rung[key] } else P.rung[key] = rungOf(ctx, P.momentum[key], P.rung[key] ?? 0) } }

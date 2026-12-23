@@ -55,4 +55,21 @@ export function questions(ctx) {                                   // recomputed
     for (const [id, n] of Object.entries(ctx.ruleset.needs)) { const g = c.grievance?.[id] ?? 0; if (g > comp) { const gap = g - comp
       out.push({ key: `${k}|${id}`, cell: k, need: id, gap, tier: n.class === 'existential' && gap > ctx.T('tier.existential') ? 'existential' : gap > ctx.T('tier.structural') ? 'structural' : 'routine' }) } } }
   return out }
-export const politySvc = { duty, councilDomains, right, marketAccess, canLend, awareness, prestige, weight, fairnessGap, opinionGov, compliance, questions, pressure }
+/** The Questions the Government sees (kb Grouping / Faction computation): ONE per (Country, issue), raised by the faction of all the Country's cells with a live claim on that issue (`questions`), which may be one cell.
+ *  `cells` is ordered by contribution = gap x Weight (x the Petition multiplier); the name is the issue and the three biggest contributors. Derived, never stored. */
+const TIER_RANK = { existential: 0, structural: 1, routine: 2 }
+export function factionQuestions(ctx) {
+  const by = new Map()
+  for (const q of ctx.derive.polity.questions()) { const country = countryOf(ctx, q.cell), key = `${country}|${q.need}`
+    let f = by.get(key); if (!f) by.set(key, f = { key, country, need: q.need, members: [] })
+    const weight = ctx.derive.polity.weight(q.cell), petition = !!ctx.derive.polity.right(q.cell, 'Petition')
+    f.members.push({ cell: q.cell, gap: q.gap, weight, petition, tier: q.tier, share: q.gap * weight * (petition ? ctx.ruleset.tuning?.['queue.petitionMult']?.value ?? 1 : 1) }) }
+  return [...by.values()].map(({ key, country, need, members }) => {
+    members.sort((a, b) => b.share - a.share || (a.cell < b.cell ? -1 : 1))
+    const weight = sum(members.map(m => m.weight)), cells = members.map(m => m.cell)
+    return { key, country, need, cells, members, weight, priority: sum(members.map(m => m.share)), petition: members.some(m => m.petition),
+      gap: weight > 0 ? sum(members.map(m => m.gap * m.weight)) / weight : Math.max(...members.map(m => m.gap)),
+      tier: members.reduce((t, m) => (TIER_RANK[m.tier] < TIER_RANK[t] ? m.tier : t), 'routine'), name: factionName(need, cells) } }) }
+export const cellLabel = k => k.split('|').join(' ')
+export const factionName = (need, cells) => `${need.replaceAll('_', ' ')}: ${cells.slice(0, 3).map(cellLabel).join(', ')}${cells.length > 3 ? ` +${cells.length - 3} more` : ''}`
+export const politySvc = { factionQuestions, duty, councilDomains, right, marketAccess, canLend, awareness, prestige, weight, fairnessGap, opinionGov, compliance, questions, pressure }

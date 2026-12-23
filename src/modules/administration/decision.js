@@ -33,7 +33,7 @@ export function votersOf(ctx, d, act) {
 
 /** Step 6 (before the queue opens new debates, so a freed slot is used at once). Returns the keys of the debates decided this turn. */
 export function decideDebates(ctx) {
-  const P = ctx.state.polity, byKey = Object.fromEntries(ctx.derive.polity.questions().map(q => [q.key, q])), decided = []
+  const P = ctx.state.polity, byKey = Object.fromEntries(ctx.derive.polity.factionQuestions().map(q => [q.key, q])), decided = []
   for (const [key, d] of Object.entries(P.debate ?? {}).sort(([a], [b]) => (a < b ? -1 : 1))) {
     const q = byKey[key]; if (!q || !d.proposal || !d.assembly || d.decided || d.expired) continue
     const act = { actor: { kind: 'government', country: countryOf(ctx, q) }, type: d.proposal.act.type, params: d.proposal.act.params ?? {}, visibility: 'public', answerOf: key }
@@ -54,6 +54,6 @@ export function decideDebates(ctx) {
 export function onAct(ctx, a, t) {
   if (a.actor?.kind !== 'government' || !t.impact || NOT_ANSWERS.has(a.type)) return
   const P = ctx.state.polity, g = ctx.state.admin?.governments?.[a.actor.country]
-  for (const q of ctx.derive.polity.questions()) { const d = P.debate?.[q.key]
+  for (const q of ctx.derive.polity.factionQuestions()) { const d = P.debate?.[q.key]
     if (!d || d.decided || d.expired || countryOf(ctx, q) !== a.actor.country || !addressed(ctx, q, g)) continue
     const c = rightConcession(ctx, a, factionOf(ctx, q).cells); if (c > 0) d.conceded = (d.conceded ?? 0) + c } }

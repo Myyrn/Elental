@@ -14,12 +14,12 @@ const readJson = async path => JSON.parse(readFileSync(new URL('../' + path, imp
 const boot = async () => { const c = new EngineClient(); await c.init(await readPackage(readJson, 'scenarios/demo'), await readJson('data/ruleset.json')); return c }
 
 function world(tiers) {
-  const s = makeState(); for (const n of ['v', 'k']) { const c = s.polity.cells[`${n}|peasants|r1`]; c.grievance = { subsistence: 0.9 }; c.satisfaction = { subsistence: 0, comfort: 0, luxury: 0 } }
+  const s = makeState(); for (const n of ['v', 'k']) { const c = s.polity.cells[`${n}|peasants|r1`]; c.grievance = { [n === 'k' ? 'fairness' : 'subsistence']: 0.9 }; c.satisfaction = { subsistence: 0, comfort: 0, luxury: 0 } }
   s.admin.governments.A.controlSupply = 100; s.admin.governments.A.coordinationSupply = 0
-  const ctx = makeCtx(s, ruleset, { modules, registry, start: s }), qs = ctx.derive.polity.questions().filter(q => q.need === 'subsistence' && ['v|peasants|r1', 'k|peasants|r1'].includes(q.cell))
+  const ctx = makeCtx(s, ruleset, { modules, registry, start: s }), qs = ctx.derive.polity.questions().filter(q => (q.cell === 'v|peasants|r1' && q.need === 'subsistence') || (q.cell === 'k|peasants|r1' && q.need === 'fairness'))
   assert.equal(qs.length, 2); const tiered = qs.map(q => ({ ...q, tier: tiers[q.cell] ?? q.tier })), all = ctx.derive.polity.questions
   ctx.derive.polity.questions = () => all().map(q => tiered.find(t => t.key === q.key) ?? q)
-  s.admin.governments.A.attention = tiered.map(q => ({ questionKey: q.key, coordinationCommitted: 10 }))
+  s.admin.governments.A.attention = tiered.map(q => ({ questionKey: `A|${q.need}`, coordinationCommitted: 10 }))
   return { s, ctx, tiered } }
 
 test('cap 1, both Questions existential: both are debated, the second outside the slots (bypass), none waits', () => {

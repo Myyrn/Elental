@@ -212,6 +212,8 @@ factions(ctx) = for each need with live Questions:
   groups per (country, estate); an Estate group fractures per Nation when mean |Δpref| between the first cells of two Nations > −T('faction.fracture')       // (code-led)
   blocs per country: a faction joins a bloc when every member's 1 − |Δpref| ≥ T('faction.align') − 1
   → {need, country, estates, cells, weight, momentum: Weight-aggregated, fullNation: more than one faction in the bloc}
+// 2026-12-23: factionQuestions() (derive.js) = one Question per (Country, need) with name = factionName(need, cells): issue + top 3 by gap × Weight (× queue.petitionMult) + '+N more'
+//   step 5: an ended debate (debate.ended) is dropped after tuning `question.reopen` turns (default 5, proposed); the expiry modifier lands once per faction cell
 factionOf(q)     = the cells of q's Country that hold a live Question on the same issue (q.cell included), and the Regions they sit in       // issue = the need, the last part of the key  (kb rev 2, 2026-11-22)
 questionScope(q) = regions(factionOf(q)) = 1 ? 'region' : regions > 0.5 × (the Country's Regions) ? 'empire' : 'multi'                          // fixes the length (1 / 3 / 5 turns) and the assembly of the debate (`administration__spec.md`)
 ```
@@ -392,10 +394,10 @@ Code: per-rule notes
   - Data Structures > Requisition Duty (settled 2026-11-01) = 4 / 4
   - Data Structures > Credit default consequences (settled 2026-11-15) = 1 / 1
   - Data Structures > Subinfeudation = 1 / -
-  - Data Structures > Grouping / Faction computation (Question-time only, never persisted) = 2 / 2
+  - Data Structures > Grouping / Faction computation (Question-time only, never persisted) = 3 / 3
   - Data Structures > Faction escalation state (settled 2026-11-02) = 2 / 2
   - Data Structures > Compliance (per Actor cell, per need) = 3 / 3
-  - Data Structures > Pressure and Question queue = 2 / 2
+  - Data Structures > Pressure and Question queue = 3 / 3
   - Data Structures > Question handling — consultation and petition (2026-11-09, proposed: modifiers land on the Fairness bucket) = 3 / 2
   - Data Structures > Government Portrait (Country-level root trait bundle) = 4 / 4
   - Data Structures > Cell Preferences & Propaganda (settled shape 2026-11-01; mechanics partly proposed) = 4 / 4

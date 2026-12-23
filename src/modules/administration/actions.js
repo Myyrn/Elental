@@ -8,7 +8,7 @@ import { NOT_ANSWERS } from './decision.js'
 import { registerEmergencyActions } from './emergency.js'
 import { registerObservationActions } from './observation.js'
 const no = m => ({ ok: false, reasons: [m] })
-const liveQuestion = (ctx, key) => ctx.derive.polity.questions().find(x => x.key === key)
+const liveQuestion = (ctx, key) => ctx.derive.polity.factionQuestions().find(x => x.key === key)
 /** What Question-time Persuasion costs the Ledger: persuade.costK × amount × the population of the faction that raised the Question / persuade.popUnit. */
 export function persuasionCost(ctx, q, amount) {
   return ctx.T('persuade.costK') * amount * factionOf(ctx, q).cells.reduce((s, k) => s + (ctx.state.polity.cells[k]?.population ?? 0), 0) / ctx.T('persuade.popUnit') }
@@ -21,7 +21,7 @@ export function registerAdministrationActions(reg) {
       if (!q) return no('unknown Question, or it is no longer live')
       if (countryOf(ctx, q) !== a.actor.country) return no('not a Question of your Country')
       const P = ctx.state.polity, d = P.debate?.[key]
-      if (!(d ? !d.expired && !d.decided : (isListed(q, ctx.state.admin?.governments?.[a.actor.country]) && !P.waiting?.[key]))) return no('the Question is not being debated')
+      if (!(d ? !d.expired && !d.decided : (isListed(ctx, q, ctx.state.admin?.governments?.[a.actor.country]) && !P.waiting?.[key]))) return no('the Question is not being debated')
       if (extensions(ctx, a.actor.country).some(c => c.params.questionKey === key)) return no('this debate is already extended')
       return { ok: true } },
     apply: (ctx, a) => { ctx.state.commitments.push({ id: a.id, actor: a.actor, type: 'extendDebates', claims: [], since: ctx.state.meta.turn, renew: true, params: { questionKey: a.params.questionKey } }) },

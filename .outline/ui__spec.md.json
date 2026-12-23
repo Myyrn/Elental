@@ -1,6 +1,6 @@
 {"file":"spec/ui__spec.md","headings":[
-  {"l":1,"t":"UI — Specification","s":1,"e":249},
-  {"l":2,"t":"Data Structures","s":5,"e":183},
+  {"l":1,"t":"UI — Specification","s":1,"e":250},
+  {"l":2,"t":"Data Structures","s":5,"e":184},
   {"l":3,"t":"Shell (persistent across workspaces)","s":17,"e":30},
   {"l":3,"t":"Workspace (top-level enum, replaces Screen)","s":31,"e":41},
   {"l":3,"t":"Scope (one syntax, shared with Rights/Duties/Control/Requisition)","s":42,"e":54},
@@ -17,12 +17,12 @@
   {"l":3,"t":"Visibility Stamp (on every political, covert or foreign readout)","s":103,"e":106},
   {"l":3,"t":"Allocation Dial (the generic dial widget — settled 2026-11-03)","s":107,"e":110},
   {"l":3,"t":"Threshold Meter (fixed-threshold actions)","s":111,"e":113},
-  {"l":3,"t":"Event Draft (staged pipeline for events)","s":114,"e":138},
-  {"l":3,"t":"Analysis Widgets","s":139,"e":144},
-  {"l":3,"t":"Workspace Specs","s":145,"e":171},
-  {"l":3,"t":"Docked Detail Panel (live from owning module)","s":172,"e":175},
-  {"l":3,"t":"Debug Mode","s":176,"e":179},
-  {"l":3,"t":"Actions (UI-level)","s":180,"e":183},
-  {"l":2,"t":"Rules","s":184,"e":210},
-  {"l":2,"t":"Status","s":211,"e":249}
+  {"l":3,"t":"Event Draft (staged pipeline for events)","s":114,"e":139},
+  {"l":3,"t":"Analysis Widgets","s":140,"e":145},
+  {"l":3,"t":"Workspace Specs","s":146,"e":172},
+  {"l":3,"t":"Docked Detail Panel (live from owning module)","s":173,"e":176},
+  {"l":3,"t":"Debug Mode","s":177,"e":180},
+  {"l":3,"t":"Actions (UI-level)","s":181,"e":184},
+  {"l":2,"t":"Rules","s":185,"e":211},
+  {"l":2,"t":"Status","s":212,"e":250}
 ]}

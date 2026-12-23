@@ -27,7 +27,7 @@ test('defecting troops of a rebel cell join the rebel army; others go home', () 
 })
 
 test('AI Government: Emergency Powers under revolt, lifted afterwards; silent without the opt-in', () => {
-  const c = fake(); c.derive.polity = { questions: () => [] }; c.registry = { get: () => ({ validate: () => ({ ok: true }) }) }
+  const c = fake(); c.derive.polity = { factionQuestions: () => [] }; c.registry = { get: () => ({ validate: () => ({ ok: true }) }) }
   c.state.war.blocs = { b: { id: 'b', status: 'active' } }; c.state.war.wars = [{ a: 'a', b: 'b', active: true }]
   assert.deepEqual(aiGovernOrders(c), []); c.ruleset.aiPolity = { enabled: true }; assert.deepEqual(aiGovernOrders(c).map(o => o.type), ['declareEmergencyPowers'])
   c.state.war.wars = []; c.state.commitments = [{ type: 'declareEmergencyPowers', actor: { country: 'a' } }]; assert.deepEqual(aiGovernOrders(c).map(o => o.type), ['liftEmergencyPowers'])

@@ -3,7 +3,7 @@
 // The assembly and the length of a debate follow the scope of the faction that raised the Question (kb 2026-11-22): one Region = that Region's assembly, 1 turn; several Regions = the Country's, 3; more than half of the Regions = the Country's, 5.
 // Slate attention and queue slots are independent limits. Routine Questions in standing administration are not queued (spec decision). Debate state lives in `polity.debate[key]`.
 import { parseCellKey } from '../../kernel/ids.js'
-import { questionPriority, extendedNow, extensionShare, debateLength, questionScope, durationOf, assemblyOf, regionOf } from './step.js'
+import { extendedNow, extensionShare, debateLength, questionScope, durationOf, assemblyOf, regionOf } from './step.js'
 export { regionOf }
 const sum = a => a.reduce((s, x) => s + x, 0), clamp01 = x => Math.min(1, Math.max(0, x))
 const TIER = { existential: 0, structural: 1, routine: 2 }
@@ -40,18 +40,17 @@ export const agenda = (ctx, region) => agendaOf(ctx, { kind: 'region', id: regio
 
 /** Step 6, after the slate (and after `decideDebates`): give the listed Questions their slots. Open debates keep theirs (a debate occupies its slot until its natural length is over, an extension keeps it,
  *  an expired or a decided one frees it); the others are taken in order (tier, priority, key) and either start a debate (`since` = next turn: the turn polity first sees it; its length and assembly follow the scope
- *  of the Question's faction) or wait; an existential Question with no free slot is debated anyway, outside the cap (`bypass`). The holder is the Question's own cell when it holds an agenda share, else the Government. Returns the keys that wait. */
+ *  of the Question's faction) or wait; an existential Question with no free slot is debated anyway, outside the cap (`bypass`). The holder is the biggest contributor of the faction with a free agenda slot, else the Government. Returns the keys that wait. */
 export function openDebates(ctx) {
-  const P = ctx.state.polity, D = (P.debate ??= {}), turn = ctx.state.meta.turn, waiting = (P.waiting = {}), live = ctx.derive.polity.questions(), byKey = Object.fromEntries(live.map(q => [q.key, q]))
+  const P = ctx.state.polity, D = (P.debate ??= {}), turn = ctx.state.meta.turn, waiting = (P.waiting = {}), live = ctx.derive.polity.factionQuestions(), byKey = Object.fromEntries(live.map(q => [q.key, q]))
   const agendas = {}, used = {}
   for (const [key, d] of Object.entries(D)) { const q = byKey[key]
     if (!q || !d.assembly || d.bypass || d.expired || d.decided || !(turn + 1 - d.since < debateLength(ctx, d) || extendedNow(ctx, q))) continue
     const u = (used[d.assembly] ??= {}); u[d.holder] = (u[d.holder] ?? 0) + 1 }
   for (const [country, g] of Object.entries(ctx.state.admin.governments)) {
     const listed = new Set((g.attention ?? []).map(a => a.questionKey))
-    const cands = live.filter(q => listed.has(q.key) && !D[q.key] && ctx.derive.worldmap.regionOwner(regionOf(q)) === country).map(q => ({ q, pr: questionPriority(ctx, q) }))
-      .sort((a, b) => TIER[a.q.tier] - TIER[b.q.tier] || b.pr - a.pr || (a.q.key < b.q.key ? -1 : 1))
-    for (const { q } of cands) { const scope = questionScope(ctx, q), asm = assemblyOf(ctx, q, scope), a = (agendas[asm] ??= agendaOf(ctx, parseAssembly(asm))), u = (used[asm] ??= {}), holder = (a.slots[q.cell] ?? 0) > 0 ? q.cell : 'government'
+    const cands = live.filter(q => listed.has(q.key) && !D[q.key] && q.country === country).sort((a, b) => TIER[a.tier] - TIER[b.tier] || b.priority - a.priority || (a.key < b.key ? -1 : 1))
+    for (const q of cands) { const scope = questionScope(ctx, q), asm = assemblyOf(ctx, q, scope), a = (agendas[asm] ??= agendaOf(ctx, parseAssembly(asm))), u = (used[asm] ??= {}), holder = q.cells.find(k => (a.slots[k] ?? 0) > (u[k] ?? 0)) ?? 'government'      // the biggest contributor with a free agenda slot, else the Government
       if ((u[holder] ?? 0) < a.slots[holder]) { D[q.key] = { since: turn + 1, duration: durationOf(ctx, scope), assembly: asm, holder, scope }; u[holder] = (u[holder] ?? 0) + 1 }
       else if (q.tier === 'existential') D[q.key] = { since: turn + 1, duration: durationOf(ctx, scope), assembly: asm, holder: 'government', scope, bypass: true }     // existential Questions are never held back by the cap (kb rev 9, proposed): a debate outside the slots
       else waiting[q.key] = true } }

@@ -12,22 +12,25 @@ import { updateMomentum } from '../src/modules/polity/step.js'
 import { FORMS, buildOrder, defaults } from '../src/ui/forms.js'
 import { tuning, ruleset, modules, registry, makeState } from './fixtures.js'
 registerAdministrationActions(registry)
+const fk = q => `A|${q.need}`      // the key of the faction Question a cell's claim belongs to
 const T = k => tuning[k].value, close = (a, b, m = '') => assert.ok(Math.abs(a - b) < 1e-6, `${m} ${a} vs ${b}`)
-const mkCtx = s => makeCtx(s, ruleset, { modules, registry, start: s }), gov = { kind: 'government', country: 'A' }, order = (id, type, params) => ({ id, type, actor: gov, params })
+const mkCtx = s => makeCtx(s, rules, { modules, registry, start: s }), gov = { kind: 'government', country: 'A' }, order = (id, type, params) => ({ id, type, actor: gov, params })
 const coordFor = n => n / T('assembly.k')                                       // Coordination that gives a queue cap of n
 const VKEY = 'v|peasants|r1', REGION = { kind: 'region', id: 'r1' }
 const readJson = async path => JSON.parse(readFileSync(new URL('../' + path, import.meta.url)))
 const boot = async () => { const c = new EngineClient(); await c.init(await readPackage(readJson, 'scenarios/demo'), await readJson('data/ruleset.json')); return c }
 
-// v and k press on one issue and both Questions are on the slate; `coord` = the Country's Coordination supply (split by population over its Regions: here one Region)
+const OTHER = { comfort: 'fairness', subsistence: 'solidarity' }
+const rules = { ...ruleset, needs: { ...ruleset.needs, solidarity: { class: 'existential', kind: 'social', accum: 0.1, decay: 0.2 } } }
+// v and k press on two different issues (two factions) and both Questions are on the slate; `coord` = the Country's Coordination supply (split by population over its Regions: here one Region)
 function world(coord = 0, { petition = false, need = 'comfort' } = {}) {
-  const s = makeState(); for (const n of ['v', 'k']) { const c = s.polity.cells[`${n}|peasants|r1`]; c.grievance = { [need]: 0.9 }; c.satisfaction = { subsistence: 0, comfort: 0, luxury: 0 } }
+  const s = makeState(); for (const n of ['v', 'k']) { const c = s.polity.cells[`${n}|peasants|r1`]; c.grievance = { [n === 'k' ? OTHER[need] : need]: 0.9 }; c.satisfaction = { subsistence: 0, comfort: 0, luxury: 0 } }
   s.admin.governments.A.controlSupply = 100; s.admin.governments.A.coordinationSupply = coord
   if (petition) s.polity.law.A.rights.Petition = [{ scope: { kind: 'cell', nation: 'v', estate: 'peasants', region: 'r1' }, value: true, declaredTurn: 0 }]
-  const ctx = mkCtx(s), qs = ctx.derive.polity.questions(), qv = qs.find(x => x.cell === VKEY && x.need === need), qk = qs.find(x => x.cell === 'k|peasants|r1' && x.need === need)
-  assert.ok(qv && qk, 'two live Questions on one issue')
-  s.admin.governments.A.attention = [{ questionKey: qv.key, coordinationCommitted: 10 }, { questionKey: qk.key, coordinationCommitted: 10 }]
-  return { s, ctx, qv, qk, byKey: { [qv.key]: qv, [qk.key]: qk } } }
+  const ctx = mkCtx(s), qs = ctx.derive.polity.questions(), qv = qs.find(x => x.cell === VKEY && x.need === need), qk = qs.find(x => x.cell === 'k|peasants|r1' && x.need === OTHER[need])
+  assert.ok(qv && qk, 'two live claims')
+  s.admin.governments.A.attention = [{ questionKey: fk(qv), coordinationCommitted: 10 }, { questionKey: fk(qk), coordinationCommitted: 10 }]
+  return { s, ctx, qv, qk, byKey: { [fk(qv)]: qv, [fk(qk)]: qk } } }
 const later = (s, ctx, n = 1) => { s.meta.turn += n; ctx.bump() }
 
 test('cap 1: one listed Question is debated (a slot of the Government), the other WAITS and is not addressed, so its momentum keeps rising', () => {
@@ -36,7 +39,7 @@ test('cap 1: one listed Question is debated (a slot of the Government), the othe
   assert.equal(keys.length, 1); assert.equal(waiting.length, 1); assert.notEqual(keys[0], waiting[0]); assert.deepEqual(Object.keys(s.polity.waiting), waiting)
   assert.deepEqual({ ...s.polity.debate[keys[0]] }, { since: s.meta.turn + 1, duration: T('question.turns.region'), assembly: 'region:r1', holder: 'government', scope: 'region' })
   const g = s.admin.governments.A; assert.equal(addressed(ctx, byKey[keys[0]], g), true); assert.equal(addressed(ctx, byKey[waiting[0]], g), false)
-  updateMomentum(ctx, byKey[keys[0]]); close(s.polity.momentum[keys[0]], 0, 'debated: frozen'); updateMomentum(ctx, byKey[waiting[0]]); assert.ok(s.polity.momentum[waiting[0]] > 0, 'waiting: rises'); assert.equal(s.polity.debate[waiting[0]], undefined, 'waiting never gets a debate behind the queue\'s back')
+  updateMomentum(ctx, byKey[keys[0]]); close(s.polity.momentum[byKey[keys[0]].key], 0, 'debated: frozen'); updateMomentum(ctx, byKey[waiting[0]]); assert.ok(s.polity.momentum[byKey[waiting[0]].key] > 0, 'waiting: rises'); assert.equal(s.polity.debate[waiting[0]], undefined, 'waiting never gets a debate behind the queue\'s back')
   const sl = ctx.derive.administration.slate('A'); assert.deepEqual(sl.questions.map(q => q.status).sort(), ['slate', 'waiting']); assert.deepEqual(sl.waiting, waiting)
   assert.equal(sl.assemblies[0].assembly, 'region:r1'); assert.equal(sl.assemblies[0].cap, 1); assert.equal(sl.assemblies[0].open, 1); assert.equal(sl.assemblies[0].slots.government, 1)
 })
@@ -56,8 +59,8 @@ test('cap 2 (from Coordination): both are debated; the cap follows the Region\'s
 test('agenda: a Petition holder claims a share of the slots and opens its own Questions; the Government keeps the rest; with a cap of 1 the ordering (Petition multiplier) decides', () => {
   const { s, ctx } = world(coordFor(4), { petition: true }), a = agenda(ctx, 'r1')
   assert.equal(a.cap, 4); assert.ok(a.shares[VKEY] > 0 && a.slots[VKEY] >= 1, 'the holder claims slots'); assert.equal(a.slots[VKEY] + a.slots.government, 4)
-  openDebates(ctx); assert.equal(s.polity.debate[Object.keys(s.polity.debate).find(k => k.startsWith(VKEY))].holder, VKEY); assert.equal(s.polity.debate[Object.keys(s.polity.debate).find(k => k.startsWith('k|'))].holder, 'government')
-  const one = world(0, { petition: true }); assert.equal(agenda(one.ctx, 'r1').slots[VKEY], 0, 'a share of less than one slot is no slot'); assert.deepEqual(openDebates(one.ctx), [one.qk.key]); assert.deepEqual(Object.keys(one.s.polity.debate), [one.qv.key])
+  openDebates(ctx); assert.equal(s.polity.debate[Object.keys(s.polity.debate).find(k => k === 'A|comfort')].holder, VKEY); assert.equal(s.polity.debate[Object.keys(s.polity.debate).find(k => k === 'A|fairness')].holder, 'government')
+  const one = world(0, { petition: true }); assert.equal(agenda(one.ctx, 'r1').slots[VKEY], 0, 'a share of less than one slot is no slot'); assert.deepEqual(openDebates(one.ctx), [fk(one.qk)]); assert.deepEqual(Object.keys(one.s.polity.debate), [fk(one.qv)])
 })
 
 test('an extension keeps the slot; lifting it ends the debate (expired) and frees the slot for the waiting Question', () => {

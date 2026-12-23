@@ -47,6 +47,7 @@ test('free colonization: validate needs a Government order with a positive incen
   lift.apply(ctx, order('y', 'liftFreeColonization', { id: 'c1' })); assert.equal(s.commitments.filter(c => c.type === 'freeColonization').length, 0)
 })
 
+const fk = q => `A|${q.need}`      // the key of the faction Question a cell's claim belongs to
 // ------------------------------------------------------------------ the slate's first consumer: addressed Questions do not escalate
 function pressed() {
   const s = makeState(), c = cell(s, 'v'); c.grievance = { subsistence: 0.9 }; c.satisfaction = { subsistence: 0, comfort: 0, luxury: 0 }
@@ -59,22 +60,22 @@ test('momentum: an unaddressed Question rises as before', () => {
 })
 
 test('momentum: listed on the slate (attention) the rise is frozen and a debate starts; when the debate ends the rise resumes although it is still listed', () => {
-  const { s, ctx, q } = pressed(); s.admin.governments.A.attention = [{ questionKey: q.key, coordinationCommitted: 10 }]
-  updateMomentum(ctx, q); close(s.polity.momentum[q.key], 0); assert.equal(s.polity.debate[q.key].since, s.meta.turn)
-  assert.equal(ctx.derive.administration.slate('A').questions.find(x => x.key === q.key).status, 'slate')
+  const { s, ctx, q } = pressed(); s.admin.governments.A.attention = [{ questionKey: fk(q), coordinationCommitted: 10 }]
+  updateMomentum(ctx, q); close(s.polity.momentum[q.key], 0); assert.equal(s.polity.debate[fk(q)].since, s.meta.turn)
+  assert.equal(ctx.derive.administration.slate('A').questions.find(x => x.key === fk(q)).status, 'slate')
   s.meta.turn += 1; ctx.bump()                                                                         // the debate (question.turns.region = 1) is over, nothing resolved it
-  assert.equal(ctx.derive.administration.slate('A').questions.find(x => x.key === q.key).status, 'unaddressed')
+  assert.equal(ctx.derive.administration.slate('A').questions.find(x => x.key === fk(q)).status, 'unaddressed')
   updateMomentum(ctx, q); close(s.polity.momentum[q.key], tuning['mom.rise'].value * q.gap)
 })
 
 test('momentum: a routine Question in standing administration counts as addressed; the momentum it already has still decays', () => {
-  const { s, ctx, q } = pressed(); s.polity.momentum[q.key] = 1; s.admin.governments.A.standing = [q.key]
+  const { s, ctx, q } = pressed(); s.polity.momentum[q.key] = 1; s.admin.governments.A.standing = [fk(q)]
   updateMomentum(ctx, q); close(s.polity.momentum[q.key], 1 * (1 - tuning['mom.decay'].value))
-  assert.equal(ctx.derive.administration.slate('A').questions.find(x => x.key === q.key).status, 'standing')
+  assert.equal(ctx.derive.administration.slate('A').questions.find(x => x.key === fk(q)).status, 'standing')
 })
 
 test('slate readout: an open debate that the slate no longer lists reads as debate; a Question nobody took up is unaddressed', () => {
-  const { s, ctx, q } = pressed(); s.polity.debate = { [q.key]: { since: s.meta.turn } }; ctx.bump()
-  const r = ctx.derive.administration.slate('A'); assert.equal(r.questions.find(x => x.key === q.key).status, 'debate'); assert.ok(!r.unaddressed.includes(q.key))
-  s.polity.debate = {}; ctx.bump(); assert.ok(ctx.derive.administration.slate('A').unaddressed.includes(q.key))
+  const { s, ctx, q } = pressed(); s.polity.debate = { [fk(q)]: { since: s.meta.turn } }; ctx.bump()
+  const r = ctx.derive.administration.slate('A'); assert.equal(r.questions.find(x => x.key === fk(q)).status, 'debate'); assert.ok(!r.unaddressed.includes(fk(q)))
+  s.polity.debate = {}; ctx.bump(); assert.ok(ctx.derive.administration.slate('A').unaddressed.includes(fk(q)))
 })
