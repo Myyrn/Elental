@@ -167,8 +167,13 @@ export function assembleAlpha(seed = ALPHA_SEED, over = {}) {
   docs.polity.cells = seedCells(docs, { noise: A.cellNoise, seed })[0].value                                      // stage 14: the same generator the Editor uses (sums hold by construction)
   for (const c of C) if (c.shares) { const n = c.nation.id, pops = {}                                           // a Nation with its own Estate split: its cells are rebuilt from the Region totals the generator produced
     for (const [k, cell] of Object.entries(docs.polity.cells)) { const [kn, , r] = k.split('|'); if (kn === n) { pops[r] = (pops[r] ?? 0) + cell.population; delete docs.polity.cells[k] } }
-    for (const [r, pop] of Object.entries(pops)) for (const [eid, sh] of Object.entries(c.shares)) { const e = docs.polity.estates[eid], Pp = Math.round(pop * sh); if (Pp < 1) continue
-      docs.polity.cells[`${n}|${eid}|${r}`] = { population: Pp, wealth: Math.round(Pp * (e.wealthPerCap ?? 0)), labour: Object.fromEntries(Object.entries(e.labourShare ?? {}).map(([k, v]) => [k, Math.round(Pp * v)])) } } }
+    const regs = regionsOf(docs).regions
+    for (const [r, pop] of Object.entries(pops)) { const exact = sum(regs[r].provinces.map(p => presence[p]?.[n] ?? 0))
+      let split = Object.entries(c.shares).map(([eid, sh]) => [eid, Math.round(pop * sh)])
+      if (Math.abs(sum(split.map(x => x[1])) - exact) > 0.05 * exact) {          // tiny minorities: rounding would break the Region sum
+        split = Object.entries(c.shares).map(([eid, sh]) => [eid, Math.round(exact * sh)]); const big = split.reduce((m, x) => (x[1] > m[1] ? x : m)); big[1] += exact - sum(split.map(x => x[1])) }
+      for (const [eid, Pp] of split) { const e = docs.polity.estates[eid]; if (Pp < 1) continue
+      docs.polity.cells[`${n}|${eid}|${r}`] = { population: Pp, wealth: Math.round(Pp * (e.wealthPerCap ?? 0)), labour: Object.fromEntries(Object.entries(e.labourShare ?? {}).map(([k, v]) => [k, Math.round(Pp * v)])) } } } }
 
   // Reagent Gathering (designer, 2026-12-14): a share of the peasants' field labour in every Region with Jungle gathers Magical Reagents; without it no Ritual can be performed
   const jungle = new Set(Object.entries(regionsOf(docs).regions).filter(([, reg]) => reg.provinces.some(p => P[p]?.terrain === 'Jungle')).map(([r]) => r))

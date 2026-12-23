@@ -7,12 +7,12 @@ export const ELENTAL_SEED = 20261222
 // where each capital is sought, as fractions of the grid, inside the Country's own realm (placeholders)
 const AT = { family: [0.47, 0.17], alatyr: [0.52, 0.84], yuku: [0.89, 0.34], venz: [0.47, 0.47], retlaytiland: [0.13, 0.5] }
 
-// the alpha numbers, with the lengths scaled to a grid about three times as wide as the 25×20 one
+// the alpha numbers, with the lengths scaled to the 53×45 grid (700 playable hexes)
 export const ELENTAL = {
   countries: COUNTRIES.map(c => ({ ...c, at: AT[c.id] })),
   rivers: { count: 0, minLen: 3 },                          // the map's rivers are arms of the sea; no river edges are invented
-  passes: { extraPerRange: 3, minRange: 4 }, lanes: { degree: 1, maxDist: 10 },
-  capital: { minSpacing: 8, minArable: 0.3 }, radii: { ...ALPHA.radii, settled: 10 }, presence: { ...ALPHA.presence, lambda: 9 },
+  passes: { extraPerRange: 3, minRange: 4 }, lanes: { degree: 1, maxDist: 7 },
+  capital: { minSpacing: 5, minArable: 0.3 }, radii: { ...ALPHA.radii, settled: 7 }, presence: { ...ALPHA.presence, lambda: 6 },
 }
 
 export function assembleElental(trace, seed = ELENTAL_SEED, over = {}) {
