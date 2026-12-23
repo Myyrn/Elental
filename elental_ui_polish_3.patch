@@ -1,0 +1,428 @@
+diff --git a/.outline/ui__kb.md.json b/.outline/ui__kb.md.json
+index 91867ef..7db7e3c 100644
+--- a/.outline/ui__kb.md.json
++++ b/.outline/ui__kb.md.json
+@@ -1,5 +1,5 @@
+ {"file":"kb/ui__kb.md","headings":[
+-  {"l":1,"t":"UI — Knowledge Base","s":1,"e":427},
++  {"l":1,"t":"UI — Knowledge Base","s":1,"e":428},
+   {"l":2,"t":"Data Structures","s":17,"e":344},
+   {"l":3,"t":"Shell (persistent across workspaces)","s":19,"e":42},
+   {"l":3,"t":"Workspace (top-level enum, replaces Screen)","s":43,"e":55},
+@@ -23,7 +23,7 @@
+   {"l":3,"t":"Docked Detail Panel (live from owning module)","s":323,"e":329},
+   {"l":3,"t":"Debug Mode","s":330,"e":337},
+   {"l":3,"t":"Actions (UI-level)","s":338,"e":344},
+-  {"l":2,"t":"Rules","s":345,"e":377},
+-  {"l":2,"t":"Cross-references","s":378,"e":388},
+-  {"l":2,"t":"Status","s":389,"e":427}
++  {"l":2,"t":"Rules","s":345,"e":378},
++  {"l":2,"t":"Cross-references","s":379,"e":389},
++  {"l":2,"t":"Status","s":390,"e":428}
+ ]}
+diff --git a/.outline/ui__spec.md.json b/.outline/ui__spec.md.json
+index 000ee17..e1ebe9b 100644
+--- a/.outline/ui__spec.md.json
++++ b/.outline/ui__spec.md.json
+@@ -1,5 +1,5 @@
+ {"file":"spec/ui__spec.md","headings":[
+-  {"l":1,"t":"UI — Specification","s":1,"e":252},
++  {"l":1,"t":"UI — Specification","s":1,"e":253},
+   {"l":2,"t":"Data Structures","s":5,"e":184},
+   {"l":3,"t":"Shell (persistent across workspaces)","s":17,"e":30},
+   {"l":3,"t":"Workspace (top-level enum, replaces Screen)","s":31,"e":41},
+@@ -23,6 +23,6 @@
+   {"l":3,"t":"Docked Detail Panel (live from owning module)","s":173,"e":176},
+   {"l":3,"t":"Debug Mode","s":177,"e":180},
+   {"l":3,"t":"Actions (UI-level)","s":181,"e":184},
+-  {"l":2,"t":"Rules","s":185,"e":213},
+-  {"l":2,"t":"Status","s":214,"e":252}
++  {"l":2,"t":"Rules","s":185,"e":214},
++  {"l":2,"t":"Status","s":215,"e":253}
+ ]}
+diff --git a/changelog/2026-12-22.md b/changelog/2026-12-22.md
+index 4df065b..6aecba6 100644
+--- a/changelog/2026-12-22.md
++++ b/changelog/2026-12-22.md
+@@ -1,5 +1,10 @@
+ # Changelog — 2026-12-22 (partition 2026-12-22; newest entry first; closes at 32 kb; the previous partition is changelog/2026-12-19.md)
+ 
++## ui: pickers, tooltips, remaining kb widgets — 2026-12-23
++
++- Designer: the rest except visibility stamps; nothing typed except numbers; every action a named or tooltipped button.
++- See spec UI Rules note 32.
++
+ ## ui: feed, dial widget, click-to-move, Nations and Region cards — 2026-12-23
+ 
+ - Designer: build everything listed as missing.
+diff --git a/kb/ui__kb.md b/kb/ui__kb.md
+index 4c4634c..44b65ed 100644
+--- a/kb/ui__kb.md
++++ b/kb/ui__kb.md
+@@ -374,6 +374,7 @@ ledger · Open a Peace Conference / Edit its table / Sign off / Edit Peace Confe
+ 28. Withdrawing from a negotiation always shows the restart-from-scratch warning first (2026-11-10).
+ 29. **A Peace Conference that would conclude with no obligatory and no accepted optional term is shown as White Peace with its explanation — never as an empty list or a lack of terms; signing off a peace deal goes through the gating panel because the `war` Veto gates it (2026-12-03).**
+ 30. **Progressive disclosure (2026-12-23): a level offers about 4-6 objects (exceptions allowed); long lists show 6 rows and expand on demand; cards fold; actions are reached as category > topic > action. Every object stays explorable in full depth.**
++31. **Nothing is typed except numbers (2026-12-23): every other choice is a button, select or tick box; every button is named plainly or carries a tooltip.**
+ 
+ ## Cross-references
+ - **World Map** — sole source of terrain/edge/Region/ownership ground truth, administrative Region partition (including each Region's stored capital province) and the grid substrate; both infrastructure stocks are rendered as separate lenses; sea and lake provinces render as water (2026-11-10).
+@@ -423,4 +424,4 @@ ledger · Open a Peace Conference / Edit its table / Sign off / Edit Peace Confe
+   - Data Structures > Docked Detail Panel (live from owning module) = 1
+   - Data Structures > Debug Mode = 1
+   - Data Structures > Actions (UI-level) = 2
+-  - Rules = 4
++  - Rules = 5
+diff --git a/spec/ui__spec.md b/spec/ui__spec.md
+index 0a0ab00..4d53b56 100644
+--- a/spec/ui__spec.md
++++ b/spec/ui__spec.md
+@@ -210,6 +210,7 @@ Code: per-rule notes
+ 29. **A Peace Conference row shows White Peace with its explanation whenever the readout's `whitePeace` is true, never an empty list; the Sign off button opens the `acceptTerms` draft, which goes through Preview and the `war` gate like any draft (in code since 2026-12-03/04, not run).**
+ 30. Disclosure: `dom.card` folds (state by title, UI-local), `dom.table` pages by 6, `forms.ACTION_MENU` + `app.actionMenu` give category > topic > action (replaces the Draft select). Every Government ActionType has a form except the internal `ratifyTreaty`, `aiMemo` and the AI-only `setStance`. Borders: `views/map.js drawBorders`.
+ 31. `ui/extras.js`: Message Feed (tray, non-modal) and badges, Preflight sheet, Allocation Dial widget, `explore` tree, Region card, Nations tab; queries `route`, `regionCard`, `nations`. Click army then province queues `orderMove`; Scope Back/Forward and treemap drill-down; Run 1-100 stops on an urgent message.
++32. `proposeAnswer` takes a queued order as the act. `ui/pickers.js`: `pick` replaces text/JSON fields, `TIPS` + `dom.h` give every button a tooltip. Also: occupation hatch, siege ring, capital circle, fortress triangle, army arrow, scope dimming, Why?, flow chain, threshold meter (covert ops), Veto factors and force-through, pending-law outline, spending dial. JSON concessions/treaties of the one-shot peace are no longer offered (use the Peace Conference). Visibility stamps excluded by the designer.
+ 
+ ## Status
+ - **Implemented (debug shell)**: five workspaces, global Scope filter with six slice orders and the population treemap with hottest-child marker, twelve lenses over a canvas hex map with armies as circles, table and detail modes, docked province/cell/country/army cards, Orders tray with preview verdicts, Commitments ledger, 20 Event Draft forms with Preview and Queue, Laws matrix with override highlighting, Questions/Estates/Government tables, World workspace (relations graph, treaties, mirror, military), Debug raw view. Tests: `tests/ui.test.js`, `tests/client.test.js` (files checked, names not).
+diff --git a/src/client/engineClient.js b/src/client/engineClient.js
+index a652b3c..ec08027 100644
+--- a/src/client/engineClient.js
++++ b/src/client/engineClient.js
+@@ -62,7 +62,7 @@ export class EngineClient {
+     if (name === 'cells') { const ctx = this.viewCtx(); return Object.values(this.state.polity.cells).filter(c => !args.country || ctx.derive.worldmap.regionOwner(c.region) === args.country).map(c => ({ key: c.key, population: Math.round(c.population), wealth: Math.round(c.wealth),
+       freeShock: Math.floor((c.labour['Shock Infantry'] ?? 0) - (c.labourCommitted['Shock Infantry'] ?? 0)), satisfaction: c.satisfaction, grievance: c.grievance, compliance: ctx.derive.polity.compliance(c.key), rung: Math.max(0, ...Object.entries(this.state.polity.rung).filter(([k]) => k.startsWith(c.key + '|')).map(([, v]) => v)) })) }
+     if (name === 'zones') { const zs = D.zones(this.viewCtx()); return Object.entries(zs).map(([hub, ps]) => ({ hub, provinces: ps.length, owner: this.state.world.provinces[hub].owner })) }
+-    if (name === 'map') return { grid: this.state.world.grid, hexes: this.state.world.hexes, provinces: this.state.world.provinces, regions: this.state.world.regionSnapshot.assignment, countries: this.state.countries, edges: this.state.world.edges }
++    if (name === 'map') return { grid: this.state.world.grid, hexes: this.state.world.hexes, provinces: this.state.world.provinces, regions: this.state.world.regionSnapshot.assignment, countries: this.state.countries, edges: this.state.world.edges, capitals: Object.values(this.state.world.regions ?? {}).map(r => r.capital).filter(Boolean), occupations: this.state.war.occupations, sieges: this.state.war.sieges ?? {} }
+     if (name === 'armies') return Object.values(this.state.war.armies).map(a => ({ id: a.id, owner: a.owner, position: a.position, destination: a.destination, tactic: a.tactic, men: Math.round(a.units.reduce((s, u) => s + this.state.war.units[u].n, 0)), cohesion: +(a.units.reduce((s, u) => s + this.state.war.units[u].cohesion, 0) / a.units.length).toFixed(2), supply: +(a.units.reduce((s, u) => s + this.state.war.units[u].supply, 0) / a.units.length).toFixed(2) }))
+     if (name === 'wars') return structuredClone(this.state.war.wars).map(w => ({ ...w, occupations: Object.keys(this.state.war.occupations).length }))
+     if (name === 'diplomacy') return structuredClone(this.state.diplomacy)
+diff --git a/src/client/readouts.js b/src/client/readouts.js
+index d235e3f..67d4689 100644
+--- a/src/client/readouts.js
++++ b/src/client/readouts.js
+@@ -2,7 +2,7 @@
+ // or a field of State. Every query takes (client, ctx, args). The UI never touches State or the engine directly.
+ import { validate, gate } from '../engine/engine.js'
+ import { findPath } from '../modules/war/graph.js'
+-import { observationAt } from '../modules/diplomacy/covert.js'
++import { observationAt, opThreshold } from '../modules/diplomacy/covert.js'
+ import { covers } from '../kernel/scope.js'
+ import { parseCellKey } from '../kernel/ids.js'
+ import { scopeCtx } from '../modules/administration/module.js'
+@@ -94,7 +94,7 @@ export const readouts = {
+     const D = ctx.state.diplomacy; return { active: D.treaties.filter(t => t.status === 'active' && JSON.stringify(t).includes(`"${country}"`)).map(t => structuredClone(t)), proposals: D.proposals.map(p => ({ ...p, incoming: p.to === country, outgoing: p.from === country })).filter(p => p.incoming || p.outgoing),
+       rejected: (D.rejected ?? []).slice(-5), axes: Object.entries(ctx.ruleset.axes ?? {}).map(([id, d]) => ({ id, doc: d.doc, postAlpha: !!d.postAlpha })), grants: D.grants.filter(g => g.grantor === country || g.to === country) } },
+   military(client, ctx, { country }) {
+-    const W = ctx.state.war, armies = Object.values(W.armies).map(a => ({ id: a.id, owner: a.owner, position: a.position, destination: a.destination, tactic: a.tactic, ...(a.tactics ? { tactics: { ...a.tactics } } : {}), stance: a.stance,
++    const W = ctx.state.war, armies = Object.values(W.armies).map(a => ({ id: a.id, owner: a.owner, position: a.position, destination: a.destination, prev: a.prev, tactic: a.tactic, ...(a.tactics ? { tactics: { ...a.tactics } } : {}), stance: a.stance,
+       men: Math.round(sum(a.units.map(u => W.units[u].n))), cohesion: r2(sum(a.units.map(u => W.units[u].cohesion)) / (a.units.length || 1)), supply: r2(sum(a.units.map(u => W.units[u].supply)) / (a.units.length || 1)),
+       units: a.units.map(u => ({ id: u, pool: W.units[u].pool, n: Math.round(W.units[u].n) })),
+       composition: Object.fromEntries(a.units.map(u => [W.units[u].pool, Math.round(W.units[u].n)])) }))
+@@ -107,13 +107,13 @@ export const readouts = {
+     return out },
+   provinceCard(client, ctx, { id }) {
+     const p = ctx.state.world.provinces[id], reg = ctx.state.world.regionSnapshot.assignment[id], wh = ctx.state.economy.warehouses[id], W = ctx.state.war
+-    return { id, region: reg, terrain: p.terrain, forestation: p.forestation, habitability: p.habitability, waterSource: p.waterSource, population: Math.round(p.population), owner: p.owner, controller: W.occupations[id]?.occupier ?? p.owner,
++    return { siege: W.sieges?.[id] ? structuredClone(W.sieges[id]) : null, id, region: reg, terrain: p.terrain, forestation: p.forestation, habitability: p.habitability, waterSource: p.waterSource, population: Math.round(p.population), owner: p.owner, controller: W.occupations[id]?.occupier ?? p.owner,
+       infrastructure: r2(p.infrastructureLevel ?? 0), tradeInfrastructure: r2(ctx.state.economy.tradeInfra[id] ?? p.tradeInfrastructureLevel ?? 0), stock: Object.fromEntries(Object.entries(wh?.stock ?? {}).filter(([, v]) => v > 1).map(([g, v]) => [g, Math.round(v)]).sort((a, b) => b[1] - a[1]).slice(0, 8)),
+       presence: Object.fromEntries(Object.entries(ctx.state.nations.presence[id] ?? {}).map(([n, v]) => [n, Math.round(v)])), cells: cellsOf(ctx).filter(c => c.region === reg).map(c => c.key), armies: Object.values(W.armies).filter(a => a.position === id).map(a => a.id) } },
+   /** Actor-cell card: bullet-bar inputs, compliance breakdown, the Control allocation affecting the cell with each contributing filter, effective Rights/Duties. */
+   cellCard(client, ctx, { key }) {
+-    const c = ctx.state.polity.cells[key], country = owner(ctx, c), res = ctx.derive.administration.controlResult(country), law = ctx.state.polity.law[country] ?? {}
+-    return { key, country, population: Math.round(c.population), wealth: Math.round(c.wealth), opinion: r2(ctx.derive.polity.opinionGov(key)), prestige: r2(ctx.derive.polity.prestige(key)), weight: Math.round(ctx.derive.polity.weight(key)), awareness: r2(ctx.derive.polity.awareness(key)),
++    const c = ctx.state.polity.cells[key], why = [...(c.opinionGovMods ?? []).map(m => ({ source: m.id, value: r2(m.value) })), ...Object.entries(c.satisfaction ?? {}).filter(([, v]) => v < 1).map(([n, v]) => ({ source: `Economics: ${n} shortfall`, value: r2(v - 1) }))], country = owner(ctx, c), res = ctx.derive.administration.controlResult(country), law = ctx.state.polity.law[country] ?? {}
++    return { why, key, country, population: Math.round(c.population), wealth: Math.round(c.wealth), opinion: r2(ctx.derive.polity.opinionGov(key)), prestige: r2(ctx.derive.polity.prestige(key)), weight: Math.round(ctx.derive.polity.weight(key)), awareness: r2(ctx.derive.polity.awareness(key)),
+       satisfaction: c.satisfaction ?? {}, grievance: c.grievance ?? {}, compliance: ctx.derive.polity.compliance(key), rung: ctx.derive.polity.cellRung(key), pref: Object.fromEntries(PORTRAIT_AXES.map(a => [a, r2(effectivePref(c, a))])),
+       controlFilters: (res.rows ?? []).filter(r => r.u === key).map(r => ({ entry: r.i, floor: r.floor, priority: r.priority, weight: r.w, grant: r.grant })), controlGrant: r2(ctx.derive.administration.controlGrant(key)),
+       rights: Object.keys(ctx.ruleset.rights ?? {}).map(id => [id, ctx.derive.polity.right(key, id)]).filter(([, v]) => v !== undefined && v !== false && v !== 0), duties: Object.keys(ctx.ruleset.duties ?? {}).map(id => [id, ctx.derive.polity.duty(key, id)]).filter(([, v]) => v !== undefined && v !== null),
+@@ -149,7 +149,7 @@ export const readouts = {
+     const tree = build(cells, 0), mark = nodes => { if (!nodes?.length) return; const hot = nodes.reduce((a, b) => (b.heat > a.heat ? b : a)); hot.hottest = true; nodes.forEach(n => mark(n.children)) }; mark(tree)
+     return { order, measure, tree, total: Math.round(sum(cells.map(val))), cells: { shown: shown.size, all: cells.length } } },
+   /** Ruleset lists the forms need (ids only). */
+-  rules(client) { const r = client.ruleset; return { rights: Object.keys(r.rights ?? {}), duties: Object.keys(r.duties ?? {}), goods: Object.keys(r.goods ?? {}), armyPools: Object.entries(r.pools).filter(([, v]) => v.kind === 'army').map(([k]) => k),
++  rules(client) { const r = client.ruleset; return { defs: { rights: r.rights ?? {}, duties: r.duties ?? {} }, pools: Object.keys(r.pools), rights: Object.keys(r.rights ?? {}), duties: Object.keys(r.duties ?? {}), goods: Object.keys(r.goods ?? {}), armyPools: Object.entries(r.pools).filter(([, v]) => v.kind === 'army').map(([k]) => k),
+     axes: Object.entries(r.axes ?? {}).map(([id, d]) => ({ id, doc: d.doc, postAlpha: !!d.postAlpha })), axisNames: PORTRAIT_AXES, needs: Object.keys(r.needs ?? {}), terrain: Object.keys(r.terrain ?? {}) } },
+   route(client, ctx, { armyId, to }) { const a = ctx.state.war.armies[armyId]; return a ? { from: a.position, path: findPath(ctx, a.position, to, a) ?? null } : null },
+   regionCard(client, ctx, { id }) {
+@@ -168,5 +168,7 @@ export const readouts = {
+   preview(client, ctx, { order }) {
+     const a = { id: 'preview', ...order }; let t; try { t = ctx.registry.get(a.type) } catch (e) { return { valid: false, reasons: [e.message] } }
+     const v = validate(ctx, a); if (v.ok === false) return { valid: false, reasons: v.reasons ?? ['invalid'], class: t.class }
+-    const g = gate(ctx, a); return { valid: true, class: t.class, gateDomain: t.gateDomain?.(ctx, a) ?? null, blocked: !!g.blocked, holders: g.holders ?? [], foreign: g.foreign ?? [], verdicts: (g.verdicts ?? []).map(x => ({ cell: x.cell, stance: r2(x.s) })), visibility: a.visibility ?? t.defaultVisibility } },
++    const g = gate(ctx, a), p = a.params ?? {}, kind = { foreignPropaganda: 'propaganda', covertInfluence: 'influence' }[a.type]
++    const meter = kind ? { committed: p.labour, need: opThreshold(ctx, { ...p, kind }) } : null
++    return { meter, valid: true, class: t.class, gateDomain: t.gateDomain?.(ctx, a) ?? null, blocked: !!g.blocked, holders: g.holders ?? [], foreign: g.foreign ?? [], verdicts: (g.verdicts ?? []).map(x => ({ opinion: r2(ctx.derive.polity.opinionGov(x.cell)), involuntary: r2(ctx.derive.polity.compliance(x.cell).involuntary), cell: x.cell, stance: r2(x.s) })), visibility: a.visibility ?? t.defaultVisibility } },
+ }
+diff --git a/src/ui/app.js b/src/ui/app.js
+index 8e13ada..226131a 100644
+--- a/src/ui/app.js
++++ b/src/ui/app.js
+@@ -3,7 +3,7 @@
+ import { readPackage } from '../data/loaders/readPackage.js'
+ import { EngineClient } from '../client/engineClient.js'
+ import { loadPackage } from '../editor/bundle.js'
+-import { h, card, fmt, short, badge, tabs, kv, rawView, table } from './dom.js'
++import { h, bar, card, fmt, short, badge, tabs, kv, rawView, table } from './dom.js'
+ import { scopeOf, scopeLabel, SLICE_ORDERS } from './scope.js'
+ import { FORMS, ACTION_MENU, buildOrder, defaults, describeOrder } from './forms.js'
+ import * as mapView from './views/map.js'
+@@ -11,6 +11,7 @@ import * as polityView from './views/polity.js'
+ import * as apparatusView from './views/apparatus.js'
+ import * as economyView from './views/economy.js'
+ import * as worldView from './views/world.js'
++import { pick, TIPS } from './pickers.js'
+ import * as X from './extras.js'
+ import { dockContent } from './views/dock.js'
+ 
+@@ -106,7 +107,9 @@ async function draftOptions() {
+   const sc = app.scope(), sel = app.ui.selected?.kind === 'province' ? app.ui.selected.id : null, map = await app.q('provinceCard', { id: sel ?? Object.keys(app.pkg ? {} : {})[0] ?? 'p:0,0' }).catch(() => null)
+   const world2 = await app.q('map'), owners = Object.fromEntries(Object.entries(world2.regions).map(([p, r]) => [r, world2.provinces[p]?.owner])), held = await app.q('commitments', { country: me })
+   const openNeg = neg.filter(n => n.state === 'open'), otherOf = n => (n.a === me ? n.b : n.a)
+-  return { regionOwner: owners, foreignRegions: Object.entries(owners).filter(([, c]) => c && c !== me).map(([r, c]) => ({ v: r, l: `${r} (${c})` })), units: mil.mine.flatMap(a => (a.units ?? []).map(u => ({ v: u.id, l: `${a.id}: ${u.pool} ${u.n}` }))), covert: held.filter(c => c.kind === 'covert' || c.kind === 'counterIntel').map(c => ({ v: c.id, l: c.text })),
++  const all = await app.q('estates', {}), me2 = neg.filter(n => n.state === 'open')
++  return { queued: await app.q('orders'), defs: rules.defs, needs: rules.needs, pools: rules.pools, nations: [...new Set(all.map(e => e.nation))].sort(), provinces: Object.entries(world2.provinces).filter(([id]) => !['sea', 'lake'].includes(world2.hexes[id.slice(2)]?.surface ?? world2.hexes[id]?.surface) && world2.provinces[id].terrain !== 'Sea').map(([id, p]) => ({ v: id, l: `${id} · ${p.terrain} · ${p.owner ?? 'unclaimed'}` })),
++    optTerms: me2.flatMap(n => n.terms.filter(t => t.by !== me && t.spec.class === 'optional').map(t => ({ v: t.id, l: `${n.id}: ${t.spec.kind} ${t.spec.province ?? ''}` }))), regionOwner: owners, foreignRegions: Object.entries(owners).filter(([, c]) => c && c !== me).map(([r, c]) => ({ v: r, l: `${r} (${c})` })), units: mil.mine.flatMap(a => (a.units ?? []).map(u => ({ v: u.id, l: `${a.id}: ${u.pool} ${u.n}` }))), covert: held.filter(c => c.kind === 'covert' || c.kind === 'counterIntel').map(c => ({ v: c.id, l: c.text })),
+     me, scope: sc.scope, scopeError: sc.error, filter: app.ui.filter, gov, rights: rules.rights, duties: rules.duties, goods: rules.goods, armyPools: rules.armyPools, axes: rules.axes, axisNames: rules.axisNames,
+     estates: [...new Set(est.flatMap(e => e.estate.split('+')))].sort(), myCells: est.map(e => e.key), armies: mil.mine.map(a => a.id), wars: mil.wars.filter(w => w.active && !w.ended).map(w => ({ v: w.id, l: `${w.a} vs ${w.b}${w.internal ? ' (internal)' : ''}` })),
+     countries: world.others.map(o => ({ v: o.id, l: o.name })), counterparts: world.others.map(o => ({ v: o.id, l: o.name })), granteeIds: [...world.others.map(o => ({ v: o.id, l: o.name })), ...mil.blocs.filter(b => b.status === 'active').map(b => ({ v: b.id, l: `bloc ${b.id}` }))],
+@@ -121,7 +124,10 @@ async function draftOptions() {
+ 
+ export async function openDraft(type, preset = {}) {
+   const f = FORMS[type], o = await draftOptions(), sheet = $('draft'), vals = { ...defaults(type, o), ...preset }, result = h('div', { class: 'verdict', id: 'verdict' })
+-  const field = fd => { const on = (k, v) => { vals[k] = v }
++  const fields = h('div', { class: 'fields' }), redraw = () => fields.replaceChildren(...f.fields(o).map(x => pick(x, o, vals)).filter(Boolean).map(field))
++  const field = fd => { if (fd.type === 'multi' && typeof vals[fd.name] === 'string') vals[fd.name] = vals[fd.name].split(',').filter(Boolean)
++    if (fd.type === 'select' && !fd.options.some(x => String(x.v) === String(vals[fd.name]))) vals[fd.name] = fd.options[0]?.v
++    const on = (k, v) => { vals[k] = v; if (k === 'entry') { vals.value = 'true'; redraw() } }
+     const input = fd.type === 'select' ? h('select', { name: fd.name, onchange: e => on(fd.name, e.target.value) }, fd.options.map(x => h('option', { value: x.v, selected: String(x.v) === String(vals[fd.name]) }, x.l)))
+       : fd.type === 'check' ? h('input', { type: 'checkbox', name: fd.name, checked: !!vals[fd.name], onchange: e => on(fd.name, e.target.checked) })
+       : fd.type === 'multi' ? h('span', { class: 'multi' }, fd.options.map(x => h('label', null, h('input', { type: 'checkbox', value: x.v, checked: (vals[fd.name] ?? []).includes(x.v), onchange: e => { const s = new Set(vals[fd.name] ?? []); e.target.checked ? s.add(x.v) : s.delete(x.v); on(fd.name, [...s]) } }), x.l)))
+@@ -132,14 +138,16 @@ export async function openDraft(type, preset = {}) {
+   const preview = async () => { const b = build(); result.replaceChildren(); if (b.error) { result.append(badge(b.error, 'bad')); return null }
+     const pv = await app.q('preview', { order: b.order }); if (!pv.valid) result.append(badge(`invalid: ${(pv.reasons ?? []).join(', ')}`, 'bad'))
+     else { result.append(badge(pv.class), ' ', pv.gateDomain ? badge(pv.blocked ? `refused by ${pv.holders.join(', ')}` : `${pv.gateDomain} Veto: clear`, pv.blocked ? 'warn' : 'ok') : badge('ungated', 'ok'), ' ', badge(pv.visibility), pv.verdicts.length ? h('div', { class: 'muted' }, 'holders: ' + pv.verdicts.map(v => `${v.cell} (${v.stance})`).join(', ')) : null,
+-      pv.blocked ? h('div', { class: 'muted' }, 'It would fail at the table; forcing it through Control means entitlement loss for the holders.') : null) } return b.order }
++      pv.meter ? h('div', null, 'Threshold ', bar(pv.meter.committed / (pv.meter.need || 1)), ` ${Math.round(pv.meter.committed)} of ${Math.round(pv.meter.need)} · ${pv.meter.committed >= pv.meter.need ? 'met' : 'below: nothing happens, no refund'}`) : null,
++      pv.verdicts.length ? h('details', null, h('summary', null, 'Veto factors'), h('table', { class: 'grid mini' }, pv.verdicts.map(v => h('tr', null, h('td', null, v.cell), h('td', null, `stance ${v.stance}`), h('td', null, `opinion ${v.opinion}`), h('td', null, `enforceable ${v.involuntary}`))))) : null,
++      pv.blocked ? h('button', { class: 'bad', title: 'Impose by Control: the holders lose an entitlement and resent it', onclick: async () => { await app.client.submit({ ...b.order, forceThroughControl: true }); sheet.replaceChildren(); app.ui.trayOpen = true; await renderTray() } }, 'Force through') : null) } return b.order }
+   const queue = async () => { const order = await preview(); if (!order) return; const pv = await app.q('preview', { order }); if (!pv.valid) return; await app.client.submit(order); sheet.replaceChildren(); app.ui.trayOpen = true; await renderTray() }
+   sheet.replaceChildren(h('div', { class: 'sheet', id: 'draftSheet' }, h('h3', null, f.title, ' ', f.scoped ? h('span', { class: 'chip' }, 'scope: ' + (o.scopeError ? '⚠' : scopeLabel(o.scope))) : null), f.help ? h('p', { class: 'muted' }, f.help) : null,
+-    h('div', { class: 'fields' }, f.fields(o).map(field)), result, h('div', { class: 'row' }, h('button', { id: 'draft-preview', onclick: preview }, 'Preview'), h('button', { id: 'draft-queue', class: 'primary', onclick: queue }, 'Queue order'), h('button', { onclick: () => sheet.replaceChildren() }, 'Cancel')))) }
++    (redraw(), fields), result, h('div', { class: 'row' }, h('button', { id: 'draft-preview', onclick: preview }, 'Preview'), h('button', { id: 'draft-queue', class: 'primary', onclick: queue }, 'Queue order'), h('button', { onclick: () => sheet.replaceChildren() }, 'Cancel')))) }
+ 
+ export function draftMenu() { return h('button', { id: 'draftmenu', class: 'primary', onclick: () => actionMenu() }, 'Actions…') }
+ function actionMenu(path = []) {
+   const sheet = $('draft'), node = path.reduce((n, k) => n[k], ACTION_MENU), leaf = Array.isArray(node)
+-  const items = leaf ? node.map(id => h('button', { 'data-action': id, onclick: () => openDraft(id) }, FORMS[id].title)) : Object.keys(node).map(k => h('button', { onclick: () => actionMenu([...path, k]) }, k, ' ›'))
++  const items = leaf ? node.map(id => h('button', { 'data-action': id, title: TIPS[id] ?? FORMS[id].help ?? FORMS[id].title, onclick: () => openDraft(id) }, FORMS[id].title)) : Object.keys(node).map(k => h('button', { onclick: () => actionMenu([...path, k]) }, k, ' ›'))
+   sheet.replaceChildren(h('div', { class: 'sheet', id: 'actionMenu' }, h('h3', null, ['Actions', ...path].join(' › ')), h('div', { class: 'menuGrid' }, items),
+     h('div', { class: 'row' }, path.length ? h('button', { onclick: () => actionMenu(path.slice(0, -1)) }, '‹ Back') : null, h('button', { onclick: () => sheet.replaceChildren() }, 'Close')))) }
+diff --git a/src/ui/dom.js b/src/ui/dom.js
+index 2172b7f..993fe55 100644
+--- a/src/ui/dom.js
++++ b/src/ui/dom.js
+@@ -1,11 +1,13 @@
+ // ui/dom.js — tiny DOM helpers + widgets. Views hold no game data (UI Rule 4): everything drawn comes from a client query.
+ const NS = 'http://www.w3.org/2000/svg'
++import { TIPS } from './pickers.js'
+ export function h(tag, props, ...kids) {
+   const el = document.createElement(tag)
+   for (const [k, v] of Object.entries(props ?? {})) { if (v == null || v === false) continue
+     if (k === 'class') el.className = v; else if (k === 'style' && typeof v === 'object') Object.assign(el.style, v); else if (k.startsWith('on') && typeof v === 'function') el.addEventListener(k.slice(2), v)
+     else if (k === 'value' || k === 'checked' || k === 'selected' || k === 'disabled') el[k] = v; else el.setAttribute(k, v === true ? '' : v) }
+   for (const kid of kids.flat(Infinity)) { if (kid == null || kid === false) continue; el.append(kid.nodeType ? kid : document.createTextNode(String(kid))) }
++  if (tag === 'button' && !el.title) el.title = TIPS[el.dataset.action] ?? TIPS[el.textContent] ?? el.textContent
+   return el }
+ export function svg(tag, props, ...kids) {
+   const el = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(props ?? {})) if (v != null) el.setAttribute(k, v)
+diff --git a/src/ui/extras.js b/src/ui/extras.js
+index 243e259..ed91da2 100644
+--- a/src/ui/extras.js
++++ b/src/ui/extras.js
+@@ -30,23 +30,25 @@ export async function preflightSheet(app, go) {
+       h('button', { id: 'preflight-go', class: 'primary', onclick: () => { close(); go() } }, 'End turn anyway'), h('button', { onclick: close }, 'Back')))) }
+ 
+ // ---- Allocation Dial: priority stack with waterline, floors, linked surplus sliders, locks
+-export function dialWidget(app, title, type, dial, supply, ests) {
++export function dialWidget(app, title, type, dial, supply, ests, items = []) {
+   let es = structuredClone(dial.entries ?? []).sort((a, b) => a.priority - b.priority); const locks = new Set(), box = h('div')
+-  const cellsIn = t => (t.kind === 'empire' ? ests.length : ests.filter(e => covers(t, e.key, {})).length)
++  const cellsIn = t => (t.kind === 'item' ? 1 : t.kind === 'empire' ? ests.length : ests.filter(e => covers(t, e.key, {})).length)
++  const spend = type === 'setSpendingDial', reserve = h('input', { type: 'number', min: 0, value: dial.reserve ?? 0 })
+   const link = (e, v) => { const free = es.filter(x => x !== e && !locks.has(x)), room = 100 - es.filter(x => locks.has(x) && x !== e).reduce((s, x) => s + x.surplusWeight, 0), mine = free.length ? Math.min(v, room) : room, old = free.reduce((s, x) => s + x.surplusWeight, 0)
+     e.surplusWeight = mine; for (const x of free) x.surplusWeight = old ? (x.surplusWeight / old) * (room - mine) : (room - mine) / free.length }
+   const tot = es.reduce((s, e) => s + (e.surplusWeight ?? 0), 0); for (const e of es) e.surplusWeight = tot ? ((e.surplusWeight ?? 0) / tot) * 100 : 100 / es.length
+   const move = (i, d) => { const j = i + d; if (j < 0 || j >= es.length) return; [es[i], es[j]] = [es[j], es[i]]; es.forEach((e, k) => { e.priority = k + 1 }); draw() }
+   const draw = () => { let used = 0
+     box.replaceChildren(...es.map((e, i) => { const n = cellsIn(e.target), need = (e.floor ?? 0) * n; used += need
+-      return h('div', { class: `dialrow ${used > supply + 1e-9 ? 'under' : ''}` }, h('button', { onclick: () => move(i, -1) }, '↑'), h('button', { onclick: () => move(i, 1) }, '↓'), h('b', null, e.target.kind === 'group' ? 'group' : scopeLabel(e.target)),
++      return h('div', { class: `dialrow ${used > supply + 1e-9 ? 'under' : ''}` }, h('button', { onclick: () => move(i, -1) }, '↑'), h('button', { onclick: () => move(i, 1) }, '↓'), h('b', null, e.target.kind === 'item' ? e.target.id : e.target.kind === 'group' ? 'group' : scopeLabel(e.target)),
+         h('label', null, 'floor ', h('input', { type: 'number', min: 0, value: e.floor, onchange: ev => { e.floor = +ev.target.value; draw() } })), h('span', { class: 'muted' }, `× ${n} = ${fmt(need, 0)}`),
+         h('label', null, `surplus ${Math.round(e.surplusWeight)}% `, h('input', { type: 'range', min: 0, max: 100, value: e.surplusWeight, onchange: ev => { link(e, +ev.target.value); draw() } })),
+         h('label', null, h('input', { type: 'checkbox', checked: locks.has(e), onchange: ev => (ev.target.checked ? locks.add(e) : locks.delete(e)) }), 'lock'), h('button', { onclick: () => { es.splice(i, 1); locks.delete(e); draw() } }, '✕')) }),
+       h('p', { class: used > supply ? 'err' : 'muted' }, es.length ? `Headroom: ${fmt(supply - used, 0)} (supply ${fmt(supply, 0)} − floors ${fmt(used, 0)})` : 'No entries.')) }
+   draw()
+-  return card(title, box, h('div', { class: 'row' }, h('button', { class: 'primary', onclick: async () => { await app.client.submit({ actor: { kind: 'government', country: app.me() }, type, params: { ...dial, entries: es } }); await renderAll() } }, 'Queue changes'),
+-    h('button', { id: type === 'setControlAllocation' ? 'draft-control' : 'draft-observation', onclick: () => openDraft(type) }, 'Add entry for current Scope'))) }
++  return card(title, box, h('div', { class: 'row' }, h('button', { class: 'primary', onclick: async () => { await app.client.submit({ actor: { kind: 'government', country: app.me() }, type, params: { ...dial, entries: es, ...(spend ? { reserve: +reserve.value, sink: dial.sink ?? 'keep' } : {}) } }); await renderAll() } }, 'Queue changes'),
++    spend ? [h('label', null, 'Reserve floor ', reserve), h('select', { title: 'Add a standing spending item', onchange: ev => { if (ev.target.value) { es.push({ target: { kind: 'item', id: ev.target.value }, floor: 0, priority: es.length + 1, surplusWeight: 0 }); ev.target.value = ''; draw() } } }, h('option', { value: '' }, 'Add item…'), ['constructTradeInfra', 'setSubsidy', 'setPriceBand', ...items].map(i => h('option', { value: i }, i)))]
++      : h('button', { id: type === 'setControlAllocation' ? 'draft-control' : 'draft-observation', onclick: () => openDraft(type) }, 'Add entry for current Scope'))) }
+ 
+ // ---- explorer: any readout, opened level by level, six children at a time
+ export function explore(value, label = 'Explore everything') {
+diff --git a/src/ui/forms.js b/src/ui/forms.js
+index b37f09a..b362e64 100644
+--- a/src/ui/forms.js
++++ b/src/ui/forms.js
+@@ -197,3 +197,7 @@ export function buildOrder(type, values, o) {
+   const r = f.build(values, o); return r.error ? { error: r.error } : { order: { actor: { kind: 'government', country: o.me }, type, params: r.params } } }
+ export const defaults = (type, o) => Object.fromEntries((FORMS[type]?.fields(o) ?? []).map(f => [f.name, f.default ?? (f.type === 'multi' ? [] : f.type === 'check' ? false : '')]))
+ export const describeOrder = order => `${order.type}${order.params ? ' ' + JSON.stringify(order.params).slice(0, 90) : ''}`
++// Nothing is typed (Rule 31): the answer to a debated Question is one of the orders already queued.
++FORMS.proposeAnswer = { group: 'Apparatus', title: 'Propose an answer to a debate', help: 'Queue the act first, then choose it here as the answer the assembly votes on.',
++  fields: o => [sel('questionKey', 'Question', o.debates), sel('act', 'Queued order to put to the vote', (o.queued ?? []).map((q, i) => opt(String(i), describeOrder(q))))],
++  build: (v, o) => { const a = o.queued?.[v.act]; return v.questionKey && a ? { params: { questionKey: v.questionKey, act: { type: a.type, params: a.params } } } : { error: 'choose a Question and queue an order to propose' } } }
+diff --git a/src/ui/hexmap.js b/src/ui/hexmap.js
+index 5cdfddc..ff160c5 100644
+--- a/src/ui/hexmap.js
++++ b/src/ui/hexmap.js
+@@ -7,4 +7,4 @@ export function pickHex(canvas, event, grid, hexes) { const r = canvas.getBoundi
+   for (const h of Object.values(hexes)) { const [cx, cy] = g.ctr(h.x, h.y), d = (cx - mx) ** 2 + (cy - my) ** 2; if (d < bd) { bd = d; best = h } } return best }
+ export function drawEdges(ctx, g, edges, k = 1) { for (const e of edges) { const A = e.a.slice(2).split(',').map(Number), B = e.b.slice(2).split(',').map(Number), [ax, ay] = g.ctr(...A), [bx, by] = g.ctr(...B)
+   ctx.strokeStyle = e.type === 'river' ? '#1d5fa8' : e.type === 'sea_lane' ? '#6ec1e4' : '#222'; ctx.lineWidth = 3 * k; ctx.setLineDash((e.type === 'mountain_pass' ? [4, 3] : e.type === 'sea_lane' ? [2, 5] : []).map(d => d * k)); ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.stroke(); ctx.setLineDash([])
+-  if (e.fortress) { ctx.fillStyle = '#000'; ctx.fillRect((ax + bx) / 2 - 3 * k, (ay + by) / 2 - 3 * k, 6 * k, 6 * k) } } }
++  if (e.fortress) { const x = (ax + bx) / 2, y = (ay + by) / 2; ctx.fillStyle = '#000'; ctx.beginPath(); ctx.moveTo(x, y - 7 * k); ctx.lineTo(x + 6 * k, y + 4 * k); ctx.lineTo(x - 6 * k, y + 4 * k); ctx.fill() } } }
+diff --git a/src/ui/pickers.js b/src/ui/pickers.js
+new file mode 100644
+index 0000000..2f225df
+--- /dev/null
++++ b/src/ui/pickers.js
+@@ -0,0 +1,26 @@
++// ui/pickers.js — nothing is typed except numbers (ui__kb, Rule 31): text and JSON fields become selects, tick boxes or number inputs. Tooltips for buttons.
++const o2 = a => (a ?? []).map(x => (typeof x === 'object' ? x : { v: x, l: x }))
++export function pick(fd, o, v) {
++  const sel = (options, blank) => ({ ...fd, type: 'select', options: [...(blank ? [{ v: '', l: blank }] : []), ...o2(options)] }), multi = options => ({ ...fd, type: 'multi', options: o2(options) }), n = fd.name
++  if (fd.type === 'json') return null
++  if (n === 'value' && 'entry' in v) { const [kind, id] = String(v.entry).split(':'), t = o.defs?.[kind]?.[id]?.valueType
++    return !t || t === 'bool' || t === 'bitmask' ? sel([{ v: 'true', l: 'Granted' }, { v: 'false', l: 'Forbidden' }, { v: 'remove', l: 'Inherit' }]) : { ...fd, type: 'number', label: 'Value (blank: inherit)', step: 'any' } }
++  if (fd.type !== 'text') return fd
++  if (n.startsWith('ideal_') || n === 'floor' || n === 'ceiling') return { ...fd, type: 'number', step: 0.1 }
++  if (['province', 'at', 'from', 'to', 'a', 'b'].includes(n)) return sel(o.provinces, 'choose a province')
++  if (n === 'good') return sel(o.goods)
++  if (n === 'goods') return multi(o.goods)
++  if (n === 'nation') return sel(o.nations, 'choose a Nation')
++  if (n === 'nations') return multi(o.nations)
++  if (n === 'estate') return sel(o.estates, 'everyone')
++  if (n === 'pool') return sel(o.pools)
++  if (n === 'templateId') return sel(['Default'])
++  if (n === 'against') return sel(o.countries, 'none')
++  if (n === 'cooperation') return multi(['Trade', 'Science', 'Culture'])
++  if (n === 'addresses') return multi(o.needs)
++  if (n === 'terms') return multi(o.optTerms)
++  if (n === 'domains') return multi(['war', 'taxLaw', 'treaty', 'market', 'retinue'])
++  return fd }
++export const TIPS = {
++  setTaxLaw: 'Set market and wealth tax rates for the Scope', placeRequisition: 'Take a share of a good from the Scope', reformRightsDuties: 'Grant, forbid or lift a Right or Duty', mobilize: 'Raise the levy in the Scope', demobilize: 'Send levies home', fieldUnits: 'Raise a new army from one cell', orderMove: 'March an army to a province', setTactic: 'Choose how an army fights', declareWar: 'Start a war with chosen goals', proposePeace: 'Offer peace once, judged immediately', openPeaceConference: 'Negotiate peace terms on a table', borrow: 'Take a loan for the Government', defaultDebt: 'Repudiate Government debts', persuade: 'Spend money to win a faction over', proposeAnswer: 'Put a Government act to a debate', extendDebates: 'Keep a Question discussed longer', setControlAllocation: 'Decide where Control goes', setObservationAllocation: 'Decide where Observation goes',
++  'End Turn': 'Resolve this turn', 'Actions…': 'Every Government action, by category', Fit: 'Show the whole map', '+': 'Zoom in', '−': 'Zoom out', '✕': 'Remove', '↑': 'Raise priority', '↓': 'Lower priority', Preview: 'Check validity and Vetoes without doing anything', 'Queue order': 'Add to this turn\u2019s orders', Cancel: 'Close without queuing', Commitments: 'Standing commitments', 'Queue changes': 'Queue this dial as an order', Empire: 'Clear the Scope' }
+diff --git a/src/ui/style.css b/src/ui/style.css
+index f7918ec..87de99f 100644
+--- a/src/ui/style.css
++++ b/src/ui/style.css
+@@ -27,3 +27,4 @@ table.laws td.lawcell{cursor:pointer;text-align:center} td.lawcell.ov{background
+ details.card>summary{cursor:pointer} details.card>summary h3{display:inline} details.card[open]>summary{margin-bottom:6px}
+ .menuGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px} .menuGrid button{padding:10px;text-align:left}
+ .dot{background:var(--bad);color:#fff;border-radius:8px;padding:0 5px;margin-left:4px;font-size:10px} .dialrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;border-bottom:1px solid var(--line);padding:3px 0} .dialrow input[type=number]{width:70px} .dialrow.under{opacity:.55;border-top:2px dashed var(--bad)} .tree{padding-left:12px} .tmnode{cursor:pointer}
++.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.flow span{border:1px solid var(--line);border-radius:6px;padding:4px 8px} td.pendOk{outline:3px solid var(--ok)} td.pendNo{outline:3px solid var(--warn)} button.bad{border-color:var(--bad);color:var(--bad)}
+diff --git a/src/ui/views/apparatus.js b/src/ui/views/apparatus.js
+index 80852e8..67a9bfd 100644
+--- a/src/ui/views/apparatus.js
++++ b/src/ui/views/apparatus.js
+@@ -23,7 +23,7 @@ export async function render(app) {
+       kv({ 'Control bonus (Demotion)': g.controlBonus, 'Martial-law cost': g.martialCost, 'Propaganda draw (Coordination)': g.propagandaDraw })),
+     slate, emergency,
+     dialWidget(app, 'Control Allocation Dial', 'setControlAllocation', g.controlDial, sl.controlSupply, est), dialWidget(app, 'Observation Dial', 'setObservationAllocation', g.observationDial, sl.observationSupply, est),
+-    card('Spending', kv({ Ledger: g.ledger, 'Reserve': g.spendingDial.reserve ?? 0, Sink: g.spendingDial.sink ?? 'keep' }), h('div', { class: 'row' }, h('button', { onclick: () => openDraft('setSpendingDial') }, 'Edit reserve'))),
++    dialWidget(app, `Spending Dial (Ledger ${fmt(g.ledger)})`, 'setSpendingDial', g.spendingDial, g.ledger, est, app.rules.goods.map(x => `buy:${x}`)),
+     card('Government propaganda', g.propaganda.length ? table([{ key: 'id', label: 'id' }, { key: 'amount', label: 'Coordination', num: true }, { key: 'ideal', label: 'ideal', render: r => (r.ideal ? JSON.stringify(r.ideal) : 'amalgam') }, { key: 'targets', label: 'targets', render: r => scopeLabel(r.targets?.kind === 'empire' ? { kind: 'empire' } : r.targets) }], g.propaganda) : h('p', { class: 'muted' }, 'No propaganda running.'),
+       h('div', { class: 'row' }, h('button', { onclick: () => openDraft('propaganda') }, 'Start propaganda for the current Scope'), h('button', { onclick: () => openDraft('liftPropaganda') }, 'Lift'))))
+ }
+diff --git a/src/ui/views/dock.js b/src/ui/views/dock.js
+index 993a0a2..000ae46 100644
+--- a/src/ui/views/dock.js
++++ b/src/ui/views/dock.js
+@@ -3,12 +3,15 @@ import { h, card, kv, bar, badge, radar, fmt, rawView, tierTone } from '../dom.j
+ import { explore, regionCard } from '../extras.js'
+ import { select, openDraft, renderAll } from '../app.js'
+ const NEEDS = ['subsistence', 'comfort', 'luxury', 'identity_autonomy', 'solidarity', 'purpose_meaning', 'faith_cosmology', 'security', 'excellence', 'superiority', 'pleasure', 'fairness']
++// Bar breakdown / Why?: the five largest positive and negative contributions, with their source
++const why = list => { const s = [...(list ?? [])].sort((a, b) => b.value - a.value), top = [...s.filter(x => x.value > 0).slice(0, 5), ...s.filter(x => x.value < 0).slice(-5)]
++  return h('details', null, h('summary', null, 'Why? (Opinion and needs)'), top.length ? h('table', { class: 'grid mini' }, top.map(x => h('tr', null, h('td', null, x.source), h('td', { class: 'num' }, x.value)))) : h('p', { class: 'muted' }, 'No active contributions.')) }
+ export async function dockContent(app, sel) {
+   if (!sel) return card('Details', h('p', { class: 'muted' }, 'Select a province on the Map, a row in Estates, or a Country in World to see its card here.'))
+   const dbg = app.ui.debug
+   if (sel.kind === 'region') return regionCard(app, sel.id)
+   if (sel.kind === 'province') { const c = await app.q('provinceCard', { id: sel.id })
+-    return card(`Province ${c.id}`, kv({ Terrain: `${c.terrain} · forest ${c.forestation}%`, Habitability: c.habitability, Water: c.waterSource, Region: h('a', { class: 'link', onclick: () => select('region', c.region) }, c.region), Population: c.population, Owner: c.owner, Controller: c.controller, Roads: c.infrastructure, Commerce: c.tradeInfrastructure }),
++    return card(`Province ${c.id}`, kv({ ...(c.siege ? { Siege: Object.entries(c.siege).map(([k, v]) => `${k} ${typeof v === 'number' ? +v.toFixed(2) : v}`).join(' · ') } : {}), Terrain: `${c.terrain} · forest ${c.forestation}%`, Habitability: c.habitability, Water: c.waterSource, Region: h('a', { class: 'link', onclick: () => select('region', c.region) }, c.region), Population: c.population, Owner: c.owner, Controller: c.controller, Roads: c.infrastructure, Commerce: c.tradeInfrastructure }),
+       h('h4', null, 'Stock'), h('div', { class: 'chips' }, Object.entries(c.stock).map(([g, v]) => h('span', { class: 'chip' }, `${g} ${v}`))), h('h4', null, 'Nation presence'), h('div', { class: 'chips' }, Object.entries(c.presence).map(([n, v]) => h('span', { class: 'chip' }, `${n} ${v}`))),
+       h('h4', null, 'Cells in this Region'), h('div', { class: 'col' }, c.cells.map(k => h('a', { class: 'link', onclick: () => select('cell', k) }, k))),
+       c.armies.length ? [h('h4', null, 'Armies here'), c.armies.map(id => h('a', { class: 'link', onclick: () => select('army', id) }, id))] : null,
+@@ -28,7 +31,7 @@ export async function dockContent(app, sel) {
+       h('h4', null, 'Control allocation here'), c.controlFilters.length ? h('table', { class: 'grid mini' }, c.controlFilters.map(f => h('tr', null, h('td', null, `filter ${f.entry}`), h('td', { class: 'num' }, `floor ${f.floor}`), h('td', { class: 'num' }, `prio ${f.priority}`), h('td', { class: 'num' }, `grant ${fmt(f.grant)}`)))) : h('p', { class: 'muted' }, 'No filter reaches this cell.'),
+       h('h4', null, 'Rights & Duties in force'), h('div', { class: 'chips' }, [...c.rights.map(([id, v]) => h('span', { class: 'chip' }, `${id}${v === true ? '' : '=' + JSON.stringify(v)}`)), ...c.duties.map(([id, v]) => h('span', { class: 'chip duty' }, `${id} ${JSON.stringify(v)}`))]),
+       c.flags && Object.keys(c.flags).length ? h('p', { class: 'muted' }, 'flags: ' + JSON.stringify(c.flags)) : null,
+-      h('div', { class: 'row' }, h('button', { onclick: async () => { app.ui.filter = { nation, estate, region }; await renderAll() } }, 'Scope to this cell'), h('button', { onclick: () => { app.ui.filter = { nation, estate, region }; openDraft('reformRightsDuties') } }, 'Reform for this cell'), h('button', { onclick: () => { app.ui.filter = { nation, estate, region }; openDraft('mobilize') } }, 'Mobilize this cell'), h('button', { onclick: () => select('region', region) }, 'Region')), explore(c), rawView(c, dbg)) }
++      h('div', { class: 'row' }, h('button', { onclick: async () => { app.ui.filter = { nation, estate, region }; await renderAll() } }, 'Scope to this cell'), h('button', { onclick: () => { app.ui.filter = { nation, estate, region }; openDraft('reformRightsDuties') } }, 'Reform for this cell'), h('button', { onclick: () => { app.ui.filter = { nation, estate, region }; openDraft('mobilize') } }, 'Mobilize this cell'), h('button', { onclick: () => select('region', region) }, 'Region')), why(c.why), explore(c), rawView(c, dbg)) }
+   if (sel.kind === 'country') { const p = await app.q('pair', { a: app.me(), b: sel.id }), name = app.pkg.countries.countries[sel.id]?.name ?? sel.id
+     return card(name, kv({ 'Reputation (you of them)': bar(p.reputation.aOfB, { min: -3, max: 3, signed: true }), 'Reputation (them of you)': bar(p.reputation.bOfA, { min: -3, max: 3, signed: true }), Economic: p.leverage.economic, Diplomatic: p.leverage.diplomatic, Military: p.leverage.military, Cultural: p.leverage.cultural }),
+       h('h4', null, 'CBs you hold'), p.cbs.aAgainstB.length ? p.cbs.aAgainstB.map(c => h('div', null, badge(c.tier, tierTone(c.tier)), ` ${c.reason} · ${c.class}${c.recognised === false ? ' · not externally recognised' : ''}`)) : h('p', { class: 'muted' }, 'none'),
+diff --git a/src/ui/views/economy.js b/src/ui/views/economy.js
+index 346a755..9abd993 100644
+--- a/src/ui/views/economy.js
++++ b/src/ui/views/economy.js
+@@ -10,7 +10,7 @@ export async function render(app) {
+     return h('div', null, head, card(`Goods & Prices · price level ${e.priceLevel}`, h('p', { class: 'muted' }, e.note), table([{ key: 'id', label: 'good' }, { key: 'tier', label: 'tier' }, { key: 'baseValue', label: 'base', num: true }, { key: 'stock', label: 'stock', num: true }, ...zs.slice(0, 4).flatMap(z => [{ key: `p${z}`, label: `price @${z}`, num: true, render: g => fmt(g.zones[z].price, 3), sort: g => g.zones[z].price }, { key: `d${z}`, label: `demand @${z}`, num: true, render: g => fmt(g.zones[z].demand, 0), sort: g => g.zones[z].demand }])],
+       shown, { sortKey: 'stock', max: 60 }))) }
+   if (tab === 'Trade Zones') return h('div', null, head, card('Zones (hub provinces)', table([{ key: 'hub', label: 'hub' }, { key: 'provinces', label: 'provinces', num: true }, { key: 'owner', label: 'hub owner' }], e.zones)), card('Edges (throughput caps)', table([{ key: 'a', label: 'from' }, { key: 'b', label: 'to' }, { key: 'cap', label: 'cap', num: true }, { key: 'cross', label: 'cross-border', render: r => (r.cross ? badge('cross-border', 'warn') : '') }], e.edges, { empty: 'No edges.', sortKey: 'cap' })))
+-  if (tab === 'Flow') return h('div', null, head, card('Resolution order (step 3)', h('ol', null, ['Extraction by pool labour (Timber by forestation)', 'Production runs (recipes, Crafting/Industry)', 'Cross-zone flows (capped by throughput and treaty axes), price from post-flow balances', 'Consumption cascade: subsistence → comfort → luxury (spillover only after the tier below is met)', 'Taxation and Duties', 'Debt service and credit clearing', 'Teaching (the only pool conversion)', 'Ledger update']), kv({ 'Output value last turn (your provinces)': e.lastOutput })))
++  if (tab === 'Flow') return h('div', null, head, card('Resolution order (step 3)', h('div', { class: 'flow' }, ['Extraction by pool labour (Timber by forestation)', 'Production runs (recipes, Crafting/Industry)', 'Cross-zone flows (capped by throughput and treaty axes), price from post-flow balances', 'Consumption cascade: subsistence → comfort → luxury (spillover only after the tier below is met)', 'Taxation and Duties', 'Debt service and credit clearing', 'Teaching (the only pool conversion)', 'Ledger update'].flatMap((x, i) => [i ? h('b', null, '→') : null, h('span', { title: `Step ${i + 1} of the resolution order` }, x)])), kv({ 'Output value last turn (your provinces)': e.lastOutput })))
+   if (tab === 'Ledger & Credit') return h('div', null, head, card('Government Ledger', kv({ Ledger: e.ledger })), card(`Identified obligations (${e.obligations.length})`, e.obligations.length ? table([{ key: 'id', label: 'id' }, { key: 'creditor', label: 'creditor' }, { key: 'debtor', label: 'debtor' }, { key: 'principal', label: 'principal', num: true, render: o => fmt(o.principal, 1) }, { key: 'arrears', label: 'arrears', num: true, render: o => fmt(o.arrears ?? 0, 1) }], e.obligations) : h('p', { class: 'muted' }, 'No debts: every claim is between named cells (no anonymous credit).')))
+   return h('div', null, head, card('Money', kv({ 'Price level': e.priceLevel, 'Coin supply': Math.round(e.coinage.supply), 'Last trade volume': Math.round(e.coinage.lastVolume), 'Reference ratio': e.coinage.ratio0 })))
+ }
+diff --git a/src/ui/views/map.js b/src/ui/views/map.js
+index 35488a5..5728466 100644
+--- a/src/ui/views/map.js
++++ b/src/ui/views/map.js
+@@ -23,6 +23,14 @@ export async function render(app) {
+     for (const hx of hexes) { const [cx, cy] = g.ctr(hx.x, hx.y); if (!shown(cx, cy)) continue
+       const id = `p:${hx.x},${hx.y}`, sel = u.selected?.kind === 'province' && u.selected.id === id
+       hexPath(ctx, cx, cy, g.s); ctx.fillStyle = colour(hx, id); ctx.fill(); ctx.strokeStyle = sel ? '#fff' : 'rgba(0,0,0,.25)'; ctx.lineWidth = (sel ? 3 : 1) * k; ctx.stroke() }
++    const at = id => g.ctr(...id.slice(2).split(',').map(Number)), f = u.filter
++    for (const hx of hexes) { const id = `p:${hx.x},${hx.y}`, p = map.provinces[id], [cx, cy] = g.ctr(hx.x, hx.y); if (!p || hx.surface !== 'land' || !shown(cx, cy)) continue
++      if ((f.region && map.regions[id] !== f.region) || (f.nation && p.owner !== app.me())) { hexPath(ctx, cx, cy, g.s); ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.fill() }
++      const occ = map.occupations[id]?.occupier
++      if (occ && occ !== p.owner) { ctx.save(); hexPath(ctx, cx, cy, g.s); ctx.clip(); ctx.beginPath(); for (let d = -2 * g.s; d < 2 * g.s; d += 7) { ctx.moveTo(cx + d - g.s, cy + g.s); ctx.lineTo(cx + d + g.s, cy - g.s); ctx.moveTo(cx + d - g.s, cy - g.s); ctx.lineTo(cx + d + g.s, cy + g.s) } ctx.strokeStyle = map.countries[occ]?.color ?? '#fff'; ctx.lineWidth = 2 * k; ctx.stroke(); ctx.restore() }
++      if (map.capitals.includes(id)) { ctx.beginPath(); ctx.arc(cx, cy, g.s * .45, 0, 7); ctx.strokeStyle = '#fff'; ctx.lineWidth = 4 * k; ctx.stroke() }
++      if (map.sieges[id]) { ctx.beginPath(); ctx.arc(cx, cy, g.s * .7, 0, 7); ctx.setLineDash([4, 3]); ctx.strokeStyle = '#ffd000'; ctx.lineWidth = 3 * k; ctx.stroke(); ctx.setLineDash([]) } }
++    for (const a of mil.armies.filter(a => a.prev && a.prev !== a.position && a.prev.startsWith?.('p:'))) { const [x, y] = at(a.position), [px, py] = at(a.prev), an = Math.atan2(y - py, x - px); ctx.beginPath(); ctx.moveTo(x + 16 * Math.cos(an), y + 16 * Math.sin(an)); for (const d of [2.6, -2.6]) ctx.lineTo(x + 9 * Math.cos(an) + 6 * Math.cos(an + d), y + 9 * Math.sin(an) + 6 * Math.sin(an + d)); ctx.fillStyle = '#fff'; ctx.fill() }
+     for (const a of mil.armies) { const [x, y] = a.position.slice(2).split(',').map(Number), [cx, cy] = g.ctr(x, y), r = 7 * Math.max(k, Math.min(1, 4 / scale)); ctx.beginPath(); ctx.arc(cx, cy, r, 0, 7); ctx.fillStyle = map.countries[a.owner]?.color ?? '#555'; ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2 * k; ctx.stroke() }
+     drawBorders(ctx, k, shown)
+     drawEdges(ctx, g, Object.values(map.edges), k)
+diff --git a/src/ui/views/polity.js b/src/ui/views/polity.js
+index 1c355a2..507a9a6 100644
+--- a/src/ui/views/polity.js
++++ b/src/ui/views/polity.js
+@@ -16,8 +16,9 @@ export async function render(app, { ests }) {
+     { key: 'grv', label: 'Grievance', render: r => bar(Math.max(0, ...Object.values(r.grievance)), { tone: 'bad' }), sort: r => Math.max(0, ...Object.values(r.grievance)) }, { key: 'compl', label: 'Compliance', render: r => bar(r.compliance.total), sort: r => r.compliance.total }, { key: 'rung', label: 'rung', num: true }],
+     rows, { sortKey: 'weight', onRow: async r => { await select('cell', r.key); await renderAll() }, selected: r => u.selected?.id === r.key })))
+   if (tab === 'Laws') { const L = await app.q('laws', { country: me }), cols = L.columns, sc = app.scope()
+-    const cell = (r, c) => { const x = r.cols[c.key], v = x.mixed ? 'mixed' : x.value === undefined || x.value === null ? '—' : x.value === true ? '✓' : x.value === false ? '✗' : JSON.stringify(x.value)
+-      return h('td', { class: `lawcell ${x.overridden ? 'ov' : ''} ${x.mixed ? 'mixed' : ''}`, title: `${r.id} @ ${c.label}${x.overridden ? ' (set here)' : ' (inherited)'} · ${x.cells} cells`, onclick: () => { u.filter = c.scope.kind === 'estate' ? { estate: c.scope.estate } : c.scope.kind === 'nation' ? { nation: c.scope.nation } : {}; openDraft('reformRightsDuties', { entry: `${r.kind}:${r.id}`, value: x.value == null ? '' : String(x.value === true ? 'true' : JSON.stringify(x.value)) }) } }, v) }
++    const pend = []; for (const o of (await app.q('orders')).filter(o => o.type === 'reformRightsDuties')) { const pv = await app.q('preview', { order: o }); for (const e of o.params.entries) pend.push({ ...e, ok: pv.valid && !pv.blocked }) }
++    const cell = (r, c) => { const q = pend.find(e => e.kind === r.kind && e.id === r.id && JSON.stringify(e.scope) === JSON.stringify(c.scope)); const x = r.cols[c.key], v = x.mixed ? 'mixed' : x.value === undefined || x.value === null ? '—' : x.value === true ? '✓' : x.value === false ? '✗' : JSON.stringify(x.value)
++      return h('td', { class: `lawcell ${q ? (q.ok ? 'pendOk' : 'pendNo') : ''} ${x.overridden ? 'ov' : ''} ${x.mixed ? 'mixed' : ''}`, title: `${r.id} @ ${c.label}${x.overridden ? ' (set here)' : ' (inherited)'} · ${x.cells} cells`, onclick: () => { u.filter = c.scope.kind === 'estate' ? { estate: c.scope.estate } : c.scope.kind === 'nation' ? { nation: c.scope.nation } : {}; openDraft('reformRightsDuties', { entry: `${r.kind}:${r.id}`, value: x.value == null ? '' : String(x.value === true ? 'true' : JSON.stringify(x.value)) }) } }, v) }
+     const m = h('table', { class: 'grid laws', id: 'lawsMatrix' }, h('thead', null, h('tr', null, h('th', null, 'Entry'), cols.map(c => h('th', null, c.label)))), h('tbody', null, ['rights', 'duties'].flatMap(k => [h('tr', { class: 'sect' }, h('td', { colspan: cols.length + 1 }, k === 'rights' ? 'Rights' : 'Duties')), ...L.rows.filter(r => r.kind === k).map(r => h('tr', null, h('td', null, r.id, ' ', h('span', { class: 'muted' }, r.valueType ?? '')), cols.map(c => cell(r, c))))])))
+     return h('div', null, head, card('Laws matrix · click a cell to draft a reform for that scope', h('div', { class: 'scroll' }, m), h('p', { class: 'muted' }, 'Rights default to allowed when no law speaks (silence = allowed). Highlighted cells are set at exactly that scope; the rest are inherited.')),
+       card('Estate Convergence & Mobility', h('p', null, L.convergence.length ? `${L.convergence.length} candidate pair(s) with checklist distance 0: ` + L.convergence.map(p => p.join(' ⇄ ')).join('; ') : 'No cell pair has identical Rights and Duties.'),
