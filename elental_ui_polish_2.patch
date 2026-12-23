@@ -1,0 +1,422 @@
+diff --git a/.outline/ui__spec.md.json b/.outline/ui__spec.md.json
+index 8bdfbdc..000ee17 100644
+--- a/.outline/ui__spec.md.json
++++ b/.outline/ui__spec.md.json
+@@ -1,5 +1,5 @@
+ {"file":"spec/ui__spec.md","headings":[
+-  {"l":1,"t":"UI — Specification","s":1,"e":251},
++  {"l":1,"t":"UI — Specification","s":1,"e":252},
+   {"l":2,"t":"Data Structures","s":5,"e":184},
+   {"l":3,"t":"Shell (persistent across workspaces)","s":17,"e":30},
+   {"l":3,"t":"Workspace (top-level enum, replaces Screen)","s":31,"e":41},
+@@ -23,6 +23,6 @@
+   {"l":3,"t":"Docked Detail Panel (live from owning module)","s":173,"e":176},
+   {"l":3,"t":"Debug Mode","s":177,"e":180},
+   {"l":3,"t":"Actions (UI-level)","s":181,"e":184},
+-  {"l":2,"t":"Rules","s":185,"e":212},
+-  {"l":2,"t":"Status","s":213,"e":251}
++  {"l":2,"t":"Rules","s":185,"e":213},
++  {"l":2,"t":"Status","s":214,"e":252}
+ ]}
+diff --git a/changelog/2026-12-22.md b/changelog/2026-12-22.md
+index d472dc1..4df065b 100644
+--- a/changelog/2026-12-22.md
++++ b/changelog/2026-12-22.md
+@@ -1,5 +1,10 @@
+ # Changelog — 2026-12-22 (partition 2026-12-22; newest entry first; closes at 32 kb; the previous partition is changelog/2026-12-19.md)
+ 
++## ui: feed, dial widget, click-to-move, Nations and Region cards — 2026-12-23
++
++- Designer: build everything listed as missing.
++- See spec UI Rules note 31. Not yet: dial for spending, occupation hatch, map markers, bar breakdowns.
++
+ ## ui: borders, action menu, missing actions — 2026-12-23
+ 
+ - Designer: hide long lists (4-6 objects per level, expandable); Region borders bold on the Owner lens.
+diff --git a/spec/ui__spec.md b/spec/ui__spec.md
+index 8ad99d3..0a0ab00 100644
+--- a/spec/ui__spec.md
++++ b/spec/ui__spec.md
+@@ -209,6 +209,7 @@ Code: per-rule notes
+ 28. The withdraw draft shows the restart-from-scratch warning in its help text before it can be queued (in code since 2026-12-01; not a separate confirmation step).
+ 29. **A Peace Conference row shows White Peace with its explanation whenever the readout's `whitePeace` is true, never an empty list; the Sign off button opens the `acceptTerms` draft, which goes through Preview and the `war` gate like any draft (in code since 2026-12-03/04, not run).**
+ 30. Disclosure: `dom.card` folds (state by title, UI-local), `dom.table` pages by 6, `forms.ACTION_MENU` + `app.actionMenu` give category > topic > action (replaces the Draft select). Every Government ActionType has a form except the internal `ratifyTreaty`, `aiMemo` and the AI-only `setStance`. Borders: `views/map.js drawBorders`.
++31. `ui/extras.js`: Message Feed (tray, non-modal) and badges, Preflight sheet, Allocation Dial widget, `explore` tree, Region card, Nations tab; queries `route`, `regionCard`, `nations`. Click army then province queues `orderMove`; Scope Back/Forward and treemap drill-down; Run 1-100 stops on an urgent message.
+ 
+ ## Status
+ - **Implemented (debug shell)**: five workspaces, global Scope filter with six slice orders and the population treemap with hottest-child marker, twelve lenses over a canvas hex map with armies as circles, table and detail modes, docked province/cell/country/army cards, Orders tray with preview verdicts, Commitments ledger, 20 Event Draft forms with Preview and Queue, Laws matrix with override highlighting, Questions/Estates/Government tables, World workspace (relations graph, treaties, mirror, military), Debug raw view. Tests: `tests/ui.test.js`, `tests/client.test.js` (files checked, names not).
+diff --git a/src/client/readouts.js b/src/client/readouts.js
+index 5f761b4..d235e3f 100644
+--- a/src/client/readouts.js
++++ b/src/client/readouts.js
+@@ -1,6 +1,8 @@
+ // client/readouts.js — the UI's read side: named, JSON-serialisable queries over a read-only ctx. No game data is stored here (UI Rule 4); every number is a derived readout
+ // or a field of State. Every query takes (client, ctx, args). The UI never touches State or the engine directly.
+ import { validate, gate } from '../engine/engine.js'
++import { findPath } from '../modules/war/graph.js'
++import { observationAt } from '../modules/diplomacy/covert.js'
+ import { covers } from '../kernel/scope.js'
+ import { parseCellKey } from '../kernel/ids.js'
+ import { scopeCtx } from '../modules/administration/module.js'
+@@ -149,6 +151,17 @@ export const readouts = {
+   /** Ruleset lists the forms need (ids only). */
+   rules(client) { const r = client.ruleset; return { rights: Object.keys(r.rights ?? {}), duties: Object.keys(r.duties ?? {}), goods: Object.keys(r.goods ?? {}), armyPools: Object.entries(r.pools).filter(([, v]) => v.kind === 'army').map(([k]) => k),
+     axes: Object.entries(r.axes ?? {}).map(([id, d]) => ({ id, doc: d.doc, postAlpha: !!d.postAlpha })), axisNames: PORTRAIT_AXES, needs: Object.keys(r.needs ?? {}), terrain: Object.keys(r.terrain ?? {}) } },
++  route(client, ctx, { armyId, to }) { const a = ctx.state.war.armies[armyId]; return a ? { from: a.position, path: findPath(ctx, a.position, to, a) ?? null } : null },
++  regionCard(client, ctx, { id }) {
++    const ps = ctx.derive.worldmap.regionProvinces(id), cs = cellsOf(ctx).filter(c => c.region === id), country = ctx.derive.worldmap.regionOwner(id)
++    const cells = cs.map(c => ({ key: c.key, population: Math.round(c.population), heat: r2(Math.max(0, ...Object.values(c.grievance ?? {}))) }))
++    return { id, owner: country, provinces: ps, capital: ctx.state.world.regions?.[id]?.capital ?? null, population: sum(cells.map(c => c.population)), cells, hottest: [...cells].sort((a, b) => b.heat - a.heat)[0]?.key ?? null,
++      observation: country ? r2(observationAt(ctx, country, id)) : 0, control: r2(sum(cs.map(c => ctx.derive.administration.controlGrant(c.key)))) } },
++  nations(client, ctx, { country }) {
++    const cs = cellsOf(ctx, country), total = sum(cs.map(c => c.population)) || 1, titular = ctx.state.countries[country].titularNations ?? []
++    return [...new Set(cs.map(c => c.nation))].map(n => { const mine = cs.filter(c => c.nation === n), pop = sum(mine.map(c => c.population)), regions = {}
++      for (const c of mine) regions[c.region] = (regions[c.region] ?? 0) + Math.round(c.population)
++      return { nation: n, population: Math.round(pop), share: r2(pop / total), heat: r2(sum(mine.map(c => Math.max(0, ...Object.values(c.grievance ?? {})) * c.population)) / (pop || 1)), titular: titular.includes(n), regions } }).sort((a, b) => b.population - a.population) },
+   orders(client) { return structuredClone(client.orders) },
+   catalog(client) { return governmentTypes(client.registry).map(t => ({ id: t.id, module: t.module, class: t.class, gated: !!t.gateDomain })) },
+   /** Event Draft preview: validation, class, gating verdict (who refuses) — nothing is executed. */
+diff --git a/src/ui/app.js b/src/ui/app.js
+index af9a1f5..8e13ada 100644
+--- a/src/ui/app.js
++++ b/src/ui/app.js
+@@ -11,13 +11,14 @@ import * as polityView from './views/polity.js'
+ import * as apparatusView from './views/apparatus.js'
+ import * as economyView from './views/economy.js'
+ import * as worldView from './views/world.js'
++import * as X from './extras.js'
+ import { dockContent } from './views/dock.js'
+ 
+ const params = new URLSearchParams(location.search), scn = params.get('scenario') ?? 'demo'
+ const readJson = async url => { const r = await fetch(url); if (!r.ok) throw new Error(`${url}: ${r.status}`); return r.json() }
+-export const WORKSPACES = { Map: mapView, Polity: polityView, Apparatus: apparatusView, Economy: economyView, World: worldView }
++export const WORKSPACES = { Map: mapView, Apparatus: apparatusView, Polity: polityView, Economy: economyView, World: worldView }
+ const LIFT = { propaganda: 'liftPropaganda', freeColonization: 'liftFreeColonization', extendDebates: 'liftExtendDebates' }      // standing commitments the ledger can release, and the form that does it
+-export const app = { client: new EngineClient(), ui: { workspace: 'Map', tab: {}, filter: {}, sliceOrder: 0, lens: 'owner', lensParam: null, mapMode: 'Map', selected: null, mapView: null, mapHeight: null, debug: false, country: null, report: null, trayOpen: false, ledgerOpen: false }, rules: null }
++export const app = { client: new EngineClient(), ui: { workspace: 'Map', tab: {}, filter: {}, sliceOrder: 0, lens: 'owner', lensParam: null, mapMode: 'Map', selected: null, mapView: null, mapHeight: null, debug: false, country: null, report: null, trayOpen: false, ledgerOpen: false, feed: [], feedOpen: false, armed: null, back: [], fwd: [], runN: 5 }, rules: null }
+ app.q = (name, args = {}) => app.client.query(name, args)
+ app.me = () => app.ui.country
+ app.scope = () => scopeOf(app.ui.filter)
+@@ -36,9 +37,12 @@ function buildTop() {
+   const cs = Object.entries(app.pkg.countries.countries)
+   $('country').replaceChildren(...cs.map(([id, c]) => h('option', { value: id, selected: id === app.ui.country }, c.name)))
+   $('country').onchange = async () => { app.ui.country = $('country').value; app.ui.filter = {}; app.ui.selected = null; await renderAll() }
+-  $('end').onclick = () => run(1); $('run5').onclick = () => run(5)
++  $('end').onclick = () => X.preflightSheet(app, () => run(1))
++  const label = () => `Run ${app.ui.runN}`, r5 = $('run5'); r5.textContent = label(); r5.onclick = () => run(app.ui.runN)
++  r5.before(h('input', { type: 'range', id: 'runN', min: 1, max: 100, value: app.ui.runN, oninput: e => { app.ui.runN = +e.target.value; r5.textContent = label() } }))
++  document.addEventListener('keydown', async e => { if (e.key === 'Escape' && app.ui.armed) { app.ui.armed = null; await renderAll() } })
+   $('debug').onchange = async e => { app.ui.debug = e.target.checked; await renderAll() }
+-  $('workspaces').replaceChildren(...Object.keys(WORKSPACES).map(n => h('button', { class: 'ws', id: `ws-${n}`, onclick: async () => { app.ui.workspace = n; await renderAll() } }, n)))
++  $('workspaces').replaceChildren(...Object.keys(WORKSPACES).map(n => h('button', { class: 'ws', id: `ws-${n}`, onclick: async () => { app.ui.workspace = n; X.read(app, n); await renderAll() } }, n)))
+   $('top-actions').append(draftMenu())
+   $('traytoggle').onclick = async () => { app.ui.trayOpen = !app.ui.trayOpen; await renderTray() }
+   $('ledgertoggle').onclick = async () => { app.ui.ledgerOpen = !app.ui.ledgerOpen; await renderTray() } }
+@@ -46,20 +50,8 @@ function buildTop() {
+ export async function run(n) {
+   if (app.client.resolving) return
+   $('status').textContent = 'resolving…'; document.body.inert = true; let rep      // no orders or clicks while the turn is resolved
+-  try { for (let i = 0; i < n; i++) rep = (await app.client.endTurn()).report } finally { document.body.inert = false }
+-  app.ui.report = rep; $('status').textContent = ''; await renderAll(); showReport(rep) }
+-
+-function showReport(rep) {
+-  const bad = rep.rejected.length + rep.refused.length; const m = $('modal'); m.replaceChildren()
+-  const battles = (rep.battles ?? []).filter(b => Object.values(b.battle.sides).includes(app.me()))
+-  if (!rep.executed.length && !bad && !rep.entitlementLosses?.length && !battles.length && !rep.disengagements?.some(d => d.owner === app.me())) { return }
+-  m.append(h('div', { class: 'sheet report', id: 'report' }, h('h3', null, 'Turn report'), h('p', null, `${rep.executed.length} executed`, bad ? ` · ${rep.rejected.length} rejected · ${rep.refused.length} refused by a Veto` : ''),
+-    rep.rejected.length ? h('ul', null, rep.rejected.map(r => h('li', null, badge('rejected', 'bad'), ` ${r.type}: ${(r.reasons ?? []).join(', ')}`))) : null,
+-    rep.refused.length ? h('ul', null, rep.refused.map(r => h('li', null, badge('refused', 'warn'), ` ${r.type ?? r.a?.type ?? 'action'} — holders: ${(r.holders ?? r.g?.holders ?? []).join(', ') || 'Veto'}`))) : null,
+-    rep.entitlementLosses?.length ? h('p', { class: 'muted' }, `${rep.entitlementLosses.length} entitlement loss(es) recorded`) : null,
+-    ...battles.map(battleCard),
+-    ...(rep.disengagements ?? []).filter(d => d.owner === app.me()).map(d => h('p', null, `${d.outcome === 'deflect' ? 'Attack deflected' : 'Disengaged'} at ${d.province}, turn ${d.turn}`)),
+-    h('button', { class: 'primary', onclick: () => m.replaceChildren() }, 'Close'))) }
++  try { for (let i = 0; i < n; i++) { const r = await app.client.endTurn(); rep = r.report; if (X.collect(app, rep, r.turn)) break } } finally { document.body.inert = false }
++  app.ui.report = rep; $('status').textContent = ''; app.ui.armed = null; app.ui.feedOpen ||= app.ui.feed.some(m => m.unread && m.urgent); await renderAll() }
+ 
+ // Battle Report (ui__kb): one message per battle, a row per round; the matchup is shown as a label and a colour, never colour alone
+ function battleCard(b) {
+@@ -71,7 +63,7 @@ function battleCard(b) {
+ export async function renderAll() {
+   const u = app.ui, ests = await app.q('estates', { country: u.country }), turn = app.client.snapshotMeta().turn
+   $('turn').textContent = turn
+-  for (const n of Object.keys(WORKSPACES)) $(`ws-${n}`)?.classList.toggle('on', n === u.workspace)
++  for (const n of Object.keys(WORKSPACES)) { const b = $(`ws-${n}`), c = X.badgeCount(app, n); if (b) { b.classList.toggle('on', n === u.workspace); b.replaceChildren(n, c ? h('span', { class: 'dot' }, c) : '') } }
+   renderScopePicker(ests)
+   const main = $('main'); main.replaceChildren(h('div', { class: 'muted pad' }, 'loading…'))
+   try { main.replaceChildren(await WORKSPACES[u.workspace].render(app, { ests })) } catch (e) { main.replaceChildren(h('pre', { class: 'err' }, `view error: ${e.stack ?? e}`)); console.error(e) }
+@@ -79,9 +71,10 @@ export async function renderAll() {
+ 
+ function renderScopePicker(ests) {
+   const f = app.ui.filter, uniq = k => [...new Set(ests.flatMap(e => String(e[k]).split('+')))].sort()
+-  const sel = (k, label) => h('label', { class: 'pick' }, label, h('select', { id: `scope-${k}`, onchange: async e => { if (e.target.value) f[k] = e.target.value; else delete f[k]; await renderAll() } }, h('option', { value: '' }, 'all'), uniq(k).map(v => h('option', { value: v, selected: f[k] === v }, v))))
++  const sel = (k, label) => h('label', { class: 'pick' }, label, h('select', { id: `scope-${k}`, onchange: async e => { app.ui.back.push({ ...f }); app.ui.fwd = []; if (e.target.value) f[k] = e.target.value; else delete f[k]; await renderAll() } }, h('option', { value: '' }, 'all'), uniq(k).map(v => h('option', { value: v, selected: f[k] === v }, v))))
+   const sc = scopeOf(f)
+-  $('scope').replaceChildren(h('span', { class: 'muted' }, 'Scope'), sel('nation', 'Nation'), sel('estate', 'Estate'), sel('region', 'Region'), h('button', { id: 'scope-reset', onclick: async () => { app.ui.filter = {}; await renderAll() } }, 'Empire'),
++  const step = (from, to) => async () => { if (!from.length) return; to.push({ ...app.ui.filter }); app.ui.filter = from.pop(); await renderAll() }
++  $('scope').replaceChildren(h('button', { title: 'Back', disabled: !app.ui.back.length, onclick: step(app.ui.back, app.ui.fwd) }, '←'), h('button', { title: 'Forward', disabled: !app.ui.fwd.length, onclick: step(app.ui.fwd, app.ui.back) }, '→'), h('span', { class: 'muted' }, 'Scope'), sel('nation', 'Nation'), sel('estate', 'Estate'), sel('region', 'Region'), h('button', { id: 'scope-reset', onclick: async () => { app.ui.filter = {}; await renderAll() } }, 'Empire'),
+     h('span', { class: `chip ${sc.error ? 'bad' : ''}`, id: 'scope-label', title: sc.error ?? 'Scope used by drafts' }, sc.error ? '⚠ ' + scopeLabel(f) : scopeLabel(sc.scope)),
+     h('select', { id: 'slice', title: 'SliceOrder (scope tree)', onchange: async e => { app.ui.sliceOrder = +e.target.value; await renderAll() } }, SLICE_ORDERS.map((o, i) => h('option', { value: i, selected: i === app.ui.sliceOrder }, o.map(x => x[0].toUpperCase()).join('›'))))) }
+ 
+@@ -93,6 +86,8 @@ async function renderDock() {
+ async function renderTray() {
+   const orders = await app.q('orders'), t = $('tray'), n = orders.length
+   $('traytoggle').textContent = `Orders (${n})`; $('ledgertoggle').textContent = 'Commitments'
++  let fb = $('feedtoggle'); if (!fb) { fb = h('button', { id: 'feedtoggle', onclick: async () => { app.ui.feedOpen = !app.ui.feedOpen; await renderTray() } }); $('ledgertoggle').after(fb) }
++  fb.textContent = `Messages (${app.ui.feed.filter(m => m.unread).length})`
+   const body = h('div', { class: 'trayBody' })
+   if (app.ui.trayOpen) {
+     if (!orders.length) body.append(h('p', { class: 'muted' }, 'No orders queued. Orders resolve together when you end the turn; open a draft from any workspace or the Draft menu.'))
+@@ -103,7 +98,7 @@ async function renderTray() {
+     if (orders.length) body.append(h('button', { onclick: async () => { await app.client.clearOrders(); await renderTray() } }, 'Clear all')) }
+   const led = h('div', { class: 'trayBody' })
+   if (app.ui.ledgerOpen) { const cs = await app.q('commitments', { country: app.me() }); led.append(cs.length ? cs.map(c => h('div', { class: 'order' }, badge(c.kind), ' ', c.text, LIFT[c.kind] ? h('button', { onclick: () => openDraft(LIFT[c.kind], { id: c.id }) }, 'release') : null)) : h('p', { class: 'muted' }, 'No standing commitments.')) }
+-  t.querySelector('#trayBody')?.replaceChildren(body, led) }
++  t.querySelector('#trayBody')?.replaceChildren(body, led, app.ui.feedOpen ? X.feedList(app, battleCard) : '') }
+ 
+ // ---- Event Draft sheet: choose fields -> Preview (validate + gating verdict) -> Queue
+ async function draftOptions() {
+diff --git a/src/ui/extras.js b/src/ui/extras.js
+new file mode 100644
+index 0000000..243e259
+--- /dev/null
++++ b/src/ui/extras.js
+@@ -0,0 +1,67 @@
++// ui/extras.js — Message Feed, badges, Preflight, Allocation Dial widget, Region and Nation cards, explorer (ui__kb). UI-local state only.
++import { h, card, table, kv, bar, badge, fmt } from './dom.js'
++import { select, openDraft, renderAll } from './app.js'
++import { covers } from '../kernel/scope.js'
++import { scopeLabel } from './scope.js'
++
++// ---- Message Feed and attention badges
++export function collect(app, rep, turn) {
++  const add = (kind, ws, text, urgent) => app.ui.feed.unshift({ turn, kind, ws, text, urgent, unread: true })
++  for (const r of rep.executed) if (r.actor?.country === app.me()) add('order', 'Map', `${r.type} executed`)
++  for (const r of rep.rejected) add('rejected', 'Map', `${r.type}: ${(r.reasons ?? []).join(', ')}`, true)
++  for (const r of rep.refused) add('refused', 'Polity', `${r.type ?? r.a?.type} refused by ${(r.holders ?? r.g?.holders ?? []).join(', ') || 'Veto'}`, true)
++  for (const b of rep.battles ?? []) if (Object.values(b.battle.sides).includes(app.me())) { add('battle', 'World', `Battle at ${b.battle.province}: ${b.battle.sides[b.winner]} won`, true); app.ui.feed[0].battle = b }
++  for (const d of rep.disengagements ?? []) if (d.owner === app.me()) add('battle', 'World', `${d.outcome} at ${d.province}`)
++  if (rep.entitlementLosses?.length) add('entitlement', 'Polity', `${rep.entitlementLosses.length} entitlement loss(es)`)
++  app.ui.feed.length = Math.min(app.ui.feed.length, 200)
++  return app.ui.feed.some(m => m.turn === turn && m.urgent) }
++export const badgeCount = (app, ws) => app.ui.feed.filter(m => m.unread && m.ws === ws).length
++export const read = (app, ws) => app.ui.feed.forEach(m => { if (m.ws === ws) m.unread = false })
++export const feedList = (app, battleCard) => app.ui.feed.length ? table([{ key: 'turn', label: 'turn' }, { key: 'kind', label: 'kind', render: m => badge(m.kind, m.urgent ? 'warn' : 'muted') },
++  { key: 'text', label: 'message', render: m => (m.battle ? h('details', null, h('summary', null, m.text), battleCard(m.battle)) : h('a', { class: 'link', onclick: async () => { app.ui.workspace = m.ws; m.unread = false; await renderAll() } }, m.text)) }], app.ui.feed) : h('p', { class: 'muted' }, 'No messages yet.')
++
++// ---- End Turn Preflight: advisory, never blocks
++export async function preflightSheet(app, go) {
++  const r = await app.client.preflight(app.me()).catch(() => []), w = (Array.isArray(r) ? r : r.warnings ?? []).filter(x => x.kind !== 'emptyTray')
++  if (!w.length) return go()
++  const m = document.getElementById('modal'), close = () => m.replaceChildren()
++  m.replaceChildren(h('div', { class: 'sheet', id: 'preflight' }, h('h3', null, `Before you end the turn (${w.length})`), h('ul', null, w.map(x => h('li', null, badge(x.kind, 'warn'), ' ', Object.entries(x).filter(([k]) => k !== 'kind').map(([k, v]) => `${k}: ${typeof v === 'object' ? JSON.stringify(v) : fmt(v)}`).join(' · ')))),
++    h('p', { class: 'muted' }, 'Estimates; shocks and unobserved state are excluded.'), h('div', { class: 'row' }, w.some(x => x.kind === 'ledgerShortfall') ? h('button', { onclick: () => { close(); openDraft('borrow') } }, 'Borrow') : null,
++      h('button', { id: 'preflight-go', class: 'primary', onclick: () => { close(); go() } }, 'End turn anyway'), h('button', { onclick: close }, 'Back')))) }
++
++// ---- Allocation Dial: priority stack with waterline, floors, linked surplus sliders, locks
++export function dialWidget(app, title, type, dial, supply, ests) {
++  let es = structuredClone(dial.entries ?? []).sort((a, b) => a.priority - b.priority); const locks = new Set(), box = h('div')
++  const cellsIn = t => (t.kind === 'empire' ? ests.length : ests.filter(e => covers(t, e.key, {})).length)
++  const link = (e, v) => { const free = es.filter(x => x !== e && !locks.has(x)), room = 100 - es.filter(x => locks.has(x) && x !== e).reduce((s, x) => s + x.surplusWeight, 0), mine = free.length ? Math.min(v, room) : room, old = free.reduce((s, x) => s + x.surplusWeight, 0)
++    e.surplusWeight = mine; for (const x of free) x.surplusWeight = old ? (x.surplusWeight / old) * (room - mine) : (room - mine) / free.length }
++  const tot = es.reduce((s, e) => s + (e.surplusWeight ?? 0), 0); for (const e of es) e.surplusWeight = tot ? ((e.surplusWeight ?? 0) / tot) * 100 : 100 / es.length
++  const move = (i, d) => { const j = i + d; if (j < 0 || j >= es.length) return; [es[i], es[j]] = [es[j], es[i]]; es.forEach((e, k) => { e.priority = k + 1 }); draw() }
++  const draw = () => { let used = 0
++    box.replaceChildren(...es.map((e, i) => { const n = cellsIn(e.target), need = (e.floor ?? 0) * n; used += need
++      return h('div', { class: `dialrow ${used > supply + 1e-9 ? 'under' : ''}` }, h('button', { onclick: () => move(i, -1) }, '↑'), h('button', { onclick: () => move(i, 1) }, '↓'), h('b', null, e.target.kind === 'group' ? 'group' : scopeLabel(e.target)),
++        h('label', null, 'floor ', h('input', { type: 'number', min: 0, value: e.floor, onchange: ev => { e.floor = +ev.target.value; draw() } })), h('span', { class: 'muted' }, `× ${n} = ${fmt(need, 0)}`),
++        h('label', null, `surplus ${Math.round(e.surplusWeight)}% `, h('input', { type: 'range', min: 0, max: 100, value: e.surplusWeight, onchange: ev => { link(e, +ev.target.value); draw() } })),
++        h('label', null, h('input', { type: 'checkbox', checked: locks.has(e), onchange: ev => (ev.target.checked ? locks.add(e) : locks.delete(e)) }), 'lock'), h('button', { onclick: () => { es.splice(i, 1); locks.delete(e); draw() } }, '✕')) }),
++      h('p', { class: used > supply ? 'err' : 'muted' }, es.length ? `Headroom: ${fmt(supply - used, 0)} (supply ${fmt(supply, 0)} − floors ${fmt(used, 0)})` : 'No entries.')) }
++  draw()
++  return card(title, box, h('div', { class: 'row' }, h('button', { class: 'primary', onclick: async () => { await app.client.submit({ actor: { kind: 'government', country: app.me() }, type, params: { ...dial, entries: es } }); await renderAll() } }, 'Queue changes'),
++    h('button', { id: type === 'setControlAllocation' ? 'draft-control' : 'draft-observation', onclick: () => openDraft(type) }, 'Add entry for current Scope'))) }
++
++// ---- explorer: any readout, opened level by level, six children at a time
++export function explore(value, label = 'Explore everything') {
++  if (value === null || typeof value !== 'object') return h('div', null, h('span', { class: 'muted' }, `${label}: `), fmt(value))
++  const keys = Object.keys(value), body = h('div', { class: 'tree' }); let shown = 0
++  const more = () => { body.querySelector(':scope>button')?.remove(); body.append(...keys.slice(shown, shown + 6).map(k => explore(value[k], k))); shown += 6; if (shown < keys.length) body.append(h('button', { onclick: more }, `${keys.length - shown} more`)) }
++  const el = h('details', null, h('summary', null, `${label} (${keys.length})`), body); el.addEventListener('toggle', () => { if (el.open && !shown) more() }); return el }
++
++// ---- Region card and Nations tab
++export async function regionCard(app, id) {
++  const r = await app.q('regionCard', { id }), act = type => () => { app.ui.filter = { region: id }; openDraft(type) }
++  return card(`Region ${id}`, kv({ Owner: r.owner, Capital: r.capital ?? '—', Provinces: r.provinces.length, Population: r.population, 'Observation committed': r.observation, 'Control received': r.control, 'Hottest cell': r.hottest ? h('a', { class: 'link', onclick: () => select('cell', r.hottest) }, r.hottest) : '—' }),
++    r.owner === app.me() ? h('div', { class: 'row' }, h('button', { class: 'primary', onclick: act('mobilize') }, 'Mobilize Region'), h('button', { onclick: () => { app.ui.filter = {}; openDraft('mobilize') } }, 'Mobilize Empire'), h('button', { onclick: act('demobilize') }, 'Demobilize'), h('button', { onclick: () => openDraft('setRegionCapital') }, 'Set capital')) : null,
++    h('h4', null, 'Cells'), table([{ key: 'key', label: 'cell' }, { key: 'population', label: 'pop', num: true }, { key: 'heat', label: 'grievance', render: c => bar(c.heat, { tone: 'bad' }) }], r.cells, { sortKey: 'population', onRow: c => select('cell', c.key) }), explore(r)) }
++export async function nationsTab(app) {
++  const ns = await app.q('nations', { country: app.me() })
++  return card(`Nations (${ns.length})`, ns.map(n => h('details', null, h('summary', null, `${n.nation} · ${n.population} people${n.titular ? ' · titular' : ''}`),
++    kv({ 'Share of your people': bar(n.share), 'Mean grievance': bar(n.heat, { tone: 'bad' }) }), explore(n.regions, 'Presence by Region'), h('div', { class: 'row' }, h('button', { onclick: () => { app.ui.filter = { nation: n.nation }; renderAll() } }, 'Scope to Nation'), h('button', { onclick: () => openDraft('setAssimilationPolicy', { nation: n.nation }) }, 'Policy'))))) }
+diff --git a/src/ui/style.css b/src/ui/style.css
+index b07ffda..f7918ec 100644
+--- a/src/ui/style.css
++++ b/src/ui/style.css
+@@ -26,3 +26,4 @@ table.laws td.lawcell{cursor:pointer;text-align:center} td.lawcell.ov{background
+ .fields{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px} .fld{display:flex;flex-direction:column;gap:2px;font-size:12px} .fld span{color:var(--muted)} .multi{display:flex;flex-wrap:wrap;gap:6px} .verdict{margin:8px 0;min-height:22px} .err{color:var(--bad);white-space:pre-wrap} details.raw{margin-top:6px}
+ details.card>summary{cursor:pointer} details.card>summary h3{display:inline} details.card[open]>summary{margin-bottom:6px}
+ .menuGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px} .menuGrid button{padding:10px;text-align:left}
++.dot{background:var(--bad);color:#fff;border-radius:8px;padding:0 5px;margin-left:4px;font-size:10px} .dialrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;border-bottom:1px solid var(--line);padding:3px 0} .dialrow input[type=number]{width:70px} .dialrow.under{opacity:.55;border-top:2px dashed var(--bad)} .tree{padding-left:12px} .tmnode{cursor:pointer}
+diff --git a/src/ui/views/apparatus.js b/src/ui/views/apparatus.js
+index 9d01848..80852e8 100644
+--- a/src/ui/views/apparatus.js
++++ b/src/ui/views/apparatus.js
+@@ -1,5 +1,6 @@
+ // ui/views/apparatus.js — Apparatus workspace: the three administrative pools (Control / Coordination / Observation), the Allocation Dials, propaganda, requisitions, the Question slate, the assemblies and Emergency Powers.
+ import { h, card, kv, bar, table, fmt, badge } from '../dom.js'
++import { dialWidget } from '../extras.js'
+ import { openDraft, renderAll } from '../app.js'
+ import { scopeLabel } from '../scope.js'
+ const STATUS_TONE = { slate: 'ok', standing: 'ok', debate: 'ok', waiting: 'warn', unaddressed: 'bad' }
+@@ -7,8 +8,7 @@ const f2 = (x, d = 2) => (typeof x === 'number' ? fmt(x, d) : '—')
+ export async function render(app) {
+   const me = app.me(), g = await app.q('govCard', { country: me }), est = await app.q('estates', { country: me }), sl = await app.q('slate', { country: me })
+   const pools = [['Control', sl.controlSupply, g.cco.control, 'ok'], ['Coordination', sl.coordinationSupply, g.cco.coordination, 'warn'], ['Observation', sl.observationSupply, g.cco.observation, 'muted']]
+-  const total = pools.reduce((s, p) => s + p[1], 0) || 1, ent = (g.controlDial.entries ?? []), granted = est.reduce((s, e) => s, 0)
+-  const dial = (title, d, kind) => card(title, d.entries?.length ? table([{ key: 'target', label: 'scope', render: r => scopeLabel(r.target?.kind === 'empire' ? { kind: 'empire' } : r.target) }, { key: 'floor', label: 'floor', num: true }, { key: 'priority', label: 'priority', num: true }, { key: 'surplusWeight', label: 'surplus weight', num: true }], d.entries) : h('p', { class: 'muted' }, 'no entries'), kind ? h('div', { class: 'row' }, h('button', { id: 'draft-control', onclick: () => openDraft(kind) }, 'Add / replace an entry for the current Scope')) : null)
++  const total = pools.reduce((s, p) => s + p[1], 0) || 1
+   const slate = card('Question slate and debates', sl.questions.length ? table([{ key: 'status', label: 'status', render: r => badge(r.status, STATUS_TONE[r.status]) }, { key: 'handling', label: 'handling', render: r => (r.petition ? `${r.handling} (petition)` : r.handling) }, { key: 'scope', label: 'scope' }, { key: 'tier', label: 'tier' }, { key: 'name', label: 'faction' }, { key: 'cells', label: 'cells', num: true, render: r => r.cells.length, sort: r => r.cells.length }, { key: 'gap', label: 'gap', num: true, render: r => fmt(r.gap, 2) }, { key: 'priority', label: 'priority', num: true, render: r => fmt(r.priority, 1) },
+     { key: 'debate', label: 'debate', render: r => (r.debate ? `since ${r.debate.since} · ${r.debate.duration ?? '?'} turn(s)${r.debate.expired ? ' · expired' : ''}${r.debate.assembly ? ' · ' + r.debate.assembly : ''}${r.debate.conceded ? ' · conceded ' + fmt(r.debate.conceded, 2) : ''}` : '') }], sl.questions) : h('p', { class: 'muted' }, 'No live Questions.'),
+     kv({ 'On the slate (attention)': sl.attention.length, 'Standing administration (routine)': sl.standing.length, 'Waiting for a debating slot': sl.waiting.length, Unaddressed: sl.unaddressed.length, 'Coordination supply': sl.coordinationSupply, 'Held by debate extensions': `${Math.round(sl.heldShare * 100)}%`, 'Pressure (grievance × population × weight)': g.pressure.total.toExponential(2), 'Mean grievance behind it': fmt(g.pressure.mean, 3) }),
+@@ -22,7 +22,7 @@ export async function render(app) {
+     card('Administrative pools (CCO)', h('div', { class: 'stack' }, pools.map(([n, v, made, t]) => h('div', { class: 'row' }, h('span', { class: 'lbl' }, n), bar(v / total, { tone: t }), `${fmt(v, 0)} (produced ${fmt(made, 0)})`))),
+       kv({ 'Control bonus (Demotion)': g.controlBonus, 'Martial-law cost': g.martialCost, 'Propaganda draw (Coordination)': g.propagandaDraw })),
+     slate, emergency,
+-    dial('Control Allocation Dial', g.controlDial, 'setControlAllocation'), dial('Observation Dial', g.observationDial, null),
++    dialWidget(app, 'Control Allocation Dial', 'setControlAllocation', g.controlDial, sl.controlSupply, est), dialWidget(app, 'Observation Dial', 'setObservationAllocation', g.observationDial, sl.observationSupply, est),
+     card('Spending', kv({ Ledger: g.ledger, 'Reserve': g.spendingDial.reserve ?? 0, Sink: g.spendingDial.sink ?? 'keep' }), h('div', { class: 'row' }, h('button', { onclick: () => openDraft('setSpendingDial') }, 'Edit reserve'))),
+     card('Government propaganda', g.propaganda.length ? table([{ key: 'id', label: 'id' }, { key: 'amount', label: 'Coordination', num: true }, { key: 'ideal', label: 'ideal', render: r => (r.ideal ? JSON.stringify(r.ideal) : 'amalgam') }, { key: 'targets', label: 'targets', render: r => scopeLabel(r.targets?.kind === 'empire' ? { kind: 'empire' } : r.targets) }], g.propaganda) : h('p', { class: 'muted' }, 'No propaganda running.'),
+       h('div', { class: 'row' }, h('button', { onclick: () => openDraft('propaganda') }, 'Start propaganda for the current Scope'), h('button', { onclick: () => openDraft('liftPropaganda') }, 'Lift'))))
+diff --git a/src/ui/views/dock.js b/src/ui/views/dock.js
+index 7042183..993a0a2 100644
+--- a/src/ui/views/dock.js
++++ b/src/ui/views/dock.js
+@@ -1,16 +1,18 @@
+ // ui/views/dock.js — DockedDetailPanel: the one place object cards live (province, actor cell, country, army). Persistent selection, never a modal.
+ import { h, card, kv, bar, badge, radar, fmt, rawView, tierTone } from '../dom.js'
++import { explore, regionCard } from '../extras.js'
+ import { select, openDraft, renderAll } from '../app.js'
+ const NEEDS = ['subsistence', 'comfort', 'luxury', 'identity_autonomy', 'solidarity', 'purpose_meaning', 'faith_cosmology', 'security', 'excellence', 'superiority', 'pleasure', 'fairness']
+ export async function dockContent(app, sel) {
+   if (!sel) return card('Details', h('p', { class: 'muted' }, 'Select a province on the Map, a row in Estates, or a Country in World to see its card here.'))
+   const dbg = app.ui.debug
++  if (sel.kind === 'region') return regionCard(app, sel.id)
+   if (sel.kind === 'province') { const c = await app.q('provinceCard', { id: sel.id })
+-    return card(`Province ${c.id}`, kv({ Terrain: `${c.terrain} · forest ${c.forestation}%`, Habitability: c.habitability, Water: c.waterSource, Region: c.region, Population: c.population, Owner: c.owner, Controller: c.controller, Roads: c.infrastructure, Commerce: c.tradeInfrastructure }),
++    return card(`Province ${c.id}`, kv({ Terrain: `${c.terrain} · forest ${c.forestation}%`, Habitability: c.habitability, Water: c.waterSource, Region: h('a', { class: 'link', onclick: () => select('region', c.region) }, c.region), Population: c.population, Owner: c.owner, Controller: c.controller, Roads: c.infrastructure, Commerce: c.tradeInfrastructure }),
+       h('h4', null, 'Stock'), h('div', { class: 'chips' }, Object.entries(c.stock).map(([g, v]) => h('span', { class: 'chip' }, `${g} ${v}`))), h('h4', null, 'Nation presence'), h('div', { class: 'chips' }, Object.entries(c.presence).map(([n, v]) => h('span', { class: 'chip' }, `${n} ${v}`))),
+       h('h4', null, 'Cells in this Region'), h('div', { class: 'col' }, c.cells.map(k => h('a', { class: 'link', onclick: () => select('cell', k) }, k))),
+       c.armies.length ? [h('h4', null, 'Armies here'), c.armies.map(id => h('a', { class: 'link', onclick: () => select('army', id) }, id))] : null,
+-      h('div', { class: 'row' }, h('button', { onclick: () => openDraft('fieldUnits') }, 'Field army here'), h('button', { onclick: () => openDraft('orderMove') }, 'Move army here'), h('button', { onclick: () => openDraft('grantFacilitation') }, 'Grant from here')), rawView(c, dbg)) }
++      h('div', { class: 'row' }, h('button', { onclick: () => openDraft('fieldUnits') }, 'Field army here'), h('button', { onclick: () => openDraft('orderMove') }, 'Move army here'), h('button', { onclick: () => openDraft('grantFacilitation') }, 'Grant from here')), explore(c), rawView(c, dbg)) }
+   if (sel.kind === 'question') { const { questions } = await app.q('questions', { country: app.me() }), q = questions.find(x => x.key === sel.id)
+     return card('Question', q ? [h('p', null, q.name), kv({ Tier: q.tier, Cells: q.cells.length, Population: q.population, 'Highest rung': q.rung ?? '?' }), h('h4', null, 'Faction (share of its priority)'),
+       h('table', { class: 'grid mini' }, q.members.slice(0, 20).map(m => h('tr', null, h('td', null, h('a', { class: 'link', onclick: () => select('cell', m.cell) }, m.cell.split('|').join(' '))), h('td', { class: 'num' }, `${Math.round(m.share * 100)}%`), h('td', null, bar(m.gap, { tone: 'bad' }))))),
+@@ -26,13 +28,13 @@ export async function dockContent(app, sel) {
+       h('h4', null, 'Control allocation here'), c.controlFilters.length ? h('table', { class: 'grid mini' }, c.controlFilters.map(f => h('tr', null, h('td', null, `filter ${f.entry}`), h('td', { class: 'num' }, `floor ${f.floor}`), h('td', { class: 'num' }, `prio ${f.priority}`), h('td', { class: 'num' }, `grant ${fmt(f.grant)}`)))) : h('p', { class: 'muted' }, 'No filter reaches this cell.'),
+       h('h4', null, 'Rights & Duties in force'), h('div', { class: 'chips' }, [...c.rights.map(([id, v]) => h('span', { class: 'chip' }, `${id}${v === true ? '' : '=' + JSON.stringify(v)}`)), ...c.duties.map(([id, v]) => h('span', { class: 'chip duty' }, `${id} ${JSON.stringify(v)}`))]),
+       c.flags && Object.keys(c.flags).length ? h('p', { class: 'muted' }, 'flags: ' + JSON.stringify(c.flags)) : null,
+-      h('div', { class: 'row' }, h('button', { onclick: async () => { app.ui.filter = { nation, estate, region }; await renderAll() } }, 'Scope to this cell'), h('button', { onclick: () => { app.ui.filter = { nation, estate, region }; openDraft('reformRightsDuties') } }, 'Reform for this cell')), rawView(c, dbg)) }
++      h('div', { class: 'row' }, h('button', { onclick: async () => { app.ui.filter = { nation, estate, region }; await renderAll() } }, 'Scope to this cell'), h('button', { onclick: () => { app.ui.filter = { nation, estate, region }; openDraft('reformRightsDuties') } }, 'Reform for this cell'), h('button', { onclick: () => { app.ui.filter = { nation, estate, region }; openDraft('mobilize') } }, 'Mobilize this cell'), h('button', { onclick: () => select('region', region) }, 'Region')), explore(c), rawView(c, dbg)) }
+   if (sel.kind === 'country') { const p = await app.q('pair', { a: app.me(), b: sel.id }), name = app.pkg.countries.countries[sel.id]?.name ?? sel.id
+     return card(name, kv({ 'Reputation (you of them)': bar(p.reputation.aOfB, { min: -3, max: 3, signed: true }), 'Reputation (them of you)': bar(p.reputation.bOfA, { min: -3, max: 3, signed: true }), Economic: p.leverage.economic, Diplomatic: p.leverage.diplomatic, Military: p.leverage.military, Cultural: p.leverage.cultural }),
+       h('h4', null, 'CBs you hold'), p.cbs.aAgainstB.length ? p.cbs.aAgainstB.map(c => h('div', null, badge(c.tier, tierTone(c.tier)), ` ${c.reason} · ${c.class}${c.recognised === false ? ' · not externally recognised' : ''}`)) : h('p', { class: 'muted' }, 'none'),
+       h('h4', null, 'CBs they hold'), p.cbs.bAgainstA.length ? p.cbs.bAgainstA.map(c => h('div', null, badge(c.tier, tierTone(c.tier)), ` ${c.reason} · ${c.class}`)) : h('p', { class: 'muted' }, 'none'),
+       h('h4', null, 'Treaties'), p.treaties.length ? p.treaties.map(t => h('div', null, badge(t.kind), ` ${t.tier ?? ''} ${t.id}`)) : h('p', { class: 'muted' }, 'none'),
+-      h('div', { class: 'row' }, h('button', { onclick: () => openDraft('proposeTreaty', { to: sel.id }) }, 'Propose treaty'), h('button', { onclick: () => openDraft('imposeSanction', { target: sel.id }) }, 'Sanction'), h('button', { onclick: () => openDraft('declareWar', { target: sel.id }) }, 'Declare war')), rawView(p, dbg)) }
++      h('div', { class: 'row' }, h('button', { onclick: () => openDraft('proposeTreaty', { to: sel.id }) }, 'Propose treaty'), h('button', { onclick: () => openDraft('imposeSanction', { target: sel.id }) }, 'Sanction'), h('button', { onclick: () => openDraft('declareWar', { target: sel.id }) }, 'Declare war')), explore(p), rawView(p, dbg)) }
+   if (sel.kind === 'army') { const m = await app.q('military', { country: app.me() }), a = m.armies.find(x => x.id === sel.id)
+     return card(`Army ${sel.id}`, a ? [kv({ Owner: a.owner, Position: a.position, Destination: a.destination ?? '—', Men: a.men, Cohesion: bar(a.cohesion), Supply: bar(a.supply), Tactic: a.tactics ? ['vanguard', 'center', 'rearguard'].map(d => `${d} ${a.tactics[d] ?? a.tactic}`).join(', ') : a.tactic }), h('div', { class: 'chips' }, Object.entries(a.composition).map(([p, n]) => h('span', { class: 'chip' }, `${p} ${n}`))),
+       a.owner === app.me() ? h('div', { class: 'row' }, h('button', { onclick: () => openDraft('orderMove', { armyId: a.id }) }, 'Order move'), h('button', { onclick: () => openDraft('setTactic', { armyId: a.id }) }, 'Tactic')) : null, rawView(a, dbg)] : h('p', { class: 'muted' }, 'gone')) }
+diff --git a/src/ui/views/map.js b/src/ui/views/map.js
+index 31afc66..35488a5 100644
+--- a/src/ui/views/map.js
++++ b/src/ui/views/map.js
+@@ -17,6 +17,7 @@ export async function render(app) {
+     if (lensKey === 'owner') return map.countries[map.provinces[id].owner]?.color ?? '#999'
+     if (lensKey === 'cultural') return lens.values[id] ? nationColor(lens.values[id]) : '#777'
+     return ramp((lens.values[id] ?? 0) / lens.max) }
++  const moves = (await app.q('orders')).filter(o => o.type === 'orderMove'), routes = (await Promise.all(moves.map(o => app.q('route', o.params)))).filter(r => r?.path)
+   const draw = (ctx, scale, shown) => {
+     const k = Math.min(1, 2 / scale)
+     for (const hx of hexes) { const [cx, cy] = g.ctr(hx.x, hx.y); if (!shown(cx, cy)) continue
+@@ -24,7 +25,8 @@ export async function render(app) {
+       hexPath(ctx, cx, cy, g.s); ctx.fillStyle = colour(hx, id); ctx.fill(); ctx.strokeStyle = sel ? '#fff' : 'rgba(0,0,0,.25)'; ctx.lineWidth = (sel ? 3 : 1) * k; ctx.stroke() }
+     for (const a of mil.armies) { const [x, y] = a.position.slice(2).split(',').map(Number), [cx, cy] = g.ctr(x, y), r = 7 * Math.max(k, Math.min(1, 4 / scale)); ctx.beginPath(); ctx.arc(cx, cy, r, 0, 7); ctx.fillStyle = map.countries[a.owner]?.color ?? '#555'; ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2 * k; ctx.stroke() }
+     drawBorders(ctx, k, shown)
+-    drawEdges(ctx, g, Object.values(map.edges), k) }
++    drawEdges(ctx, g, Object.values(map.edges), k)
++    for (const r of routes) { ctx.beginPath(); for (const id of [r.from, ...r.path]) ctx.lineTo(...g.ctr(...id.slice(2).split(',').map(Number))); ctx.strokeStyle = '#fff'; ctx.lineWidth = 3 * k; ctx.setLineDash([6 * k, 4 * k]); ctx.stroke(); ctx.setLineDash([]) } }
+   // Borders (ui__kb, Rule 18): Country and Region in every lens; on the Owner lens Region borders are bold too.
+   const drawBorders = (ctx, k, shown) => {
+     const inner = [], outer = [], near = [[[1,0],[0,1],[-1,1],[-1,0],[-1,-1],[0,-1]], [[1,0],[1,1],[0,1],[-1,0],[0,-1],[1,-1]]]
+@@ -36,14 +38,22 @@ export async function render(app) {
+       ctx.strokeStyle = style; ctx.lineWidth = width * k; ctx.lineCap = 'round'; ctx.stroke() }
+     stroke(inner, lensKey === 'owner' ? 4 : 1.5, '#222'); stroke(outer, lensKey === 'owner' ? 7 : 5, '#000') }
+   const pick = async (mx, my) => { const best = nearestHex(g, hexes, mx, my), id = best && `p:${best.x},${best.y}`
+-    if (id && map.provinces[id]) { await select('province', id); await renderAll() } }
++    if (!id || !map.provinces[id]) return
++    const own = mil.armies.find(a => a.owner === app.me() && a.position === id)
++    if (u.armed && own?.id !== u.armed) { const r = await app.q('route', { armyId: u.armed, to: id })
++      if (!r?.path) { document.getElementById('status').textContent = 'no route there'; return }
++      for (const o of moves) if (o.params.armyId === u.armed) await app.client.removeOrder(o.id)
++      await app.client.submit({ actor: { kind: 'government', country: app.me() }, type: 'orderMove', params: { armyId: u.armed, to: id } }); u.armed = null
++      document.getElementById('status').textContent = `move queued: ${r.path.length} step(s)` }
++    else if (own) { u.armed = own.id; document.getElementById('status').textContent = `${own.id} selected: click a destination (Esc cancels)`; await select('army', own.id); return renderAll() }
++    await select('province', id); await renderAll() }
+   const legend = h('div', { class: 'legend' }, lens && lens.max > 0 && lensKey !== 'cultural' ? [h('span', null, '0'), h('i', { class: 'grad' }), h('span', null, fmt(lens.max, 1))] : lensKey === 'owner' ? Object.entries(map.countries).map(([id, c]) => h('span', { class: 'chip', style: { borderColor: c.color } }, c.name)) : lensKey === 'cultural' ? [...new Set(Object.values(lens.values).filter(Boolean))].map(n => h('span', { class: 'chip', style: { borderColor: nationColor(n) } }, n)) : null)
+   const modes = tabs(['Map', 'Table', 'Detail'], u.mapMode, async m => { u.mapMode = m; await renderAll() })
+   const provRows = Object.entries(map.provinces).map(([id, p]) => ({ id, owner: p.owner, terrain: p.terrain, population: Math.round(p.population), value: lens ? lens.values[id] : null, region: map.regions[id] }))
+   const body = u.mapMode === 'Table' ? card('Provinces', table([{ key: 'id', label: 'province' }, { key: 'owner', label: 'owner' }, { key: 'terrain', label: 'terrain' }, { key: 'region', label: 'region' }, { key: 'population', label: 'pop', num: true }, ...(lens ? [{ key: 'value', label: lensKey, num: true, render: r => fmt(r.value, 1) }] : [])], provRows, { sortKey: 'population', onRow: async r => { await select('province', r.id); await renderAll() }, selected: r => u.selected?.id === r.id }))
+     : u.mapMode === 'Detail' ? card('Selected province', u.selected?.kind === 'province' ? h('p', null, 'See the docked panel for the full province card.') : h('p', { class: 'muted' }, 'Click a hex first.')) : mapViewport(u, g, draw, pick)
+   const { shown, all } = tree.cells
+-  return h('div', null, h('div', { class: 'row toolbar' }, 'Lens', lensSel, paramSel, modes), legend, body, card(`Scope tree · ${tree.order.join(' › ')}${shown < all ? ` · ${shown} biggest of ${all} cells` : ''}`, treemap(tree.tree, tree.total)))
++  return h('div', null, h('div', { class: 'row toolbar' }, 'Lens', lensSel, paramSel, modes), legend, body, card(`Scope tree · ${tree.order.join(' › ')}${shown < all ? ` · ${shown} biggest of ${all} cells` : ''}`, treemap(tree.tree, tree.total, 0, async f => { u.back.push({ ...u.filter }); u.fwd = []; u.filter = f; if (f.region) await select('region', f.region); await renderAll() })))
+ }
+ /** The map in its own viewport: wheel zooms toward the cursor, drag pans, two fingers pinch; the view survives re-renders (app.ui.mapView). */
+ function mapViewport(u, g, draw, pick) {
+@@ -77,7 +87,7 @@ function mapViewport(u, g, draw, pick) {
+   return h('div', { class: 'card', id: 'mapwrap' }, h('div', { class: 'row' }, btn('+', 'Zoom in', () => zoom(1.5)), btn('−', 'Zoom out', () => zoom(1 / 1.5)), btn('Fit', 'Whole map', () => set(null)), h('span', { class: 'muted' }, 'wheel over the map to zoom, drag to pan')), box)
+ }
+ /** Slice-and-dice treemap: area = population; the hottest child (max grievance) is marked at every level. */
+-function treemap(nodes, total, depth = 0) {
++function treemap(nodes, total, depth, drill, path = {}) {
+   if (!nodes?.length) return null
+-  return h('div', { class: `tm d${depth}` }, nodes.map(n => h('div', { class: `tmnode ${n.hottest ? 'hot' : ''}`, title: `${n.key}: ${n.value} · grievance ${n.heat}`, style: { flexGrow: Math.max(1, n.value), background: depth === 0 ? `color-mix(in srgb, ${ramp(Math.min(1, n.heat * 3))} 35%, transparent)` : undefined } }, h('span', { class: 'tmlabel' }, `${n.key} ${n.value}`, n.hottest ? ' 🔥' : ''), treemap(n.children, n.value, depth + 1))))
++  return h('div', { class: `tm d${depth}` }, nodes.map(n => h('div', { onclick: e => { e.stopPropagation(); drill({ ...path, [n.level]: n.key }) }, class: `tmnode ${n.hottest ? 'hot' : ''}`, title: `${n.key}: ${n.value} · grievance ${n.heat}`, style: { flexGrow: Math.max(1, n.value), background: depth === 0 ? `color-mix(in srgb, ${ramp(Math.min(1, n.heat * 3))} 35%, transparent)` : undefined } }, h('span', { class: 'tmlabel' }, `${n.key} ${n.value}`, n.hottest ? ' 🔥' : ''), treemap(n.children, n.value, depth + 1, drill, { ...path, [n.level]: n.key }))))
+ }
+diff --git a/src/ui/views/polity.js b/src/ui/views/polity.js
+index 0e042ae..1c355a2 100644
+--- a/src/ui/views/polity.js
++++ b/src/ui/views/polity.js
+@@ -1,14 +1,16 @@
+ // ui/views/polity.js — Polity workspace: Questions | Estates | Laws | Government. Estates/Laws/Questions respect the global Scope; Laws edits are Event Drafts for a chosen Scope.
+ import { h, card, tabs, table, fmt, bar, badge, tierTone, kv, rawView } from '../dom.js'
++import { nationsTab } from '../extras.js'
+ import { select, openDraft, renderAll } from '../app.js'
+ import { matchesFilter, scopeLabel } from '../scope.js'
+-const TABS = ['Questions', 'Estates', 'Laws', 'Government']
++const TABS = ['Questions', 'Estates', 'Nations', 'Laws', 'Government']
+ export async function render(app, { ests }) {
+   const u = app.ui, tab = u.tab.Polity ?? 'Questions', rows = ests.filter(e => matchesFilter(e, u.filter)), me = app.me()
+   const head = h('div', { class: 'row toolbar' }, tabs(TABS, tab, async t => { u.tab.Polity = t; await renderAll() }))
+   if (tab === 'Questions') { const q = await app.q('questions', { country: me }), vis = q.questions.filter(x => x.cells.some(k => matchesFilter(parse(k), u.filter)))
+     return h('div', null, head, card(`Questions (${vis.length} in scope${q.routine ? `, ${q.routine} routine` : ''})`, vis.length ? table([{ key: 'tier', label: 'tier', render: r => badge(r.tier, tierTone(r.tier)), sort: r => ['existential', 'structural', 'routine'].indexOf(r.tier) }, { key: 'name', label: 'faction' }, { key: 'cells', label: 'cells', num: true, render: r => r.cells.length, sort: r => r.cells.length }, { key: 'gap', label: 'gap', num: true, render: r => bar(r.gap, { tone: 'bad' }), sort: r => r.gap },
+       { key: 'momentum', label: 'momentum', num: true, render: r => r.momentum ?? '\u2014' }, { key: 'rung', label: 'rung', num: true, render: r => r.rung ?? '\u2014' }, { key: 'stamp', label: 'seen', render: r => (r.stamp === 'stale' ? `stale (turn ${r.asOfTurn})` : r.stamp ?? 'live') }, { key: 'population', label: 'pop', num: true }], vis, { onRow: async r => { await select('question', r.key); await renderAll() }, selected: r => u.selected?.id === r.key, empty: 'No live Questions.' }) : h('p', { class: 'muted' }, 'No live Questions: every cell\'s grievance is below its compliance.'), h('p', { class: 'muted' }, q.note))) }
++  if (tab === 'Nations') return h('div', null, head, await nationsTab(app))
+   if (tab === 'Estates') return h('div', null, head, card(`Estates · ${scopeLabel(app.scope().scope ?? { kind: 'empire' })} (${rows.length} cells)`, table([{ key: 'nation', label: 'Nation' }, { key: 'estate', label: 'Estate' }, { key: 'region', label: 'Region' }, { key: 'population', label: 'pop', num: true }, { key: 'weight', label: 'Weight', num: true }, { key: 'prestige', label: 'Prestige', num: true },
+     { key: 'opinion', label: 'Opinion', render: r => bar(r.opinion, { min: -1, max: 1, signed: true, tone: r.opinion < 0 ? 'bad' : 'ok' }), sort: r => r.opinion }, { key: 'sub', label: 'Subsistence', render: r => bar(r.satisfaction.subsistence ?? 0, { tone: 'ok' }), sort: r => r.satisfaction.subsistence ?? 0 },
+     { key: 'grv', label: 'Grievance', render: r => bar(Math.max(0, ...Object.values(r.grievance)), { tone: 'bad' }), sort: r => Math.max(0, ...Object.values(r.grievance)) }, { key: 'compl', label: 'Compliance', render: r => bar(r.compliance.total), sort: r => r.compliance.total }, { key: 'rung', label: 'rung', num: true }],
+diff --git a/tools/ui_smoke.py b/tools/ui_smoke.py
+index 717ebc1..2eb5e5e 100644
+--- a/tools/ui_smoke.py
++++ b/tools/ui_smoke.py
+@@ -41,7 +41,7 @@ try:
+         pg.click('#ws-Map'); pg.wait_for_timeout(400); box = pg.locator('#map').bounding_box(); pg.mouse.click(box['x'] + box['width'] * 0.3, box['y'] + box['height'] * 0.4); pg.wait_for_timeout(500); check('Map click docks a province card', 'Province p:' in pg.inner_text('#dock'), pg.inner_text('#dock')[:80])
+         pg.select_option('#lens', 'goods'); pg.wait_for_timeout(500); check('Goods lens exposes its good selector', pg.locator('#lensparam').count() == 1)
+         # 6 World: declare war through the draft menu, resolve, see it in Military
+-        pg.click('#ws-World'); pg.wait_for_timeout(300); pg.click('#draftmenu'); pg.click('#actionMenu >> text=Military'); pg.click('#actionMenu >> button:has-text("War ›")'); pg.click('[data-action=declareWar]'); pg.wait_for_selector('#draftSheet'); pg.click('#draft-queue'); pg.wait_for_timeout(400); pg.click('#end'); pg.wait_for_timeout(1500)
++        pg.click('#ws-World'); pg.wait_for_timeout(300); pg.click('#draftmenu'); pg.click('#actionMenu >> text=Military'); pg.click('#actionMenu >> button:has-text("War ›")'); pg.click('[data-action=declareWar]'); pg.wait_for_selector('#draftSheet'); pg.click('#draft-queue'); pg.wait_for_timeout(400); pg.click('#end'); pg.wait_for_timeout(1500); (pg.click('#preflight-go') if pg.query_selector('#preflight-go') else None); pg.wait_for_timeout(1500)
+         if pg.locator('#modal .sheet').count(): pg.click('#modal button.primary')
+         check('war declared via the UI', ev("elental.client.state.war.wars.length") == 1)
+         pg.click('button.tab:text-is("Military")'); pg.wait_for_timeout(300); check('Military lists the war', 'ACTIVE' in pg.inner_text('#main') or 'declared' in pg.inner_text('#main'))
