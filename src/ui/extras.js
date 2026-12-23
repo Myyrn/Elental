@@ -54,7 +54,7 @@ export function dialWidget(app, title, type, dial, supply, ests, items = []) {
 export function explore(value, label = 'Explore everything') {
   if (value === null || typeof value !== 'object') return h('div', null, h('span', { class: 'muted' }, `${label}: `), fmt(value))
   const keys = Object.keys(value), body = h('div', { class: 'tree' }); let shown = 0
-  const more = () => { body.querySelector(':scope>button')?.remove(); body.append(...keys.slice(shown, shown + 6).map(k => explore(value[k], k))); shown += 6; if (shown < keys.length) body.append(h('button', { onclick: more }, `${keys.length - shown} more`)) }
+  const more = () => { body.querySelector(':scope>button')?.remove(); body.append(...keys.map(k => explore(value[k], k))); shown = keys.length }
   const el = h('details', null, h('summary', null, `${label} (${keys.length})`), body); el.addEventListener('toggle', () => { if (el.open && !shown) more() }); return el }
 
 // ---- Region card and Nations tab

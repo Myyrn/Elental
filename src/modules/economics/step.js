@@ -35,7 +35,7 @@ function zoneAdd(ctx, zs, z, g, q) {                                   // into t
 function production(ctx) {
   const zs = D.zones(ctx), prod = {}                                    // prod[cellKey][good] = qty produced this turn
   const credit = (key, g, q) => { if (q > 0) { prod[key] ??= {}; prod[key][g] = (prod[key][g] ?? 0) + q } }
-  ctx.scratch.zs = zs; ctx.scratch.lastOutput = {}
+  ctx.scratch.zs = zs; ctx.scratch.lastOutput = {}; ctx.scratch.made = {}
   ctx.scratch.mil = {}; for (const r of ctx.derive.war?.upkeepBySource?.() ?? []) { const z = D.zoneOf(ctx, r.province); ((ctx.scratch.mil[z] ??= {})[r.good] = (ctx.scratch.mil[z][r.good] ?? 0) + r.qty) }   // military demand (War state, via derive)
   ritualDemand(ctx)
   // derived demand: final consumption, propagated backward through recipes (net of stock); drives value added and caps runs
@@ -65,6 +65,7 @@ function production(ctx) {
       const w = ks.map(k => D.poolLabour(ctx, k, pool) * W(ctx).cellProvShare(k, p)), tw = sum(w)
       ks.forEach((k, i) => credit(k, g, out * w[i] / (tw || 1)))
       ctx.scratch.lastOutput[p] = (ctx.scratch.lastOutput[p] ?? 0) + out
+      const mp = (ctx.scratch.made[p] ??= {}); mp[g] = (mp[g] ?? 0) + out
     }
   }
   ctx.scratch.signal = live; if (ctx._eco) ctx._eco.labour = null
@@ -98,7 +99,7 @@ function production(ctx) {
         labLeft[key] -= runs * d.recipe.labourPerRun
         const out = runs * d.recipe.outQty * planEfficiency(ctx, planner); zoneAdd(ctx, zs, z, g, out)
         const ks = Object.keys(cells(ctx)).filter(k => D.cellZone(ctx, k) === z), w = ks.map(k => D.poolLabour(ctx, k, pool)), t = sum(w) || 1
-        ks.forEach((k, j) => credit(k, g, out * w[j] / t))
+        ks.forEach((k, j) => { credit(k, g, out * w[j] / t); const r = k.split('|')[2], mr = (ctx.scratch.made[r] ??= {}); mr[g] = (mr[g] ?? 0) + out * w[j] / t })
       })
     }
   }
@@ -269,7 +270,7 @@ export function step3(ctx) {
   D.openSteady(ctx)                                   // lookups that cannot change within this step; dropped at its end
   const L0 = Object.fromEntries(Object.entries(ctx.state.admin.governments).map(([c, g]) => [c, g.ledger]))
   production(ctx); landSplit(ctx); paySubsidies(ctx, L0, k => countryOfCell(ctx, k)); requisition(ctx); pricePass(ctx); applyPriceBands(ctx, { add: (z, g, q) => zoneAdd(ctx, ctx.scratch.zs, z, g, q) }, L0); cascade(ctx); taxation(ctx); collectTariffs(ctx); collectEstateTariffs(ctx); resolveRituals(ctx); debtService(ctx); creditClearing(ctx); stepTeaching(ctx); stepNonMaterial(ctx); ledgerUpdate(ctx, L0); stepDefection(ctx); warehouseUpkeep(ctx); spoilage(ctx)
-  ctx.state.economy.lastOutput = ctx.scratch.lastOutput; ctx._grav = null; ctx._eco = null
+  ctx.state.economy.lastOutput = ctx.scratch.lastOutput; ctx.state.economy.lastProduced = ctx.scratch.made; ctx._grav = null; ctx._eco = null
   for (const p of Object.keys(ctx.state.economy.tradeInfra)) ctx.state.economy.tradeInfra[p] = Math.max(0, ctx.state.economy.tradeInfra[p] - ctx.T('infra.decay'))   // trade infrastructure decays without upkeep
   ctx.state.economy.coinage.lastVolume = Math.max(1e-9, sum(Object.values(cells(ctx)).map(c => c.salesValueBase ?? 0)))
 }

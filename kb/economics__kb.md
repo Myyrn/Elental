@@ -293,6 +293,8 @@ Government inventory: requisitioned goods go to an abstract Government inventory
 - **Essentialness of a Requisition**: the direct Opinion hit weighs the good by its tier: subsistence 1.5, comfort 1, luxury 0.6, others 1.
 - **Flow friction**: the base friction, up to doubled by poor trade infrastructure at the weaker hub. What moved on each zone edge this turn is recorded.
 
+- **Production record (2026-12-24)**: each turn's produced quantity per good is kept for readouts (raw goods by province, recipe outputs by Region); it drives nothing.
+
 ## Cross-references
 - **Internal Politics** — Estate economic profiles use this file's vocabulary; unmet consumption feeds Grievance; Local Jurisdiction enables estate-tariffs.
 - **Administration** — consumes envelope output via Control Allocation (targeting layer, not defined here).

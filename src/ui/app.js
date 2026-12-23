@@ -42,7 +42,7 @@ function buildTop() {
   $('end').onclick = () => X.preflightSheet(app, () => run(1))
   const label = () => `Run ${app.ui.runN}`, r5 = $('run5'); r5.textContent = label(); r5.onclick = () => run(app.ui.runN)
   r5.before(h('input', { type: 'range', id: 'runN', min: 1, max: 100, value: app.ui.runN, oninput: e => { app.ui.runN = +e.target.value; r5.textContent = label() } }))
-  document.addEventListener('keydown', async e => { if (e.key === 'Escape' && app.ui.armed) { app.ui.armed = null; await renderAll() } })
+  document.addEventListener('keydown', async e => { if (e.key === 'Escape' && !$('draft').firstChild) await clearFocus() })
   $('debug').onchange = async e => { app.ui.debug = e.target.checked; await renderAll() }
   $('workspaces').replaceChildren(...Object.keys(WORKSPACES).map(n => h('button', { class: 'ws', id: `ws-${n}`, onclick: async () => { app.ui.workspace = n; X.read(app, n); await renderAll() } }, n)))
   $('top-actions').append(draftMenu())
@@ -76,13 +76,14 @@ function renderScopePicker(ests) {
   const sel = (k, label) => h('label', { class: 'pick' }, label, h('select', { id: `scope-${k}`, onchange: async e => { app.ui.back.push({ ...f }); app.ui.fwd = []; if (e.target.value) f[k] = e.target.value; else delete f[k]; await renderAll() } }, h('option', { value: '' }, 'all'), uniq(k).map(v => h('option', { value: v, selected: f[k] === v }, v))))
   const sc = scopeOf(f)
   const step = (from, to) => async () => { if (!from.length) return; to.push({ ...app.ui.filter }); app.ui.filter = from.pop(); await renderAll() }
-  $('scope').replaceChildren(h('button', { title: 'Back', disabled: !app.ui.back.length, onclick: step(app.ui.back, app.ui.fwd) }, '←'), h('button', { title: 'Forward', disabled: !app.ui.fwd.length, onclick: step(app.ui.fwd, app.ui.back) }, '→'), h('span', { class: 'muted' }, 'Scope'), sel('nation', 'Nation'), sel('estate', 'Estate'), sel('region', 'Region'), h('button', { id: 'scope-reset', onclick: async () => { app.ui.filter = {}; await renderAll() } }, 'Empire'),
+  $('scope').replaceChildren(h('button', { title: 'Back', disabled: !app.ui.back.length, onclick: step(app.ui.back, app.ui.fwd) }, '←'), h('button', { title: 'Forward', disabled: !app.ui.fwd.length, onclick: step(app.ui.fwd, app.ui.back) }, '→'), h('span', { class: 'muted' }, 'Scope'), sel('nation', 'Nation'), sel('estate', 'Estate'), sel('region', 'Region'), h('button', { id: 'scope-reset', onclick: clearFocus }, 'Empire'),
     h('span', { class: `chip ${sc.error ? 'bad' : ''}`, id: 'scope-label', title: sc.error ?? 'Scope used by drafts' }, sc.error ? '⚠ ' + scopeLabel(f) : scopeLabel(sc.scope)),
     h('select', { id: 'slice', title: 'SliceOrder (scope tree)', onchange: async e => { app.ui.sliceOrder = +e.target.value; await renderAll() } }, SLICE_ORDERS.map((o, i) => h('option', { value: i, selected: i === app.ui.sliceOrder }, o.map(x => x[0].toUpperCase()).join('›'))))) }
 
 export function select(kind, id) { app.ui.selected = { kind, id }; return renderDock() }
 async function renderDock() {
-  const d = $('dock'), s = app.ui.selected; d.replaceChildren(await dockContent(app, s)) }
+  const d = $('dock'), s = app.ui.selected; d.replaceChildren(...(s ? [h('button', { id: 'clear-selection', title: 'Drop the selection and the Scope: back to the whole Empire (Esc)', onclick: clearFocus }, '\u2715 Back to Empire')] : []), await dockContent(app, s)) }
+async function clearFocus() { app.ui.selected = null; app.ui.armed = null; app.ui.filter = {}; await renderAll() }
 
 // ---- Orders tray + Commitments ledger
 async function renderTray() {
@@ -103,6 +104,14 @@ async function renderTray() {
   t.querySelector('#trayBody')?.replaceChildren(body, led, app.ui.feedOpen ? X.feedList(app, battleCard) : '') }
 
 // ---- Event Draft sheet: choose fields -> Preview (validate + gating verdict) -> Queue
+// The six borders of a province as a compass rose (odd-r hexes); the pick is the neighbouring province.
+function rose(vals, o, on) {
+  const [x, y] = String(vals.a).slice(2).split(',').map(Number), odd = y & 1
+  const sides = [['NW', odd - 1, -1], ['NE', odd, -1], ['W', -1, 0], ['E', 1, 0], ['SW', odd - 1, 1], ['SE', odd, 1]], land = new Set(o.provinces.map(p => p.v))
+  const box = h('div', { class: 'rose' }), draw = () => box.replaceChildren(...sides.map(([name, dx, dy]) => { const to = `p:${x + dx},${y + dy}`
+    return h('button', { class: vals.b === to ? 'primary' : '', disabled: !land.has(to), title: land.has(to) ? `Fortify the ${name} border (toward ${to})` : 'No land border on this side', onclick: e => { e.preventDefault(); on(to); draw() } }, name) }))
+  if (!land.has(vals.b) || !sides.some(([, dx, dy]) => vals.b === `p:${x + dx},${y + dy}`)) { vals.b = '' }
+  draw(); return box }
 async function draftOptions() {
   const me = app.me(), [est, gov, mil, tre, rules, world, laws, slate, neg] = await Promise.all([app.q('estates', { country: me }), app.q('govCard', { country: me }), app.q('military', { country: me }), app.q('treaties', { country: me }), app.q('rules'), app.q('world', { country: me }), app.q('laws', { country: me }), app.q('slate', { country: me }), app.q('negotiations', { country: me })])
   const sc = app.scope(), sel = app.ui.selected?.kind === 'province' ? app.ui.selected.id : null, map = await app.q('provinceCard', { id: sel ?? Object.keys(app.pkg ? {} : {})[0] ?? 'p:0,0' }).catch(() => null)
@@ -128,8 +137,8 @@ export async function openDraft(type, preset = {}) {
   const fields = h('div', { class: 'fields' }), redraw = () => fields.replaceChildren(...f.fields(o).map(x => pick(x, o, vals)).filter(Boolean).map(field))
   const field = fd => { if (fd.type === 'multi' && typeof vals[fd.name] === 'string') vals[fd.name] = vals[fd.name].split(',').filter(Boolean)
     if (fd.type === 'select' && !fd.options.some(x => String(x.v) === String(vals[fd.name]))) vals[fd.name] = fd.options[0]?.v
-    const on = (k, v) => { vals[k] = v; if (k === 'entry') { vals.value = 'true'; redraw() } }
-    const input = fd.type === 'select' ? h('select', { name: fd.name, onchange: e => on(fd.name, e.target.value) }, fd.options.map(x => h('option', { value: x.v, selected: String(x.v) === String(vals[fd.name]) }, x.l)))
+    const on = (k, v) => { vals[k] = v; if (k === 'a') redraw(); if (k === 'entry') { vals.value = 'true'; redraw() } }
+    const input = fd.type === 'rose' ? rose(vals, o, v => on(fd.name, v)) : fd.type === 'select' ? h('select', { name: fd.name, onchange: e => on(fd.name, e.target.value) }, fd.options.map(x => h('option', { value: x.v, selected: String(x.v) === String(vals[fd.name]) }, x.l)))
       : fd.type === 'check' ? h('input', { type: 'checkbox', name: fd.name, checked: !!vals[fd.name], onchange: e => on(fd.name, e.target.checked) })
       : fd.type === 'multi' ? h('span', { class: 'multi' }, fd.options.map(x => h('label', null, h('input', { type: 'checkbox', value: x.v, checked: (vals[fd.name] ?? []).includes(x.v), onchange: e => { const s = new Set(vals[fd.name] ?? []); e.target.checked ? s.add(x.v) : s.delete(x.v); on(fd.name, [...s]) } }), x.l)))
       : fd.type === 'json' ? h('textarea', { name: fd.name, rows: 2, onchange: e => on(fd.name, e.target.value) }, vals[fd.name] ?? '')

@@ -110,7 +110,8 @@ export const readouts = {
     return out },
   provinceCard(client, ctx, { id }) {
     const p = ctx.state.world.provinces[id], reg = ctx.state.world.regionSnapshot.assignment[id], wh = ctx.state.economy.warehouses[id], W = ctx.state.war
-    return { siege: W.sieges?.[id] ? structuredClone(W.sieges[id]) : null, id, region: reg, terrain: p.terrain, forestation: p.forestation, habitability: p.habitability, waterSource: p.waterSource, population: Math.round(p.population), owner: p.owner, controller: W.occupations[id]?.occupier ?? p.owner,
+    const forts = Object.values(ctx.state.world.edges).filter(e => e.fortress && (e.a === id || e.b === id)).map(e => ({ toward: e.a === id ? e.b : e.a, owner: e.owner ?? null, reduced: !!e.reduced }))
+    return { forts, siege: W.sieges?.[id] ? structuredClone(W.sieges[id]) : null, id, region: reg, terrain: p.terrain, forestation: p.forestation, habitability: p.habitability, waterSource: p.waterSource, population: Math.round(p.population), owner: p.owner, controller: W.occupations[id]?.occupier ?? p.owner,
       infrastructure: r2(p.infrastructureLevel ?? 0), tradeInfrastructure: r2(ctx.state.economy.tradeInfra[id] ?? p.tradeInfrastructureLevel ?? 0), stock: Object.fromEntries(Object.entries(wh?.stock ?? {}).filter(([, v]) => v > 1).map(([g, v]) => [g, Math.round(v)]).sort((a, b) => b[1] - a[1]).slice(0, 8)),
       presence: Object.fromEntries(Object.entries(ctx.state.nations.presence[id] ?? {}).map(([n, v]) => [n, Math.round(v)])), cells: cellsOf(ctx).filter(c => c.region === reg).map(c => c.key), armies: Object.values(W.armies).filter(a => a.position === id).map(a => a.id) } },
   /** Actor-cell card: bullet-bar inputs, compliance breakdown, the Control allocation affecting the cell with each contributing filter, effective Rights/Duties. */
@@ -184,12 +185,16 @@ export const readouts = {
     return Object.keys(ctx.state.countries).filter(c => ctx.state.countries[c].dissolved === undefined).map(id => { const L = id === country ? {} : leverage(ctx, country, id)
       return { id, name: ctx.state.countries[id].name, population: Math.round(sum(cellsOf(ctx, id).map(c => c.population))), strength: Math.round(sum(Object.values(W.armies).filter(a => a.owner === id).flatMap(a => a.units.map(u => W.units[u].n * W.units[u].cohesion * W.units[u].supply)))),
         income: Math.round(sum(provincesOf(ctx, id).map(p => ctx.state.economy.lastOutput?.[p] ?? 0))), ...Object.fromEntries(['economic', 'diplomatic', 'military', 'cultural'].map(k => [k, id === country ? null : r2(L[k])])) } }) },
-  /** Supply (market stock) and demand per good, summed over the trade zones of the area; price = their plain average. */
+  /** Stock, production and demand per good in a province, a Region or the Country. Stock is the area's warehouses; raw production is by province, crafted production by Region and demand by trade zone, both shared out by population. */
   balance(client, ctx, { country, province, region }) {
-    const zs = zones(ctx), M = ctx.state.economy.lastMarket ?? {}, asg = ctx.state.world.regionSnapshot.assignment, lvl = ctx.derive.economics.priceLevel()
-    const inArea = p => (province ? p === province : region ? asg[p] === region : ctx.state.world.provinces[p].owner === country), ids = Object.keys(zs).filter(z => zs[z].some(inArea))
-    return Object.entries(ctx.ruleset.goods).map(([id, d]) => { const supply = Math.round(sum(ids.map(z => M[z]?.[id]?.stock ?? 0))), demand = Math.round(sum(ids.map(z => M[z]?.[id]?.demand ?? 0))), prices = ids.map(z => M[z]?.[id]?.price ?? d.baseValue * lvl)
-      return { id, tier: d.tier, supply, demand, diff: supply - demand, price: r2(sum(prices) / (prices.length || 1)) } }).filter(g => g.supply || g.demand) },
+    const zs = zones(ctx), E = ctx.state.economy, M = E.lastMarket ?? {}, P = ctx.state.world.provinces, asg = ctx.state.world.regionSnapshot.assignment, lvl = ctx.derive.economics.priceLevel()
+    const ids = Object.keys(P).filter(p => (province ? p === province : region ? asg[p] === region : P[p].owner === country)), inArea = new Set(ids), pop = ps => sum(ps.map(p => P[p].population)) || 1
+    const zoneShare = Object.entries(zs).map(([z, ps]) => [z, sum(ps.filter(p => inArea.has(p)).map(p => P[p].population)) / pop(ps)]).filter(([, w]) => w > 0)
+    const regionShare = [...new Set(ids.map(p => asg[p]))].map(r => [r, sum(ids.filter(p => asg[p] === r).map(p => P[p].population)) / pop(ctx.derive.worldmap.regionProvinces(r))])
+    return Object.entries(ctx.ruleset.goods).map(([id, d]) => { const made = E.lastProduced ?? {}
+      const stock = Math.round(sum(ids.map(p => E.warehouses[p]?.stock?.[id] ?? 0))), production = Math.round(sum(ids.map(p => made[p]?.[id] ?? 0)) + sum(regionShare.map(([r, w]) => (made[r]?.[id] ?? 0) * w))), demand = Math.round(sum(zoneShare.map(([z, w]) => (M[z]?.[id]?.demand ?? 0) * w)))
+      const prices = zoneShare.map(([z]) => M[z]?.[id]?.price ?? d.baseValue * lvl)
+      return { id, tier: d.tier, stock, production, demand, diff: production - demand, price: r2(sum(prices) / (prices.length || 1)) } }).filter(g => g.stock || g.production || g.demand) },
   orders(client) { return structuredClone(client.orders) },
   catalog(client) { return governmentTypes(client.registry).map(t => ({ id: t.id, module: t.module, class: t.class, gated: !!t.gateDomain })) },
   /** Event Draft preview: validation, class, gating verdict (who refuses) — nothing is executed. */
