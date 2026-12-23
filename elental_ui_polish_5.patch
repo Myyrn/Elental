@@ -1,0 +1,348 @@
+diff --git a/.outline/economics__kb.md.json b/.outline/economics__kb.md.json
+index ed0e766..bebdb68 100644
+--- a/.outline/economics__kb.md.json
++++ b/.outline/economics__kb.md.json
+@@ -1,5 +1,5 @@
+ {"file":"kb/economics__kb.md","headings":[
+-  {"l":1,"t":"Economics — Knowledge Base","s":1,"e":354},
++  {"l":1,"t":"Economics — Knowledge Base","s":1,"e":356},
+   {"l":2,"t":"Data Structures","s":28,"e":243},
+   {"l":3,"t":"Resource Tiers (45 goods, 5 tiers)","s":30,"e":41},
+   {"l":3,"t":"Skilled Labor Pools (19, independent, non-fungible)","s":42,"e":50},
+@@ -16,7 +16,7 @@
+   {"l":3,"t":"Trade-Zone Edges","s":208,"e":214},
+   {"l":3,"t":"Estate-Tariffs","s":215,"e":223},
+   {"l":3,"t":"Warehousing (per province)","s":224,"e":243},
+-  {"l":2,"t":"Rules","s":244,"e":295},
+-  {"l":2,"t":"Cross-references","s":296,"e":311},
+-  {"l":2,"t":"Status","s":312,"e":354}
++  {"l":2,"t":"Rules","s":244,"e":297},
++  {"l":2,"t":"Cross-references","s":298,"e":313},
++  {"l":2,"t":"Status","s":314,"e":356}
+ ]}
+diff --git a/.outline/ui__kb.md.json b/.outline/ui__kb.md.json
+index 63af739..3807c72 100644
+--- a/.outline/ui__kb.md.json
++++ b/.outline/ui__kb.md.json
+@@ -1,5 +1,5 @@
+ {"file":"kb/ui__kb.md","headings":[
+-  {"l":1,"t":"UI — Knowledge Base","s":1,"e":432},
++  {"l":1,"t":"UI — Knowledge Base","s":1,"e":434},
+   {"l":2,"t":"Data Structures","s":17,"e":344},
+   {"l":3,"t":"Shell (persistent across workspaces)","s":19,"e":42},
+   {"l":3,"t":"Workspace (top-level enum, replaces Screen)","s":43,"e":55},
+@@ -23,7 +23,7 @@
+   {"l":3,"t":"Docked Detail Panel (live from owning module)","s":323,"e":329},
+   {"l":3,"t":"Debug Mode","s":330,"e":337},
+   {"l":3,"t":"Actions (UI-level)","s":338,"e":344},
+-  {"l":2,"t":"Rules","s":345,"e":382},
+-  {"l":2,"t":"Cross-references","s":383,"e":393},
+-  {"l":2,"t":"Status","s":394,"e":432}
++  {"l":2,"t":"Rules","s":345,"e":384},
++  {"l":2,"t":"Cross-references","s":385,"e":395},
++  {"l":2,"t":"Status","s":396,"e":434}
+ ]}
+diff --git a/.outline/ui__spec.md.json b/.outline/ui__spec.md.json
+index 4bfd068..698ad43 100644
+--- a/.outline/ui__spec.md.json
++++ b/.outline/ui__spec.md.json
+@@ -1,5 +1,5 @@
+ {"file":"spec/ui__spec.md","headings":[
+-  {"l":1,"t":"UI — Specification","s":1,"e":254},
++  {"l":1,"t":"UI — Specification","s":1,"e":255},
+   {"l":2,"t":"Data Structures","s":5,"e":184},
+   {"l":3,"t":"Shell (persistent across workspaces)","s":17,"e":30},
+   {"l":3,"t":"Workspace (top-level enum, replaces Screen)","s":31,"e":41},
+@@ -23,6 +23,6 @@
+   {"l":3,"t":"Docked Detail Panel (live from owning module)","s":173,"e":176},
+   {"l":3,"t":"Debug Mode","s":177,"e":180},
+   {"l":3,"t":"Actions (UI-level)","s":181,"e":184},
+-  {"l":2,"t":"Rules","s":185,"e":215},
+-  {"l":2,"t":"Status","s":216,"e":254}
++  {"l":2,"t":"Rules","s":185,"e":216},
++  {"l":2,"t":"Status","s":217,"e":255}
+ ]}
+diff --git a/changelog/2026-12-22.md b/changelog/2026-12-22.md
+index b9e06ca..e53e84a 100644
+--- a/changelog/2026-12-22.md
++++ b/changelog/2026-12-22.md
+@@ -1,5 +1,10 @@
+ # Changelog — 2026-12-22 (partition 2026-12-22; newest entry first; closes at 32 kb; the previous partition is changelog/2026-12-19.md)
+ 
++## ui/war: forts drawn, border rose, stock-production-demand — 2026-12-24
++
++- Fixed: a fortress on a plain border had no edge ends and did not draw.
++- See ui kb Rules 36-37, spec note 34.
++
+ ## ui: ledgers, Military workspace, supply and demand — 2026-12-24
+ 
+ - Designer corrections: ledgers exempt from the 4-6 rule; ledgers in Polity and Diplomacy; Military tab; supply/demand; labour; forts.
+diff --git a/kb/economics__kb.md b/kb/economics__kb.md
+index 7e4a69c..0cff6cd 100644
+--- a/kb/economics__kb.md
++++ b/kb/economics__kb.md
+@@ -293,6 +293,8 @@ Government inventory: requisitioned goods go to an abstract Government inventory
+ - **Essentialness of a Requisition**: the direct Opinion hit weighs the good by its tier: subsistence 1.5, comfort 1, luxury 0.6, others 1.
+ - **Flow friction**: the base friction, up to doubled by poor trade infrastructure at the weaker hub. What moved on each zone edge this turn is recorded.
+ 
++- **Production record (2026-12-24)**: each turn's produced quantity per good is kept for readouts (raw goods by province, recipe outputs by Region); it drives nothing.
++
+ ## Cross-references
+ - **Internal Politics** — Estate economic profiles use this file's vocabulary; unmet consumption feeds Grievance; Local Jurisdiction enables estate-tariffs.
+ - **Administration** — consumes envelope output via Control Allocation (targeting layer, not defined here).
+diff --git a/kb/ui__kb.md b/kb/ui__kb.md
+index 31ca5d6..3b851f1 100644
+--- a/kb/ui__kb.md
++++ b/kb/ui__kb.md
+@@ -379,6 +379,8 @@ ledger · Open a Peace Conference / Edit its table / Sign off / Edit Peace Confe
+ 33. **Military is its own workspace (2026-12-24): armies, strength per army, detachment and army type, compositions, resource consumption, mobilization potential. A mobilization line shows the current state first and bold (mobilized red, demobilized green), the other state after it; the standing army is always red.**
+ 34. **Economy goods show supply (production) and demand (consumption); a surplus is written green in the supply column, e.g. 500 (+50), a deficit red in the demand column, e.g. 200 (-20). No per-zone prices: one average price for the selected province, Region or Empire. Labour pools show who is working in production, committed to army/administration, or idle (2026-12-24).**
+ 35. **Fortresses are drawn in the Terrain, Owner and Military lenses (and any other) at every zoom (2026-12-24).**
++36. **Focus and forts (2026-12-24): one control drops the selection and Scope back to the Empire; a fortress is placed by choosing a border on a six-sided rose; a province card lists its fortresses; "Explore everything" lists every entry (no 4-6 limit).**
++37. **Goods are shown as stock, production and demand for the selected province, Region or the Empire (replaces the supply column of Rule 34, 2026-12-24).**
+ 
+ ## Cross-references
+ - **World Map** — sole source of terrain/edge/Region/ownership ground truth, administrative Region partition (including each Region's stored capital province) and the grid substrate; both infrastructure stocks are rendered as separate lenses; sea and lake provinces render as water (2026-11-10).
+@@ -428,4 +430,4 @@ ledger · Open a Peace Conference / Edit its table / Sign off / Edit Peace Confe
+   - Data Structures > Docked Detail Panel (live from owning module) = 1
+   - Data Structures > Debug Mode = 1
+   - Data Structures > Actions (UI-level) = 2
+-  - Rules = 6
++  - Rules = 7
+diff --git a/spec/ui__spec.md b/spec/ui__spec.md
+index 132db35..65f7dbb 100644
+--- a/spec/ui__spec.md
++++ b/spec/ui__spec.md
+@@ -212,6 +212,7 @@ Code: per-rule notes
+ 31. `ui/extras.js`: Message Feed (tray, non-modal) and badges, Preflight sheet, Allocation Dial widget, `explore` tree, Region card, Nations tab; queries `route`, `regionCard`, `nations`. Click army then province queues `orderMove`; Scope Back/Forward and treemap drill-down; Run 1-100 stops on an urgent message.
+ 32. `proposeAnswer` takes a queued order as the act. `ui/pickers.js`: `pick` replaces text/JSON fields, `TIPS` + `dom.h` give every button a tooltip. Also: occupation hatch, siege ring, capital circle, fortress triangle, army arrow, scope dimming, Why?, flow chain, threshold meter (covert ops), Veto factors and force-through, pending-law outline, spending dial. JSON concessions/treaties of the one-shot peace are no longer offered (use the Peace Conference). Visibility stamps excluded by the designer.
+ 33. Readouts `forces`, `countries`, `balance`; `views/military.js`; workspaces Map, Apparatus, Polity, Economy, Military, Diplomacy (`views/world.js`); `dom.table` paginates by 50. Strength = men x cohesion x supply; coin = upkeep goods at base value x price level; Country 'output' = last output of its provinces; 'working' = free labour of a pool some good of the Region employs (display only, the engine's commitment is unchanged).
++34. `economy.lastProduced` (step.js) + `balance` readout: stock, production, demand; `buildFortress` uses a `rose` field and the engine now stores edge ends `a`/`b` (without them a fort on a plain border was not drawn).
+ 
+ ## Status
+ - **Implemented (debug shell)**: five workspaces, global Scope filter with six slice orders and the population treemap with hottest-child marker, twelve lenses over a canvas hex map with armies as circles, table and detail modes, docked province/cell/country/army cards, Orders tray with preview verdicts, Commitments ledger, 20 Event Draft forms with Preview and Queue, Laws matrix with override highlighting, Questions/Estates/Government tables, World workspace (relations graph, treaties, mirror, military), Debug raw view. Tests: `tests/ui.test.js`, `tests/client.test.js` (files checked, names not).
+diff --git a/src/client/readouts.js b/src/client/readouts.js
+index 5957d7c..4e27de5 100644
+--- a/src/client/readouts.js
++++ b/src/client/readouts.js
+@@ -110,7 +110,8 @@ export const readouts = {
+     return out },
+   provinceCard(client, ctx, { id }) {
+     const p = ctx.state.world.provinces[id], reg = ctx.state.world.regionSnapshot.assignment[id], wh = ctx.state.economy.warehouses[id], W = ctx.state.war
+-    return { siege: W.sieges?.[id] ? structuredClone(W.sieges[id]) : null, id, region: reg, terrain: p.terrain, forestation: p.forestation, habitability: p.habitability, waterSource: p.waterSource, population: Math.round(p.population), owner: p.owner, controller: W.occupations[id]?.occupier ?? p.owner,
++    const forts = Object.values(ctx.state.world.edges).filter(e => e.fortress && (e.a === id || e.b === id)).map(e => ({ toward: e.a === id ? e.b : e.a, owner: e.owner ?? null, reduced: !!e.reduced }))
++    return { forts, siege: W.sieges?.[id] ? structuredClone(W.sieges[id]) : null, id, region: reg, terrain: p.terrain, forestation: p.forestation, habitability: p.habitability, waterSource: p.waterSource, population: Math.round(p.population), owner: p.owner, controller: W.occupations[id]?.occupier ?? p.owner,
+       infrastructure: r2(p.infrastructureLevel ?? 0), tradeInfrastructure: r2(ctx.state.economy.tradeInfra[id] ?? p.tradeInfrastructureLevel ?? 0), stock: Object.fromEntries(Object.entries(wh?.stock ?? {}).filter(([, v]) => v > 1).map(([g, v]) => [g, Math.round(v)]).sort((a, b) => b[1] - a[1]).slice(0, 8)),
+       presence: Object.fromEntries(Object.entries(ctx.state.nations.presence[id] ?? {}).map(([n, v]) => [n, Math.round(v)])), cells: cellsOf(ctx).filter(c => c.region === reg).map(c => c.key), armies: Object.values(W.armies).filter(a => a.position === id).map(a => a.id) } },
+   /** Actor-cell card: bullet-bar inputs, compliance breakdown, the Control allocation affecting the cell with each contributing filter, effective Rights/Duties. */
+@@ -184,12 +185,16 @@ export const readouts = {
+     return Object.keys(ctx.state.countries).filter(c => ctx.state.countries[c].dissolved === undefined).map(id => { const L = id === country ? {} : leverage(ctx, country, id)
+       return { id, name: ctx.state.countries[id].name, population: Math.round(sum(cellsOf(ctx, id).map(c => c.population))), strength: Math.round(sum(Object.values(W.armies).filter(a => a.owner === id).flatMap(a => a.units.map(u => W.units[u].n * W.units[u].cohesion * W.units[u].supply)))),
+         income: Math.round(sum(provincesOf(ctx, id).map(p => ctx.state.economy.lastOutput?.[p] ?? 0))), ...Object.fromEntries(['economic', 'diplomatic', 'military', 'cultural'].map(k => [k, id === country ? null : r2(L[k])])) } }) },
+-  /** Supply (market stock) and demand per good, summed over the trade zones of the area; price = their plain average. */
++  /** Stock, production and demand per good in a province, a Region or the Country. Stock is the area's warehouses; raw production is by province, crafted production by Region and demand by trade zone, both shared out by population. */
+   balance(client, ctx, { country, province, region }) {
+-    const zs = zones(ctx), M = ctx.state.economy.lastMarket ?? {}, asg = ctx.state.world.regionSnapshot.assignment, lvl = ctx.derive.economics.priceLevel()
+-    const inArea = p => (province ? p === province : region ? asg[p] === region : ctx.state.world.provinces[p].owner === country), ids = Object.keys(zs).filter(z => zs[z].some(inArea))
+-    return Object.entries(ctx.ruleset.goods).map(([id, d]) => { const supply = Math.round(sum(ids.map(z => M[z]?.[id]?.stock ?? 0))), demand = Math.round(sum(ids.map(z => M[z]?.[id]?.demand ?? 0))), prices = ids.map(z => M[z]?.[id]?.price ?? d.baseValue * lvl)
+-      return { id, tier: d.tier, supply, demand, diff: supply - demand, price: r2(sum(prices) / (prices.length || 1)) } }).filter(g => g.supply || g.demand) },
++    const zs = zones(ctx), E = ctx.state.economy, M = E.lastMarket ?? {}, P = ctx.state.world.provinces, asg = ctx.state.world.regionSnapshot.assignment, lvl = ctx.derive.economics.priceLevel()
++    const ids = Object.keys(P).filter(p => (province ? p === province : region ? asg[p] === region : P[p].owner === country)), inArea = new Set(ids), pop = ps => sum(ps.map(p => P[p].population)) || 1
++    const zoneShare = Object.entries(zs).map(([z, ps]) => [z, sum(ps.filter(p => inArea.has(p)).map(p => P[p].population)) / pop(ps)]).filter(([, w]) => w > 0)
++    const regionShare = [...new Set(ids.map(p => asg[p]))].map(r => [r, sum(ids.filter(p => asg[p] === r).map(p => P[p].population)) / pop(ctx.derive.worldmap.regionProvinces(r))])
++    return Object.entries(ctx.ruleset.goods).map(([id, d]) => { const made = E.lastProduced ?? {}
++      const stock = Math.round(sum(ids.map(p => E.warehouses[p]?.stock?.[id] ?? 0))), production = Math.round(sum(ids.map(p => made[p]?.[id] ?? 0)) + sum(regionShare.map(([r, w]) => (made[r]?.[id] ?? 0) * w))), demand = Math.round(sum(zoneShare.map(([z, w]) => (M[z]?.[id]?.demand ?? 0) * w)))
++      const prices = zoneShare.map(([z]) => M[z]?.[id]?.price ?? d.baseValue * lvl)
++      return { id, tier: d.tier, stock, production, demand, diff: production - demand, price: r2(sum(prices) / (prices.length || 1)) } }).filter(g => g.stock || g.production || g.demand) },
+   orders(client) { return structuredClone(client.orders) },
+   catalog(client) { return governmentTypes(client.registry).map(t => ({ id: t.id, module: t.module, class: t.class, gated: !!t.gateDomain })) },
+   /** Event Draft preview: validation, class, gating verdict (who refuses) — nothing is executed. */
+diff --git a/src/modules/economics/step.js b/src/modules/economics/step.js
+index 64ed313..1112cdf 100644
+--- a/src/modules/economics/step.js
++++ b/src/modules/economics/step.js
+@@ -35,7 +35,7 @@ function zoneAdd(ctx, zs, z, g, q) {                                   // into t
+ function production(ctx) {
+   const zs = D.zones(ctx), prod = {}                                    // prod[cellKey][good] = qty produced this turn
+   const credit = (key, g, q) => { if (q > 0) { prod[key] ??= {}; prod[key][g] = (prod[key][g] ?? 0) + q } }
+-  ctx.scratch.zs = zs; ctx.scratch.lastOutput = {}
++  ctx.scratch.zs = zs; ctx.scratch.lastOutput = {}; ctx.scratch.made = {}
+   ctx.scratch.mil = {}; for (const r of ctx.derive.war?.upkeepBySource?.() ?? []) { const z = D.zoneOf(ctx, r.province); ((ctx.scratch.mil[z] ??= {})[r.good] = (ctx.scratch.mil[z][r.good] ?? 0) + r.qty) }   // military demand (War state, via derive)
+   ritualDemand(ctx)
+   // derived demand: final consumption, propagated backward through recipes (net of stock); drives value added and caps runs
+@@ -65,6 +65,7 @@ function production(ctx) {
+       const w = ks.map(k => D.poolLabour(ctx, k, pool) * W(ctx).cellProvShare(k, p)), tw = sum(w)
+       ks.forEach((k, i) => credit(k, g, out * w[i] / (tw || 1)))
+       ctx.scratch.lastOutput[p] = (ctx.scratch.lastOutput[p] ?? 0) + out
++      const mp = (ctx.scratch.made[p] ??= {}); mp[g] = (mp[g] ?? 0) + out
+     }
+   }
+   ctx.scratch.signal = live; if (ctx._eco) ctx._eco.labour = null
+@@ -98,7 +99,7 @@ function production(ctx) {
+         labLeft[key] -= runs * d.recipe.labourPerRun
+         const out = runs * d.recipe.outQty * planEfficiency(ctx, planner); zoneAdd(ctx, zs, z, g, out)
+         const ks = Object.keys(cells(ctx)).filter(k => D.cellZone(ctx, k) === z), w = ks.map(k => D.poolLabour(ctx, k, pool)), t = sum(w) || 1
+-        ks.forEach((k, j) => credit(k, g, out * w[j] / t))
++        ks.forEach((k, j) => { credit(k, g, out * w[j] / t); const r = k.split('|')[2], mr = (ctx.scratch.made[r] ??= {}); mr[g] = (mr[g] ?? 0) + out * w[j] / t })
+       })
+     }
+   }
+@@ -269,7 +270,7 @@ export function step3(ctx) {
+   D.openSteady(ctx)                                   // lookups that cannot change within this step; dropped at its end
+   const L0 = Object.fromEntries(Object.entries(ctx.state.admin.governments).map(([c, g]) => [c, g.ledger]))
+   production(ctx); landSplit(ctx); paySubsidies(ctx, L0, k => countryOfCell(ctx, k)); requisition(ctx); pricePass(ctx); applyPriceBands(ctx, { add: (z, g, q) => zoneAdd(ctx, ctx.scratch.zs, z, g, q) }, L0); cascade(ctx); taxation(ctx); collectTariffs(ctx); collectEstateTariffs(ctx); resolveRituals(ctx); debtService(ctx); creditClearing(ctx); stepTeaching(ctx); stepNonMaterial(ctx); ledgerUpdate(ctx, L0); stepDefection(ctx); warehouseUpkeep(ctx); spoilage(ctx)
+-  ctx.state.economy.lastOutput = ctx.scratch.lastOutput; ctx._grav = null; ctx._eco = null
++  ctx.state.economy.lastOutput = ctx.scratch.lastOutput; ctx.state.economy.lastProduced = ctx.scratch.made; ctx._grav = null; ctx._eco = null
+   for (const p of Object.keys(ctx.state.economy.tradeInfra)) ctx.state.economy.tradeInfra[p] = Math.max(0, ctx.state.economy.tradeInfra[p] - ctx.T('infra.decay'))   // trade infrastructure decays without upkeep
+   ctx.state.economy.coinage.lastVolume = Math.max(1e-9, sum(Object.values(cells(ctx)).map(c => c.salesValueBase ?? 0)))
+ }
+diff --git a/src/modules/war/forts.js b/src/modules/war/forts.js
+index 101c598..56893d0 100644
+--- a/src/modules/war/forts.js
++++ b/src/modules/war/forts.js
+@@ -82,7 +82,8 @@ export function registerSiegeActions(reg) {
+       const free = Object.entries(ctx.state.polity.cells).filter(([k]) => k.endsWith(`|${region}`)).reduce((t, [, c]) => t + Math.max(0, (c.labour?.[BUILDERS] ?? 0) - (c.labourCommitted?.[BUILDERS] ?? 0)), 0)
+       if (free < ctx.T('war.fort.builders')) return no('not enough free Builders in the Region')
+       return (g.ledger ?? 0) >= ctx.T('war.fort.cost') ? { ok: true } : no('not enough in the Ledger') },
+-    apply: (ctx, a) => { const [x, y] = a.params.edge, e = (ctx.state.world.edges[edgeKey(x, y)] ??= {}); ctx.state.admin.governments[a.actor.country].ledger -= ctx.T('war.fort.cost')
++    apply: (ctx, a) => { const [x, y] = a.params.edge, e = (ctx.state.world.edges[edgeKey(x, y)] ??= {});
++      e.a ??= x; e.b ??= y                                                 // an ordinary border gets its ends, so it can be listed and drawn ctx.state.admin.governments[a.actor.country].ledger -= ctx.T('war.fort.cost')
+       e.fortress = true; e.owner = a.actor.country; delete e.reduced; e.builtTurn = ctx.state.meta.turn } })
+   reg.register({ id: 'sally', module: 'war', class: 'event', gateDomain: () => null, defaultVisibility: 'public', costs: () => [],
+     validate: (ctx, a) => { const p = a.params?.province, s = W(ctx).sieges[p]
+diff --git a/src/ui/app.js b/src/ui/app.js
+index 5677912..8922d8f 100644
+--- a/src/ui/app.js
++++ b/src/ui/app.js
+@@ -42,7 +42,7 @@ function buildTop() {
+   $('end').onclick = () => X.preflightSheet(app, () => run(1))
+   const label = () => `Run ${app.ui.runN}`, r5 = $('run5'); r5.textContent = label(); r5.onclick = () => run(app.ui.runN)
+   r5.before(h('input', { type: 'range', id: 'runN', min: 1, max: 100, value: app.ui.runN, oninput: e => { app.ui.runN = +e.target.value; r5.textContent = label() } }))
+-  document.addEventListener('keydown', async e => { if (e.key === 'Escape' && app.ui.armed) { app.ui.armed = null; await renderAll() } })
++  document.addEventListener('keydown', async e => { if (e.key === 'Escape' && !$('draft').firstChild) await clearFocus() })
+   $('debug').onchange = async e => { app.ui.debug = e.target.checked; await renderAll() }
+   $('workspaces').replaceChildren(...Object.keys(WORKSPACES).map(n => h('button', { class: 'ws', id: `ws-${n}`, onclick: async () => { app.ui.workspace = n; X.read(app, n); await renderAll() } }, n)))
+   $('top-actions').append(draftMenu())
+@@ -76,13 +76,14 @@ function renderScopePicker(ests) {
+   const sel = (k, label) => h('label', { class: 'pick' }, label, h('select', { id: `scope-${k}`, onchange: async e => { app.ui.back.push({ ...f }); app.ui.fwd = []; if (e.target.value) f[k] = e.target.value; else delete f[k]; await renderAll() } }, h('option', { value: '' }, 'all'), uniq(k).map(v => h('option', { value: v, selected: f[k] === v }, v))))
+   const sc = scopeOf(f)
+   const step = (from, to) => async () => { if (!from.length) return; to.push({ ...app.ui.filter }); app.ui.filter = from.pop(); await renderAll() }
+-  $('scope').replaceChildren(h('button', { title: 'Back', disabled: !app.ui.back.length, onclick: step(app.ui.back, app.ui.fwd) }, '←'), h('button', { title: 'Forward', disabled: !app.ui.fwd.length, onclick: step(app.ui.fwd, app.ui.back) }, '→'), h('span', { class: 'muted' }, 'Scope'), sel('nation', 'Nation'), sel('estate', 'Estate'), sel('region', 'Region'), h('button', { id: 'scope-reset', onclick: async () => { app.ui.filter = {}; await renderAll() } }, 'Empire'),
++  $('scope').replaceChildren(h('button', { title: 'Back', disabled: !app.ui.back.length, onclick: step(app.ui.back, app.ui.fwd) }, '←'), h('button', { title: 'Forward', disabled: !app.ui.fwd.length, onclick: step(app.ui.fwd, app.ui.back) }, '→'), h('span', { class: 'muted' }, 'Scope'), sel('nation', 'Nation'), sel('estate', 'Estate'), sel('region', 'Region'), h('button', { id: 'scope-reset', onclick: clearFocus }, 'Empire'),
+     h('span', { class: `chip ${sc.error ? 'bad' : ''}`, id: 'scope-label', title: sc.error ?? 'Scope used by drafts' }, sc.error ? '⚠ ' + scopeLabel(f) : scopeLabel(sc.scope)),
+     h('select', { id: 'slice', title: 'SliceOrder (scope tree)', onchange: async e => { app.ui.sliceOrder = +e.target.value; await renderAll() } }, SLICE_ORDERS.map((o, i) => h('option', { value: i, selected: i === app.ui.sliceOrder }, o.map(x => x[0].toUpperCase()).join('›'))))) }
+ 
+ export function select(kind, id) { app.ui.selected = { kind, id }; return renderDock() }
+ async function renderDock() {
+-  const d = $('dock'), s = app.ui.selected; d.replaceChildren(await dockContent(app, s)) }
++  const d = $('dock'), s = app.ui.selected; d.replaceChildren(...(s ? [h('button', { id: 'clear-selection', title: 'Drop the selection and the Scope: back to the whole Empire (Esc)', onclick: clearFocus }, '\u2715 Back to Empire')] : []), await dockContent(app, s)) }
++async function clearFocus() { app.ui.selected = null; app.ui.armed = null; app.ui.filter = {}; await renderAll() }
+ 
+ // ---- Orders tray + Commitments ledger
+ async function renderTray() {
+@@ -103,6 +104,14 @@ async function renderTray() {
+   t.querySelector('#trayBody')?.replaceChildren(body, led, app.ui.feedOpen ? X.feedList(app, battleCard) : '') }
+ 
+ // ---- Event Draft sheet: choose fields -> Preview (validate + gating verdict) -> Queue
++// The six borders of a province as a compass rose (odd-r hexes); the pick is the neighbouring province.
++function rose(vals, o, on) {
++  const [x, y] = String(vals.a).slice(2).split(',').map(Number), odd = y & 1
++  const sides = [['NW', odd - 1, -1], ['NE', odd, -1], ['W', -1, 0], ['E', 1, 0], ['SW', odd - 1, 1], ['SE', odd, 1]], land = new Set(o.provinces.map(p => p.v))
++  const box = h('div', { class: 'rose' }), draw = () => box.replaceChildren(...sides.map(([name, dx, dy]) => { const to = `p:${x + dx},${y + dy}`
++    return h('button', { class: vals.b === to ? 'primary' : '', disabled: !land.has(to), title: land.has(to) ? `Fortify the ${name} border (toward ${to})` : 'No land border on this side', onclick: e => { e.preventDefault(); on(to); draw() } }, name) }))
++  if (!land.has(vals.b) || !sides.some(([, dx, dy]) => vals.b === `p:${x + dx},${y + dy}`)) { vals.b = '' }
++  draw(); return box }
+ async function draftOptions() {
+   const me = app.me(), [est, gov, mil, tre, rules, world, laws, slate, neg] = await Promise.all([app.q('estates', { country: me }), app.q('govCard', { country: me }), app.q('military', { country: me }), app.q('treaties', { country: me }), app.q('rules'), app.q('world', { country: me }), app.q('laws', { country: me }), app.q('slate', { country: me }), app.q('negotiations', { country: me })])
+   const sc = app.scope(), sel = app.ui.selected?.kind === 'province' ? app.ui.selected.id : null, map = await app.q('provinceCard', { id: sel ?? Object.keys(app.pkg ? {} : {})[0] ?? 'p:0,0' }).catch(() => null)
+@@ -128,8 +137,8 @@ export async function openDraft(type, preset = {}) {
+   const fields = h('div', { class: 'fields' }), redraw = () => fields.replaceChildren(...f.fields(o).map(x => pick(x, o, vals)).filter(Boolean).map(field))
+   const field = fd => { if (fd.type === 'multi' && typeof vals[fd.name] === 'string') vals[fd.name] = vals[fd.name].split(',').filter(Boolean)
+     if (fd.type === 'select' && !fd.options.some(x => String(x.v) === String(vals[fd.name]))) vals[fd.name] = fd.options[0]?.v
+-    const on = (k, v) => { vals[k] = v; if (k === 'entry') { vals.value = 'true'; redraw() } }
+-    const input = fd.type === 'select' ? h('select', { name: fd.name, onchange: e => on(fd.name, e.target.value) }, fd.options.map(x => h('option', { value: x.v, selected: String(x.v) === String(vals[fd.name]) }, x.l)))
++    const on = (k, v) => { vals[k] = v; if (k === 'a') redraw(); if (k === 'entry') { vals.value = 'true'; redraw() } }
++    const input = fd.type === 'rose' ? rose(vals, o, v => on(fd.name, v)) : fd.type === 'select' ? h('select', { name: fd.name, onchange: e => on(fd.name, e.target.value) }, fd.options.map(x => h('option', { value: x.v, selected: String(x.v) === String(vals[fd.name]) }, x.l)))
+       : fd.type === 'check' ? h('input', { type: 'checkbox', name: fd.name, checked: !!vals[fd.name], onchange: e => on(fd.name, e.target.checked) })
+       : fd.type === 'multi' ? h('span', { class: 'multi' }, fd.options.map(x => h('label', null, h('input', { type: 'checkbox', value: x.v, checked: (vals[fd.name] ?? []).includes(x.v), onchange: e => { const s = new Set(vals[fd.name] ?? []); e.target.checked ? s.add(x.v) : s.delete(x.v); on(fd.name, [...s]) } }), x.l)))
+       : fd.type === 'json' ? h('textarea', { name: fd.name, rows: 2, onchange: e => on(fd.name, e.target.value) }, vals[fd.name] ?? '')
+diff --git a/src/ui/extras.js b/src/ui/extras.js
+index 1570637..553f404 100644
+--- a/src/ui/extras.js
++++ b/src/ui/extras.js
+@@ -54,7 +54,7 @@ export function dialWidget(app, title, type, dial, supply, ests, items = []) {
+ export function explore(value, label = 'Explore everything') {
+   if (value === null || typeof value !== 'object') return h('div', null, h('span', { class: 'muted' }, `${label}: `), fmt(value))
+   const keys = Object.keys(value), body = h('div', { class: 'tree' }); let shown = 0
+-  const more = () => { body.querySelector(':scope>button')?.remove(); body.append(...keys.slice(shown, shown + 6).map(k => explore(value[k], k))); shown += 6; if (shown < keys.length) body.append(h('button', { onclick: more }, `${keys.length - shown} more`)) }
++  const more = () => { body.querySelector(':scope>button')?.remove(); body.append(...keys.map(k => explore(value[k], k))); shown = keys.length }
+   const el = h('details', null, h('summary', null, `${label} (${keys.length})`), body); el.addEventListener('toggle', () => { if (el.open && !shown) more() }); return el }
+ 
+ // ---- Region card and Nations tab
+diff --git a/src/ui/forms.js b/src/ui/forms.js
+index b362e64..bf8226b 100644
+--- a/src/ui/forms.js
++++ b/src/ui/forms.js
+@@ -167,7 +167,7 @@ form('resortArmy', 'War', 'Re-sort army by template', o => [ARMY(o), txt('templa
+ form('reassignContingent', 'War', 'Move a Contingent', o => [ARMY(o), sel('unitId', 'Contingent', o.units), sel('to', 'To', ['vanguard', 'center', 'rearguard'])], v => ({ armyId: v.armyId, unitId: v.unitId, to: v.to }))
+ form('mergeArmies', 'War', 'Merge armies', o => [sel('from', 'From', o.armies), sel('into', 'Into', o.armies, o.armies?.[1])], v => ({ from: v.from, into: v.into }))
+ form('splitArmy', 'War', 'Split an army', o => [ARMY(o), { name: 'unitIds', label: 'Contingents that leave', type: 'multi', options: opts(o.units) }], v => ({ armyId: v.armyId, unitIds: v.unitIds ?? [] }))
+-form('buildFortress', 'War', 'Build a fortress', o => [txt('a', 'Your province', o.selectedProvince ?? ''), txt('b', 'Neighbouring province')], v => ({ edge: v.a && v.b ? [v.a, v.b] : [] }))
++form('buildFortress', 'War', 'Build a fortress', o => [txt('a', 'Your province', o.selectedProvince ?? ''), { name: 'b', label: 'Which border', type: 'rose', default: '' }], v => ({ edge: v.a && v.b ? [v.a, v.b] : [] }))
+ form('foreignPropaganda', 'Diplomacy', 'Foreign propaganda', o => [THEIRS(o), num('labour', 'Espionage labour', 10), sel('tier', 'Tier', ['overt', 'covert'])], (v, o) => ({ target: o.regionOwner?.[v.region], region: v.region, labour: +v.labour, tier: v.tier }))
+ form('covertInfluence', 'Diplomacy', 'Covert influence', o => [THEIRS(o), num('labour', 'Espionage labour', 10), sel('concealment', 'Concealment', ['low', 'medium', 'high']), num('opinion', 'Opinion push (-1 to 1)', -0.5), sel('grievanceNeed', 'Stir a grievance', [opt('', 'none'), 'subsistence', 'fairness', 'security'])],
+   (v, o) => ({ target: o.regionOwner?.[v.region], region: v.region, labour: +v.labour, concealment: v.concealment, opinion: +v.opinion, ...(v.grievanceNeed ? { grievanceNeed: v.grievanceNeed } : {}) }))
+diff --git a/src/ui/hexmap.js b/src/ui/hexmap.js
+index 74872a7..82ccb00 100644
+--- a/src/ui/hexmap.js
++++ b/src/ui/hexmap.js
+@@ -5,6 +5,6 @@ export function geometry(grid, s = 22) { const w = Math.sqrt(3) * s; return { s,
+ export function hexPath(ctx, cx, cy, s) { ctx.beginPath(); for (let i = 0; i < 6; i++) { const a = Math.PI / 180 * (60 * i - 30); ctx.lineTo(cx + s * Math.cos(a), cy + s * Math.sin(a)) } ctx.closePath() }
+ export function pickHex(canvas, event, grid, hexes) { const r = canvas.getBoundingClientRect(), g = geometry(grid), mx = (event.clientX - r.left) * canvas.width / r.width, my = (event.clientY - r.top) * canvas.height / r.height; let best = null, bd = 1e9
+   for (const h of Object.values(hexes)) { const [cx, cy] = g.ctr(h.x, h.y), d = (cx - mx) ** 2 + (cy - my) ** 2; if (d < bd) { bd = d; best = h } } return best }
+-export function drawEdges(ctx, g, edges, k = 1) { for (const e of edges) { const A = e.a.slice(2).split(',').map(Number), B = e.b.slice(2).split(',').map(Number), [ax, ay] = g.ctr(...A), [bx, by] = g.ctr(...B)
+-  ctx.strokeStyle = e.type === 'river' ? '#1d5fa8' : e.type === 'sea_lane' ? '#6ec1e4' : '#222'; ctx.lineWidth = 3 * k; ctx.setLineDash((e.type === 'mountain_pass' ? [4, 3] : e.type === 'sea_lane' ? [2, 5] : []).map(d => d * k)); ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.stroke(); ctx.setLineDash([])
+-  if (e.fortress) { const x = (ax + bx) / 2, y = (ay + by) / 2; ctx.fillStyle = '#000'; ctx.beginPath(); ctx.moveTo(x, y - 7 * k); ctx.lineTo(x + 6 * k, y + 4 * k); ctx.lineTo(x - 6 * k, y + 4 * k); ctx.closePath(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2 * k; ctx.stroke(); ctx.fill() } } }
++export function drawEdges(ctx, g, edges, k = 1) { for (const e of edges) { if (!e.a || !e.b) continue; const A = e.a.slice(2).split(',').map(Number), B = e.b.slice(2).split(',').map(Number), [ax, ay] = g.ctr(...A), [bx, by] = g.ctr(...B)
++  ctx.strokeStyle = e.type === 'river' ? '#1d5fa8' : e.type === 'sea_lane' ? '#6ec1e4' : '#222'; ctx.lineWidth = 3 * k; ctx.setLineDash((e.type === 'mountain_pass' ? [4, 3] : e.type === 'sea_lane' ? [2, 5] : []).map(d => d * k)); ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); if (e.type) ctx.stroke(); ctx.setLineDash([])
++  if (e.fortress) { const x = (ax + bx) / 2, y = (ay + by) / 2; ctx.fillStyle = '#000'; ctx.beginPath(); ctx.moveTo(x, y - 10 * k); ctx.lineTo(x + 9 * k, y + 6 * k); ctx.lineTo(x - 9 * k, y + 6 * k); ctx.closePath(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2 * k; ctx.stroke(); ctx.fill() } } }
+diff --git a/src/ui/style.css b/src/ui/style.css
+index d6d1a9a..52bb7b7 100644
+--- a/src/ui/style.css
++++ b/src/ui/style.css
+@@ -29,3 +29,4 @@ details.card>summary{cursor:pointer} details.card>summary h3{display:inline} det
+ .dot{background:var(--bad);color:#fff;border-radius:8px;padding:0 5px;margin-left:4px;font-size:10px} .dialrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;border-bottom:1px solid var(--line);padding:3px 0} .dialrow input[type=number]{width:70px} .dialrow.under{opacity:.55;border-top:2px dashed var(--bad)} .tree{padding-left:12px} .tmnode{cursor:pointer}
+ .flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.flow span{border:1px solid var(--line);border-radius:6px;padding:4px 8px} td.pendOk{outline:3px solid var(--ok)} td.pendNo{outline:3px solid var(--warn)} button.bad{border-color:var(--bad);color:var(--bad)}
+ b.red{color:var(--bad)} b.green{color:var(--ok)}
++.rose{display:grid;grid-template-columns:repeat(4,44px);gap:4px}.rose button{grid-column:span 2;justify-self:center;width:44px}.rose button:nth-child(3){grid-column:1/span 2;justify-self:start}.rose button:nth-child(4){grid-column:3/span 2;justify-self:end}
+diff --git a/src/ui/views/dock.js b/src/ui/views/dock.js
+index 000ae46..b753219 100644
+--- a/src/ui/views/dock.js
++++ b/src/ui/views/dock.js
+@@ -11,11 +11,11 @@ export async function dockContent(app, sel) {
+   const dbg = app.ui.debug
+   if (sel.kind === 'region') return regionCard(app, sel.id)
+   if (sel.kind === 'province') { const c = await app.q('provinceCard', { id: sel.id })
+-    return card(`Province ${c.id}`, kv({ ...(c.siege ? { Siege: Object.entries(c.siege).map(([k, v]) => `${k} ${typeof v === 'number' ? +v.toFixed(2) : v}`).join(' · ') } : {}), Terrain: `${c.terrain} · forest ${c.forestation}%`, Habitability: c.habitability, Water: c.waterSource, Region: h('a', { class: 'link', onclick: () => select('region', c.region) }, c.region), Population: c.population, Owner: c.owner, Controller: c.controller, Roads: c.infrastructure, Commerce: c.tradeInfrastructure }),
++    return card(`Province ${c.id}`, kv({ ...(c.siege ? { Siege: Object.entries(c.siege).map(([k, v]) => `${k} ${typeof v === 'number' ? +v.toFixed(2) : v}`).join(' · ') } : {}), Terrain: `${c.terrain} · forest ${c.forestation}%`, Habitability: c.habitability, Water: c.waterSource, Region: h('a', { class: 'link', onclick: () => select('region', c.region) }, c.region), Population: c.population, Owner: c.owner, Controller: c.controller, Forts: c.forts.length ? c.forts.map(f => `toward ${f.toward}${f.reduced ? ' (reduced)' : ''}`).join(', ') : 'none', Roads: c.infrastructure, Commerce: c.tradeInfrastructure }),
+       h('h4', null, 'Stock'), h('div', { class: 'chips' }, Object.entries(c.stock).map(([g, v]) => h('span', { class: 'chip' }, `${g} ${v}`))), h('h4', null, 'Nation presence'), h('div', { class: 'chips' }, Object.entries(c.presence).map(([n, v]) => h('span', { class: 'chip' }, `${n} ${v}`))),
+       h('h4', null, 'Cells in this Region'), h('div', { class: 'col' }, c.cells.map(k => h('a', { class: 'link', onclick: () => select('cell', k) }, k))),
+       c.armies.length ? [h('h4', null, 'Armies here'), c.armies.map(id => h('a', { class: 'link', onclick: () => select('army', id) }, id))] : null,
+-      h('div', { class: 'row' }, h('button', { onclick: () => openDraft('fieldUnits') }, 'Field army here'), h('button', { onclick: () => openDraft('orderMove') }, 'Move army here'), h('button', { onclick: () => openDraft('grantFacilitation') }, 'Grant from here')), explore(c), rawView(c, dbg)) }
++      h('div', { class: 'row' }, h('button', { onclick: () => openDraft('fieldUnits') }, 'Field army here'), h('button', { onclick: () => openDraft('orderMove') }, 'Move army here'), h('button', { onclick: () => openDraft('grantFacilitation') }, 'Grant from here'), h('button', { title: 'Raise a fortress on one of this province\u2019s borders', onclick: () => openDraft('buildFortress', { a: c.id }) }, 'Build fort')), explore(c), rawView(c, dbg)) }
+   if (sel.kind === 'question') { const { questions } = await app.q('questions', { country: app.me() }), q = questions.find(x => x.key === sel.id)
+     return card('Question', q ? [h('p', null, q.name), kv({ Tier: q.tier, Cells: q.cells.length, Population: q.population, 'Highest rung': q.rung ?? '?' }), h('h4', null, 'Faction (share of its priority)'),
+       h('table', { class: 'grid mini' }, q.members.slice(0, 20).map(m => h('tr', null, h('td', null, h('a', { class: 'link', onclick: () => select('cell', m.cell) }, m.cell.split('|').join(' '))), h('td', { class: 'num' }, `${Math.round(m.share * 100)}%`), h('td', null, bar(m.gap, { tone: 'bad' }))))),
+diff --git a/src/ui/views/economy.js b/src/ui/views/economy.js
+index 60c9901..186b9f7 100644
+--- a/src/ui/views/economy.js
++++ b/src/ui/views/economy.js
+@@ -8,7 +8,7 @@ export async function render(app) {
+     return h('div', null, head, card('Labour Pools (committed = Bureaucrats/armies/retinues; free = production)', table([{ key: 'id', label: 'pool' }, { key: 'kind', label: 'kind' }, { key: 'total', label: 'total', num: true }, { key: 'bar', label: 'free ▮ army / admin', render: p => h('span', { class: 'stackbar', title: `${p.free} free · ${p.committed} committed` }, h('i', { class: 'ok', style: { width: `${(p.free / mx) * 100}%` } }), h('i', { class: 'warn', style: { width: `${(p.committed / mx) * 100}%` } })), sort: p => p.total }, { key: 'working', label: 'working in production', num: true }, { key: 'committed', label: 'army / admin', num: true }, { key: 'idle', label: 'idle', num: true }], e.pools, { sortKey: 'total' }))) }
+   if (tab === 'Goods & Prices') { const sel = u.selected?.kind === 'province' ? u.selected.id : null, region = sel ? null : u.filter.region, rows = await app.q('balance', { country: app.me(), province: sel, region })
+     const side = (value, diff, show, cls) => h('span', null, `${value}`, show ? h('b', { class: cls }, ` (${diff > 0 ? '+' : ''}${diff})`) : null)
+-    return h('div', null, head, card(`Goods · ${sel ?? region ?? 'Empire'}`, h('p', { class: 'muted' }, 'Supply includes stored goods. Price is the average of the area\u2019s trade zones: click a province or pick a Region to narrow it.'), table([{ key: 'id', label: 'good' }, { key: 'tier', label: 'tier' }, { key: 'supply', label: 'production (supply)', num: true, render: g => side(g.supply, g.diff, g.diff > 0, 'green') }, { key: 'demand', label: 'consumption (demand)', num: true, render: g => side(g.demand, g.diff, g.diff < 0, 'red') }, { key: 'diff', label: 'balance', num: true }, { key: 'price', label: 'average price', num: true }], rows, { sortKey: 'demand' }))) }
++    return h('div', null, head, card(`Goods · ${sel ?? region ?? 'Empire'}`, h('p', { class: 'muted' }, 'Production and demand are last turn\u2019s. Price is the average of the area\u2019s trade zones: click a province or pick a Region to narrow it.'), table([{ key: 'id', label: 'good' }, { key: 'tier', label: 'tier' }, { key: 'stock', label: 'stock', num: true }, { key: 'production', label: 'production', num: true, render: g => side(g.production, g.diff, g.diff > 0, 'green') }, { key: 'demand', label: 'demand', num: true, render: g => side(g.demand, g.diff, g.diff < 0, 'red') }, { key: 'diff', label: 'balance', num: true }, { key: 'price', label: 'average price', num: true }], rows, { sortKey: 'demand' }))) }
+   if (tab === 'Trade Zones') return h('div', null, head, card('Zones (hub provinces)', table([{ key: 'hub', label: 'hub' }, { key: 'provinces', label: 'provinces', num: true }, { key: 'owner', label: 'hub owner' }], e.zones)), card('Edges (throughput caps)', table([{ key: 'a', label: 'from' }, { key: 'b', label: 'to' }, { key: 'cap', label: 'cap', num: true }, { key: 'cross', label: 'cross-border', render: r => (r.cross ? badge('cross-border', 'warn') : '') }], e.edges, { empty: 'No edges.', sortKey: 'cap' })))
+   if (tab === 'Flow') return h('div', null, head, card('Resolution order (step 3)', h('div', { class: 'flow' }, ['Extraction by pool labour (Timber by forestation)', 'Production runs (recipes, Crafting/Industry)', 'Cross-zone flows (capped by throughput and treaty axes), price from post-flow balances', 'Consumption cascade: subsistence → comfort → luxury (spillover only after the tier below is met)', 'Taxation and Duties', 'Debt service and credit clearing', 'Teaching (the only pool conversion)', 'Ledger update'].flatMap((x, i) => [i ? h('b', null, '→') : null, h('span', { title: `Step ${i + 1} of the resolution order` }, x)])), kv({ 'Output value last turn (your provinces)': e.lastOutput })))
+   if (tab === 'Ledger & Credit') return h('div', null, head, card('Government Ledger', kv({ Ledger: e.ledger })), card(`Identified obligations (${e.obligations.length})`, e.obligations.length ? table([{ key: 'id', label: 'id' }, { key: 'creditor', label: 'creditor' }, { key: 'debtor', label: 'debtor' }, { key: 'principal', label: 'principal', num: true, render: o => fmt(o.principal, 1) }, { key: 'arrears', label: 'arrears', num: true, render: o => fmt(o.arrears ?? 0, 1) }], e.obligations) : h('p', { class: 'muted' }, 'No debts: every claim is between named cells (no anonymous credit).')))
