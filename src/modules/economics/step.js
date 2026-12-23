@@ -10,6 +10,7 @@ import { upkeepInKind, dialPurchases, borrowRoom } from './treasury.js'
 import { capacityOf, spoilage, warehouseUpkeep, tariffOf, rateOn, collectTariffs } from './trade.js'
 import { poolUnmetFrom } from './upkeep.js'
 import { refocus } from './adapt.js'
+import { minRecord } from '../polity/transfer.js'
 import { applyPriceBands, paySubsidies } from './levers.js'
 const sum = a => a.reduce((s, x) => s + x, 0), clamp01 = x => Math.min(1, Math.max(0, x))
 const cells = ctx => ctx.state.polity.cells, gov = (ctx, c) => ctx.state.admin.governments[c]
@@ -208,7 +209,10 @@ function taxation(ctx) {
 const govOfDebtor = d => (String(d).startsWith('gov:') ? String(d).slice(4) : null)         // a Government debtor is the id `gov:<country>` (2026-11-29)
 function debtService(ctx) {
   const e = ctx.state.economy; const keep = []; ctx.scratch.govService = {}
+  const min = minRecord(ctx)
   for (const o of e.obligations) { const creditor = cells(ctx)[o.creditor], gc = govOfDebtor(o.debtor), debtor = gc ? gov(ctx, gc) : cells(ctx)[o.debtor]; if (!debtor || !creditor) continue
+    const owed = o.principal + (o.arrears ?? 0)
+    if (!gc && owed < min) { const back = Math.min(owed, debtor.wealth); debtor.wealth -= back; creditor.wealth += back; continue }   // a debt too small to carry is repaid and closed
     const z = D.cellZone(ctx, gc ? o.creditor : o.debtor), rate = e.lastRate?.[z] ?? ctx.T('credit.r0'), due = o.principal * rate
     let paid
     if (gc) { paid = Math.min(due, Math.max(0, (debtor.ledger ?? 0) - (ctx.scratch.govService[gc] ?? 0))); ctx.scratch.govService[gc] = (ctx.scratch.govService[gc] ?? 0) + paid }   // a Government pays from the start-of-turn Ledger (ledgerUpdate deducts it)
@@ -223,7 +227,8 @@ function creditClearing(ctx) {                                         // greedy
   for (const [c, g] of Object.entries(ctx.state.admin.governments)) if ((g.borrowRequest ?? 0) > 0) {                 // the Government's demand is its Borrow Event (2026-11-29): it borrows in the zone of its capital
     const p = ctx.derive.countries?.capital?.(c) ?? Object.keys(ctx.state.world.provinces).sort().find(q => ctx.state.world.provinces[q].owner === c)
     if (p) (govB[D.zoneOf(ctx, p)] ??= []).push({ k: `gov:${c}`, d: Math.min(g.borrowRequest, borrowRoom(ctx, c)) }) }
-  const books = {}
+  const books = {}, pair = (creditor, debtor) => `${creditor}\n${debtor}`, open = new Map()   // the performing loan of each (creditor, debtor) pair; a new loan joins it
+  for (const o of e.obligations) { const k = pair(o.creditor, o.debtor); if (!(o.arrears > 0) && !open.has(k)) open.set(k, o) }
   for (const [z, ks] of Object.entries(byZone)) {
     const lenders = ks.map(k => { const c = cells(ctx)[k], res = c.population * ctx.T('credit.reservePerCap'); return { k, s: ctx.derive.polity.canLend(k) && c.wealth > res ? (c.wealth - res) * ctx.T('credit.lendFraction') : 0 } }).filter(x => x.s > 0)
     const borrowers = [...ks.map(k => ({ k, d: cells(ctx)[k].shortfall ?? 0 })), ...(govB[z] ?? [])].filter(x => x.d > 0)
@@ -236,7 +241,9 @@ function creditClearing(ctx) {                                         // greedy
     for (const b of B) { let need = b.d; for (const l of L) { if (need <= 1e-9) break; const amt = Math.min(l.s, need); if (amt <= 1e-9) continue
       l.s -= amt; need -= amt; cells(ctx)[l.k].wealth -= amt
       const gc = govOfDebtor(b.k); if (gc) { const g = gov(ctx, gc); g.borrowedThisTurn = (g.borrowedThisTurn ?? 0) + amt } else cells(ctx)[b.k].wealth += amt          // a Government borrower gets Ledger money, not Wealth
-      e.obligations.push({ id: `o${e.obligations.length}.${ctx.state.meta.turn}`, creditor: l.k, debtor: b.k, principal: amt, arrears: 0 }) } } }
+      const k = pair(l.k, b.k); let loan = open.get(k)
+      if (!loan) { open.set(k, loan = { id: `o${e.obligations.length}.${ctx.state.meta.turn}`, creditor: l.k, debtor: b.k, principal: 0, arrears: 0 }); e.obligations.push(loan) }
+      loan.principal += amt } } }
   for (const g of Object.values(ctx.state.admin.governments)) g.borrowRequest = 0 }                  // a request is for this turn only; the unmet part lapses
 function ledgerUpdate(ctx, L0) {
   for (const country of Object.keys(ctx.state.admin.governments)) { const g = gov(ctx, country), start = L0[country]

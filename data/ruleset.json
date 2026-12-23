@@ -1634,6 +1634,10 @@
    "value": 0.5,
    "status": "placeholder"
   },
+  "debt.minRecord": {
+   "value": 0.01,
+   "status": "placeholder"
+  },
   "contrib.beta": {
    "value": 0.5,
    "status": "placeholder"

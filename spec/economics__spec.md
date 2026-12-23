@@ -123,14 +123,15 @@ Code: `step.js` (`debtService`, `creditClearing`), polity `step.js` (`readPolity
 ```js
 Obligation = {id: `o<n>.<turn>`, creditor: CellKey, debtor: CellKey | `gov:<CountryId>`, principal, arrears}     // (2026-11-29) a Government debtor is the string `gov:<country>`
 netPosition(actor) = wealth + Σ claims − Σ obligations owed                                      // derived (polity Demotion reads it)
-debtService (after taxation):  due = principal × (lastRate[zone] ?? credit.r0);  paid = min(due, debtor.wealth);  transfer;  arrears += due − paid
+debtService (after taxation):  a cell-to-cell record with principal + arrears < debt.minRecord: paid = min(that, debtor.wealth), transfer, record removed (no default); otherwise
+                               due = principal × (lastRate[zone] ?? credit.r0);  paid = min(due, debtor.wealth);  transfer;  arrears += due − paid
                                arrears > debt.arrearsLimit × principal → ctx.polityQueue.defaults.push({creditor, debtor, principal}), obligation removed (auto-default)
                                Government debtor: paid = min(due, ledger − govService[country] so far); creditor.wealth += paid; ctx.scratch.govService[country] += paid (deducted by ledgerUpdate); zone = the creditor's
 creditClearing (one pass per zone, cells sorted by key):
   lenders   = cells with polity.canLend(key) and wealth > population × credit.reservePerCap → supply (wealth − reserve) × credit.lendFraction, desc
   borrowers = cells with shortfall > 0 → demand shortfall, desc;  plus each Government with gov.borrowRequest > 0 → demand borrowRequest, in the zone of its capital (derive.countries.capital, else its first province)
   r = min(polity.legalCeiling?.(zone) ?? ∞, credit.r0 × (Σ demand / Σ supply)^credit.eta);  lastRate[zone] = r
-  greedy match → Obligation records (no anonymous debts); wealth moves lender → borrower;  a Government borrower gets `gov.borrowedThisTurn += amount` instead of wealth
+  greedy match → Obligation records (no anonymous debts), added to the pair's first record with no arrears when there is one; wealth moves lender → borrower;  a Government borrower gets `gov.borrowedThisTurn += amount` instead of wealth
   every Government's borrowRequest is reset to 0 afterwards (a request is for this turn only; the unmet part lapses)
 // event borrow {amount}  — Government actor only; class event; ungated; public; costs() []: validate amount > 0;  apply: gov.borrowRequest = amount (replaces an earlier request this turn)       (code 2026-11-29)
 // event defaultDebt {creditor?}  — Government actor only; class event; ungated (gateDomain null); public; costs() []        (code 2026-12-04; ungated and the CB settled by the designer 2026-12-07)
@@ -138,6 +139,7 @@ creditClearing (one pass per zone, cells sorted by key):
 //   apply:    repudiateGovernmentDebts(ctx, country, creditor): every matching obligation is removed from state.economy.obligations (the whole principal, arrears with it) and
 //             ctx.polityQueue.defaults.push({creditor, debtor: 'gov:<country>', principal}) for each — the SAME hand-off as the automatic default; returns the number repudiated
 ```
+- **Debt records (2026-12-22)**: `debt.minRecord` 0.01 (placeholder; code default the same; 0 keeps every record). `polity/transfer.js` `splitObligations`: a share with no matching record to join and under the minimum is not split off (unless the whole cell moves). On elental the record count stays under 7 000 over 30 turns (178 000 before).
 - Debt service comes after the cascade and taxation. **Default consequences (kb rev 2, implemented 2026-11-15)**: polity step 5 consumes `polityQueue.defaults` (`readPolityQueue`, `internal_politics__spec.md`, Credit default consequences): the creditor cell takes an Opinion-toward-Government hit and a Fairness grievance, each `coefficient × loss`, `loss = principal / (wealth + principal)`; the debtor takes no extra hit (its net-position effect works through the removed obligation and Demotion's `netPosition`). **Cross-Country remedy (kb rev 3, designer 2026-12-07; code 2026-12-07, not run)**: in the same function, when the creditor cell's Country differs from the debtor's (`gov:<country>` names it; a cell debtor resolves through its Region), the creditor's Country is granted a Rights-tier CB against the debtor's Country, reason `restitution`, magnitude `cb.mag.default` (1, placeholder, in the tuning file), through `services.diplomacy.grantCB`; event-based (decays with `cb.decay.Rights`), for the automatic default and the voluntary one alike; no separate reputation penalty; an absent Diplomacy service means no CB. Economics itself holds no CB code (`diplomacy__spec.md`, Casus Belli).
 - **The voluntary Default (2026-12-04; ungated and CB confirmed by the designer 2026-12-07)**: `defaultDebt` runs at step 2 and `ctx.polityQueue` is one object of the turn's ctx, so its hits are read by polity step 5 of the same turn (`readPolityQueue` reads only `d.creditor`, `d.debtor` and `d.principal`: **re-read in `polity/step.js` on 2026-12-07**, so a `gov:` debtor id is handled); the removed records are not seen by this turn's `debtService`. **No Veto domain covers it** (settled 2026-12-07: ungated and public as coded). **(spec decisions, still to confirm)**: the whole principal is repudiated, the optional `creditor` narrows it to one cell's records; borrowing stays possible afterwards; repudiating again with nothing owed is rejected; no extra reputation or Decision-Log content beyond the public log entry.
 - **Rituals and Estate-tariffs** (2026-12-14, `ritual.js`, `tests/economics_ritual.test.js`): `performRitual {ritual, province}`; `state.economy.rituals` (resolved after the cascade in `step3`), `state.economy.harvest[region]` (read once by extraction); `ritualDemand` asks each zone with Meteomancers for `ritual.reagentStock` Processed Reagents; `collectEstateTariffs` on `ctx.scratch.flows` (rate `tariff.estate`); `ruleset.rituals.<id>` overrides the catalogue.
@@ -340,7 +342,7 @@ Supply response: the live parts are `extract` (derive.js), the processing planne
   - Data Structures > Contribution valuation (supplies Internal Politics' Fairness bucket — settled 2026-11-02 except ritual catalogue) = 2 / 2
   - Data Structures > Land (ownership share — settled 2026-11-02) = 1 / -
   - Data Structures > Money (settled 2026-11-02) = 1 / 1
-  - Data Structures > Credit (obligation records — settled shape 2026-11-02) = 4 / 4
+  - Data Structures > Credit (obligation records — settled shape 2026-11-02) = 5 / 5
   - Data Structures > Prices (settled shape 2026-11-02) = 1 / 1
   - Data Structures > Resolution order within Economics (settled 2026-11-03) = 2 / 2
   - Data Structures > Trade-Zone Network = 4 / 4

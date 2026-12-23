@@ -171,6 +171,7 @@ Obligation = { creditor: cell, debtor: cell | Government, principal_outstanding,
 net_position(actor) = Wealth + Σ claims − Σ obligations owed      // derived
 ```
 - **No anonymous debts**: every debt is an obligation record with a named creditor.
+- **Records are merged (2026-12-22, designer asked for merging; the form and the number are proposed)**: a new loan joins the loan already standing between the same creditor and debtor, unless that one is in arrears. A share of a debt that follows migrants joins such a loan at the destination; with none to join, a share under the minimum record (0.01) stays with the source. A debt between cells that has fallen under the minimum is repaid as far as the debtor's Wealth allows and closed, with no default consequences.
 - **Any cell may lend unless a law forbids it**: Lending is a Rights-checklist permission (default permitted, forbiddable per scope); cells lend to each other and to the Government.
 - **Cells are actors (2026-11-03)**: a cell lends where Lending is permitted (default permitted), out of Wealth beyond its own needs, and borrows against shortfalls; the Government's demand is its Borrow Event. Credit still resolves as one derived market pass (supply, demand, clearing) and clearing creates obligation records.
 - **Interest is derived** per trade zone from lendable Wealth versus demand, with an **optional legal ceiling** (usury law) as a Right/Duty. Numbers pass.
@@ -342,7 +343,7 @@ Government inventory: requisitioned goods go to an abstract Government inventory
   - Data Structures > Contribution valuation (supplies Internal Politics' Fairness bucket — settled 2026-11-02 except ritual catalogue) = 2
   - Data Structures > Land (ownership share — settled 2026-11-02) = 1
   - Data Structures > Money (settled 2026-11-02) = 1
-  - Data Structures > Credit (obligation records — settled shape 2026-11-02) = 4
+  - Data Structures > Credit (obligation records — settled shape 2026-11-02) = 5
   - Data Structures > Prices (settled shape 2026-11-02) = 1
   - Data Structures > Resolution order within Economics (settled 2026-11-03) = 2
   - Data Structures > Trade-Zone Network = 4

@@ -15,22 +15,27 @@ export function transferCohort(ctx, from, to, frac) {
   return moved
 }
 const IDENT = new Set(['id', 'principal', 'arrears'])
+/** The smallest debt worth a record of its own (economics kb Credit); 0 turns the rule off. */
+export const minRecord = ctx => ctx.ruleset?.tuning?.['debt.minRecord']?.value ?? 0.01
 /** Same terms = every field but the id and the two amounts (debtor, creditor, rate, …) is equal. */
 const sameTerms = (a, b) => { const ka = Object.keys(a).filter(k => !IDENT.has(k)), kb = Object.keys(b).filter(k => !IDENT.has(k)); return ka.length === kb.length && ka.every(k => a[k] === b[k] || JSON.stringify(a[k]) === JSON.stringify(b[k])) }
 /** Debts follow the cohort (no anonymous debts): each obligation naming the source is split pro rata into a record naming the target.
  *  A share that would make a cell its own creditor is extinguished. **A share joins an existing record with the same terms** (debtor, creditor, rate, … equal; that record must not name the source)
- *  instead of becoming a new one, so repeated small transfers (gradual migration, every turn) do not multiply the records: their number stays bounded by the pairs of cells. */
+ *  instead of becoming a new one. A share below `debt.minRecord` that finds no record to join stays with the source's record (unless the whole cell moves), so gradual migration does not
+ *  scatter a loan into dust. */
 export function splitObligations(ctx, fromKey, toKey, frac) {
-  const obs = ctx.state.economy.obligations, added = [], X = ctx.debtIndex?.obs === obs ? ctx.debtIndex : null
+  const obs = ctx.state.economy.obligations, added = [], min = minRecord(ctx), X = ctx.debtIndex?.obs === obs ? ctx.debtIndex : null
   for (const o of X ? (X.byCell.get(fromKey) ?? []).slice() : obs.slice()) {
     if (o.debtor !== fromKey && o.creditor !== fromKey) continue
     const part = { ...o, id: `${o.id}~${toKey}`, principal: o.principal * frac, arrears: (o.arrears ?? 0) * frac }
     if (o.debtor === fromKey) part.debtor = toKey
     if (o.creditor === fromKey) part.creditor = toKey
-    o.principal -= part.principal; o.arrears = (o.arrears ?? 0) - part.arrears
-    if (part.debtor === part.creditor) continue
+    const leave = () => { o.principal -= part.principal; o.arrears = (o.arrears ?? 0) - part.arrears }
+    if (part.debtor === part.creditor) { leave(); continue }
     const fits = x => x !== o && x.debtor === part.debtor && x.creditor === part.creditor && x.debtor !== fromKey && x.creditor !== fromKey && sameTerms(x, part)
     const twin = X ? X.byPair.get(pairOf(part))?.find(fits) : obs.find(fits) ?? added.find(fits)
+    if (!twin && frac < 1 && part.principal + part.arrears < min) continue
+    leave()
     if (twin) { twin.principal += part.principal; twin.arrears = (twin.arrears ?? 0) + part.arrears } else { added.push(part); if (X) indexDebt(X, part) } }
   for (const p of added) obs.push(p)      // not push(...added): a long list overflows the argument stack
 }
