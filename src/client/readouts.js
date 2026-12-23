@@ -1,6 +1,8 @@
 // client/readouts.js — the UI's read side: named, JSON-serialisable queries over a read-only ctx. No game data is stored here (UI Rule 4); every number is a derived readout
 // or a field of State. Every query takes (client, ctx, args). The UI never touches State or the engine directly.
 import { validate, gate } from '../engine/engine.js'
+import { findPath } from '../modules/war/graph.js'
+import { observationAt } from '../modules/diplomacy/covert.js'
 import { covers } from '../kernel/scope.js'
 import { parseCellKey } from '../kernel/ids.js'
 import { scopeCtx } from '../modules/administration/module.js'
@@ -149,6 +151,17 @@ export const readouts = {
   /** Ruleset lists the forms need (ids only). */
   rules(client) { const r = client.ruleset; return { rights: Object.keys(r.rights ?? {}), duties: Object.keys(r.duties ?? {}), goods: Object.keys(r.goods ?? {}), armyPools: Object.entries(r.pools).filter(([, v]) => v.kind === 'army').map(([k]) => k),
     axes: Object.entries(r.axes ?? {}).map(([id, d]) => ({ id, doc: d.doc, postAlpha: !!d.postAlpha })), axisNames: PORTRAIT_AXES, needs: Object.keys(r.needs ?? {}), terrain: Object.keys(r.terrain ?? {}) } },
+  route(client, ctx, { armyId, to }) { const a = ctx.state.war.armies[armyId]; return a ? { from: a.position, path: findPath(ctx, a.position, to, a) ?? null } : null },
+  regionCard(client, ctx, { id }) {
+    const ps = ctx.derive.worldmap.regionProvinces(id), cs = cellsOf(ctx).filter(c => c.region === id), country = ctx.derive.worldmap.regionOwner(id)
+    const cells = cs.map(c => ({ key: c.key, population: Math.round(c.population), heat: r2(Math.max(0, ...Object.values(c.grievance ?? {}))) }))
+    return { id, owner: country, provinces: ps, capital: ctx.state.world.regions?.[id]?.capital ?? null, population: sum(cells.map(c => c.population)), cells, hottest: [...cells].sort((a, b) => b.heat - a.heat)[0]?.key ?? null,
+      observation: country ? r2(observationAt(ctx, country, id)) : 0, control: r2(sum(cs.map(c => ctx.derive.administration.controlGrant(c.key)))) } },
+  nations(client, ctx, { country }) {
+    const cs = cellsOf(ctx, country), total = sum(cs.map(c => c.population)) || 1, titular = ctx.state.countries[country].titularNations ?? []
+    return [...new Set(cs.map(c => c.nation))].map(n => { const mine = cs.filter(c => c.nation === n), pop = sum(mine.map(c => c.population)), regions = {}
+      for (const c of mine) regions[c.region] = (regions[c.region] ?? 0) + Math.round(c.population)
+      return { nation: n, population: Math.round(pop), share: r2(pop / total), heat: r2(sum(mine.map(c => Math.max(0, ...Object.values(c.grievance ?? {})) * c.population)) / (pop || 1)), titular: titular.includes(n), regions } }).sort((a, b) => b.population - a.population) },
   orders(client) { return structuredClone(client.orders) },
   catalog(client) { return governmentTypes(client.registry).map(t => ({ id: t.id, module: t.module, class: t.class, gated: !!t.gateDomain })) },
   /** Event Draft preview: validation, class, gating verdict (who refuses) — nothing is executed. */

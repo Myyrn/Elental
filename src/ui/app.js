@@ -11,13 +11,14 @@ import * as polityView from './views/polity.js'
 import * as apparatusView from './views/apparatus.js'
 import * as economyView from './views/economy.js'
 import * as worldView from './views/world.js'
+import * as X from './extras.js'
 import { dockContent } from './views/dock.js'
 
 const params = new URLSearchParams(location.search), scn = params.get('scenario') ?? 'demo'
 const readJson = async url => { const r = await fetch(url); if (!r.ok) throw new Error(`${url}: ${r.status}`); return r.json() }
-export const WORKSPACES = { Map: mapView, Polity: polityView, Apparatus: apparatusView, Economy: economyView, World: worldView }
+export const WORKSPACES = { Map: mapView, Apparatus: apparatusView, Polity: polityView, Economy: economyView, World: worldView }
 const LIFT = { propaganda: 'liftPropaganda', freeColonization: 'liftFreeColonization', extendDebates: 'liftExtendDebates' }      // standing commitments the ledger can release, and the form that does it
-export const app = { client: new EngineClient(), ui: { workspace: 'Map', tab: {}, filter: {}, sliceOrder: 0, lens: 'owner', lensParam: null, mapMode: 'Map', selected: null, mapView: null, mapHeight: null, debug: false, country: null, report: null, trayOpen: false, ledgerOpen: false }, rules: null }
+export const app = { client: new EngineClient(), ui: { workspace: 'Map', tab: {}, filter: {}, sliceOrder: 0, lens: 'owner', lensParam: null, mapMode: 'Map', selected: null, mapView: null, mapHeight: null, debug: false, country: null, report: null, trayOpen: false, ledgerOpen: false, feed: [], feedOpen: false, armed: null, back: [], fwd: [], runN: 5 }, rules: null }
 app.q = (name, args = {}) => app.client.query(name, args)
 app.me = () => app.ui.country
 app.scope = () => scopeOf(app.ui.filter)
@@ -36,9 +37,12 @@ function buildTop() {
   const cs = Object.entries(app.pkg.countries.countries)
   $('country').replaceChildren(...cs.map(([id, c]) => h('option', { value: id, selected: id === app.ui.country }, c.name)))
   $('country').onchange = async () => { app.ui.country = $('country').value; app.ui.filter = {}; app.ui.selected = null; await renderAll() }
-  $('end').onclick = () => run(1); $('run5').onclick = () => run(5)
+  $('end').onclick = () => X.preflightSheet(app, () => run(1))
+  const label = () => `Run ${app.ui.runN}`, r5 = $('run5'); r5.textContent = label(); r5.onclick = () => run(app.ui.runN)
+  r5.before(h('input', { type: 'range', id: 'runN', min: 1, max: 100, value: app.ui.runN, oninput: e => { app.ui.runN = +e.target.value; r5.textContent = label() } }))
+  document.addEventListener('keydown', async e => { if (e.key === 'Escape' && app.ui.armed) { app.ui.armed = null; await renderAll() } })
   $('debug').onchange = async e => { app.ui.debug = e.target.checked; await renderAll() }
-  $('workspaces').replaceChildren(...Object.keys(WORKSPACES).map(n => h('button', { class: 'ws', id: `ws-${n}`, onclick: async () => { app.ui.workspace = n; await renderAll() } }, n)))
+  $('workspaces').replaceChildren(...Object.keys(WORKSPACES).map(n => h('button', { class: 'ws', id: `ws-${n}`, onclick: async () => { app.ui.workspace = n; X.read(app, n); await renderAll() } }, n)))
   $('top-actions').append(draftMenu())
   $('traytoggle').onclick = async () => { app.ui.trayOpen = !app.ui.trayOpen; await renderTray() }
   $('ledgertoggle').onclick = async () => { app.ui.ledgerOpen = !app.ui.ledgerOpen; await renderTray() } }
@@ -46,20 +50,8 @@ function buildTop() {
 export async function run(n) {
   if (app.client.resolving) return
   $('status').textContent = 'resolving…'; document.body.inert = true; let rep      // no orders or clicks while the turn is resolved
-  try { for (let i = 0; i < n; i++) rep = (await app.client.endTurn()).report } finally { document.body.inert = false }
-  app.ui.report = rep; $('status').textContent = ''; await renderAll(); showReport(rep) }
-
-function showReport(rep) {
-  const bad = rep.rejected.length + rep.refused.length; const m = $('modal'); m.replaceChildren()
-  const battles = (rep.battles ?? []).filter(b => Object.values(b.battle.sides).includes(app.me()))
-  if (!rep.executed.length && !bad && !rep.entitlementLosses?.length && !battles.length && !rep.disengagements?.some(d => d.owner === app.me())) { return }
-  m.append(h('div', { class: 'sheet report', id: 'report' }, h('h3', null, 'Turn report'), h('p', null, `${rep.executed.length} executed`, bad ? ` · ${rep.rejected.length} rejected · ${rep.refused.length} refused by a Veto` : ''),
-    rep.rejected.length ? h('ul', null, rep.rejected.map(r => h('li', null, badge('rejected', 'bad'), ` ${r.type}: ${(r.reasons ?? []).join(', ')}`))) : null,
-    rep.refused.length ? h('ul', null, rep.refused.map(r => h('li', null, badge('refused', 'warn'), ` ${r.type ?? r.a?.type ?? 'action'} — holders: ${(r.holders ?? r.g?.holders ?? []).join(', ') || 'Veto'}`))) : null,
-    rep.entitlementLosses?.length ? h('p', { class: 'muted' }, `${rep.entitlementLosses.length} entitlement loss(es) recorded`) : null,
-    ...battles.map(battleCard),
-    ...(rep.disengagements ?? []).filter(d => d.owner === app.me()).map(d => h('p', null, `${d.outcome === 'deflect' ? 'Attack deflected' : 'Disengaged'} at ${d.province}, turn ${d.turn}`)),
-    h('button', { class: 'primary', onclick: () => m.replaceChildren() }, 'Close'))) }
+  try { for (let i = 0; i < n; i++) { const r = await app.client.endTurn(); rep = r.report; if (X.collect(app, rep, r.turn)) break } } finally { document.body.inert = false }
+  app.ui.report = rep; $('status').textContent = ''; app.ui.armed = null; app.ui.feedOpen ||= app.ui.feed.some(m => m.unread && m.urgent); await renderAll() }
 
 // Battle Report (ui__kb): one message per battle, a row per round; the matchup is shown as a label and a colour, never colour alone
 function battleCard(b) {
@@ -71,7 +63,7 @@ function battleCard(b) {
 export async function renderAll() {
   const u = app.ui, ests = await app.q('estates', { country: u.country }), turn = app.client.snapshotMeta().turn
   $('turn').textContent = turn
-  for (const n of Object.keys(WORKSPACES)) $(`ws-${n}`)?.classList.toggle('on', n === u.workspace)
+  for (const n of Object.keys(WORKSPACES)) { const b = $(`ws-${n}`), c = X.badgeCount(app, n); if (b) { b.classList.toggle('on', n === u.workspace); b.replaceChildren(n, c ? h('span', { class: 'dot' }, c) : '') } }
   renderScopePicker(ests)
   const main = $('main'); main.replaceChildren(h('div', { class: 'muted pad' }, 'loading…'))
   try { main.replaceChildren(await WORKSPACES[u.workspace].render(app, { ests })) } catch (e) { main.replaceChildren(h('pre', { class: 'err' }, `view error: ${e.stack ?? e}`)); console.error(e) }
@@ -79,9 +71,10 @@ export async function renderAll() {
 
 function renderScopePicker(ests) {
   const f = app.ui.filter, uniq = k => [...new Set(ests.flatMap(e => String(e[k]).split('+')))].sort()
-  const sel = (k, label) => h('label', { class: 'pick' }, label, h('select', { id: `scope-${k}`, onchange: async e => { if (e.target.value) f[k] = e.target.value; else delete f[k]; await renderAll() } }, h('option', { value: '' }, 'all'), uniq(k).map(v => h('option', { value: v, selected: f[k] === v }, v))))
+  const sel = (k, label) => h('label', { class: 'pick' }, label, h('select', { id: `scope-${k}`, onchange: async e => { app.ui.back.push({ ...f }); app.ui.fwd = []; if (e.target.value) f[k] = e.target.value; else delete f[k]; await renderAll() } }, h('option', { value: '' }, 'all'), uniq(k).map(v => h('option', { value: v, selected: f[k] === v }, v))))
   const sc = scopeOf(f)
-  $('scope').replaceChildren(h('span', { class: 'muted' }, 'Scope'), sel('nation', 'Nation'), sel('estate', 'Estate'), sel('region', 'Region'), h('button', { id: 'scope-reset', onclick: async () => { app.ui.filter = {}; await renderAll() } }, 'Empire'),
+  const step = (from, to) => async () => { if (!from.length) return; to.push({ ...app.ui.filter }); app.ui.filter = from.pop(); await renderAll() }
+  $('scope').replaceChildren(h('button', { title: 'Back', disabled: !app.ui.back.length, onclick: step(app.ui.back, app.ui.fwd) }, '←'), h('button', { title: 'Forward', disabled: !app.ui.fwd.length, onclick: step(app.ui.fwd, app.ui.back) }, '→'), h('span', { class: 'muted' }, 'Scope'), sel('nation', 'Nation'), sel('estate', 'Estate'), sel('region', 'Region'), h('button', { id: 'scope-reset', onclick: async () => { app.ui.filter = {}; await renderAll() } }, 'Empire'),
     h('span', { class: `chip ${sc.error ? 'bad' : ''}`, id: 'scope-label', title: sc.error ?? 'Scope used by drafts' }, sc.error ? '⚠ ' + scopeLabel(f) : scopeLabel(sc.scope)),
     h('select', { id: 'slice', title: 'SliceOrder (scope tree)', onchange: async e => { app.ui.sliceOrder = +e.target.value; await renderAll() } }, SLICE_ORDERS.map((o, i) => h('option', { value: i, selected: i === app.ui.sliceOrder }, o.map(x => x[0].toUpperCase()).join('›'))))) }
 
@@ -93,6 +86,8 @@ async function renderDock() {
 async function renderTray() {
   const orders = await app.q('orders'), t = $('tray'), n = orders.length
   $('traytoggle').textContent = `Orders (${n})`; $('ledgertoggle').textContent = 'Commitments'
+  let fb = $('feedtoggle'); if (!fb) { fb = h('button', { id: 'feedtoggle', onclick: async () => { app.ui.feedOpen = !app.ui.feedOpen; await renderTray() } }); $('ledgertoggle').after(fb) }
+  fb.textContent = `Messages (${app.ui.feed.filter(m => m.unread).length})`
   const body = h('div', { class: 'trayBody' })
   if (app.ui.trayOpen) {
     if (!orders.length) body.append(h('p', { class: 'muted' }, 'No orders queued. Orders resolve together when you end the turn; open a draft from any workspace or the Draft menu.'))
@@ -103,7 +98,7 @@ async function renderTray() {
     if (orders.length) body.append(h('button', { onclick: async () => { await app.client.clearOrders(); await renderTray() } }, 'Clear all')) }
   const led = h('div', { class: 'trayBody' })
   if (app.ui.ledgerOpen) { const cs = await app.q('commitments', { country: app.me() }); led.append(cs.length ? cs.map(c => h('div', { class: 'order' }, badge(c.kind), ' ', c.text, LIFT[c.kind] ? h('button', { onclick: () => openDraft(LIFT[c.kind], { id: c.id }) }, 'release') : null)) : h('p', { class: 'muted' }, 'No standing commitments.')) }
-  t.querySelector('#trayBody')?.replaceChildren(body, led) }
+  t.querySelector('#trayBody')?.replaceChildren(body, led, app.ui.feedOpen ? X.feedList(app, battleCard) : '') }
 
 // ---- Event Draft sheet: choose fields -> Preview (validate + gating verdict) -> Queue
 async function draftOptions() {

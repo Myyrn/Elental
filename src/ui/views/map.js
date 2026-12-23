@@ -17,6 +17,7 @@ export async function render(app) {
     if (lensKey === 'owner') return map.countries[map.provinces[id].owner]?.color ?? '#999'
     if (lensKey === 'cultural') return lens.values[id] ? nationColor(lens.values[id]) : '#777'
     return ramp((lens.values[id] ?? 0) / lens.max) }
+  const moves = (await app.q('orders')).filter(o => o.type === 'orderMove'), routes = (await Promise.all(moves.map(o => app.q('route', o.params)))).filter(r => r?.path)
   const draw = (ctx, scale, shown) => {
     const k = Math.min(1, 2 / scale)
     for (const hx of hexes) { const [cx, cy] = g.ctr(hx.x, hx.y); if (!shown(cx, cy)) continue
@@ -24,7 +25,8 @@ export async function render(app) {
       hexPath(ctx, cx, cy, g.s); ctx.fillStyle = colour(hx, id); ctx.fill(); ctx.strokeStyle = sel ? '#fff' : 'rgba(0,0,0,.25)'; ctx.lineWidth = (sel ? 3 : 1) * k; ctx.stroke() }
     for (const a of mil.armies) { const [x, y] = a.position.slice(2).split(',').map(Number), [cx, cy] = g.ctr(x, y), r = 7 * Math.max(k, Math.min(1, 4 / scale)); ctx.beginPath(); ctx.arc(cx, cy, r, 0, 7); ctx.fillStyle = map.countries[a.owner]?.color ?? '#555'; ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2 * k; ctx.stroke() }
     drawBorders(ctx, k, shown)
-    drawEdges(ctx, g, Object.values(map.edges), k) }
+    drawEdges(ctx, g, Object.values(map.edges), k)
+    for (const r of routes) { ctx.beginPath(); for (const id of [r.from, ...r.path]) ctx.lineTo(...g.ctr(...id.slice(2).split(',').map(Number))); ctx.strokeStyle = '#fff'; ctx.lineWidth = 3 * k; ctx.setLineDash([6 * k, 4 * k]); ctx.stroke(); ctx.setLineDash([]) } }
   // Borders (ui__kb, Rule 18): Country and Region in every lens; on the Owner lens Region borders are bold too.
   const drawBorders = (ctx, k, shown) => {
     const inner = [], outer = [], near = [[[1,0],[0,1],[-1,1],[-1,0],[-1,-1],[0,-1]], [[1,0],[1,1],[0,1],[-1,0],[0,-1],[1,-1]]]
@@ -36,14 +38,22 @@ export async function render(app) {
       ctx.strokeStyle = style; ctx.lineWidth = width * k; ctx.lineCap = 'round'; ctx.stroke() }
     stroke(inner, lensKey === 'owner' ? 4 : 1.5, '#222'); stroke(outer, lensKey === 'owner' ? 7 : 5, '#000') }
   const pick = async (mx, my) => { const best = nearestHex(g, hexes, mx, my), id = best && `p:${best.x},${best.y}`
-    if (id && map.provinces[id]) { await select('province', id); await renderAll() } }
+    if (!id || !map.provinces[id]) return
+    const own = mil.armies.find(a => a.owner === app.me() && a.position === id)
+    if (u.armed && own?.id !== u.armed) { const r = await app.q('route', { armyId: u.armed, to: id })
+      if (!r?.path) { document.getElementById('status').textContent = 'no route there'; return }
+      for (const o of moves) if (o.params.armyId === u.armed) await app.client.removeOrder(o.id)
+      await app.client.submit({ actor: { kind: 'government', country: app.me() }, type: 'orderMove', params: { armyId: u.armed, to: id } }); u.armed = null
+      document.getElementById('status').textContent = `move queued: ${r.path.length} step(s)` }
+    else if (own) { u.armed = own.id; document.getElementById('status').textContent = `${own.id} selected: click a destination (Esc cancels)`; await select('army', own.id); return renderAll() }
+    await select('province', id); await renderAll() }
   const legend = h('div', { class: 'legend' }, lens && lens.max > 0 && lensKey !== 'cultural' ? [h('span', null, '0'), h('i', { class: 'grad' }), h('span', null, fmt(lens.max, 1))] : lensKey === 'owner' ? Object.entries(map.countries).map(([id, c]) => h('span', { class: 'chip', style: { borderColor: c.color } }, c.name)) : lensKey === 'cultural' ? [...new Set(Object.values(lens.values).filter(Boolean))].map(n => h('span', { class: 'chip', style: { borderColor: nationColor(n) } }, n)) : null)
   const modes = tabs(['Map', 'Table', 'Detail'], u.mapMode, async m => { u.mapMode = m; await renderAll() })
   const provRows = Object.entries(map.provinces).map(([id, p]) => ({ id, owner: p.owner, terrain: p.terrain, population: Math.round(p.population), value: lens ? lens.values[id] : null, region: map.regions[id] }))
   const body = u.mapMode === 'Table' ? card('Provinces', table([{ key: 'id', label: 'province' }, { key: 'owner', label: 'owner' }, { key: 'terrain', label: 'terrain' }, { key: 'region', label: 'region' }, { key: 'population', label: 'pop', num: true }, ...(lens ? [{ key: 'value', label: lensKey, num: true, render: r => fmt(r.value, 1) }] : [])], provRows, { sortKey: 'population', onRow: async r => { await select('province', r.id); await renderAll() }, selected: r => u.selected?.id === r.id }))
     : u.mapMode === 'Detail' ? card('Selected province', u.selected?.kind === 'province' ? h('p', null, 'See the docked panel for the full province card.') : h('p', { class: 'muted' }, 'Click a hex first.')) : mapViewport(u, g, draw, pick)
   const { shown, all } = tree.cells
-  return h('div', null, h('div', { class: 'row toolbar' }, 'Lens', lensSel, paramSel, modes), legend, body, card(`Scope tree · ${tree.order.join(' › ')}${shown < all ? ` · ${shown} biggest of ${all} cells` : ''}`, treemap(tree.tree, tree.total)))
+  return h('div', null, h('div', { class: 'row toolbar' }, 'Lens', lensSel, paramSel, modes), legend, body, card(`Scope tree · ${tree.order.join(' › ')}${shown < all ? ` · ${shown} biggest of ${all} cells` : ''}`, treemap(tree.tree, tree.total, 0, async f => { u.back.push({ ...u.filter }); u.fwd = []; u.filter = f; if (f.region) await select('region', f.region); await renderAll() })))
 }
 /** The map in its own viewport: wheel zooms toward the cursor, drag pans, two fingers pinch; the view survives re-renders (app.ui.mapView). */
 function mapViewport(u, g, draw, pick) {
@@ -77,7 +87,7 @@ function mapViewport(u, g, draw, pick) {
   return h('div', { class: 'card', id: 'mapwrap' }, h('div', { class: 'row' }, btn('+', 'Zoom in', () => zoom(1.5)), btn('−', 'Zoom out', () => zoom(1 / 1.5)), btn('Fit', 'Whole map', () => set(null)), h('span', { class: 'muted' }, 'wheel over the map to zoom, drag to pan')), box)
 }
 /** Slice-and-dice treemap: area = population; the hottest child (max grievance) is marked at every level. */
-function treemap(nodes, total, depth = 0) {
+function treemap(nodes, total, depth, drill, path = {}) {
   if (!nodes?.length) return null
-  return h('div', { class: `tm d${depth}` }, nodes.map(n => h('div', { class: `tmnode ${n.hottest ? 'hot' : ''}`, title: `${n.key}: ${n.value} · grievance ${n.heat}`, style: { flexGrow: Math.max(1, n.value), background: depth === 0 ? `color-mix(in srgb, ${ramp(Math.min(1, n.heat * 3))} 35%, transparent)` : undefined } }, h('span', { class: 'tmlabel' }, `${n.key} ${n.value}`, n.hottest ? ' 🔥' : ''), treemap(n.children, n.value, depth + 1))))
+  return h('div', { class: `tm d${depth}` }, nodes.map(n => h('div', { onclick: e => { e.stopPropagation(); drill({ ...path, [n.level]: n.key }) }, class: `tmnode ${n.hottest ? 'hot' : ''}`, title: `${n.key}: ${n.value} · grievance ${n.heat}`, style: { flexGrow: Math.max(1, n.value), background: depth === 0 ? `color-mix(in srgb, ${ramp(Math.min(1, n.heat * 3))} 35%, transparent)` : undefined } }, h('span', { class: 'tmlabel' }, `${n.key} ${n.value}`, n.hottest ? ' 🔥' : ''), treemap(n.children, n.value, depth + 1, drill, { ...path, [n.level]: n.key }))))
 }
