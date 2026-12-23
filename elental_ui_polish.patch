@@ -1,0 +1,281 @@
+diff --git a/.outline/ui__kb.md.json b/.outline/ui__kb.md.json
+index a08fc58..91867ef 100644
+--- a/.outline/ui__kb.md.json
++++ b/.outline/ui__kb.md.json
+@@ -1,5 +1,5 @@
+ {"file":"kb/ui__kb.md","headings":[
+-  {"l":1,"t":"UI — Knowledge Base","s":1,"e":426},
++  {"l":1,"t":"UI — Knowledge Base","s":1,"e":427},
+   {"l":2,"t":"Data Structures","s":17,"e":344},
+   {"l":3,"t":"Shell (persistent across workspaces)","s":19,"e":42},
+   {"l":3,"t":"Workspace (top-level enum, replaces Screen)","s":43,"e":55},
+@@ -23,7 +23,7 @@
+   {"l":3,"t":"Docked Detail Panel (live from owning module)","s":323,"e":329},
+   {"l":3,"t":"Debug Mode","s":330,"e":337},
+   {"l":3,"t":"Actions (UI-level)","s":338,"e":344},
+-  {"l":2,"t":"Rules","s":345,"e":376},
+-  {"l":2,"t":"Cross-references","s":377,"e":387},
+-  {"l":2,"t":"Status","s":388,"e":426}
++  {"l":2,"t":"Rules","s":345,"e":377},
++  {"l":2,"t":"Cross-references","s":378,"e":388},
++  {"l":2,"t":"Status","s":389,"e":427}
+ ]}
+diff --git a/.outline/ui__spec.md.json b/.outline/ui__spec.md.json
+index d9c14fc..8bdfbdc 100644
+--- a/.outline/ui__spec.md.json
++++ b/.outline/ui__spec.md.json
+@@ -1,5 +1,5 @@
+ {"file":"spec/ui__spec.md","headings":[
+-  {"l":1,"t":"UI — Specification","s":1,"e":250},
++  {"l":1,"t":"UI — Specification","s":1,"e":251},
+   {"l":2,"t":"Data Structures","s":5,"e":184},
+   {"l":3,"t":"Shell (persistent across workspaces)","s":17,"e":30},
+   {"l":3,"t":"Workspace (top-level enum, replaces Screen)","s":31,"e":41},
+@@ -23,6 +23,6 @@
+   {"l":3,"t":"Docked Detail Panel (live from owning module)","s":173,"e":176},
+   {"l":3,"t":"Debug Mode","s":177,"e":180},
+   {"l":3,"t":"Actions (UI-level)","s":181,"e":184},
+-  {"l":2,"t":"Rules","s":185,"e":211},
+-  {"l":2,"t":"Status","s":212,"e":250}
++  {"l":2,"t":"Rules","s":185,"e":212},
++  {"l":2,"t":"Status","s":213,"e":251}
+ ]}
+diff --git a/changelog/2026-12-22.md b/changelog/2026-12-22.md
+index 125a12d..d472dc1 100644
+--- a/changelog/2026-12-22.md
++++ b/changelog/2026-12-22.md
+@@ -1,5 +1,11 @@
+ # Changelog — 2026-12-22 (partition 2026-12-22; newest entry first; closes at 32 kb; the previous partition is changelog/2026-12-19.md)
+ 
++## ui: borders, action menu, missing actions — 2026-12-23
++
++- Designer: hide long lists (4-6 objects per level, expandable); Region borders bold on the Owner lens.
++- Map draws Country and Region borders; 18 forms added; Actions menu; folding cards; tables page by 6 (ui kb Rules rev 4, Lens rev 2).
++- Not done: Message Feed, badges, Preflight, dial widget, click-to-move, Nations tab, Region card.
++
+ ## world: Elental map rebuilt to the terrain rules — 2026-12-23
+ 
+ - Designer: the scenario map had not changed; Kardiac belongs to Family.
+diff --git a/kb/ui__kb.md b/kb/ui__kb.md
+index 90dceac..4c4634c 100644
+--- a/kb/ui__kb.md
++++ b/kb/ui__kb.md
+@@ -103,7 +103,7 @@ that resolution, not smoothed to provinces; aggregation follows Scope rules.
+ 
+ Lens detail (carried over): Terrain fill + forestation stipple, rivers/passes/
+ sea-lanes, roads weighted by `infrastructure_level`, fortress icons;
+-**Borders: Country border bold, Region (administrative region) border thin, always both, in every lens**; Political adds capital
++**Borders: Country border bold, Region (administrative region) border thin, always both, in every lens; on the Political (Owner) lens the Region borders inside a Country are bold too, the Country border staying heavier (2026-12-23)**; Political adds capital
+ markers; Military adds warehouse food/ammo icons within Supply range and a
+ concealment overlay; Trade Zones weights edges by flow; Cultural uses opacity/
+ saturation toward core strength. Cataclysm hazard pattern is reserved
+@@ -361,7 +361,7 @@ ledger · Open a Peace Conference / Edit its table / Sign off / Edit Peace Confe
+ 15. Edges render identically across lenses; icon/overlay density is threshold-gated.
+ 16. Debug Mode is a single global toggle; View Raw shows the exact object already rendering it.
+ 17. End Turn Preflight is advisory and derived from `preview`; it never blocks, marks estimates, and excludes shocks and unobserved state.
+-18. Borders: Country bold + Region thin, in every lens; foreign Countries are pale and un-subdivided in the Regions rendering.
++18. Borders: Country bold + Region thin, in every lens (Owner lens: Region bold, Country heavier); foreign Countries are pale and un-subdivided in the Regions rendering.
+ 19. The Scope is always visible on the map (highlight); the scope tree sits under the map.
+ 20. Turn results are a non-modal Message Feed; attention is shown as red badges on the owning tabs.
+ 21. The Laws UI offers only ruleset-declared choices; free-text/JSON values exist only in Debug Mode.
+@@ -373,6 +373,7 @@ ledger · Open a Peace Conference / Edit its table / Sign off / Edit Peace Confe
+ 27. The gating panel includes a Veto factors panel; unobservable factors show `unknown` (2026-11-10).
+ 28. Withdrawing from a negotiation always shows the restart-from-scratch warning first (2026-11-10).
+ 29. **A Peace Conference that would conclude with no obligatory and no accepted optional term is shown as White Peace with its explanation — never as an empty list or a lack of terms; signing off a peace deal goes through the gating panel because the `war` Veto gates it (2026-12-03).**
++30. **Progressive disclosure (2026-12-23): a level offers about 4-6 objects (exceptions allowed); long lists show 6 rows and expand on demand; cards fold; actions are reached as category > topic > action. Every object stays explorable in full depth.**
+ 
+ ## Cross-references
+ - **World Map** — sole source of terrain/edge/Region/ownership ground truth, administrative Region partition (including each Region's stored capital province) and the grid substrate; both infrastructure stocks are rendered as separate lenses; sea and lake provinces render as water (2026-11-10).
+@@ -403,7 +404,7 @@ ledger · Open a Peace Conference / Edit its table / Sign off / Edit Peace Confe
+   - Data Structures > Shell (persistent across workspaces) = 1
+   - Data Structures > Workspace (top-level enum, replaces Screen) = 1
+   - Data Structures > Scope (one syntax, shared with Rights/Duties/Control/Requisition) = 2
+-  - Data Structures > Lens System (Map workspace — togglable, instant, non-destructive) = 1
++  - Data Structures > Lens System (Map workspace — togglable, instant, non-destructive) = 2
+   - Data Structures > Map Symbols and Army Markers (2026-11-10) = 1
+   - Data Structures > Army Orders (click-to-move — 2026-11-10) = 1
+   - Data Structures > Occupation and Siege Display (2026-11-10, confirmed) = 1
+@@ -422,4 +423,4 @@ ledger · Open a Peace Conference / Edit its table / Sign off / Edit Peace Confe
+   - Data Structures > Docked Detail Panel (live from owning module) = 1
+   - Data Structures > Debug Mode = 1
+   - Data Structures > Actions (UI-level) = 2
+-  - Rules = 3
++  - Rules = 4
+diff --git a/spec/ui__spec.md b/spec/ui__spec.md
+index 08376af..8ad99d3 100644
+--- a/spec/ui__spec.md
++++ b/spec/ui__spec.md
+@@ -208,6 +208,7 @@ Code: per-rule notes
+ 22–27. Symbols, click-to-move, occupation hatch, Battle Report, Mobilization, Veto factors: not in code (see sections).
+ 28. The withdraw draft shows the restart-from-scratch warning in its help text before it can be queued (in code since 2026-12-01; not a separate confirmation step).
+ 29. **A Peace Conference row shows White Peace with its explanation whenever the readout's `whitePeace` is true, never an empty list; the Sign off button opens the `acceptTerms` draft, which goes through Preview and the `war` gate like any draft (in code since 2026-12-03/04, not run).**
++30. Disclosure: `dom.card` folds (state by title, UI-local), `dom.table` pages by 6, `forms.ACTION_MENU` + `app.actionMenu` give category > topic > action (replaces the Draft select). Every Government ActionType has a form except the internal `ratifyTreaty`, `aiMemo` and the AI-only `setStance`. Borders: `views/map.js drawBorders`.
+ 
+ ## Status
+ - **Implemented (debug shell)**: five workspaces, global Scope filter with six slice orders and the population treemap with hottest-child marker, twelve lenses over a canvas hex map with armies as circles, table and detail modes, docked province/cell/country/army cards, Orders tray with preview verdicts, Commitments ledger, 20 Event Draft forms with Preview and Queue, Laws matrix with override highlighting, Questions/Estates/Government tables, World workspace (relations graph, treaties, mirror, military), Debug raw view. Tests: `tests/ui.test.js`, `tests/client.test.js` (files checked, names not).
+diff --git a/src/client/readouts.js b/src/client/readouts.js
+index f393dd9..5f761b4 100644
+--- a/src/client/readouts.js
++++ b/src/client/readouts.js
+@@ -94,6 +94,7 @@ export const readouts = {
+   military(client, ctx, { country }) {
+     const W = ctx.state.war, armies = Object.values(W.armies).map(a => ({ id: a.id, owner: a.owner, position: a.position, destination: a.destination, tactic: a.tactic, ...(a.tactics ? { tactics: { ...a.tactics } } : {}), stance: a.stance,
+       men: Math.round(sum(a.units.map(u => W.units[u].n))), cohesion: r2(sum(a.units.map(u => W.units[u].cohesion)) / (a.units.length || 1)), supply: r2(sum(a.units.map(u => W.units[u].supply)) / (a.units.length || 1)),
++      units: a.units.map(u => ({ id: u, pool: W.units[u].pool, n: Math.round(W.units[u].n) })),
+       composition: Object.fromEntries(a.units.map(u => [W.units[u].pool, Math.round(W.units[u].n)])) }))
+     return { armies, mine: armies.filter(a => a.owner === country), wars: W.wars.filter(w => [w.a, w.b].includes(country) || w.chained).map(w => ({ ...structuredClone(w) })), blocs: Object.values(W.blocs ?? {}).map(b => ({ ...structuredClone(b), recognisers: ctx.state.diplomacy.recognition[b.id]?.recognizers ?? [] })),
+       occupations: Object.entries(W.occupations).map(([p, o]) => ({ province: p, ...o })), exhaustion: r2(ctx.derive.war.countryExhaustion(country) ?? 0), score: W.score.slice(-12) } },
+diff --git a/src/ui/app.js b/src/ui/app.js
+index 3a93791..af9a1f5 100644
+--- a/src/ui/app.js
++++ b/src/ui/app.js
+@@ -5,7 +5,7 @@ import { EngineClient } from '../client/engineClient.js'
+ import { loadPackage } from '../editor/bundle.js'
+ import { h, card, fmt, short, badge, tabs, kv, rawView, table } from './dom.js'
+ import { scopeOf, scopeLabel, SLICE_ORDERS } from './scope.js'
+-import { FORMS, FORM_GROUPS, formsIn, buildOrder, defaults, describeOrder } from './forms.js'
++import { FORMS, ACTION_MENU, buildOrder, defaults, describeOrder } from './forms.js'
+ import * as mapView from './views/map.js'
+ import * as polityView from './views/polity.js'
+ import * as apparatusView from './views/apparatus.js'
+@@ -109,8 +109,10 @@ async function renderTray() {
+ async function draftOptions() {
+   const me = app.me(), [est, gov, mil, tre, rules, world, laws, slate, neg] = await Promise.all([app.q('estates', { country: me }), app.q('govCard', { country: me }), app.q('military', { country: me }), app.q('treaties', { country: me }), app.q('rules'), app.q('world', { country: me }), app.q('laws', { country: me }), app.q('slate', { country: me }), app.q('negotiations', { country: me })])
+   const sc = app.scope(), sel = app.ui.selected?.kind === 'province' ? app.ui.selected.id : null, map = await app.q('provinceCard', { id: sel ?? Object.keys(app.pkg ? {} : {})[0] ?? 'p:0,0' }).catch(() => null)
++  const world2 = await app.q('map'), owners = Object.fromEntries(Object.entries(world2.regions).map(([p, r]) => [r, world2.provinces[p]?.owner])), held = await app.q('commitments', { country: me })
+   const openNeg = neg.filter(n => n.state === 'open'), otherOf = n => (n.a === me ? n.b : n.a)
+-  return { me, scope: sc.scope, scopeError: sc.error, filter: app.ui.filter, gov, rights: rules.rights, duties: rules.duties, goods: rules.goods, armyPools: rules.armyPools, axes: rules.axes, axisNames: rules.axisNames,
++  return { regionOwner: owners, foreignRegions: Object.entries(owners).filter(([, c]) => c && c !== me).map(([r, c]) => ({ v: r, l: `${r} (${c})` })), units: mil.mine.flatMap(a => (a.units ?? []).map(u => ({ v: u.id, l: `${a.id}: ${u.pool} ${u.n}` }))), covert: held.filter(c => c.kind === 'covert' || c.kind === 'counterIntel').map(c => ({ v: c.id, l: c.text })),
++    me, scope: sc.scope, scopeError: sc.error, filter: app.ui.filter, gov, rights: rules.rights, duties: rules.duties, goods: rules.goods, armyPools: rules.armyPools, axes: rules.axes, axisNames: rules.axisNames,
+     estates: [...new Set(est.flatMap(e => e.estate.split('+')))].sort(), myCells: est.map(e => e.key), armies: mil.mine.map(a => a.id), wars: mil.wars.filter(w => w.active && !w.ended).map(w => ({ v: w.id, l: `${w.a} vs ${w.b}${w.internal ? ' (internal)' : ''}` })),
+     countries: world.others.map(o => ({ v: o.id, l: o.name })), counterparts: world.others.map(o => ({ v: o.id, l: o.name })), granteeIds: [...world.others.map(o => ({ v: o.id, l: o.name })), ...mil.blocs.filter(b => b.status === 'active').map(b => ({ v: b.id, l: `bloc ${b.id}` }))],
+     treaties: tre.active.map(t => ({ v: t.id, l: `${t.kind}${t.tier ? ' ' + t.tier : ''} ${t.id}` })), proposals: tre.proposals.filter(p => p.incoming).map(p => ({ v: p.id, l: `${p.kind} ${p.tier ?? ''} from ${p.from}` })), blocs: mil.blocs.filter(b => b.status === 'active' && b.country !== me).map(b => ({ v: b.id, l: `${b.id} (vs ${b.country})` })),
+@@ -140,4 +142,9 @@ export async function openDraft(type, preset = {}) {
+   sheet.replaceChildren(h('div', { class: 'sheet', id: 'draftSheet' }, h('h3', null, f.title, ' ', f.scoped ? h('span', { class: 'chip' }, 'scope: ' + (o.scopeError ? '⚠' : scopeLabel(o.scope))) : null), f.help ? h('p', { class: 'muted' }, f.help) : null,
+     h('div', { class: 'fields' }, f.fields(o).map(field)), result, h('div', { class: 'row' }, h('button', { id: 'draft-preview', onclick: preview }, 'Preview'), h('button', { id: 'draft-queue', class: 'primary', onclick: queue }, 'Queue order'), h('button', { onclick: () => sheet.replaceChildren() }, 'Cancel')))) }
+ 
+-export function draftMenu() { return h('span', { class: 'menu' }, h('select', { id: 'draftmenu', onchange: e => { if (e.target.value) openDraft(e.target.value); e.target.value = '' } }, h('option', { value: '' }, 'Draft…'), FORM_GROUPS.map(g => h('optgroup', { label: g }, formsIn(g).map(f => h('option', { value: f.id }, f.title)))))) }
++export function draftMenu() { return h('button', { id: 'draftmenu', class: 'primary', onclick: () => actionMenu() }, 'Actions…') }
++function actionMenu(path = []) {
++  const sheet = $('draft'), node = path.reduce((n, k) => n[k], ACTION_MENU), leaf = Array.isArray(node)
++  const items = leaf ? node.map(id => h('button', { 'data-action': id, onclick: () => openDraft(id) }, FORMS[id].title)) : Object.keys(node).map(k => h('button', { onclick: () => actionMenu([...path, k]) }, k, ' ›'))
++  sheet.replaceChildren(h('div', { class: 'sheet', id: 'actionMenu' }, h('h3', null, ['Actions', ...path].join(' › ')), h('div', { class: 'menuGrid' }, items),
++    h('div', { class: 'row' }, path.length ? h('button', { onclick: () => actionMenu(path.slice(0, -1)) }, '‹ Back') : null, h('button', { onclick: () => sheet.replaceChildren() }, 'Close')))) }
+diff --git a/src/ui/dom.js b/src/ui/dom.js
+index 2397f6c..2172b7f 100644
+--- a/src/ui/dom.js
++++ b/src/ui/dom.js
+@@ -24,7 +24,7 @@ export const tierTone = t => ({ existential: 'bad', structural: 'warn', routine:
+ 
+ /** Sortable table: columns [{key,label,render?(row),num?,sort?(row)}]; rows are plain objects; onRow(row) makes rows selectable.
+  *  Long tables are drawn `page` rows at a time (sorting still covers every row); `max` cuts the table off instead. */
+-export function table(columns, rows, { onRow, selected, sortKey, empty = 'nothing to show', max, page = 200 } = {}) {
++export function table(columns, rows, { onRow, selected, sortKey, empty = 'nothing to show', max, page = 6 } = {}) {
+   let key = sortKey ?? null, dir = -1, shown = page; const body = h('tbody'), head = h('tr')
+   const draw = () => { body.replaceChildren()
+     let rs = [...rows]; if (key) { const c = columns.find(c => c.key === key), f = c?.sort ?? (r => r[key]); rs.sort((a, b) => { const x = f(a), y = f(b); return (typeof x === 'number' && typeof y === 'number' ? x - y : String(x).localeCompare(String(y))) * dir }) }
+@@ -36,7 +36,11 @@ export function table(columns, rows, { onRow, selected, sortKey, empty = 'nothin
+   for (const c of columns) head.append(h('th', { class: c.num ? 'num' : '', onclick: () => { dir = key === c.key ? -dir : -1; key = c.key; draw() } }, c.label))
+   draw(); return h('table', { class: 'grid' }, h('thead', null, head), body) }
+ export const tabs = (names, active, onChange) => h('div', { class: 'tabs' }, names.map(n => h('button', { class: n === active ? 'tab on' : 'tab', onclick: () => onChange(n) }, n)))
+-export const card = (title, ...kids) => h('section', { class: 'card' }, title ? h('h3', null, title) : null, kids)
++// Disclosure (ui__kb, Rule 30): a titled card folds; what the player opened or closed survives re-renders (UI-local).
++const folded = new Map()
++export const card = (title, ...kids) => { if (!title) return h('section', { class: 'card' }, kids)
++  const key = String(title).replace(/[\d(·].*$/, '').trim(), el = h('details', { class: 'card', open: folded.get(key) ?? true }, h('summary', null, h('h3', null, title)), kids)
++  el.addEventListener('toggle', () => folded.set(key, el.open)); return el }
+ export const kv = obj => h('dl', { class: 'kv' }, Object.entries(obj).flatMap(([k, v]) => [h('dt', null, k), h('dd', null, v?.nodeType ? v : fmt(v))]))
+ export const rawView = (obj, on) => (on ? h('details', { class: 'raw' }, h('summary', null, 'View raw'), h('pre', null, JSON.stringify(obj, null, 1))) : null)
+ /** Radar of Portrait-axis Preference vector (values in [-1, 1]). */
+diff --git a/src/ui/forms.js b/src/ui/forms.js
+index 4df1122..b37f09a 100644
+--- a/src/ui/forms.js
++++ b/src/ui/forms.js
+@@ -153,6 +153,41 @@ export const FORMS = {
+   grantFacilitation: { group: 'Diplomacy', title: 'Facilitation Grant', help: 'A real transfer of goods from one of your provinces to the grantee.', fields: o => [sel('to', 'Grantee', o.granteeIds), { name: 'from', label: 'From province', type: 'text', default: o.selectedProvince ?? '' }, sel('good', 'Good', o.goods), num('qty', 'Quantity', 10, { min: 1 })],
+     build: v => ({ params: { to: v.to, from: v.from, good: v.good, qty: +v.qty } }) },
+ }
++// ---- 2026-12-23: the remaining Government actions of the registry
++const txt = (name, label, def = '') => ({ name, label, type: 'text', default: def }), list = s => String(s ?? '').split(',').map(x => x.trim()).filter(Boolean)
++const ARMY = o => sel('armyId', 'Army', o.armies), THEIRS = o => sel('region', 'Target Region', o.foreignRegions)
++const trade = v => ({ ...(list(v.goods).length ? { goods: list(v.goods) } : {}), ...(+v.duration > 0 ? { duration: +v.duration } : {}) })
++const form = (id, group, title, fields, params, extra = {}) => { FORMS[id] = { group, title, fields, build: (v, o) => { const p = params(v, o), miss = Object.entries(p).find(([, x]) => x === '' || x === undefined || (Array.isArray(x) && !x.length)); return miss ? { error: `${miss[0]} is required` } : { params: p } }, ...extra } }
++form('claimProvince', 'War', 'Claim unowned land', o => [PROVINCE(o)], v => ({ province: v.province }))
++form('mobilize', 'War', 'Mobilize', () => [num('armor', 'Armour share (0 to 1)', 0, { min: 0, max: 1 })], (v, o) => ({ scope: o.scope, armor: +v.armor }), { scoped: true, help: 'Raises the levy of every cell in the Scope.' })
++form('demobilize', 'War', 'Demobilize', () => [], (v, o) => ({ scope: o.scope }), { scoped: true })
++form('setStandingShare', 'War', 'Standing army share', () => [num('value', 'Share kept standing (0 to 1)', 0.2, { min: 0, max: 1, step: 0.05 })], (v, o) => ({ scope: o.scope, value: +v.value }), { scoped: true })
++form('refitArmor', 'War', 'Refit armour', o => [ARMY(o), num('value', 'Armour share (0 to 1)', 0.5)], v => ({ armyId: v.armyId, value: +v.value }))
++form('resortArmy', 'War', 'Re-sort army by template', o => [ARMY(o), txt('templateId', 'Template', 'Default')], v => ({ armyId: v.armyId, templateId: v.templateId }))
++form('reassignContingent', 'War', 'Move a Contingent', o => [ARMY(o), sel('unitId', 'Contingent', o.units), sel('to', 'To', ['vanguard', 'center', 'rearguard'])], v => ({ armyId: v.armyId, unitId: v.unitId, to: v.to }))
++form('mergeArmies', 'War', 'Merge armies', o => [sel('from', 'From', o.armies), sel('into', 'Into', o.armies, o.armies?.[1])], v => ({ from: v.from, into: v.into }))
++form('splitArmy', 'War', 'Split an army', o => [ARMY(o), { name: 'unitIds', label: 'Contingents that leave', type: 'multi', options: opts(o.units) }], v => ({ armyId: v.armyId, unitIds: v.unitIds ?? [] }))
++form('buildFortress', 'War', 'Build a fortress', o => [txt('a', 'Your province', o.selectedProvince ?? ''), txt('b', 'Neighbouring province')], v => ({ edge: v.a && v.b ? [v.a, v.b] : [] }))
++form('foreignPropaganda', 'Diplomacy', 'Foreign propaganda', o => [THEIRS(o), num('labour', 'Espionage labour', 10), sel('tier', 'Tier', ['overt', 'covert'])], (v, o) => ({ target: o.regionOwner?.[v.region], region: v.region, labour: +v.labour, tier: v.tier }))
++form('covertInfluence', 'Diplomacy', 'Covert influence', o => [THEIRS(o), num('labour', 'Espionage labour', 10), sel('concealment', 'Concealment', ['low', 'medium', 'high']), num('opinion', 'Opinion push (-1 to 1)', -0.5), sel('grievanceNeed', 'Stir a grievance', [opt('', 'none'), 'subsistence', 'fairness', 'security'])],
++  (v, o) => ({ target: o.regionOwner?.[v.region], region: v.region, labour: +v.labour, concealment: v.concealment, opinion: +v.opinion, ...(v.grievanceNeed ? { grievanceNeed: v.grievanceNeed } : {}) }))
++form('counterIntelligence', 'Diplomacy', 'Counter-intelligence', o => [sel('region', 'Your Region', o.regions), num('labour', 'Espionage labour', 10)], v => ({ region: v.region, labour: +v.labour }))
++form('liftCovert', 'Diplomacy', 'Lift a covert operation', o => [sel('id', 'Operation', o.covert)], v => ({ id: v.id }))
++form('imposeTariff', 'Diplomacy', 'Impose a tariff', o => [sel('target', 'Country', o.countries), num('tariff', 'Tariff (-100 prohibitive, 0 lifts)', -20), txt('goods', 'Goods (blank: all)'), num('duration', 'Turns (0: open)', 0)], v => ({ target: v.target, tariff: +v.tariff, ...trade(v) }))
++form('proposeTradeAgreement', 'Diplomacy', 'Trade agreement', o => [sel('to', 'Country', o.countries), num('access', 'Access (1 to 100)', 50), num('duration', 'Turns (0: open)', 0)], v => ({ to: v.to, access: +v.access, ...trade(v) }))
++form('proposeTariffExemption', 'Diplomacy', 'Tariff exemption', o => [sel('to', 'Country', o.countries), num('exemption', 'Exemption (1 to 100)', 50), txt('goods', 'Goods (blank: all)'), num('duration', 'Turns (0: open)', 0)], v => ({ to: v.to, exemption: +v.exemption, ...trade(v) }))
++form('setObservationAllocation', 'Apparatus', 'Observation allocation', () => [num('floor', 'Floor', 0), num('priority', 'Priority', 1), num('surplusWeight', 'Surplus weight', 1)],
++  (v, o) => ({ entries: [...(o.gov?.observationDial?.entries ?? []).filter(e => JSON.stringify(e.target) !== JSON.stringify(o.scope)), { target: o.scope, floor: +v.floor, priority: +v.priority, surplusWeight: +v.surplusWeight }] }), { scoped: true, help: 'Adds or replaces the entry for the current Scope.' })
++
++/** Action menu (ui__kb, Rule 30): category > topic > action, at most six on every level. */
++const T = s => s.split(' ')
++export const ACTION_MENU = {
++  Economy: { Taxes: T('setTaxLaw placeRequisition setTariff setSubsidy setPriceBand setPlanningPosture'), Treasury: T('setSpendingDial borrow defaultDebt mint forgiveDebts grantWealth'), Goods: T('governmentBuy governmentSell governmentGrant'), Building: T('constructTradeInfra buildWarehouse claimProvince performRitual'), Labour: T('structuralReform fundIncentive freeColonization liftFreeColonization') },
++  Society: { Law: T('reformRightsDuties setBorderPolicy setMobilityGap declareConvergence'), Nations: T('setTitularNations forceTitularNations setAssimilationPolicy answerAutonomy'), Persuasion: T('persuade setStandingPersuasion propaganda liftPropaganda'), People: T('directResettlement expel'), Regions: T('setRegionCapital reorganizeRegions') },
++  Government: { Debates: T('proposeAnswer extendDebates liftExtendDebates'), Control: T('setControlAllocation setObservationAllocation'), Emergency: T('declareEmergencyPowers liftEmergencyPowers'), Insight: T('investigateCell commissionAudit') },
++  Military: { Raise: T('mobilize demobilize fieldUnits setStandingShare'), Orders: T('orderMove setTactic setGarrisonPriority assault sally'), Organise: T('mergeArmies splitArmy reassignContingent resortArmy refitArmor'), Forts: T('buildFortress'), War: T('declareWar proposePeace openPeaceConference annexProvince') },
++  Foreign: { Treaties: T('proposeTreaty answerProposal denounceTreaty recognizeBloc'), Talks: T('openNegotiation putTerm removeTerm acceptTerms withdrawNegotiation'), Trade: T('proposeTradeAgreement proposeTariffExemption imposeTariff'), Pressure: T('imposeSanction improveRelations grantFacilitation'), Covert: T('foreignPropaganda covertInfluence counterIntelligence liftCovert') },
++}
+ export const FORM_GROUPS = ['Government', 'Apparatus', 'War', 'Diplomacy']
+ export const formsIn = group => Object.entries(FORMS).filter(([, f]) => f.group === group).map(([id, f]) => ({ id, title: f.title }))
+ /** Build the order for a form. Returns { order } or { error }. */
+diff --git a/src/ui/style.css b/src/ui/style.css
+index 952cd78..b07ffda 100644
+--- a/src/ui/style.css
++++ b/src/ui/style.css
+@@ -24,3 +24,5 @@ table.laws td.lawcell{cursor:pointer;text-align:center} td.lawcell.ov{background
+ #tray{border-top:1px solid var(--line);background:var(--panel);padding:4px 12px} .trayBar{display:flex;gap:6px} #trayBody{max-height:160px;overflow:auto} .order{padding:2px 0;border-bottom:1px solid var(--line)} .x{padding:0 6px}
+ #draft .sheet,#modal .sheet{position:fixed;left:50%;bottom:48px;transform:translateX(-50%);width:min(640px,94vw);max-height:70vh;overflow:auto;background:var(--panel);border:1px solid var(--accent);border-radius:8px;padding:12px 16px;box-shadow:0 6px 30px rgba(0,0,0,.35);z-index:20} #modal .sheet{bottom:auto;top:90px}
+ .fields{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px} .fld{display:flex;flex-direction:column;gap:2px;font-size:12px} .fld span{color:var(--muted)} .multi{display:flex;flex-wrap:wrap;gap:6px} .verdict{margin:8px 0;min-height:22px} .err{color:var(--bad);white-space:pre-wrap} details.raw{margin-top:6px}
++details.card>summary{cursor:pointer} details.card>summary h3{display:inline} details.card[open]>summary{margin-bottom:6px}
++.menuGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px} .menuGrid button{padding:10px;text-align:left}
+diff --git a/src/ui/views/map.js b/src/ui/views/map.js
+index 6c7b219..31afc66 100644
+--- a/src/ui/views/map.js
++++ b/src/ui/views/map.js
+@@ -23,7 +23,18 @@ export async function render(app) {
+       const id = `p:${hx.x},${hx.y}`, sel = u.selected?.kind === 'province' && u.selected.id === id
+       hexPath(ctx, cx, cy, g.s); ctx.fillStyle = colour(hx, id); ctx.fill(); ctx.strokeStyle = sel ? '#fff' : 'rgba(0,0,0,.25)'; ctx.lineWidth = (sel ? 3 : 1) * k; ctx.stroke() }
+     for (const a of mil.armies) { const [x, y] = a.position.slice(2).split(',').map(Number), [cx, cy] = g.ctr(x, y), r = 7 * Math.max(k, Math.min(1, 4 / scale)); ctx.beginPath(); ctx.arc(cx, cy, r, 0, 7); ctx.fillStyle = map.countries[a.owner]?.color ?? '#555'; ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2 * k; ctx.stroke() }
++    drawBorders(ctx, k, shown)
+     drawEdges(ctx, g, Object.values(map.edges), k) }
++  // Borders (ui__kb, Rule 18): Country and Region in every lens; on the Owner lens Region borders are bold too.
++  const drawBorders = (ctx, k, shown) => {
++    const inner = [], outer = [], near = [[[1,0],[0,1],[-1,1],[-1,0],[-1,-1],[0,-1]], [[1,0],[1,1],[0,1],[-1,0],[0,-1],[1,-1]]]
++    for (const hx of hexes) { const id = `p:${hx.x},${hx.y}`, p = map.provinces[id], [cx, cy] = g.ctr(hx.x, hx.y); if (hx.surface !== 'land' || !p || !shown(cx, cy)) continue
++      near[hx.y & 1].forEach(([dx, dy], i) => { const n = `p:${hx.x + dx},${hx.y + dy}`, q = map.provinces[n]; if (!q || map.hexes[n]?.surface === 'sea' || map.hexes[n]?.surface === 'lake') return
++        const to = q.owner !== p.owner ? outer : map.regions[n] !== map.regions[id] ? inner : null
++        if (to) to.push([i, cx, cy]) }) }
++    const stroke = (sides, width, style) => { ctx.beginPath(); for (const [i, cx, cy] of sides) for (const [j, m] of [[i, 'moveTo'], [i + 1, 'lineTo']]) { const a = Math.PI / 180 * (60 * j - 30); ctx[m](cx + g.s * Math.cos(a), cy + g.s * Math.sin(a)) }
++      ctx.strokeStyle = style; ctx.lineWidth = width * k; ctx.lineCap = 'round'; ctx.stroke() }
++    stroke(inner, lensKey === 'owner' ? 4 : 1.5, '#222'); stroke(outer, lensKey === 'owner' ? 7 : 5, '#000') }
+   const pick = async (mx, my) => { const best = nearestHex(g, hexes, mx, my), id = best && `p:${best.x},${best.y}`
+     if (id && map.provinces[id]) { await select('province', id); await renderAll() } }
+   const legend = h('div', { class: 'legend' }, lens && lens.max > 0 && lensKey !== 'cultural' ? [h('span', null, '0'), h('i', { class: 'grad' }), h('span', null, fmt(lens.max, 1))] : lensKey === 'owner' ? Object.entries(map.countries).map(([id, c]) => h('span', { class: 'chip', style: { borderColor: c.color } }, c.name)) : lensKey === 'cultural' ? [...new Set(Object.values(lens.values).filter(Boolean))].map(n => h('span', { class: 'chip', style: { borderColor: nationColor(n) } }, n)) : null)
+diff --git a/tools/ui_smoke.py b/tools/ui_smoke.py
+index a8b9794..717ebc1 100644
+--- a/tools/ui_smoke.py
++++ b/tools/ui_smoke.py
+@@ -41,7 +41,7 @@ try:
+         pg.click('#ws-Map'); pg.wait_for_timeout(400); box = pg.locator('#map').bounding_box(); pg.mouse.click(box['x'] + box['width'] * 0.3, box['y'] + box['height'] * 0.4); pg.wait_for_timeout(500); check('Map click docks a province card', 'Province p:' in pg.inner_text('#dock'), pg.inner_text('#dock')[:80])
+         pg.select_option('#lens', 'goods'); pg.wait_for_timeout(500); check('Goods lens exposes its good selector', pg.locator('#lensparam').count() == 1)
+         # 6 World: declare war through the draft menu, resolve, see it in Military
+-        pg.click('#ws-World'); pg.wait_for_timeout(300); pg.select_option('#draftmenu', 'declareWar'); pg.wait_for_selector('#draftSheet'); pg.click('#draft-queue'); pg.wait_for_timeout(400); pg.click('#end'); pg.wait_for_timeout(1500)
++        pg.click('#ws-World'); pg.wait_for_timeout(300); pg.click('#draftmenu'); pg.click('#actionMenu >> text=Military'); pg.click('#actionMenu >> button:has-text("War ›")'); pg.click('[data-action=declareWar]'); pg.wait_for_selector('#draftSheet'); pg.click('#draft-queue'); pg.wait_for_timeout(400); pg.click('#end'); pg.wait_for_timeout(1500)
+         if pg.locator('#modal .sheet').count(): pg.click('#modal button.primary')
+         check('war declared via the UI', ev("elental.client.state.war.wars.length") == 1)
+         pg.click('button.tab:text-is("Military")'); pg.wait_for_timeout(300); check('Military lists the war', 'ACTIVE' in pg.inner_text('#main') or 'declared' in pg.inner_text('#main'))
