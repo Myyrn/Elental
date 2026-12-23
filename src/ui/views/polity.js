@@ -3,14 +3,19 @@ import { h, card, tabs, table, fmt, bar, badge, tierTone, kv, rawView } from '..
 import { nationsTab } from '../extras.js'
 import { select, openDraft, renderAll } from '../app.js'
 import { matchesFilter, scopeLabel } from '../scope.js'
-const TABS = ['Questions', 'Estates', 'Nations', 'Laws', 'Government']
+const TABS = ['Ledgers', 'Questions', 'Estates', 'Nations', 'Laws', 'Government']
 export async function render(app, { ests }) {
-  const u = app.ui, tab = u.tab.Polity ?? 'Questions', rows = ests.filter(e => matchesFilter(e, u.filter)), me = app.me()
+  const u = app.ui, tab = u.tab.Polity ?? 'Ledgers', rows = ests.filter(e => matchesFilter(e, u.filter)), me = app.me()
   const head = h('div', { class: 'row toolbar' }, tabs(TABS, tab, async t => { u.tab.Polity = t; await renderAll() }))
   if (tab === 'Questions') { const q = await app.q('questions', { country: me }), vis = q.questions.filter(x => x.cells.some(k => matchesFilter(parse(k), u.filter)))
     return h('div', null, head, card(`Questions (${vis.length} in scope${q.routine ? `, ${q.routine} routine` : ''})`, vis.length ? table([{ key: 'tier', label: 'tier', render: r => badge(r.tier, tierTone(r.tier)), sort: r => ['existential', 'structural', 'routine'].indexOf(r.tier) }, { key: 'name', label: 'faction' }, { key: 'cells', label: 'cells', num: true, render: r => r.cells.length, sort: r => r.cells.length }, { key: 'gap', label: 'gap', num: true, render: r => bar(r.gap, { tone: 'bad' }), sort: r => r.gap },
       { key: 'momentum', label: 'momentum', num: true, render: r => r.momentum ?? '\u2014' }, { key: 'rung', label: 'rung', num: true, render: r => r.rung ?? '\u2014' }, { key: 'stamp', label: 'seen', render: r => (r.stamp === 'stale' ? `stale (turn ${r.asOfTurn})` : r.stamp ?? 'live') }, { key: 'population', label: 'pop', num: true }], vis, { onRow: async r => { await select('question', r.key); await renderAll() }, selected: r => u.selected?.id === r.key, empty: 'No live Questions.' }) : h('p', { class: 'muted' }, 'No live Questions: every cell\'s grievance is below its compliance.'), h('p', { class: 'muted' }, q.note))) }
   if (tab === 'Nations') return h('div', null, head, await nationsTab(app))
+  if (tab === 'Ledgers') return h('div', null, head, ['region', 'nation', 'estate'].map(k => { const by = {}; for (const e of rows) (by[e[k]] ??= []).push(e)
+    const data = Object.entries(by).map(([name, cs]) => { const pop = cs.reduce((s, c) => s + c.population, 0), avg = f => +(cs.reduce((s, c) => s + f(c) * c.population, 0) / (pop || 1)).toFixed(2)
+      return { name, population: pop, grievance: avg(c => Math.max(0, ...Object.values(c.grievance))), compliance: avg(c => c.compliance.total), opinion: avg(c => c.opinion), wealth: cs.reduce((s, c) => s + c.wealth, 0), cells: cs.length } })
+    const n = (key, label) => ({ key, label, num: true })
+    return card(`${k[0].toUpperCase() + k.slice(1)} ledger (${data.length})`, table([{ key: 'name', label: k }, n('population', 'population'), n('grievance', 'grievance'), n('compliance', 'compliance'), n('opinion', 'opinion'), n('wealth', 'wealth'), n('cells', 'cells')], data, { sortKey: 'population', onRow: async r => { u.filter = { [k]: r.name }; if (k === 'region') await select('region', r.name); await renderAll() } })) }))
   if (tab === 'Estates') return h('div', null, head, card(`Estates · ${scopeLabel(app.scope().scope ?? { kind: 'empire' })} (${rows.length} cells)`, table([{ key: 'nation', label: 'Nation' }, { key: 'estate', label: 'Estate' }, { key: 'region', label: 'Region' }, { key: 'population', label: 'pop', num: true }, { key: 'weight', label: 'Weight', num: true }, { key: 'prestige', label: 'Prestige', num: true },
     { key: 'opinion', label: 'Opinion', render: r => bar(r.opinion, { min: -1, max: 1, signed: true, tone: r.opinion < 0 ? 'bad' : 'ok' }), sort: r => r.opinion }, { key: 'sub', label: 'Subsistence', render: r => bar(r.satisfaction.subsistence ?? 0, { tone: 'ok' }), sort: r => r.satisfaction.subsistence ?? 0 },
     { key: 'grv', label: 'Grievance', render: r => bar(Math.max(0, ...Object.values(r.grievance)), { tone: 'bad' }), sort: r => Math.max(0, ...Object.values(r.grievance)) }, { key: 'compl', label: 'Compliance', render: r => bar(r.compliance.total), sort: r => r.compliance.total }, { key: 'rung', label: 'rung', num: true }],

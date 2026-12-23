@@ -15,7 +15,7 @@ try:
         pg.goto('http://localhost:8766/index.html'); pg.wait_for_selector('#map', timeout=20000)
         ev = lambda js: pg.evaluate(js)
         # 1 every workspace/tab renders without a view error
-        for ws, tabs in {'Map': [], 'Polity': ['Questions', 'Estates', 'Laws', 'Government'], 'Apparatus': [], 'Economy': ['Pools', 'Goods & Prices', 'Trade Zones', 'Flow', 'Ledger & Credit', 'Money'], 'World': ['Relations', 'Treaties', 'Mirror', 'Military']}.items():
+        for ws, tabs in {'Map': [], 'Polity': ['Questions', 'Estates', 'Laws', 'Government'], 'Apparatus': [], 'Economy': ['Pools', 'Goods & Prices', 'Trade Zones', 'Flow', 'Ledger & Credit', 'Money'], 'Military': ['Armies', 'Strength', 'Mobilization', 'Wars'], 'Diplomacy': ['Countries', 'Relations', 'Treaties', 'Mirror']}.items():
             pg.click(f'#ws-{ws}'); pg.wait_for_timeout(250)
             for t in tabs: pg.click(f'button.tab:text-is("{t}")'); pg.wait_for_timeout(200)
             check(f'{ws} renders ({len(tabs)} tabs)', pg.locator('pre.err').count() == 0, pg.locator('pre.err').first.inner_text() if pg.locator('pre.err').count() else '')
@@ -41,10 +41,10 @@ try:
         pg.click('#ws-Map'); pg.wait_for_timeout(400); box = pg.locator('#map').bounding_box(); pg.mouse.click(box['x'] + box['width'] * 0.3, box['y'] + box['height'] * 0.4); pg.wait_for_timeout(500); check('Map click docks a province card', 'Province p:' in pg.inner_text('#dock'), pg.inner_text('#dock')[:80])
         pg.select_option('#lens', 'goods'); pg.wait_for_timeout(500); check('Goods lens exposes its good selector', pg.locator('#lensparam').count() == 1)
         # 6 World: declare war through the draft menu, resolve, see it in Military
-        pg.click('#ws-World'); pg.wait_for_timeout(300); pg.click('#draftmenu'); pg.click('#actionMenu >> text=Military'); pg.click('#actionMenu >> button:has-text("War ›")'); pg.click('[data-action=declareWar]'); pg.wait_for_selector('#draftSheet'); pg.click('#draft-queue'); pg.wait_for_timeout(400); pg.click('#end'); pg.wait_for_timeout(1500); (pg.click('#preflight-go') if pg.query_selector('#preflight-go') else None); pg.wait_for_timeout(1500)
+        pg.click('#ws-Diplomacy'); pg.wait_for_timeout(300); pg.click('#draftmenu'); pg.click('#actionMenu >> text=Military'); pg.click('#actionMenu >> button:has-text("War ›")'); pg.click('[data-action=declareWar]'); pg.wait_for_selector('#draftSheet'); pg.click('#draft-queue'); pg.wait_for_timeout(400); pg.click('#end'); pg.wait_for_timeout(1500); (pg.click('#preflight-go') if pg.query_selector('#preflight-go') else None); pg.wait_for_timeout(1500)
         if pg.locator('#modal .sheet').count(): pg.click('#modal button.primary')
         check('war declared via the UI', ev("elental.client.state.war.wars.length") == 1)
-        pg.click('button.tab:text-is("Military")'); pg.wait_for_timeout(300); check('Military lists the war', 'ACTIVE' in pg.inner_text('#main') or 'declared' in pg.inner_text('#main'))
+        pg.click('#ws-Military'); pg.click('button.tab:text-is("Wars")'); pg.wait_for_timeout(300); check('Military lists the war', 'ACTIVE' in pg.inner_text('#main') or 'declared' in pg.inner_text('#main'))
         # 7 Debug toggle reveals raw views
         pg.check('#debug'); pg.wait_for_timeout(500); pg.click('#ws-Polity'); pg.click('button.tab:text-is("Government")'); pg.wait_for_timeout(400); check('Debug shows View raw', pg.locator('details.raw').count() >= 1)
         b.close()

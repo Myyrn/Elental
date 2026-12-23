@@ -10,6 +10,7 @@ import * as mapView from './views/map.js'
 import * as polityView from './views/polity.js'
 import * as apparatusView from './views/apparatus.js'
 import * as economyView from './views/economy.js'
+import * as militaryView from './views/military.js'
 import * as worldView from './views/world.js'
 import { pick, TIPS } from './pickers.js'
 import * as X from './extras.js'
@@ -17,7 +18,7 @@ import { dockContent } from './views/dock.js'
 
 const params = new URLSearchParams(location.search), scn = params.get('scenario') ?? 'demo'
 const readJson = async url => { const r = await fetch(url); if (!r.ok) throw new Error(`${url}: ${r.status}`); return r.json() }
-export const WORKSPACES = { Map: mapView, Apparatus: apparatusView, Polity: polityView, Economy: economyView, World: worldView }
+export const WORKSPACES = { Map: mapView, Apparatus: apparatusView, Polity: polityView, Economy: economyView, Military: militaryView, Diplomacy: worldView }
 const LIFT = { propaganda: 'liftPropaganda', freeColonization: 'liftFreeColonization', extendDebates: 'liftExtendDebates' }      // standing commitments the ledger can release, and the form that does it
 export const app = { client: new EngineClient(), ui: { workspace: 'Map', tab: {}, filter: {}, sliceOrder: 0, lens: 'owner', lensParam: null, mapMode: 'Map', selected: null, mapView: null, mapHeight: null, debug: false, country: null, report: null, trayOpen: false, ledgerOpen: false, feed: [], feedOpen: false, armed: null, back: [], fwd: [], runN: 5 }, rules: null }
 app.q = (name, args = {}) => app.client.query(name, args)

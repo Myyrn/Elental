@@ -373,8 +373,12 @@ ledger · Open a Peace Conference / Edit its table / Sign off / Edit Peace Confe
 27. The gating panel includes a Veto factors panel; unobservable factors show `unknown` (2026-11-10).
 28. Withdrawing from a negotiation always shows the restart-from-scratch warning first (2026-11-10).
 29. **A Peace Conference that would conclude with no obligatory and no accepted optional term is shown as White Peace with its explanation — never as an empty list or a lack of terms; signing off a peace deal goes through the gating panel because the `war` Veto gates it (2026-12-03).**
-30. **Progressive disclosure (2026-12-23): a level offers about 4-6 objects (exceptions allowed); long lists show 6 rows and expand on demand; cards fold; actions are reached as category > topic > action. Every object stays explorable in full depth.**
+30. **Progressive disclosure (2026-12-23): a level offers about 4-6 objects (exceptions allowed); long lists of objects expand on demand; **the 4-6 limit never applies to ledgers and statistics tables, which show as much as possible, paginated (2026-12-24)**; cards fold; actions are reached as category > topic > action. Every object stays explorable in full depth.**
 31. **Nothing is typed except numbers (2026-12-23): every other choice is a button, select or tick box; every button is named plainly or carries a tooltip.**
+32. **Ledgers (2026-12-24): Polity has Region, Nation and Estate ledgers (population, grievance, compliance and other key values); Diplomacy (renamed from World) has a Country ledger (population, military strength, output, all four Leverages).**
+33. **Military is its own workspace (2026-12-24): armies, strength per army, detachment and army type, compositions, resource consumption, mobilization potential. A mobilization line shows the current state first and bold (mobilized red, demobilized green), the other state after it; the standing army is always red.**
+34. **Economy goods show supply (production) and demand (consumption); a surplus is written green in the supply column, e.g. 500 (+50), a deficit red in the demand column, e.g. 200 (-20). No per-zone prices: one average price for the selected province, Region or Empire. Labour pools show who is working in production, committed to army/administration, or idle (2026-12-24).**
+35. **Fortresses are drawn in the Terrain, Owner and Military lenses (and any other) at every zoom (2026-12-24).**
 
 ## Cross-references
 - **World Map** — sole source of terrain/edge/Region/ownership ground truth, administrative Region partition (including each Region's stored capital province) and the grid substrate; both infrastructure stocks are rendered as separate lenses; sea and lake provinces render as water (2026-11-10).
@@ -424,4 +428,4 @@ ledger · Open a Peace Conference / Edit its table / Sign off / Edit Peace Confe
   - Data Structures > Docked Detail Panel (live from owning module) = 1
   - Data Structures > Debug Mode = 1
   - Data Structures > Actions (UI-level) = 2
-  - Rules = 5
+  - Rules = 6

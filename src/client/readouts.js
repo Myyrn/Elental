@@ -1,13 +1,15 @@
 // client/readouts.js — the UI's read side: named, JSON-serialisable queries over a read-only ctx. No game data is stored here (UI Rule 4); every number is a derived readout
 // or a field of State. Every query takes (client, ctx, args). The UI never touches State or the engine directly.
 import { validate, gate } from '../engine/engine.js'
+import { needOf } from '../modules/war/logistics.js'
+import { mobilizationPlan } from '../modules/war/mobilization.js'
 import { findPath } from '../modules/war/graph.js'
 import { observationAt, opThreshold } from '../modules/diplomacy/covert.js'
 import { covers } from '../kernel/scope.js'
 import { parseCellKey } from '../kernel/ids.js'
 import { scopeCtx } from '../modules/administration/module.js'
 import { effectivePref } from '../modules/polity/cellstate.js'
-import { zones, zoneEdges, throughputCap } from '../modules/economics/derive.js'
+import { zones, zoneEdges, throughputCap, extract } from '../modules/economics/derive.js'
 import { activeCBs, reputation, leverage, greatPowerBacked, treatyTier, power } from '../modules/diplomacy/readouts.js'
 import { convergenceCandidates } from '../modules/polity/convergence.js'
 import { amalgam } from '../modules/polity/propaganda.js'
@@ -67,7 +69,8 @@ export const readouts = {
         return s ? { subject: t.subject, overlord: t.overlord, standing: r2(s.standing), material: r2(s.material), rival: r2(s.rival), value: r2(s.value) } : null }).filter(Boolean) } },
   economy(client, ctx, { country }) {
     const cells = cellsOf(ctx, country), ps = provincesOf(ctx, country), W = ctx.state.economy.warehouses, lvl = ctx.derive.economics.priceLevel(), M = ctx.state.economy.lastMarket ?? {}
-    const pools = Object.entries(ctx.ruleset.pools).map(([id, d]) => { const total = sum(cells.map(c => c.labour[id] ?? 0)), com = sum(cells.map(c => c.labourCommitted?.[id] ?? 0)); return { id, kind: d.kind, total: Math.round(total), committed: Math.round(com), free: Math.round(total - com) } })
+    const pools = Object.entries(ctx.ruleset.pools).map(([id, d]) => { const total = sum(cells.map(c => c.labour[id] ?? 0)), com = sum(cells.map(c => c.labourCommitted?.[id] ?? 0)); const working = sum(cells.filter(c => ctx.state.world.regionSnapshot && Object.entries(ctx.ruleset.goods).some(([g, x]) => (x.extractPool ?? x.pool ?? x.labourPool) === id && (x.tier !== 'raw' || ctx.derive.worldmap.regionProvinces(c.region).some(p => extract(ctx, p, g) > 0)))).map(c => Math.max(0, (c.labour[id] ?? 0) - (c.labourCommitted?.[id] ?? 0))))
+      return { working: Math.round(working), idle: Math.round(total - com - working), id, kind: d.kind, total: Math.round(total), committed: Math.round(com), free: Math.round(total - com) } })
     const zs = zones(ctx), zoneIds = Object.keys(zs).filter(z => ctx.state.world.provinces[z]?.owner === country || zs[z].some(p => ps.includes(p)))
     const goods = Object.entries(ctx.ruleset.goods).map(([id, d]) => ({ id, tier: d.tier, baseValue: d.baseValue, perishable: !!d.perishable, stock: Math.round(sum(ps.map(p => W[p]?.stock?.[id] ?? 0))),
       zones: Object.fromEntries(zoneIds.map(z => [z, { stock: Math.round(M[z]?.[id]?.stock ?? 0), demand: Math.round(M[z]?.[id]?.demand ?? 0), price: r2(M[z]?.[id]?.price ?? d.baseValue * lvl) }])) }))
@@ -162,6 +165,31 @@ export const readouts = {
     return [...new Set(cs.map(c => c.nation))].map(n => { const mine = cs.filter(c => c.nation === n), pop = sum(mine.map(c => c.population)), regions = {}
       for (const c of mine) regions[c.region] = (regions[c.region] ?? 0) + Math.round(c.population)
       return { nation: n, population: Math.round(pop), share: r2(pop / total), heat: r2(sum(mine.map(c => Math.max(0, ...Object.values(c.grievance ?? {})) * c.population)) / (pop || 1)), titular: titular.includes(n), regions } }).sort((a, b) => b.population - a.population) },
+  /** Military ledgers: strength = men x cohesion x supply; coin = upkeep goods at base value x price level (standing pay included). */
+  forces(client, ctx, { country }) {
+    const W = ctx.state.war, lvl = ctx.derive.economics.priceLevel(), price = g => (ctx.ruleset.goods[g]?.baseValue ?? 1) * lvl
+    const use = units => { const g = needOf(ctx, units); return { coin: r2(Object.entries(g).reduce((s, [k, q]) => s + q * price(k), 0)), goods: Object.fromEntries(Object.entries(g).map(([k, v]) => [k, r2(v)])) } }
+    const str = us => Math.round(sum(us.map(u => u.n * u.cohesion * u.supply))), men = us => Math.round(sum(us.map(u => u.n)))
+    const mine = Object.values(W.armies).filter(a => a.owner === country), all = mine.flatMap(a => a.units.map(i => W.units[i]))
+    const armies = mine.map(a => { const us = a.units.map(i => W.units[i]), det = d => men(us.filter(u => (u.detachment ?? 'center') === d))
+      return { id: a.id, position: a.position, men: men(us), strength: str(us), vanguard: det('vanguard'), center: det('center'), rearguard: det('rearguard'), composition: Object.fromEntries([...new Set(us.map(u => u.pool))].map(p => [p, men(us.filter(u => u.pool === p))])), consumption: use(us), supply: r2(sum(us.map(u => u.supply)) / (us.length || 1)) } })
+    const types = [...new Set(all.map(u => u.pool))].map(pool => { const us = all.filter(u => u.pool === pool); return { pool, men: men(us), standing: men(us.filter(u => u.kind === 'standing')), levy: men(us.filter(u => u.kind !== 'standing')), strength: str(us), consumption: use(us) } })
+    const standing = all.filter(u => u.kind === 'standing'), cells = ctx.state.polity.cells
+    const regions = [...new Set(cellsOf(ctx, country).map(c => c.region))].sort().map(region => { const levy = all.filter(u => u.kind !== 'standing' && cells[u.originCell]?.region === region), plan = mobilizationPlan(ctx, country, { kind: 'region', region }), potential = Math.round(sum(plan.map(p => p.men)))
+      const would = plan.flatMap(p => p.parts.map(x => ({ pool: x.pool, n: x.n, originCell: x.cell, kind: 'levy' })))
+      return { region, levy: men(levy), potential, mobilized: levy.length > 0, on: use(levy.length ? levy : would) } })
+    return { armies, types, regions, standing: { men: men(standing), cost: use(standing) }, total: { men: men(all), strength: str(all), consumption: use(all) } } },
+  countries(client, ctx, { country }) {
+    const W = ctx.state.war
+    return Object.keys(ctx.state.countries).filter(c => ctx.state.countries[c].dissolved === undefined).map(id => { const L = id === country ? {} : leverage(ctx, country, id)
+      return { id, name: ctx.state.countries[id].name, population: Math.round(sum(cellsOf(ctx, id).map(c => c.population))), strength: Math.round(sum(Object.values(W.armies).filter(a => a.owner === id).flatMap(a => a.units.map(u => W.units[u].n * W.units[u].cohesion * W.units[u].supply)))),
+        income: Math.round(sum(provincesOf(ctx, id).map(p => ctx.state.economy.lastOutput?.[p] ?? 0))), ...Object.fromEntries(['economic', 'diplomatic', 'military', 'cultural'].map(k => [k, id === country ? null : r2(L[k])])) } }) },
+  /** Supply (market stock) and demand per good, summed over the trade zones of the area; price = their plain average. */
+  balance(client, ctx, { country, province, region }) {
+    const zs = zones(ctx), M = ctx.state.economy.lastMarket ?? {}, asg = ctx.state.world.regionSnapshot.assignment, lvl = ctx.derive.economics.priceLevel()
+    const inArea = p => (province ? p === province : region ? asg[p] === region : ctx.state.world.provinces[p].owner === country), ids = Object.keys(zs).filter(z => zs[z].some(inArea))
+    return Object.entries(ctx.ruleset.goods).map(([id, d]) => { const supply = Math.round(sum(ids.map(z => M[z]?.[id]?.stock ?? 0))), demand = Math.round(sum(ids.map(z => M[z]?.[id]?.demand ?? 0))), prices = ids.map(z => M[z]?.[id]?.price ?? d.baseValue * lvl)
+      return { id, tier: d.tier, supply, demand, diff: supply - demand, price: r2(sum(prices) / (prices.length || 1)) } }).filter(g => g.supply || g.demand) },
   orders(client) { return structuredClone(client.orders) },
   catalog(client) { return governmentTypes(client.registry).map(t => ({ id: t.id, module: t.module, class: t.class, gated: !!t.gateDomain })) },
   /** Event Draft preview: validation, class, gating verdict (who refuses) — nothing is executed. */

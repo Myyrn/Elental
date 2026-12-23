@@ -10,8 +10,8 @@ export function collect(app, rep, turn) {
   for (const r of rep.executed) if (r.actor?.country === app.me()) add('order', 'Map', `${r.type} executed`)
   for (const r of rep.rejected) add('rejected', 'Map', `${r.type}: ${(r.reasons ?? []).join(', ')}`, true)
   for (const r of rep.refused) add('refused', 'Polity', `${r.type ?? r.a?.type} refused by ${(r.holders ?? r.g?.holders ?? []).join(', ') || 'Veto'}`, true)
-  for (const b of rep.battles ?? []) if (Object.values(b.battle.sides).includes(app.me())) { add('battle', 'World', `Battle at ${b.battle.province}: ${b.battle.sides[b.winner]} won`, true); app.ui.feed[0].battle = b }
-  for (const d of rep.disengagements ?? []) if (d.owner === app.me()) add('battle', 'World', `${d.outcome} at ${d.province}`)
+  for (const b of rep.battles ?? []) if (Object.values(b.battle.sides).includes(app.me())) { add('battle', 'Military', `Battle at ${b.battle.province}: ${b.battle.sides[b.winner]} won`, true); app.ui.feed[0].battle = b }
+  for (const d of rep.disengagements ?? []) if (d.owner === app.me()) add('battle', 'Military', `${d.outcome} at ${d.province}`)
   if (rep.entitlementLosses?.length) add('entitlement', 'Polity', `${rep.entitlementLosses.length} entitlement loss(es)`)
   app.ui.feed.length = Math.min(app.ui.feed.length, 200)
   return app.ui.feed.some(m => m.turn === turn && m.urgent) }

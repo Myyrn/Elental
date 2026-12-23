@@ -1,5 +1,5 @@
 {"file":"kb/ui__kb.md","headings":[
-  {"l":1,"t":"UI — Knowledge Base","s":1,"e":428},
+  {"l":1,"t":"UI — Knowledge Base","s":1,"e":432},
   {"l":2,"t":"Data Structures","s":17,"e":344},
   {"l":3,"t":"Shell (persistent across workspaces)","s":19,"e":42},
   {"l":3,"t":"Workspace (top-level enum, replaces Screen)","s":43,"e":55},
@@ -23,7 +23,7 @@
   {"l":3,"t":"Docked Detail Panel (live from owning module)","s":323,"e":329},
   {"l":3,"t":"Debug Mode","s":330,"e":337},
   {"l":3,"t":"Actions (UI-level)","s":338,"e":344},
-  {"l":2,"t":"Rules","s":345,"e":378},
-  {"l":2,"t":"Cross-references","s":379,"e":389},
-  {"l":2,"t":"Status","s":390,"e":428}
+  {"l":2,"t":"Rules","s":345,"e":382},
+  {"l":2,"t":"Cross-references","s":383,"e":393},
+  {"l":2,"t":"Status","s":394,"e":432}
 ]}

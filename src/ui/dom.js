@@ -26,15 +26,16 @@ export const tierTone = t => ({ existential: 'bad', structural: 'warn', routine:
 
 /** Sortable table: columns [{key,label,render?(row),num?,sort?(row)}]; rows are plain objects; onRow(row) makes rows selectable.
  *  Long tables are drawn `page` rows at a time (sorting still covers every row); `max` cuts the table off instead. */
-export function table(columns, rows, { onRow, selected, sortKey, empty = 'nothing to show', max, page = 6 } = {}) {
-  let key = sortKey ?? null, dir = -1, shown = page; const body = h('tbody'), head = h('tr')
+export function table(columns, rows, { onRow, selected, sortKey, empty = 'nothing to show', max, page = 50 } = {}) {
+  let key = sortKey ?? null, dir = -1, at = 0; const body = h('tbody'), head = h('tr')
   const draw = () => { body.replaceChildren()
     let rs = [...rows]; if (key) { const c = columns.find(c => c.key === key), f = c?.sort ?? (r => r[key]); rs.sort((a, b) => { const x = f(a), y = f(b); return (typeof x === 'number' && typeof y === 'number' ? x - y : String(x).localeCompare(String(y))) * dir }) }
     if (max) rs = rs.slice(0, max)
     if (!rs.length) body.append(h('tr', null, h('td', { colspan: columns.length, class: 'muted' }, empty)))
-    const rest = rs.length - shown; if (rest > 0) rs = rs.slice(0, shown)
+    const total = rs.length, pages = Math.ceil(total / page); at = Math.max(0, Math.min(at, pages - 1)); rs = rs.slice(at * page, (at + 1) * page)
     for (const r of rs) body.append(h('tr', { class: `${onRow ? 'click' : ''} ${selected && selected(r) ? 'sel' : ''}`, onclick: onRow ? () => onRow(r) : null }, columns.map(c => h('td', { class: c.num ? 'num' : '' }, c.render ? c.render(r) : fmt(r[c.key])))))
-    if (rest > 0) body.append(h('tr', null, h('td', { colspan: columns.length }, h('button', { class: 'more', onclick: () => { shown += page; draw() } }, `Show ${Math.min(page, rest)} more (${rest} not shown)`)))) }
+    const turn = (label, d) => h('button', { disabled: at + d < 0 || at + d >= pages, title: `${label} page`, onclick: () => { at += d; draw() } }, label)
+    if (pages > 1) body.append(h('tr', null, h('td', { colspan: columns.length }, turn('Previous', -1), ` page ${at + 1} of ${pages} (${total} rows) `, turn('Next', 1)))) }
   for (const c of columns) head.append(h('th', { class: c.num ? 'num' : '', onclick: () => { dir = key === c.key ? -dir : -1; key = c.key; draw() } }, c.label))
   draw(); return h('table', { class: 'grid' }, h('thead', null, head), body) }
 export const tabs = (names, active, onChange) => h('div', { class: 'tabs' }, names.map(n => h('button', { class: n === active ? 'tab on' : 'tab', onclick: () => onChange(n) }, n)))
