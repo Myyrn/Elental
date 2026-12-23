@@ -1,0 +1,343 @@
+From 2040567a1afe40985015d06a49025a1f45e657d1 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 05:52:58 +0000
+Subject: [PATCH] economics: merge debt records, keep no dust (kb Credit rev 5)
+
+---
+ .outline/economics__kb.md.json       | 24 ++++++++---------
+ .outline/economics__spec.md.json     | 22 ++++++++--------
+ changelog/2026-12-22.md              | 12 ++++++++-
+ data/ruleset.json                    |  4 +++
+ kb/economics__kb.md                  |  3 ++-
+ package.json                         |  2 +-
+ scenarios/alpha/tuning.defaults.json |  1 +
+ spec/economics__spec.md              |  8 +++---
+ src/modules/economics/step.js        | 11 ++++++--
+ src/modules/polity/transfer.js       | 13 +++++++---
+ tests/debt_merge.test.js             | 39 ++++++++++++++++++++++++++++
+ 11 files changed, 104 insertions(+), 35 deletions(-)
+ create mode 100644 tests/debt_merge.test.js
+
+diff --git a/.outline/economics__kb.md.json b/.outline/economics__kb.md.json
+index 0987022..ed0e766 100644
+--- a/.outline/economics__kb.md.json
++++ b/.outline/economics__kb.md.json
+@@ -1,6 +1,6 @@
+ {"file":"kb/economics__kb.md","headings":[
+-  {"l":1,"t":"Economics — Knowledge Base","s":1,"e":353},
+-  {"l":2,"t":"Data Structures","s":28,"e":242},
++  {"l":1,"t":"Economics — Knowledge Base","s":1,"e":354},
++  {"l":2,"t":"Data Structures","s":28,"e":243},
+   {"l":3,"t":"Resource Tiers (45 goods, 5 tiers)","s":30,"e":41},
+   {"l":3,"t":"Skilled Labor Pools (19, independent, non-fungible)","s":42,"e":50},
+   {"l":3,"t":"Administrative Capability Envelope (per pool — production side)","s":51,"e":66},
+@@ -9,14 +9,14 @@
+   {"l":3,"t":"Contribution valuation (supplies Internal Politics' Fairness bucket — settled 2026-11-02 except ritual catalogue)","s":114,"e":139},
+   {"l":3,"t":"Land (ownership share — settled 2026-11-02)","s":140,"e":150},
+   {"l":3,"t":"Money (settled 2026-11-02)","s":151,"e":167},
+-  {"l":3,"t":"Credit (obligation records — settled shape 2026-11-02)","s":168,"e":184},
+-  {"l":3,"t":"Prices (settled shape 2026-11-02)","s":185,"e":194},
+-  {"l":3,"t":"Resolution order within Economics (settled 2026-11-03)","s":195,"e":199},
+-  {"l":3,"t":"Trade-Zone Network","s":200,"e":206},
+-  {"l":3,"t":"Trade-Zone Edges","s":207,"e":213},
+-  {"l":3,"t":"Estate-Tariffs","s":214,"e":222},
+-  {"l":3,"t":"Warehousing (per province)","s":223,"e":242},
+-  {"l":2,"t":"Rules","s":243,"e":294},
+-  {"l":2,"t":"Cross-references","s":295,"e":310},
+-  {"l":2,"t":"Status","s":311,"e":353}
++  {"l":3,"t":"Credit (obligation records — settled shape 2026-11-02)","s":168,"e":185},
++  {"l":3,"t":"Prices (settled shape 2026-11-02)","s":186,"e":195},
++  {"l":3,"t":"Resolution order within Economics (settled 2026-11-03)","s":196,"e":200},
++  {"l":3,"t":"Trade-Zone Network","s":201,"e":207},
++  {"l":3,"t":"Trade-Zone Edges","s":208,"e":214},
++  {"l":3,"t":"Estate-Tariffs","s":215,"e":223},
++  {"l":3,"t":"Warehousing (per province)","s":224,"e":243},
++  {"l":2,"t":"Rules","s":244,"e":295},
++  {"l":2,"t":"Cross-references","s":296,"e":311},
++  {"l":2,"t":"Status","s":312,"e":354}
+ ]}
+diff --git a/.outline/economics__spec.md.json b/.outline/economics__spec.md.json
+index 9238375..45649ba 100644
+--- a/.outline/economics__spec.md.json
++++ b/.outline/economics__spec.md.json
+@@ -1,6 +1,6 @@
+ {"file":"spec/economics__spec.md","headings":[
+-  {"l":1,"t":"Economics — Specification","s":1,"e":351},
+-  {"l":2,"t":"Data Structures","s":5,"e":285},
++  {"l":1,"t":"Economics — Specification","s":1,"e":353},
++  {"l":2,"t":"Data Structures","s":5,"e":287},
+   {"l":3,"t":"Resource Tiers (45 goods, 5 tiers)","s":23,"e":27},
+   {"l":3,"t":"Skilled Labor Pools (19, independent, non-fungible)","s":28,"e":37},
+   {"l":3,"t":"Administrative Capability Envelope (per pool — production side)","s":38,"e":52},
+@@ -9,13 +9,13 @@
+   {"l":3,"t":"Contribution valuation (supplies Internal Politics' Fairness bucket — settled 2026-11-02 except ritual catalogue)","s":86,"e":97},
+   {"l":3,"t":"Land (ownership share — settled 2026-11-02)","s":98,"e":106},
+   {"l":3,"t":"Money (settled 2026-11-02)","s":107,"e":120},
+-  {"l":3,"t":"Credit (obligation records — settled shape 2026-11-02)","s":121,"e":149},
+-  {"l":3,"t":"Prices (settled shape 2026-11-02)","s":150,"e":161},
+-  {"l":3,"t":"Resolution order within Economics (settled 2026-11-03)","s":162,"e":203},
+-  {"l":3,"t":"Trade-Zone Network","s":204,"e":222},
+-  {"l":3,"t":"Trade-Zone Edges","s":223,"e":230},
+-  {"l":3,"t":"Estate-Tariffs","s":231,"e":239},
+-  {"l":3,"t":"Warehousing (per province)","s":240,"e":285},
+-  {"l":2,"t":"Rules","s":286,"e":315},
+-  {"l":2,"t":"Status","s":316,"e":351}
++  {"l":3,"t":"Credit (obligation records — settled shape 2026-11-02)","s":121,"e":151},
++  {"l":3,"t":"Prices (settled shape 2026-11-02)","s":152,"e":163},
++  {"l":3,"t":"Resolution order within Economics (settled 2026-11-03)","s":164,"e":205},
++  {"l":3,"t":"Trade-Zone Network","s":206,"e":224},
++  {"l":3,"t":"Trade-Zone Edges","s":225,"e":232},
++  {"l":3,"t":"Estate-Tariffs","s":233,"e":241},
++  {"l":3,"t":"Warehousing (per province)","s":242,"e":287},
++  {"l":2,"t":"Rules","s":288,"e":317},
++  {"l":2,"t":"Status","s":318,"e":353}
+ ]}
+diff --git a/changelog/2026-12-22.md b/changelog/2026-12-22.md
+index db57de4..39329aa 100644
+--- a/changelog/2026-12-22.md
++++ b/changelog/2026-12-22.md
+@@ -1,6 +1,16 @@
+ # Changelog — 2026-12-22 (partition 2026-12-22; newest entry first; closes at 32 kb; the previous partition is changelog/2026-12-19.md)
+ 
+-## Faster screens, long tables paged — 2026-12-22 (latest)
++## Debt records merged — 2026-12-22 (latest)
++
++- Designer: "Try merging debts please. Design and implement the change."
++- kb Economics Credit rev 5 (form and number **proposed**): loans of one (creditor, debtor) pair merge; migrant shares under `debt.minRecord` 0.01 stay at the source; cell debts under it are repaid and closed.
++- Why: merging pairs alone removes 4% of records; 72% were under 1e-9.
++- elental: records 60 000 -> 2 900 at turn 5 and about 7 000 at turn 30 (178 000 before); state 62 MB -> 8 MB; turn about 3.5 s. Populations within 2%, money owed within 1%.
++- **Results differ from before.** demo (40 turns) identical in the shown figures; alpha drifts (one Country's population -0.4% to +7%), inside the drift a 1e-12 change of one cell's Wealth already causes in the old code.
++- Found, not changed: a zone's interest rate follows float-dust demand (about 0 instead of `credit.r0`), which makes long runs sensitive to rounding.
++- Tests: `tests/debt_merge.test.js` (4, in `npm test`). Related files one at a time. Not run: the full suite (yours).
++
++## Faster screens, long tables paged — 2026-12-22
+ 
+ - Designer: "suggest and implement some other performance improvements which don't change gameplay".
+ - `EngineClient.query` and `summary` no longer copy the state per call (queries share the read-only ctx of the state version): most queries on elental 0.25 s -> under 0.05 s.
+diff --git a/data/ruleset.json b/data/ruleset.json
+index 4ae0134..3eb0ef9 100644
+--- a/data/ruleset.json
++++ b/data/ruleset.json
+@@ -1634,6 +1634,10 @@
+    "value": 0.5,
+    "status": "placeholder"
+   },
++  "debt.minRecord": {
++   "value": 0.01,
++   "status": "placeholder"
++  },
+   "contrib.beta": {
+    "value": 0.5,
+    "status": "placeholder"
+diff --git a/kb/economics__kb.md b/kb/economics__kb.md
+index 70651ea..7e4a69c 100644
+--- a/kb/economics__kb.md
++++ b/kb/economics__kb.md
+@@ -171,6 +171,7 @@ Obligation = { creditor: cell, debtor: cell | Government, principal_outstanding,
+ net_position(actor) = Wealth + Σ claims − Σ obligations owed      // derived
+ ```
+ - **No anonymous debts**: every debt is an obligation record with a named creditor.
++- **Records are merged (2026-12-22, designer asked for merging; the form and the number are proposed)**: a new loan joins the loan already standing between the same creditor and debtor, unless that one is in arrears. A share of a debt that follows migrants joins such a loan at the destination; with none to join, a share under the minimum record (0.01) stays with the source. A debt between cells that has fallen under the minimum is repaid as far as the debtor's Wealth allows and closed, with no default consequences.
+ - **Any cell may lend unless a law forbids it**: Lending is a Rights-checklist permission (default permitted, forbiddable per scope); cells lend to each other and to the Government.
+ - **Cells are actors (2026-11-03)**: a cell lends where Lending is permitted (default permitted), out of Wealth beyond its own needs, and borrows against shortfalls; the Government's demand is its Borrow Event. Credit still resolves as one derived market pass (supply, demand, clearing) and clearing creates obligation records.
+ - **Interest is derived** per trade zone from lendable Wealth versus demand, with an **optional legal ceiling** (usury law) as a Right/Duty. Numbers pass.
+@@ -342,7 +343,7 @@ Government inventory: requisitioned goods go to an abstract Government inventory
+   - Data Structures > Contribution valuation (supplies Internal Politics' Fairness bucket — settled 2026-11-02 except ritual catalogue) = 2
+   - Data Structures > Land (ownership share — settled 2026-11-02) = 1
+   - Data Structures > Money (settled 2026-11-02) = 1
+-  - Data Structures > Credit (obligation records — settled shape 2026-11-02) = 4
++  - Data Structures > Credit (obligation records — settled shape 2026-11-02) = 5
+   - Data Structures > Prices (settled shape 2026-11-02) = 1
+   - Data Structures > Resolution order within Economics (settled 2026-11-03) = 2
+   - Data Structures > Trade-Zone Network = 4
+diff --git a/package.json b/package.json
+index 1ad21fb..d7e3d86 100644
+--- a/package.json
++++ b/package.json
+@@ -3,7 +3,7 @@
+   "private": true,
+   "type": "module",
+   "scripts": {
+-    "test": "node --test tests/precompute.test.mjs tests/kernel.test.js tests/kb_audit.test.js tests/worldmap.test.js tests/engine.test.js tests/econ_polity.test.js tests/client.test.js tests/behaviour.test.js tests/war.test.js tests/editor.test.js tests/politics_remaining.test.js tests/internal_conflict.test.js tests/internal_peace.test.js tests/countries_lifecycle.test.js tests/player_loss.test.js tests/observation.test.js tests/admin_investigate.test.js tests/nations_autonomy.test.js tests/naval_epidemic.test.js tests/diplomacy.test.js tests/population.test.js tests/ui.test.js tests/espionage.test.js tests/ai_diplomacy.test.js tests/economics_upkeep.test.js tests/economics_zones.test.js tests/polity_queue.test.js tests/portrait.test.js tests/portrait_outcome.test.js tests/administration.test.js tests/worldmap_reorg.test.js tests/worldmap_migration.test.js tests/worldmap_claim.test.js tests/slate_colonize.test.js tests/debate.test.js tests/queue.test.js tests/handling.test.js tests/decision.test.js tests/worldgen_terrain.test.js tests/worldgen_imagemap.test.js tests/worldmap_sea.test.js tests/worldmap_reverse_fish.test.js tests/alpha_world.test.js tests/alpha_estates.test.js tests/emergency.test.js tests/countries.test.js tests/emergency_ui.test.js tests/merger.test.js tests/economics_gov.test.js tests/merger_debts.test.js tests/forms_gov.test.js tests/negotiation.test.js tests/negotiation_ui.test.js tests/peace_conference.test.js tests/ai_peace.test.js tests/ai_peace_soften.test.js tests/trade_acts.test.js tests/enact_peace.test.js tests/default_debt.test.js tests/default_cb.test.js tests/govcard_debts.test.js tests/nations.test.js tests/nations_profile.test.js tests/war_mage.test.js tests/nations_needs.test.js tests/nations_standing.test.js tests/war_showofforce.test.js tests/war_readouts.test.js tests/ai_answer.test.js tests/war_mobilize.test.js tests/war_reinforce.test.js tests/war_armor.test.js tests/war_retinue.test.js tests/war_templates.test.js tests/war_standing.test.js tests/war_generation.test.js tests/war_formation.test.js tests/war_depths.test.js tests/war_tactics.test.js tests/ai_war.test.js tests/war_supply_report.test.js tests/war_gaps.test.js tests/war_build_fortress.test.js tests/economics_gaps.test.js tests/economics_planning.test.js tests/economics_treasury.test.js tests/economics_ritual.test.js tests/economics_cells.test.js tests/politics_reforms.test.js tests/politics_more.test.js tests/diplomacy_relations.test.js tests/diplomacy_demands.test.js tests/ai_talks.test.js tests/casus_belli.test.js tests/engine_interface.test.js tests/ai_economy.test.js tests/ai_security.test.js tests/ai_relations.test.js tests/economics_alternatives.test.js tests/ai_posture.test.js tests/economics_supply.test.js tests/ai_treasury.test.js tests/ai_policy.test.js tests/ai_formation.test.js",
++    "test": "node --test tests/precompute.test.mjs tests/debt_merge.test.js tests/kernel.test.js tests/kb_audit.test.js tests/worldmap.test.js tests/engine.test.js tests/econ_polity.test.js tests/client.test.js tests/behaviour.test.js tests/war.test.js tests/editor.test.js tests/politics_remaining.test.js tests/internal_conflict.test.js tests/internal_peace.test.js tests/countries_lifecycle.test.js tests/player_loss.test.js tests/observation.test.js tests/admin_investigate.test.js tests/nations_autonomy.test.js tests/naval_epidemic.test.js tests/diplomacy.test.js tests/population.test.js tests/ui.test.js tests/espionage.test.js tests/ai_diplomacy.test.js tests/economics_upkeep.test.js tests/economics_zones.test.js tests/polity_queue.test.js tests/portrait.test.js tests/portrait_outcome.test.js tests/administration.test.js tests/worldmap_reorg.test.js tests/worldmap_migration.test.js tests/worldmap_claim.test.js tests/slate_colonize.test.js tests/debate.test.js tests/queue.test.js tests/handling.test.js tests/decision.test.js tests/worldgen_terrain.test.js tests/worldgen_imagemap.test.js tests/worldmap_sea.test.js tests/worldmap_reverse_fish.test.js tests/alpha_world.test.js tests/alpha_estates.test.js tests/emergency.test.js tests/countries.test.js tests/emergency_ui.test.js tests/merger.test.js tests/economics_gov.test.js tests/merger_debts.test.js tests/forms_gov.test.js tests/negotiation.test.js tests/negotiation_ui.test.js tests/peace_conference.test.js tests/ai_peace.test.js tests/ai_peace_soften.test.js tests/trade_acts.test.js tests/enact_peace.test.js tests/default_debt.test.js tests/default_cb.test.js tests/govcard_debts.test.js tests/nations.test.js tests/nations_profile.test.js tests/war_mage.test.js tests/nations_needs.test.js tests/nations_standing.test.js tests/war_showofforce.test.js tests/war_readouts.test.js tests/ai_answer.test.js tests/war_mobilize.test.js tests/war_reinforce.test.js tests/war_armor.test.js tests/war_retinue.test.js tests/war_templates.test.js tests/war_standing.test.js tests/war_generation.test.js tests/war_formation.test.js tests/war_depths.test.js tests/war_tactics.test.js tests/ai_war.test.js tests/war_supply_report.test.js tests/war_gaps.test.js tests/war_build_fortress.test.js tests/economics_gaps.test.js tests/economics_planning.test.js tests/economics_treasury.test.js tests/economics_ritual.test.js tests/economics_cells.test.js tests/politics_reforms.test.js tests/politics_more.test.js tests/diplomacy_relations.test.js tests/diplomacy_demands.test.js tests/ai_talks.test.js tests/casus_belli.test.js tests/engine_interface.test.js tests/ai_economy.test.js tests/ai_security.test.js tests/ai_relations.test.js tests/economics_alternatives.test.js tests/ai_posture.test.js tests/economics_supply.test.js tests/ai_treasury.test.js tests/ai_policy.test.js tests/ai_formation.test.js",
+     "serve": "python3 serve.py",
+     "headless": "node tools/headless.mjs demo 20",
+     "build:data": "node tools/buildRuleset.mjs && node tools/makeDemo.mjs && node tools/makeAlpha.mjs && node tools/makeElental.mjs",
+diff --git a/scenarios/alpha/tuning.defaults.json b/scenarios/alpha/tuning.defaults.json
+index a9a9e05..fdf3ec7 100644
+--- a/scenarios/alpha/tuning.defaults.json
++++ b/scenarios/alpha/tuning.defaults.json
+@@ -19,6 +19,7 @@
+  "credit.r0": {"value": 0.02, "status": "placeholder"},
+  "credit.eta": {"value": 0.7, "status": "placeholder"},
+  "debt.arrearsLimit": {"value": 0.5, "status": "placeholder"},
++  "debt.minRecord": {"value": 0.01, "status": "placeholder"},
+  "contrib.beta": {"value": 0.5, "status": "placeholder"},
+  "teach.rate": {"value": 0.25, "status": "placeholder"},
+  "refocus.rate": {"value": 0.5, "status": "placeholder"},
+diff --git a/spec/economics__spec.md b/spec/economics__spec.md
+index e87dea6..c6b47fc 100644
+--- a/spec/economics__spec.md
++++ b/spec/economics__spec.md
+@@ -123,14 +123,15 @@ Code: `step.js` (`debtService`, `creditClearing`), polity `step.js` (`readPolity
+ ```js
+ Obligation = {id: `o<n>.<turn>`, creditor: CellKey, debtor: CellKey | `gov:<CountryId>`, principal, arrears}     // (2026-11-29) a Government debtor is the string `gov:<country>`
+ netPosition(actor) = wealth + Σ claims − Σ obligations owed                                      // derived (polity Demotion reads it)
+-debtService (after taxation):  due = principal × (lastRate[zone] ?? credit.r0);  paid = min(due, debtor.wealth);  transfer;  arrears += due − paid
++debtService (after taxation):  a cell-to-cell record with principal + arrears < debt.minRecord: paid = min(that, debtor.wealth), transfer, record removed (no default); otherwise
++                               due = principal × (lastRate[zone] ?? credit.r0);  paid = min(due, debtor.wealth);  transfer;  arrears += due − paid
+                                arrears > debt.arrearsLimit × principal → ctx.polityQueue.defaults.push({creditor, debtor, principal}), obligation removed (auto-default)
+                                Government debtor: paid = min(due, ledger − govService[country] so far); creditor.wealth += paid; ctx.scratch.govService[country] += paid (deducted by ledgerUpdate); zone = the creditor's
+ creditClearing (one pass per zone, cells sorted by key):
+   lenders   = cells with polity.canLend(key) and wealth > population × credit.reservePerCap → supply (wealth − reserve) × credit.lendFraction, desc
+   borrowers = cells with shortfall > 0 → demand shortfall, desc;  plus each Government with gov.borrowRequest > 0 → demand borrowRequest, in the zone of its capital (derive.countries.capital, else its first province)
+   r = min(polity.legalCeiling?.(zone) ?? ∞, credit.r0 × (Σ demand / Σ supply)^credit.eta);  lastRate[zone] = r
+-  greedy match → Obligation records (no anonymous debts); wealth moves lender → borrower;  a Government borrower gets `gov.borrowedThisTurn += amount` instead of wealth
++  greedy match → Obligation records (no anonymous debts), added to the pair's first record with no arrears when there is one; wealth moves lender → borrower;  a Government borrower gets `gov.borrowedThisTurn += amount` instead of wealth
+   every Government's borrowRequest is reset to 0 afterwards (a request is for this turn only; the unmet part lapses)
+ // event borrow {amount}  — Government actor only; class event; ungated; public; costs() []: validate amount > 0;  apply: gov.borrowRequest = amount (replaces an earlier request this turn)       (code 2026-11-29)
+ // event defaultDebt {creditor?}  — Government actor only; class event; ungated (gateDomain null); public; costs() []        (code 2026-12-04; ungated and the CB settled by the designer 2026-12-07)
+@@ -138,6 +139,7 @@ creditClearing (one pass per zone, cells sorted by key):
+ //   apply:    repudiateGovernmentDebts(ctx, country, creditor): every matching obligation is removed from state.economy.obligations (the whole principal, arrears with it) and
+ //             ctx.polityQueue.defaults.push({creditor, debtor: 'gov:<country>', principal}) for each — the SAME hand-off as the automatic default; returns the number repudiated
+ ```
++- **Debt records (2026-12-22)**: `debt.minRecord` 0.01 (placeholder; code default the same; 0 keeps every record). `polity/transfer.js` `splitObligations`: a share with no matching record to join and under the minimum is not split off (unless the whole cell moves). On elental the record count stays under 7 000 over 30 turns (178 000 before).
+ - Debt service comes after the cascade and taxation. **Default consequences (kb rev 2, implemented 2026-11-15)**: polity step 5 consumes `polityQueue.defaults` (`readPolityQueue`, `internal_politics__spec.md`, Credit default consequences): the creditor cell takes an Opinion-toward-Government hit and a Fairness grievance, each `coefficient × loss`, `loss = principal / (wealth + principal)`; the debtor takes no extra hit (its net-position effect works through the removed obligation and Demotion's `netPosition`). **Cross-Country remedy (kb rev 3, designer 2026-12-07; code 2026-12-07, not run)**: in the same function, when the creditor cell's Country differs from the debtor's (`gov:<country>` names it; a cell debtor resolves through its Region), the creditor's Country is granted a Rights-tier CB against the debtor's Country, reason `restitution`, magnitude `cb.mag.default` (1, placeholder, in the tuning file), through `services.diplomacy.grantCB`; event-based (decays with `cb.decay.Rights`), for the automatic default and the voluntary one alike; no separate reputation penalty; an absent Diplomacy service means no CB. Economics itself holds no CB code (`diplomacy__spec.md`, Casus Belli).
+ - **The voluntary Default (2026-12-04; ungated and CB confirmed by the designer 2026-12-07)**: `defaultDebt` runs at step 2 and `ctx.polityQueue` is one object of the turn's ctx, so its hits are read by polity step 5 of the same turn (`readPolityQueue` reads only `d.creditor`, `d.debtor` and `d.principal`: **re-read in `polity/step.js` on 2026-12-07**, so a `gov:` debtor id is handled); the removed records are not seen by this turn's `debtService`. **No Veto domain covers it** (settled 2026-12-07: ungated and public as coded). **(spec decisions, still to confirm)**: the whole principal is repudiated, the optional `creditor` narrows it to one cell's records; borrowing stays possible afterwards; repudiating again with nothing owed is rejected; no extra reputation or Decision-Log content beyond the public log entry.
+ - **Rituals and Estate-tariffs** (2026-12-14, `ritual.js`, `tests/economics_ritual.test.js`): `performRitual {ritual, province}`; `state.economy.rituals` (resolved after the cascade in `step3`), `state.economy.harvest[region]` (read once by extraction); `ritualDemand` asks each zone with Meteomancers for `ritual.reagentStock` Processed Reagents; `collectEstateTariffs` on `ctx.scratch.flows` (rate `tariff.estate`); `ruleset.rituals.<id>` overrides the catalogue.
+@@ -340,7 +342,7 @@ Supply response: the live parts are `extract` (derive.js), the processing planne
+   - Data Structures > Contribution valuation (supplies Internal Politics' Fairness bucket — settled 2026-11-02 except ritual catalogue) = 2 / 2
+   - Data Structures > Land (ownership share — settled 2026-11-02) = 1 / -
+   - Data Structures > Money (settled 2026-11-02) = 1 / 1
+-  - Data Structures > Credit (obligation records — settled shape 2026-11-02) = 4 / 4
++  - Data Structures > Credit (obligation records — settled shape 2026-11-02) = 5 / 5
+   - Data Structures > Prices (settled shape 2026-11-02) = 1 / 1
+   - Data Structures > Resolution order within Economics (settled 2026-11-03) = 2 / 2
+   - Data Structures > Trade-Zone Network = 4 / 4
+diff --git a/src/modules/economics/step.js b/src/modules/economics/step.js
+index 10845aa..64ed313 100644
+--- a/src/modules/economics/step.js
++++ b/src/modules/economics/step.js
+@@ -10,6 +10,7 @@ import { upkeepInKind, dialPurchases, borrowRoom } from './treasury.js'
+ import { capacityOf, spoilage, warehouseUpkeep, tariffOf, rateOn, collectTariffs } from './trade.js'
+ import { poolUnmetFrom } from './upkeep.js'
+ import { refocus } from './adapt.js'
++import { minRecord } from '../polity/transfer.js'
+ import { applyPriceBands, paySubsidies } from './levers.js'
+ const sum = a => a.reduce((s, x) => s + x, 0), clamp01 = x => Math.min(1, Math.max(0, x))
+ const cells = ctx => ctx.state.polity.cells, gov = (ctx, c) => ctx.state.admin.governments[c]
+@@ -208,7 +209,10 @@ function taxation(ctx) {
+ const govOfDebtor = d => (String(d).startsWith('gov:') ? String(d).slice(4) : null)         // a Government debtor is the id `gov:<country>` (2026-11-29)
+ function debtService(ctx) {
+   const e = ctx.state.economy; const keep = []; ctx.scratch.govService = {}
++  const min = minRecord(ctx)
+   for (const o of e.obligations) { const creditor = cells(ctx)[o.creditor], gc = govOfDebtor(o.debtor), debtor = gc ? gov(ctx, gc) : cells(ctx)[o.debtor]; if (!debtor || !creditor) continue
++    const owed = o.principal + (o.arrears ?? 0)
++    if (!gc && owed < min) { const back = Math.min(owed, debtor.wealth); debtor.wealth -= back; creditor.wealth += back; continue }   // a debt too small to carry is repaid and closed
+     const z = D.cellZone(ctx, gc ? o.creditor : o.debtor), rate = e.lastRate?.[z] ?? ctx.T('credit.r0'), due = o.principal * rate
+     let paid
+     if (gc) { paid = Math.min(due, Math.max(0, (debtor.ledger ?? 0) - (ctx.scratch.govService[gc] ?? 0))); ctx.scratch.govService[gc] = (ctx.scratch.govService[gc] ?? 0) + paid }   // a Government pays from the start-of-turn Ledger (ledgerUpdate deducts it)
+@@ -223,7 +227,8 @@ function creditClearing(ctx) {                                         // greedy
+   for (const [c, g] of Object.entries(ctx.state.admin.governments)) if ((g.borrowRequest ?? 0) > 0) {                 // the Government's demand is its Borrow Event (2026-11-29): it borrows in the zone of its capital
+     const p = ctx.derive.countries?.capital?.(c) ?? Object.keys(ctx.state.world.provinces).sort().find(q => ctx.state.world.provinces[q].owner === c)
+     if (p) (govB[D.zoneOf(ctx, p)] ??= []).push({ k: `gov:${c}`, d: Math.min(g.borrowRequest, borrowRoom(ctx, c)) }) }
+-  const books = {}
++  const books = {}, pair = (creditor, debtor) => `${creditor}\n${debtor}`, open = new Map()   // the performing loan of each (creditor, debtor) pair; a new loan joins it
++  for (const o of e.obligations) { const k = pair(o.creditor, o.debtor); if (!(o.arrears > 0) && !open.has(k)) open.set(k, o) }
+   for (const [z, ks] of Object.entries(byZone)) {
+     const lenders = ks.map(k => { const c = cells(ctx)[k], res = c.population * ctx.T('credit.reservePerCap'); return { k, s: ctx.derive.polity.canLend(k) && c.wealth > res ? (c.wealth - res) * ctx.T('credit.lendFraction') : 0 } }).filter(x => x.s > 0)
+     const borrowers = [...ks.map(k => ({ k, d: cells(ctx)[k].shortfall ?? 0 })), ...(govB[z] ?? [])].filter(x => x.d > 0)
+@@ -236,7 +241,9 @@ function creditClearing(ctx) {                                         // greedy
+     for (const b of B) { let need = b.d; for (const l of L) { if (need <= 1e-9) break; const amt = Math.min(l.s, need); if (amt <= 1e-9) continue
+       l.s -= amt; need -= amt; cells(ctx)[l.k].wealth -= amt
+       const gc = govOfDebtor(b.k); if (gc) { const g = gov(ctx, gc); g.borrowedThisTurn = (g.borrowedThisTurn ?? 0) + amt } else cells(ctx)[b.k].wealth += amt          // a Government borrower gets Ledger money, not Wealth
+-      e.obligations.push({ id: `o${e.obligations.length}.${ctx.state.meta.turn}`, creditor: l.k, debtor: b.k, principal: amt, arrears: 0 }) } } }
++      const k = pair(l.k, b.k); let loan = open.get(k)
++      if (!loan) { open.set(k, loan = { id: `o${e.obligations.length}.${ctx.state.meta.turn}`, creditor: l.k, debtor: b.k, principal: 0, arrears: 0 }); e.obligations.push(loan) }
++      loan.principal += amt } } }
+   for (const g of Object.values(ctx.state.admin.governments)) g.borrowRequest = 0 }                  // a request is for this turn only; the unmet part lapses
+ function ledgerUpdate(ctx, L0) {
+   for (const country of Object.keys(ctx.state.admin.governments)) { const g = gov(ctx, country), start = L0[country]
+diff --git a/src/modules/polity/transfer.js b/src/modules/polity/transfer.js
+index 67c0864..750f845 100644
+--- a/src/modules/polity/transfer.js
++++ b/src/modules/polity/transfer.js
+@@ -15,22 +15,27 @@ export function transferCohort(ctx, from, to, frac) {
+   return moved
+ }
+ const IDENT = new Set(['id', 'principal', 'arrears'])
++/** The smallest debt worth a record of its own (economics kb Credit); 0 turns the rule off. */
++export const minRecord = ctx => ctx.ruleset?.tuning?.['debt.minRecord']?.value ?? 0.01
+ /** Same terms = every field but the id and the two amounts (debtor, creditor, rate, …) is equal. */
+ const sameTerms = (a, b) => { const ka = Object.keys(a).filter(k => !IDENT.has(k)), kb = Object.keys(b).filter(k => !IDENT.has(k)); return ka.length === kb.length && ka.every(k => a[k] === b[k] || JSON.stringify(a[k]) === JSON.stringify(b[k])) }
+ /** Debts follow the cohort (no anonymous debts): each obligation naming the source is split pro rata into a record naming the target.
+  *  A share that would make a cell its own creditor is extinguished. **A share joins an existing record with the same terms** (debtor, creditor, rate, … equal; that record must not name the source)
+- *  instead of becoming a new one, so repeated small transfers (gradual migration, every turn) do not multiply the records: their number stays bounded by the pairs of cells. */
++ *  instead of becoming a new one. A share below `debt.minRecord` that finds no record to join stays with the source's record (unless the whole cell moves), so gradual migration does not
++ *  scatter a loan into dust. */
+ export function splitObligations(ctx, fromKey, toKey, frac) {
+-  const obs = ctx.state.economy.obligations, added = [], X = ctx.debtIndex?.obs === obs ? ctx.debtIndex : null
++  const obs = ctx.state.economy.obligations, added = [], min = minRecord(ctx), X = ctx.debtIndex?.obs === obs ? ctx.debtIndex : null
+   for (const o of X ? (X.byCell.get(fromKey) ?? []).slice() : obs.slice()) {
+     if (o.debtor !== fromKey && o.creditor !== fromKey) continue
+     const part = { ...o, id: `${o.id}~${toKey}`, principal: o.principal * frac, arrears: (o.arrears ?? 0) * frac }
+     if (o.debtor === fromKey) part.debtor = toKey
+     if (o.creditor === fromKey) part.creditor = toKey
+-    o.principal -= part.principal; o.arrears = (o.arrears ?? 0) - part.arrears
+-    if (part.debtor === part.creditor) continue
++    const leave = () => { o.principal -= part.principal; o.arrears = (o.arrears ?? 0) - part.arrears }
++    if (part.debtor === part.creditor) { leave(); continue }
+     const fits = x => x !== o && x.debtor === part.debtor && x.creditor === part.creditor && x.debtor !== fromKey && x.creditor !== fromKey && sameTerms(x, part)
+     const twin = X ? X.byPair.get(pairOf(part))?.find(fits) : obs.find(fits) ?? added.find(fits)
++    if (!twin && frac < 1 && part.principal + part.arrears < min) continue
++    leave()
+     if (twin) { twin.principal += part.principal; twin.arrears = (twin.arrears ?? 0) + part.arrears } else { added.push(part); if (X) indexDebt(X, part) } }
+   for (const p of added) obs.push(p)      // not push(...added): a long list overflows the argument stack
+ }
+diff --git a/tests/debt_merge.test.js b/tests/debt_merge.test.js
+new file mode 100644
+index 0000000..02a8898
+--- /dev/null
++++ b/tests/debt_merge.test.js
+@@ -0,0 +1,39 @@
++// Debt records are merged and dust is not kept (economics kb Credit).
++import { test } from 'node:test'
++import assert from 'node:assert/strict'
++import { readFileSync } from 'node:fs'
++import { splitObligations } from '../src/modules/polity/transfer.js'
++import { readPackage } from '../src/data/loaders/readPackage.js'
++import { EngineClient } from '../src/client/engineClient.js'
++const ctxOf = obligations => ({ state: { economy: { obligations } }, ruleset: { tuning: {} } })
++const debt = (debtor, creditor, principal) => ({ id: `${debtor}>${creditor}`, debtor, creditor, principal, arrears: 0 })
++const owed = list => list.reduce((s, o) => s + o.principal, 0)
++
++test('a share under the minimum with nothing to join stays at the source', () => {
++  const c = ctxOf([debt('a', 'b', 1)])
++  splitObligations(c, 'a', 'a2', 0.001)
++  assert.deepEqual(c.state.economy.obligations, [debt('a', 'b', 1)])
++})
++test('a small share joins a standing record, a large one follows the people, a whole move takes everything', () => {
++  const c = ctxOf([debt('a', 'b', 1), debt('a2', 'b', 5)])
++  splitObligations(c, 'a', 'a2', 0.001)
++  assert.equal(c.state.economy.obligations.length, 2); assert.ok(Math.abs(c.state.economy.obligations[1].principal - 5.001) < 1e-12)
++  splitObligations(c, 'a', 'a3', 0.5)
++  assert.equal(c.state.economy.obligations.length, 3); assert.ok(Math.abs(owed(c.state.economy.obligations) - 6) < 1e-12)
++  const d = ctxOf([debt('a', 'b', 0.001)]); splitObligations(d, 'a', 'a2', 1)
++  assert.equal(d.state.economy.obligations.find(o => o.debtor === 'a2').principal, 0.001)
++})
++const readJson = async p => JSON.parse(readFileSync(new URL('../' + p, import.meta.url)))
++const run = async (turns, edit) => { const c = new EngineClient(); await c.init(await readPackage(readJson, 'scenarios/demo'), await readJson('data/ruleset.json')); edit?.(c.state)
++  for (let i = 0; i < turns; i++) await c.endTurn(); return c.state }
++
++test('a debt under the minimum is repaid and closed', async () => {
++  let pair
++  const s = await run(1, st => { const [a, b] = Object.keys(st.polity.cells); pair = [a, b]; st.economy.obligations.push({ id: 'dust', debtor: a, creditor: b, principal: 0.001, arrears: 0 }) })
++  assert.ok(!s.economy.obligations.some(o => o.id === 'dust'), pair.join(' '))
++})
++test('a long run keeps one record per pair and no dust', async () => {
++  const s = await run(20), list = s.economy.obligations
++  assert.equal(new Set(list.map(o => `${o.debtor}|${o.creditor}`)).size, list.length)
++  assert.ok(list.filter(o => o.principal < 1e-6).length === 0)
++})
+-- 
+2.43.0
