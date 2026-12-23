@@ -30,23 +30,25 @@ export async function preflightSheet(app, go) {
       h('button', { id: 'preflight-go', class: 'primary', onclick: () => { close(); go() } }, 'End turn anyway'), h('button', { onclick: close }, 'Back')))) }
 
 // ---- Allocation Dial: priority stack with waterline, floors, linked surplus sliders, locks
-export function dialWidget(app, title, type, dial, supply, ests) {
+export function dialWidget(app, title, type, dial, supply, ests, items = []) {
   let es = structuredClone(dial.entries ?? []).sort((a, b) => a.priority - b.priority); const locks = new Set(), box = h('div')
-  const cellsIn = t => (t.kind === 'empire' ? ests.length : ests.filter(e => covers(t, e.key, {})).length)
+  const cellsIn = t => (t.kind === 'item' ? 1 : t.kind === 'empire' ? ests.length : ests.filter(e => covers(t, e.key, {})).length)
+  const spend = type === 'setSpendingDial', reserve = h('input', { type: 'number', min: 0, value: dial.reserve ?? 0 })
   const link = (e, v) => { const free = es.filter(x => x !== e && !locks.has(x)), room = 100 - es.filter(x => locks.has(x) && x !== e).reduce((s, x) => s + x.surplusWeight, 0), mine = free.length ? Math.min(v, room) : room, old = free.reduce((s, x) => s + x.surplusWeight, 0)
     e.surplusWeight = mine; for (const x of free) x.surplusWeight = old ? (x.surplusWeight / old) * (room - mine) : (room - mine) / free.length }
   const tot = es.reduce((s, e) => s + (e.surplusWeight ?? 0), 0); for (const e of es) e.surplusWeight = tot ? ((e.surplusWeight ?? 0) / tot) * 100 : 100 / es.length
   const move = (i, d) => { const j = i + d; if (j < 0 || j >= es.length) return; [es[i], es[j]] = [es[j], es[i]]; es.forEach((e, k) => { e.priority = k + 1 }); draw() }
   const draw = () => { let used = 0
     box.replaceChildren(...es.map((e, i) => { const n = cellsIn(e.target), need = (e.floor ?? 0) * n; used += need
-      return h('div', { class: `dialrow ${used > supply + 1e-9 ? 'under' : ''}` }, h('button', { onclick: () => move(i, -1) }, '↑'), h('button', { onclick: () => move(i, 1) }, '↓'), h('b', null, e.target.kind === 'group' ? 'group' : scopeLabel(e.target)),
+      return h('div', { class: `dialrow ${used > supply + 1e-9 ? 'under' : ''}` }, h('button', { onclick: () => move(i, -1) }, '↑'), h('button', { onclick: () => move(i, 1) }, '↓'), h('b', null, e.target.kind === 'item' ? e.target.id : e.target.kind === 'group' ? 'group' : scopeLabel(e.target)),
         h('label', null, 'floor ', h('input', { type: 'number', min: 0, value: e.floor, onchange: ev => { e.floor = +ev.target.value; draw() } })), h('span', { class: 'muted' }, `× ${n} = ${fmt(need, 0)}`),
         h('label', null, `surplus ${Math.round(e.surplusWeight)}% `, h('input', { type: 'range', min: 0, max: 100, value: e.surplusWeight, onchange: ev => { link(e, +ev.target.value); draw() } })),
         h('label', null, h('input', { type: 'checkbox', checked: locks.has(e), onchange: ev => (ev.target.checked ? locks.add(e) : locks.delete(e)) }), 'lock'), h('button', { onclick: () => { es.splice(i, 1); locks.delete(e); draw() } }, '✕')) }),
       h('p', { class: used > supply ? 'err' : 'muted' }, es.length ? `Headroom: ${fmt(supply - used, 0)} (supply ${fmt(supply, 0)} − floors ${fmt(used, 0)})` : 'No entries.')) }
   draw()
-  return card(title, box, h('div', { class: 'row' }, h('button', { class: 'primary', onclick: async () => { await app.client.submit({ actor: { kind: 'government', country: app.me() }, type, params: { ...dial, entries: es } }); await renderAll() } }, 'Queue changes'),
-    h('button', { id: type === 'setControlAllocation' ? 'draft-control' : 'draft-observation', onclick: () => openDraft(type) }, 'Add entry for current Scope'))) }
+  return card(title, box, h('div', { class: 'row' }, h('button', { class: 'primary', onclick: async () => { await app.client.submit({ actor: { kind: 'government', country: app.me() }, type, params: { ...dial, entries: es, ...(spend ? { reserve: +reserve.value, sink: dial.sink ?? 'keep' } : {}) } }); await renderAll() } }, 'Queue changes'),
+    spend ? [h('label', null, 'Reserve floor ', reserve), h('select', { title: 'Add a standing spending item', onchange: ev => { if (ev.target.value) { es.push({ target: { kind: 'item', id: ev.target.value }, floor: 0, priority: es.length + 1, surplusWeight: 0 }); ev.target.value = ''; draw() } } }, h('option', { value: '' }, 'Add item…'), ['constructTradeInfra', 'setSubsidy', 'setPriceBand', ...items].map(i => h('option', { value: i }, i)))]
+      : h('button', { id: type === 'setControlAllocation' ? 'draft-control' : 'draft-observation', onclick: () => openDraft(type) }, 'Add entry for current Scope'))) }
 
 // ---- explorer: any readout, opened level by level, six children at a time
 export function explore(value, label = 'Explore everything') {

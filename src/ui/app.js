@@ -3,7 +3,7 @@
 import { readPackage } from '../data/loaders/readPackage.js'
 import { EngineClient } from '../client/engineClient.js'
 import { loadPackage } from '../editor/bundle.js'
-import { h, card, fmt, short, badge, tabs, kv, rawView, table } from './dom.js'
+import { h, bar, card, fmt, short, badge, tabs, kv, rawView, table } from './dom.js'
 import { scopeOf, scopeLabel, SLICE_ORDERS } from './scope.js'
 import { FORMS, ACTION_MENU, buildOrder, defaults, describeOrder } from './forms.js'
 import * as mapView from './views/map.js'
@@ -11,6 +11,7 @@ import * as polityView from './views/polity.js'
 import * as apparatusView from './views/apparatus.js'
 import * as economyView from './views/economy.js'
 import * as worldView from './views/world.js'
+import { pick, TIPS } from './pickers.js'
 import * as X from './extras.js'
 import { dockContent } from './views/dock.js'
 
@@ -106,7 +107,9 @@ async function draftOptions() {
   const sc = app.scope(), sel = app.ui.selected?.kind === 'province' ? app.ui.selected.id : null, map = await app.q('provinceCard', { id: sel ?? Object.keys(app.pkg ? {} : {})[0] ?? 'p:0,0' }).catch(() => null)
   const world2 = await app.q('map'), owners = Object.fromEntries(Object.entries(world2.regions).map(([p, r]) => [r, world2.provinces[p]?.owner])), held = await app.q('commitments', { country: me })
   const openNeg = neg.filter(n => n.state === 'open'), otherOf = n => (n.a === me ? n.b : n.a)
-  return { regionOwner: owners, foreignRegions: Object.entries(owners).filter(([, c]) => c && c !== me).map(([r, c]) => ({ v: r, l: `${r} (${c})` })), units: mil.mine.flatMap(a => (a.units ?? []).map(u => ({ v: u.id, l: `${a.id}: ${u.pool} ${u.n}` }))), covert: held.filter(c => c.kind === 'covert' || c.kind === 'counterIntel').map(c => ({ v: c.id, l: c.text })),
+  const all = await app.q('estates', {}), me2 = neg.filter(n => n.state === 'open')
+  return { queued: await app.q('orders'), defs: rules.defs, needs: rules.needs, pools: rules.pools, nations: [...new Set(all.map(e => e.nation))].sort(), provinces: Object.entries(world2.provinces).filter(([id]) => !['sea', 'lake'].includes(world2.hexes[id.slice(2)]?.surface ?? world2.hexes[id]?.surface) && world2.provinces[id].terrain !== 'Sea').map(([id, p]) => ({ v: id, l: `${id} · ${p.terrain} · ${p.owner ?? 'unclaimed'}` })),
+    optTerms: me2.flatMap(n => n.terms.filter(t => t.by !== me && t.spec.class === 'optional').map(t => ({ v: t.id, l: `${n.id}: ${t.spec.kind} ${t.spec.province ?? ''}` }))), regionOwner: owners, foreignRegions: Object.entries(owners).filter(([, c]) => c && c !== me).map(([r, c]) => ({ v: r, l: `${r} (${c})` })), units: mil.mine.flatMap(a => (a.units ?? []).map(u => ({ v: u.id, l: `${a.id}: ${u.pool} ${u.n}` }))), covert: held.filter(c => c.kind === 'covert' || c.kind === 'counterIntel').map(c => ({ v: c.id, l: c.text })),
     me, scope: sc.scope, scopeError: sc.error, filter: app.ui.filter, gov, rights: rules.rights, duties: rules.duties, goods: rules.goods, armyPools: rules.armyPools, axes: rules.axes, axisNames: rules.axisNames,
     estates: [...new Set(est.flatMap(e => e.estate.split('+')))].sort(), myCells: est.map(e => e.key), armies: mil.mine.map(a => a.id), wars: mil.wars.filter(w => w.active && !w.ended).map(w => ({ v: w.id, l: `${w.a} vs ${w.b}${w.internal ? ' (internal)' : ''}` })),
     countries: world.others.map(o => ({ v: o.id, l: o.name })), counterparts: world.others.map(o => ({ v: o.id, l: o.name })), granteeIds: [...world.others.map(o => ({ v: o.id, l: o.name })), ...mil.blocs.filter(b => b.status === 'active').map(b => ({ v: b.id, l: `bloc ${b.id}` }))],
@@ -121,7 +124,10 @@ async function draftOptions() {
 
 export async function openDraft(type, preset = {}) {
   const f = FORMS[type], o = await draftOptions(), sheet = $('draft'), vals = { ...defaults(type, o), ...preset }, result = h('div', { class: 'verdict', id: 'verdict' })
-  const field = fd => { const on = (k, v) => { vals[k] = v }
+  const fields = h('div', { class: 'fields' }), redraw = () => fields.replaceChildren(...f.fields(o).map(x => pick(x, o, vals)).filter(Boolean).map(field))
+  const field = fd => { if (fd.type === 'multi' && typeof vals[fd.name] === 'string') vals[fd.name] = vals[fd.name].split(',').filter(Boolean)
+    if (fd.type === 'select' && !fd.options.some(x => String(x.v) === String(vals[fd.name]))) vals[fd.name] = fd.options[0]?.v
+    const on = (k, v) => { vals[k] = v; if (k === 'entry') { vals.value = 'true'; redraw() } }
     const input = fd.type === 'select' ? h('select', { name: fd.name, onchange: e => on(fd.name, e.target.value) }, fd.options.map(x => h('option', { value: x.v, selected: String(x.v) === String(vals[fd.name]) }, x.l)))
       : fd.type === 'check' ? h('input', { type: 'checkbox', name: fd.name, checked: !!vals[fd.name], onchange: e => on(fd.name, e.target.checked) })
       : fd.type === 'multi' ? h('span', { class: 'multi' }, fd.options.map(x => h('label', null, h('input', { type: 'checkbox', value: x.v, checked: (vals[fd.name] ?? []).includes(x.v), onchange: e => { const s = new Set(vals[fd.name] ?? []); e.target.checked ? s.add(x.v) : s.delete(x.v); on(fd.name, [...s]) } }), x.l)))
@@ -132,14 +138,16 @@ export async function openDraft(type, preset = {}) {
   const preview = async () => { const b = build(); result.replaceChildren(); if (b.error) { result.append(badge(b.error, 'bad')); return null }
     const pv = await app.q('preview', { order: b.order }); if (!pv.valid) result.append(badge(`invalid: ${(pv.reasons ?? []).join(', ')}`, 'bad'))
     else { result.append(badge(pv.class), ' ', pv.gateDomain ? badge(pv.blocked ? `refused by ${pv.holders.join(', ')}` : `${pv.gateDomain} Veto: clear`, pv.blocked ? 'warn' : 'ok') : badge('ungated', 'ok'), ' ', badge(pv.visibility), pv.verdicts.length ? h('div', { class: 'muted' }, 'holders: ' + pv.verdicts.map(v => `${v.cell} (${v.stance})`).join(', ')) : null,
-      pv.blocked ? h('div', { class: 'muted' }, 'It would fail at the table; forcing it through Control means entitlement loss for the holders.') : null) } return b.order }
+      pv.meter ? h('div', null, 'Threshold ', bar(pv.meter.committed / (pv.meter.need || 1)), ` ${Math.round(pv.meter.committed)} of ${Math.round(pv.meter.need)} · ${pv.meter.committed >= pv.meter.need ? 'met' : 'below: nothing happens, no refund'}`) : null,
+      pv.verdicts.length ? h('details', null, h('summary', null, 'Veto factors'), h('table', { class: 'grid mini' }, pv.verdicts.map(v => h('tr', null, h('td', null, v.cell), h('td', null, `stance ${v.stance}`), h('td', null, `opinion ${v.opinion}`), h('td', null, `enforceable ${v.involuntary}`))))) : null,
+      pv.blocked ? h('button', { class: 'bad', title: 'Impose by Control: the holders lose an entitlement and resent it', onclick: async () => { await app.client.submit({ ...b.order, forceThroughControl: true }); sheet.replaceChildren(); app.ui.trayOpen = true; await renderTray() } }, 'Force through') : null) } return b.order }
   const queue = async () => { const order = await preview(); if (!order) return; const pv = await app.q('preview', { order }); if (!pv.valid) return; await app.client.submit(order); sheet.replaceChildren(); app.ui.trayOpen = true; await renderTray() }
   sheet.replaceChildren(h('div', { class: 'sheet', id: 'draftSheet' }, h('h3', null, f.title, ' ', f.scoped ? h('span', { class: 'chip' }, 'scope: ' + (o.scopeError ? '⚠' : scopeLabel(o.scope))) : null), f.help ? h('p', { class: 'muted' }, f.help) : null,
-    h('div', { class: 'fields' }, f.fields(o).map(field)), result, h('div', { class: 'row' }, h('button', { id: 'draft-preview', onclick: preview }, 'Preview'), h('button', { id: 'draft-queue', class: 'primary', onclick: queue }, 'Queue order'), h('button', { onclick: () => sheet.replaceChildren() }, 'Cancel')))) }
+    (redraw(), fields), result, h('div', { class: 'row' }, h('button', { id: 'draft-preview', onclick: preview }, 'Preview'), h('button', { id: 'draft-queue', class: 'primary', onclick: queue }, 'Queue order'), h('button', { onclick: () => sheet.replaceChildren() }, 'Cancel')))) }
 
 export function draftMenu() { return h('button', { id: 'draftmenu', class: 'primary', onclick: () => actionMenu() }, 'Actions…') }
 function actionMenu(path = []) {
   const sheet = $('draft'), node = path.reduce((n, k) => n[k], ACTION_MENU), leaf = Array.isArray(node)
-  const items = leaf ? node.map(id => h('button', { 'data-action': id, onclick: () => openDraft(id) }, FORMS[id].title)) : Object.keys(node).map(k => h('button', { onclick: () => actionMenu([...path, k]) }, k, ' ›'))
+  const items = leaf ? node.map(id => h('button', { 'data-action': id, title: TIPS[id] ?? FORMS[id].help ?? FORMS[id].title, onclick: () => openDraft(id) }, FORMS[id].title)) : Object.keys(node).map(k => h('button', { onclick: () => actionMenu([...path, k]) }, k, ' ›'))
   sheet.replaceChildren(h('div', { class: 'sheet', id: 'actionMenu' }, h('h3', null, ['Actions', ...path].join(' › ')), h('div', { class: 'menuGrid' }, items),
     h('div', { class: 'row' }, path.length ? h('button', { onclick: () => actionMenu(path.slice(0, -1)) }, '‹ Back') : null, h('button', { onclick: () => sheet.replaceChildren() }, 'Close')))) }

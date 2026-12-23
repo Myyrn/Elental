@@ -23,7 +23,7 @@ export async function render(app) {
       kv({ 'Control bonus (Demotion)': g.controlBonus, 'Martial-law cost': g.martialCost, 'Propaganda draw (Coordination)': g.propagandaDraw })),
     slate, emergency,
     dialWidget(app, 'Control Allocation Dial', 'setControlAllocation', g.controlDial, sl.controlSupply, est), dialWidget(app, 'Observation Dial', 'setObservationAllocation', g.observationDial, sl.observationSupply, est),
-    card('Spending', kv({ Ledger: g.ledger, 'Reserve': g.spendingDial.reserve ?? 0, Sink: g.spendingDial.sink ?? 'keep' }), h('div', { class: 'row' }, h('button', { onclick: () => openDraft('setSpendingDial') }, 'Edit reserve'))),
+    dialWidget(app, `Spending Dial (Ledger ${fmt(g.ledger)})`, 'setSpendingDial', g.spendingDial, g.ledger, est, app.rules.goods.map(x => `buy:${x}`)),
     card('Government propaganda', g.propaganda.length ? table([{ key: 'id', label: 'id' }, { key: 'amount', label: 'Coordination', num: true }, { key: 'ideal', label: 'ideal', render: r => (r.ideal ? JSON.stringify(r.ideal) : 'amalgam') }, { key: 'targets', label: 'targets', render: r => scopeLabel(r.targets?.kind === 'empire' ? { kind: 'empire' } : r.targets) }], g.propaganda) : h('p', { class: 'muted' }, 'No propaganda running.'),
       h('div', { class: 'row' }, h('button', { onclick: () => openDraft('propaganda') }, 'Start propaganda for the current Scope'), h('button', { onclick: () => openDraft('liftPropaganda') }, 'Lift'))))
 }

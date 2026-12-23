@@ -23,6 +23,14 @@ export async function render(app) {
     for (const hx of hexes) { const [cx, cy] = g.ctr(hx.x, hx.y); if (!shown(cx, cy)) continue
       const id = `p:${hx.x},${hx.y}`, sel = u.selected?.kind === 'province' && u.selected.id === id
       hexPath(ctx, cx, cy, g.s); ctx.fillStyle = colour(hx, id); ctx.fill(); ctx.strokeStyle = sel ? '#fff' : 'rgba(0,0,0,.25)'; ctx.lineWidth = (sel ? 3 : 1) * k; ctx.stroke() }
+    const at = id => g.ctr(...id.slice(2).split(',').map(Number)), f = u.filter
+    for (const hx of hexes) { const id = `p:${hx.x},${hx.y}`, p = map.provinces[id], [cx, cy] = g.ctr(hx.x, hx.y); if (!p || hx.surface !== 'land' || !shown(cx, cy)) continue
+      if ((f.region && map.regions[id] !== f.region) || (f.nation && p.owner !== app.me())) { hexPath(ctx, cx, cy, g.s); ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.fill() }
+      const occ = map.occupations[id]?.occupier
+      if (occ && occ !== p.owner) { ctx.save(); hexPath(ctx, cx, cy, g.s); ctx.clip(); ctx.beginPath(); for (let d = -2 * g.s; d < 2 * g.s; d += 7) { ctx.moveTo(cx + d - g.s, cy + g.s); ctx.lineTo(cx + d + g.s, cy - g.s); ctx.moveTo(cx + d - g.s, cy - g.s); ctx.lineTo(cx + d + g.s, cy + g.s) } ctx.strokeStyle = map.countries[occ]?.color ?? '#fff'; ctx.lineWidth = 2 * k; ctx.stroke(); ctx.restore() }
+      if (map.capitals.includes(id)) { ctx.beginPath(); ctx.arc(cx, cy, g.s * .45, 0, 7); ctx.strokeStyle = '#fff'; ctx.lineWidth = 4 * k; ctx.stroke() }
+      if (map.sieges[id]) { ctx.beginPath(); ctx.arc(cx, cy, g.s * .7, 0, 7); ctx.setLineDash([4, 3]); ctx.strokeStyle = '#ffd000'; ctx.lineWidth = 3 * k; ctx.stroke(); ctx.setLineDash([]) } }
+    for (const a of mil.armies.filter(a => a.prev && a.prev !== a.position && a.prev.startsWith?.('p:'))) { const [x, y] = at(a.position), [px, py] = at(a.prev), an = Math.atan2(y - py, x - px); ctx.beginPath(); ctx.moveTo(x + 16 * Math.cos(an), y + 16 * Math.sin(an)); for (const d of [2.6, -2.6]) ctx.lineTo(x + 9 * Math.cos(an) + 6 * Math.cos(an + d), y + 9 * Math.sin(an) + 6 * Math.sin(an + d)); ctx.fillStyle = '#fff'; ctx.fill() }
     for (const a of mil.armies) { const [x, y] = a.position.slice(2).split(',').map(Number), [cx, cy] = g.ctr(x, y), r = 7 * Math.max(k, Math.min(1, 4 / scale)); ctx.beginPath(); ctx.arc(cx, cy, r, 0, 7); ctx.fillStyle = map.countries[a.owner]?.color ?? '#555'; ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2 * k; ctx.stroke() }
     drawBorders(ctx, k, shown)
     drawEdges(ctx, g, Object.values(map.edges), k)

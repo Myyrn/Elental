@@ -2,7 +2,7 @@
 // or a field of State. Every query takes (client, ctx, args). The UI never touches State or the engine directly.
 import { validate, gate } from '../engine/engine.js'
 import { findPath } from '../modules/war/graph.js'
-import { observationAt } from '../modules/diplomacy/covert.js'
+import { observationAt, opThreshold } from '../modules/diplomacy/covert.js'
 import { covers } from '../kernel/scope.js'
 import { parseCellKey } from '../kernel/ids.js'
 import { scopeCtx } from '../modules/administration/module.js'
@@ -94,7 +94,7 @@ export const readouts = {
     const D = ctx.state.diplomacy; return { active: D.treaties.filter(t => t.status === 'active' && JSON.stringify(t).includes(`"${country}"`)).map(t => structuredClone(t)), proposals: D.proposals.map(p => ({ ...p, incoming: p.to === country, outgoing: p.from === country })).filter(p => p.incoming || p.outgoing),
       rejected: (D.rejected ?? []).slice(-5), axes: Object.entries(ctx.ruleset.axes ?? {}).map(([id, d]) => ({ id, doc: d.doc, postAlpha: !!d.postAlpha })), grants: D.grants.filter(g => g.grantor === country || g.to === country) } },
   military(client, ctx, { country }) {
-    const W = ctx.state.war, armies = Object.values(W.armies).map(a => ({ id: a.id, owner: a.owner, position: a.position, destination: a.destination, tactic: a.tactic, ...(a.tactics ? { tactics: { ...a.tactics } } : {}), stance: a.stance,
+    const W = ctx.state.war, armies = Object.values(W.armies).map(a => ({ id: a.id, owner: a.owner, position: a.position, destination: a.destination, prev: a.prev, tactic: a.tactic, ...(a.tactics ? { tactics: { ...a.tactics } } : {}), stance: a.stance,
       men: Math.round(sum(a.units.map(u => W.units[u].n))), cohesion: r2(sum(a.units.map(u => W.units[u].cohesion)) / (a.units.length || 1)), supply: r2(sum(a.units.map(u => W.units[u].supply)) / (a.units.length || 1)),
       units: a.units.map(u => ({ id: u, pool: W.units[u].pool, n: Math.round(W.units[u].n) })),
       composition: Object.fromEntries(a.units.map(u => [W.units[u].pool, Math.round(W.units[u].n)])) }))
@@ -107,13 +107,13 @@ export const readouts = {
     return out },
   provinceCard(client, ctx, { id }) {
     const p = ctx.state.world.provinces[id], reg = ctx.state.world.regionSnapshot.assignment[id], wh = ctx.state.economy.warehouses[id], W = ctx.state.war
-    return { id, region: reg, terrain: p.terrain, forestation: p.forestation, habitability: p.habitability, waterSource: p.waterSource, population: Math.round(p.population), owner: p.owner, controller: W.occupations[id]?.occupier ?? p.owner,
+    return { siege: W.sieges?.[id] ? structuredClone(W.sieges[id]) : null, id, region: reg, terrain: p.terrain, forestation: p.forestation, habitability: p.habitability, waterSource: p.waterSource, population: Math.round(p.population), owner: p.owner, controller: W.occupations[id]?.occupier ?? p.owner,
       infrastructure: r2(p.infrastructureLevel ?? 0), tradeInfrastructure: r2(ctx.state.economy.tradeInfra[id] ?? p.tradeInfrastructureLevel ?? 0), stock: Object.fromEntries(Object.entries(wh?.stock ?? {}).filter(([, v]) => v > 1).map(([g, v]) => [g, Math.round(v)]).sort((a, b) => b[1] - a[1]).slice(0, 8)),
       presence: Object.fromEntries(Object.entries(ctx.state.nations.presence[id] ?? {}).map(([n, v]) => [n, Math.round(v)])), cells: cellsOf(ctx).filter(c => c.region === reg).map(c => c.key), armies: Object.values(W.armies).filter(a => a.position === id).map(a => a.id) } },
   /** Actor-cell card: bullet-bar inputs, compliance breakdown, the Control allocation affecting the cell with each contributing filter, effective Rights/Duties. */
   cellCard(client, ctx, { key }) {
-    const c = ctx.state.polity.cells[key], country = owner(ctx, c), res = ctx.derive.administration.controlResult(country), law = ctx.state.polity.law[country] ?? {}
-    return { key, country, population: Math.round(c.population), wealth: Math.round(c.wealth), opinion: r2(ctx.derive.polity.opinionGov(key)), prestige: r2(ctx.derive.polity.prestige(key)), weight: Math.round(ctx.derive.polity.weight(key)), awareness: r2(ctx.derive.polity.awareness(key)),
+    const c = ctx.state.polity.cells[key], why = [...(c.opinionGovMods ?? []).map(m => ({ source: m.id, value: r2(m.value) })), ...Object.entries(c.satisfaction ?? {}).filter(([, v]) => v < 1).map(([n, v]) => ({ source: `Economics: ${n} shortfall`, value: r2(v - 1) }))], country = owner(ctx, c), res = ctx.derive.administration.controlResult(country), law = ctx.state.polity.law[country] ?? {}
+    return { why, key, country, population: Math.round(c.population), wealth: Math.round(c.wealth), opinion: r2(ctx.derive.polity.opinionGov(key)), prestige: r2(ctx.derive.polity.prestige(key)), weight: Math.round(ctx.derive.polity.weight(key)), awareness: r2(ctx.derive.polity.awareness(key)),
       satisfaction: c.satisfaction ?? {}, grievance: c.grievance ?? {}, compliance: ctx.derive.polity.compliance(key), rung: ctx.derive.polity.cellRung(key), pref: Object.fromEntries(PORTRAIT_AXES.map(a => [a, r2(effectivePref(c, a))])),
       controlFilters: (res.rows ?? []).filter(r => r.u === key).map(r => ({ entry: r.i, floor: r.floor, priority: r.priority, weight: r.w, grant: r.grant })), controlGrant: r2(ctx.derive.administration.controlGrant(key)),
       rights: Object.keys(ctx.ruleset.rights ?? {}).map(id => [id, ctx.derive.polity.right(key, id)]).filter(([, v]) => v !== undefined && v !== false && v !== 0), duties: Object.keys(ctx.ruleset.duties ?? {}).map(id => [id, ctx.derive.polity.duty(key, id)]).filter(([, v]) => v !== undefined && v !== null),
@@ -149,7 +149,7 @@ export const readouts = {
     const tree = build(cells, 0), mark = nodes => { if (!nodes?.length) return; const hot = nodes.reduce((a, b) => (b.heat > a.heat ? b : a)); hot.hottest = true; nodes.forEach(n => mark(n.children)) }; mark(tree)
     return { order, measure, tree, total: Math.round(sum(cells.map(val))), cells: { shown: shown.size, all: cells.length } } },
   /** Ruleset lists the forms need (ids only). */
-  rules(client) { const r = client.ruleset; return { rights: Object.keys(r.rights ?? {}), duties: Object.keys(r.duties ?? {}), goods: Object.keys(r.goods ?? {}), armyPools: Object.entries(r.pools).filter(([, v]) => v.kind === 'army').map(([k]) => k),
+  rules(client) { const r = client.ruleset; return { defs: { rights: r.rights ?? {}, duties: r.duties ?? {} }, pools: Object.keys(r.pools), rights: Object.keys(r.rights ?? {}), duties: Object.keys(r.duties ?? {}), goods: Object.keys(r.goods ?? {}), armyPools: Object.entries(r.pools).filter(([, v]) => v.kind === 'army').map(([k]) => k),
     axes: Object.entries(r.axes ?? {}).map(([id, d]) => ({ id, doc: d.doc, postAlpha: !!d.postAlpha })), axisNames: PORTRAIT_AXES, needs: Object.keys(r.needs ?? {}), terrain: Object.keys(r.terrain ?? {}) } },
   route(client, ctx, { armyId, to }) { const a = ctx.state.war.armies[armyId]; return a ? { from: a.position, path: findPath(ctx, a.position, to, a) ?? null } : null },
   regionCard(client, ctx, { id }) {
@@ -168,5 +168,7 @@ export const readouts = {
   preview(client, ctx, { order }) {
     const a = { id: 'preview', ...order }; let t; try { t = ctx.registry.get(a.type) } catch (e) { return { valid: false, reasons: [e.message] } }
     const v = validate(ctx, a); if (v.ok === false) return { valid: false, reasons: v.reasons ?? ['invalid'], class: t.class }
-    const g = gate(ctx, a); return { valid: true, class: t.class, gateDomain: t.gateDomain?.(ctx, a) ?? null, blocked: !!g.blocked, holders: g.holders ?? [], foreign: g.foreign ?? [], verdicts: (g.verdicts ?? []).map(x => ({ cell: x.cell, stance: r2(x.s) })), visibility: a.visibility ?? t.defaultVisibility } },
+    const g = gate(ctx, a), p = a.params ?? {}, kind = { foreignPropaganda: 'propaganda', covertInfluence: 'influence' }[a.type]
+    const meter = kind ? { committed: p.labour, need: opThreshold(ctx, { ...p, kind }) } : null
+    return { meter, valid: true, class: t.class, gateDomain: t.gateDomain?.(ctx, a) ?? null, blocked: !!g.blocked, holders: g.holders ?? [], foreign: g.foreign ?? [], verdicts: (g.verdicts ?? []).map(x => ({ opinion: r2(ctx.derive.polity.opinionGov(x.cell)), involuntary: r2(ctx.derive.polity.compliance(x.cell).involuntary), cell: x.cell, stance: r2(x.s) })), visibility: a.visibility ?? t.defaultVisibility } },
 }

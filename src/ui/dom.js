@@ -1,11 +1,13 @@
 // ui/dom.js — tiny DOM helpers + widgets. Views hold no game data (UI Rule 4): everything drawn comes from a client query.
 const NS = 'http://www.w3.org/2000/svg'
+import { TIPS } from './pickers.js'
 export function h(tag, props, ...kids) {
   const el = document.createElement(tag)
   for (const [k, v] of Object.entries(props ?? {})) { if (v == null || v === false) continue
     if (k === 'class') el.className = v; else if (k === 'style' && typeof v === 'object') Object.assign(el.style, v); else if (k.startsWith('on') && typeof v === 'function') el.addEventListener(k.slice(2), v)
     else if (k === 'value' || k === 'checked' || k === 'selected' || k === 'disabled') el[k] = v; else el.setAttribute(k, v === true ? '' : v) }
   for (const kid of kids.flat(Infinity)) { if (kid == null || kid === false) continue; el.append(kid.nodeType ? kid : document.createTextNode(String(kid))) }
+  if (tag === 'button' && !el.title) el.title = TIPS[el.dataset.action] ?? TIPS[el.textContent] ?? el.textContent
   return el }
 export function svg(tag, props, ...kids) {
   const el = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(props ?? {})) if (v != null) el.setAttribute(k, v)
