@@ -1,0 +1,102 @@
+diff --git a/.outline/scenario_editor__spec.md.json b/.outline/scenario_editor__spec.md.json
+index 1883552..3213dba 100644
+--- a/.outline/scenario_editor__spec.md.json
++++ b/.outline/scenario_editor__spec.md.json
+@@ -1,14 +1,14 @@
+ {"file":"spec/scenario_editor__spec.md","headings":[
+-  {"l":1,"t":"Scenario Package & Out-of-Game Editor — Specification","s":1,"e":319},
+-  {"l":2,"t":"Data Structures","s":11,"e":292},
++  {"l":1,"t":"Scenario Package & Out-of-Game Editor — Specification","s":1,"e":321},
++  {"l":2,"t":"Data Structures","s":11,"e":294},
+   {"l":3,"t":"1. Package layout","s":13,"e":58},
+   {"l":3,"t":"2. Ruleset catalogue (every value the simulation reads, and where it is authored)","s":59,"e":83},
+   {"l":3,"t":"3. One schema definition for loader, validator and forms (`data/schemas/*.js`, `kernel/schema.js`)","s":84,"e":109},
+   {"l":3,"t":"4. Validators (`data/validators/`)","s":110,"e":127},
+-  {"l":3,"t":"5. Editor architecture","s":128,"e":251},
+-  {"l":3,"t":"6. Loading into the game and playtest","s":252,"e":289},
+-  {"l":3,"t":"7. Alpha package seed — five-Country placeholder world (2026-11-09)","s":290,"e":292},
+-  {"l":2,"t":"Rules","s":293,"e":306},
+-  {"l":2,"t":"Cross-references","s":307,"e":310},
+-  {"l":2,"t":"Status","s":311,"e":319}
++  {"l":3,"t":"5. Editor architecture","s":128,"e":253},
++  {"l":3,"t":"6. Loading into the game and playtest","s":254,"e":291},
++  {"l":3,"t":"7. Alpha package seed — five-Country placeholder world (2026-11-09)","s":292,"e":294},
++  {"l":2,"t":"Rules","s":295,"e":308},
++  {"l":2,"t":"Cross-references","s":309,"e":312},
++  {"l":2,"t":"Status","s":313,"e":321}
+ ]}
+diff --git a/changelog/2026-12-22.md b/changelog/2026-12-22.md
+index 25dbab4..7e15348 100644
+--- a/changelog/2026-12-22.md
++++ b/changelog/2026-12-22.md
+@@ -1,5 +1,9 @@
+ # Changelog — 2026-12-22 (partition 2026-12-22; newest entry first; closes at 32 kb; the previous partition is changelog/2026-12-19.md)
+ 
++## editor: Open scenario dropdown — 2026-12-24
++
++- Designer: open a scenario folder from the editor. Built in `editor.html` and `editorShell.js` (spec Scenario editor, section 5); the saved-package button is now "Open saved".
++
+ ## war: free sea lanes in elental — 2026-12-24
+ 
+ - Designer: sea lanes are passable without Ships in the `elental` scenario (war kb, Naval scope).
+diff --git a/editor.html b/editor.html
+index 206805a..e39f765 100644
+--- a/editor.html
++++ b/editor.html
+@@ -18,7 +18,7 @@
+ <header><strong>Elental Editor</strong><span id="title" class="muted"></span>
+  <button id="undo">Undo</button><button id="redo">Redo</button><button id="save">Save</button><button id="export">Export bundle</button>
+  <label class="muted">Import <input id="import" type="file" accept=".json" style="width:150px"></label>
+- <select id="open"></select><button id="openbtn">Open</button><button id="newbtn">New blank</button><button id="demobtn">Load demo</button>
++ <select id="scenario" aria-label="Open scenario"></select> <select id="open" aria-label="Saved in this browser"></select><button id="openbtn">Open saved</button><button id="newbtn">New blank</button><button id="demobtn">Load demo</button>
+  <span id="badge"></span><button id="launch" class="primary">Launch in game</button></header>
+ <nav id="tabs"></nav>
+ <main id="view">loading…</main>
+diff --git a/spec/scenario_editor__spec.md b/spec/scenario_editor__spec.md
+index 0ae8587..30ca79a 100644
+--- a/spec/scenario_editor__spec.md
++++ b/spec/scenario_editor__spec.md
+@@ -127,6 +127,8 @@ Severity: **error** blocks export/launch; **warn** allows; **info** hints. Each
+ 
+ ### 5. Editor architecture
+ 
++**Open scenario** (header dropdown, `src/editor/ui/editorShell.js`): opens a folder under `scenarios/` (its documents, `overrides.json` and the shared ruleset); asks before discarding unsaved changes. The names are a list in the code (`SCENARIOS`), so a new scenario folder is added there.
++
+ ```plantuml
+ @startuml
+ title Editor components
+diff --git a/src/editor/ui/editorShell.js b/src/editor/ui/editorShell.js
+index 073e03d..140e9e8 100644
+--- a/src/editor/ui/editorShell.js
++++ b/src/editor/ui/editorShell.js
+@@ -12,11 +12,12 @@ import { TERRAIN, SURFACE, geometry, hexPath, pickHex, drawEdges } from '../../u
+ import { ptr } from '../patch.js'
+ const $ = id => document.getElementById(id), esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
+ const readJson = async url => { const r = await fetch(url); if (!r.ok) throw new Error(`${url}: ${r.status}`); return r.json() }
++const SCENARIOS = ['alpha', 'demo', 'elental']          // folders under scenarios/ (a static host cannot list them)
+ const TABS = ['Overview', 'Map', 'Tables', 'Nations & Countries', 'Generators', 'Validation', 'Playtest']
+ let store = null, tab = 'Overview', tool = 'select', toolArg = {}, selected = null, edgeA = null, table = 'goods', filter = '', stroke = 0, painting = false, lastHex = null, playReport = null, ruleset0 = null
+ 
+-async function openDocs(docs) { store = new EditorStore(docs); store.subscribe(() => { if (tab !== 'Map' || !painting) render() }); selected = null; edgeA = null; render() }
+-async function loadDemo() { const pkg = await readPackage(readJson, 'scenarios/demo'); ruleset0 = await readJson('data/ruleset.json'); await openDocs({ ...pkg, ruleset: ruleset0 }) }
++async function openDocs(docs) { store = new EditorStore(docs); store.subscribe(() => { if (tab !== 'Map' || !painting) render() }); selected = null; edgeA = null; playReport = null; render() }
++async function loadScenario(id) { const pkg = await readPackage(readJson, `scenarios/${id}`); ruleset0 = await readJson('data/ruleset.json'); await openDocs({ ...pkg, ruleset: ruleset0 }) }
+ async function boot() {
+   ruleset0 = await readJson('data/ruleset.json'); $('tabs').innerHTML = TABS.map(t => `<button data-tab="${t}">${t}</button>`).join('')
+   $('tabs').onclick = e => { const t = e.target.dataset.tab; if (t) { tab = t; render() } }
+@@ -25,9 +26,13 @@ async function boot() {
+   $('export').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([exportBundle(store.snapshot())], { type: 'application/json' })); a.download = store.docs.manifest.id + '.elental.json'; a.click() }
+   $('import').onchange = async e => { const f = e.target.files[0]; if (f) await openDocs(importBundle(await f.text())) }
+   $('openbtn').onclick = async () => { const n = $('open').value; if (n) await openDocs(await loadPackage(n)) }
+-  $('newbtn').onclick = () => openDocs(newPackage(ruleset0)); $('demobtn').onclick = loadDemo
++  $('newbtn').onclick = () => openDocs(newPackage(ruleset0)); $('demobtn').onclick = () => loadScenario('demo')
++  $('scenario').innerHTML = `<option value="">Open scenario…</option>${SCENARIOS.map(n => `<option>${n}</option>`).join('')}`
++  $('scenario').onchange = async e => { const id = e.target.value; e.target.value = ''       // back to the prompt, so the same one can be picked again
++    if (!id || (store?.dirty && !confirm('Discard unsaved changes?'))) return
++    try { await loadScenario(id) } catch (err) { alert(`Cannot open ${id}: ${err.message}`) } }
+   $('launch').onclick = async () => { if (store.errors.length && !confirm(`${store.errors.length} validation errors — launch anyway?`)) return; const name = 'editor:' + store.docs.manifest.id; await savePackage(name, store.snapshot()); window.open(`index.html?scenario=idb:${encodeURIComponent(name)}`, '_blank') }
+-  await refreshList(); await loadDemo() }
++  await refreshList(); await loadScenario('demo') }
+ async function refreshList() { const names = await listPackages(); $('open').innerHTML = names.map(n => `<option>${esc(n)}</option>`).join('') }
+ function render() {
+   if (!store) return; $('title').textContent = `${store.docs.manifest.name}${store.dirty ? ' •' : ''}`; $('undo').disabled = !store.canUndo; $('redo').disabled = !store.canRedo
