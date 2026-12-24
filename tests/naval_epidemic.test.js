@@ -2,10 +2,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { readPackage } from '../src/data/loaders/readPackage.js'
+import { readPackage, effectiveRuleset } from '../src/data/loaders/readPackage.js'
 import { EngineClient } from '../src/client/engineClient.js'
 import { stepAllowed, findPath } from '../src/modules/war/graph.js'
-import { wearShips, shipsHeld } from '../src/modules/war/naval.js'
+import { wearShips, shipsHeld, canSail } from '../src/modules/war/naval.js'
 import { stepEpidemics } from '../src/modules/worldmap/epidemic.js'
 import { edgeKey } from '../src/modules/worldmap/hex.js'
 const readJson = async path => JSON.parse(readFileSync(new URL('../' + path, import.meta.url)))
@@ -22,6 +22,12 @@ test('an army crosses a sea lane only while its Country holds enough Ships, and 
   x.state.admin.governments.vantiria.inventory = { Ships: 3 }
   assert.deepEqual(stepAllowed(x, a, b, army), { cost: 1 }); assert.deepEqual(findPath(x, a, b, army), [b])
   wearShips(x, army); assert.ok(shipsHeld(x, 'vantiria') < 3)
+})
+test('the elental scenario frees its sea lanes: no Ships needed, none worn', async () => {
+  const pkg = await readPackage(readJson, 'scenarios/elental'), x = { ruleset: effectiveRuleset(await readJson('data/ruleset.json'), pkg.overrides) }
+  assert.equal(x.ruleset.tuning['war.sea.needShips'].value, 0)
+  assert.equal(canSail(x, { owner: null, units: [] }), true)
+  wearShips(x, { owner: null, units: [] })             // touches no state
 })
 test('an epidemic strikes a crowded, unsanitary province and then fades; with rate 0 nothing is drawn', async () => {
   const c = await boot(), x = c.ctx(), P = x.state.world.provinces, id = Object.keys(P).sort().find(k => P[k].population > 0)

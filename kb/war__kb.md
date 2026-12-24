@@ -544,6 +544,8 @@ Sea lanes carry **transport and supply only**: movement along a sea lane is limi
 
 **Alpha shape (confirmed 2026-12-17)**: an army moves over a sea lane in one hop when its Country holds at least one Ships per `war.sea.menPerShip` men (Government inventory plus stock in its provinces); each crossing wears out `war.sea.wear` of the Ships used. Supply crosses a lane under the same Ships condition, without wear. Armies without a Country (rebels) cannot sail; open sea is not traversable.
 
+**Free sea lanes (designer, 2026-12-24)**: a scenario may set `war.sea.needShips` to 0 (default 1). Its sea lanes then need no Ships: any army, rebels included, crosses in one hop, Supply crosses too, and no Ships wear out. Open sea stays untraversable. The `elental` scenario sets it (`scenarios/elental/overrides.json`).
+
 ### Internal armed conflict — sizing and resolution (settled 2026-11-02)
 - **Retinue Right is a scalar** per cell (like Estate Mobility): the maximum fraction of the cell's **own** armed pools that can serve as retinue. Cells without the Right cannot take the armed rung; their labour inside Government pools can still defect under Administration's leaderless defection rule.
 - **Rebel Peace Conference**: internal conflicts resolve through the **same capability-assessment Peace Conference**. Terms use Internal Politics' vocabulary — concessions are Rights/Duties Events, secession is Formation (Countries). Rebels facing the Government alone get only terms the parent accepts or that they win militarily; **recognized** rebels (Countries, international-recognition route) can have terms backed by recognizers (e.g. Guarantee tier).
@@ -736,7 +738,7 @@ Stack(side) = list of Proposals defined by that side; no size limit
   - Data Structures > Occupation garrison (soft, substitutable — settled 2026-11-02) = 1
   - Data Structures > Occupation and siege readouts (2026-11-10, confirmed — no rule change) = 1
   - Data Structures > Civil-war martial law (settled 2026-11-02) = 1
-  - Data Structures > Naval scope (alpha — settled 2026-11-02) = 2
+  - Data Structures > Naval scope (alpha — settled 2026-11-02) = 3
   - Data Structures > Internal armed conflict — sizing and resolution (settled 2026-11-02) = 2
   - Data Structures > War Score (computed ledger, not spendable — revised 2026-11-01) = 1
   - Data Structures > War Exhaustion (derived, per-cell — revised 2026-11-01) = 1

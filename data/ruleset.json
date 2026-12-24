@@ -2716,6 +2716,10 @@
    "value": 0.1,
    "status": "placeholder"
   },
+  "war.sea.needShips": {
+   "value": 1,
+   "status": "placeholder"
+  },
   "epidemic.rate": {
    "value": 0,
    "status": "placeholder"

@@ -287,6 +287,7 @@
   "dep.strain": {"value": 0.5, "status": "placeholder"},
   "war.sea.menPerShip": {"value": 100, "status": "placeholder"},
   "war.sea.wear": {"value": 0.1, "status": "placeholder"},
+  "war.sea.needShips": {"value": 1, "status": "placeholder"},
   "epidemic.rate": {"value": 0, "status": "placeholder"},
   "epidemic.intensity": {"value": 1, "status": "placeholder"},
   "epidemic.decay": {"value": 0.5, "status": "placeholder"},

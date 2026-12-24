@@ -320,6 +320,7 @@ Code: `internal.js` (`endBloc 'suppressed'`, `martialCost`), `stepInternal`
 ### Naval scope (alpha — settled 2026-11-02)
 Code (confirmed 2026-12-17): `war/naval.js` (`lanesFrom`, `shipsHeld`, `shipsNeeded`, `canSail`, `wearShips`); `graph.js` `stepAllowed`/`findPath` use lanes; `step.js` wears Ships on a crossing and lets Supply use lanes. Tests: `tests/naval_epidemic.test.js`. AI orders still plan by land.
 - Sea lanes carry transport and supply only; capacity limited by the Ships good (Economics). No fleet combat, no naval pool; fleet battles post-alpha.
+- Free sea lanes (kb 2026-12-24): tuning `war.sea.needShips` (default 1). At 0, `canSail` is true for any army (also without an owner) and `wearShips` does nothing. Set per scenario in `overrides.json` under `tuning`; `elental` sets 0.
 
 ### Internal armed conflict — sizing and resolution (settled 2026-11-02)
 Code: `internal.js` (`retinueScalar`, `internalPeaceEvaluation`, `resolveInternalPeace`, `concessionValue`)
@@ -484,7 +485,7 @@ Code for the kb alpha forms of 2026-12-13; numbers are `war__kb.md`'s, fallbacks
   - Data Structures > Occupation garrison (soft, substitutable — settled 2026-11-02) = 1 / 1
   - Data Structures > Occupation and siege readouts (2026-11-10, confirmed — no rule change) = 1 / 1
   - Data Structures > Civil-war martial law (settled 2026-11-02) = 1 / 1
-  - Data Structures > Naval scope (alpha — settled 2026-11-02) = 2 / 2
+  - Data Structures > Naval scope (alpha — settled 2026-11-02) = 3 / 3
   - Data Structures > Internal armed conflict — sizing and resolution (settled 2026-11-02) = 2 / 2
   - Data Structures > War Score (computed ledger, not spendable — revised 2026-11-01) = 1 / 1
   - Data Structures > War Exhaustion (derived, per-cell — revised 2026-11-01) = 1 / 1

@@ -1,6 +1,6 @@
 {"file":"spec/war__spec.md","headings":[
-  {"l":1,"t":"War — Specification","s":1,"e":493},
-  {"l":2,"t":"Data Structures","s":5,"e":382},
+  {"l":1,"t":"War — Specification","s":1,"e":494},
+  {"l":2,"t":"Data Structures","s":5,"e":383},
   {"l":3,"t":"Technology Tier","s":17,"e":20},
   {"l":3,"t":"Army Roster","s":21,"e":25},
   {"l":3,"t":"Fielded Unit (Standing Commitment)","s":26,"e":42},
@@ -31,12 +31,12 @@
   {"l":3,"t":"Occupation garrison (soft, substitutable — settled 2026-11-02)","s":297,"e":305},
   {"l":3,"t":"Occupation and siege readouts (2026-11-10, confirmed — no rule change)","s":306,"e":314},
   {"l":3,"t":"Civil-war martial law (settled 2026-11-02)","s":315,"e":319},
-  {"l":3,"t":"Naval scope (alpha — settled 2026-11-02)","s":320,"e":323},
-  {"l":3,"t":"Internal armed conflict — sizing and resolution (settled 2026-11-02)","s":324,"e":335},
-  {"l":3,"t":"War Score (computed ledger, not spendable — revised 2026-11-01)","s":336,"e":343},
-  {"l":3,"t":"War Exhaustion (derived, per-cell — revised 2026-11-01)","s":344,"e":348},
-  {"l":3,"t":"Peace Conference (capability assessment, not War Score arithmetic)","s":349,"e":382},
-  {"l":2,"t":"Rules","s":383,"e":444},
-  {"l":3,"t":"Gap closing (2026-12-13)","s":434,"e":444},
-  {"l":2,"t":"Status","s":445,"e":493}
+  {"l":3,"t":"Naval scope (alpha — settled 2026-11-02)","s":320,"e":324},
+  {"l":3,"t":"Internal armed conflict — sizing and resolution (settled 2026-11-02)","s":325,"e":336},
+  {"l":3,"t":"War Score (computed ledger, not spendable — revised 2026-11-01)","s":337,"e":344},
+  {"l":3,"t":"War Exhaustion (derived, per-cell — revised 2026-11-01)","s":345,"e":349},
+  {"l":3,"t":"Peace Conference (capability assessment, not War Score arithmetic)","s":350,"e":383},
+  {"l":2,"t":"Rules","s":384,"e":445},
+  {"l":3,"t":"Gap closing (2026-12-13)","s":435,"e":445},
+  {"l":2,"t":"Status","s":446,"e":494}
 ]}
