@@ -458,8 +458,8 @@ for Speed/depth; Shadow/Screen is pure recon; Blockade commits strength ≥
 ### Battle Plans (2026-12-24)
 ```
 plan  = { id, owner, objective, target, setting }        // a player's standing instruction; army.plan = id
-objective ∈ defend(Region) | screen_plan(another plan) | capture_province(province)
-          | capture_region(Region) | eliminate(countries X, Y, …; Regions D, E, …)
+objective ∈ defend(Regions) | defend_country | screen_plan(another plan) | capture_province(province)
+          | capture_region(Regions) | capture_country(Country) | eliminate(countries X, Y, …; Regions D, E, …)
 setting   ∈ aggressive | balanced | cautious
 ```
 The player adds armies to a plan and AI control moves them. **A manual move order supersedes the plan until the army has completed it**; the army then follows the plan again. Tactics stay the player's dials. A plan issues no war declaration, siege order or mobilization. A split army stays in its parent's plan. Removing an army or deleting a plan halts the army and returns it to Balanced.
@@ -476,6 +476,12 @@ The player adds armies to a plan and AI control moves them. **A manual move orde
 - **capture_region**: the same over the Region's provinces not yet held: the armies concentrate on a defended one, spread over undefended ones, and hold the Region once all are taken.
 - **eliminate**: march on the nearest army of the listed enemies that stands in the listed Regions (no Region listed = anywhere) and that the ratio allows, else hold.
 Plans run at the start of step 4, before movement, only against Countries the owner is at war with.
+- **Several Regions, whole countries (2026-12-24)**: defend and capture_region take any number of Regions and treat them as one area; defend_country is every land province the owner holds by law; capture_country is every land province of the chosen Country.
+- **Armies of a plan merge (2026-12-24)** until few enough for the task: a plan keeps 1 to 3 armies by front length. Alpha numbers (placeholders): one army per `war.plan.frontPerArmy` = 4 provinces of front, at most `war.plan.maxArmies` = 3. Front = border provinces (defence), wanted provinces already touched (capture), enemy army positions (eliminate), otherwise 1. Surplus armies march to the nearest of the strongest ones and join it.
+
+### Merge orders (2026-12-24)
+The player names a meeting province and the armies to merge. They march there and **any two that meet, on the road included, join at once**; the rest keep marching. Armies under a merge order are not moved by plans; a manual move or a plan assignment cancels the order. Two armies of one order (or plan) join in a shared province when the depth tolerance of Merge holds **or both have halted** (proposed).
+
 
 ### Internal Armed Conflict (handed off from Internal Politics — settled 2026-11-01)
 A faction's armed rung (armed retinue / revolt) resolves here, on the same
@@ -732,6 +738,7 @@ Stack(side) = list of Proposals defined by that side; no size limit
   - Data Structures > Battle Report (resolution trace — 2026-11-10) = 1
   - Data Structures > Army Tactics = 3
   - Data Structures > Battle Plans (2026-12-24) = 2
+  - Data Structures > Merge orders (2026-12-24) = 1
   - Data Structures > Internal Armed Conflict (handed off from Internal Politics — settled 2026-11-01) = 1
   - Data Structures > Show of Force (formerly Troop Training — 2026-11-10) = 1
   - Data Structures > Occupation (canonical — War-triggered, consequences owned elsewhere) = 2

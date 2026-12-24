@@ -14,6 +14,17 @@ export function mergeProblems(ctx, A, B) {
   for (const d of DETACHMENTS) if (troopsIn(ctx, A, d) > 0 && troopsIn(ctx, B, d) > 0 && distance(positionOf(ctx, A, d), positionOf(ctx, B, d)) > tol + 1e-9) bad.push(`${d}: too far apart to merge`)
   return bad }
 
+/** A is folded into B: detachments concatenated, B keeps its entry side and takes the troop-weighted depth per detachment. */
+export function mergeInto(ctx, A, B) {
+  const W = ctx.state.war, depths = { ...depthsOf(ctx, B) }
+  for (const d of DETACHMENTS) { const nA = troopsIn(ctx, A, d), nB = troopsIn(ctx, B, d); if (!(nA > 0)) continue
+    const pA = positionOf(ctx, A, d), pB = positionOf(ctx, B, d), p = nB > 0 ? { x: (nA * pA.x + nB * pB.x) / (nA + nB), y: (nA * pA.y + nB * pB.y) / (nA + nB) } : pA
+    depths[d] = depthOfPoint(B, p) }
+  for (const id of A.units) { const u = W.units[id]; if (u) u.army = B.id; B.units.push(id) }
+  B.depths = depths; delete W.armies[A.id] }
+/** May two armies that were ordered together join now? Within depth tolerance, or both halted (they have had the turn to close up). */
+export const canJoin = (ctx, A, B) => A.owner === B.owner && A.position === B.position && ((!A.path?.length && !B.path?.length) || !mergeProblems(ctx, A, B).length)
+
 export function registerFormationActions(reg) {
   reg.register({ id: 'reassignContingent', module: 'war', class: 'dial', gateDomain: () => null, defaultVisibility: 'public', costs: () => [],
     validate: (ctx, a) => { const army = ctx.state.war.armies[a.params?.armyId], u = ctx.state.war.units[a.params?.unitId]
@@ -29,13 +40,7 @@ export function registerFormationActions(reg) {
     validate: (ctx, a) => { const W = ctx.state.war, A = W.armies[a.params?.from], B = W.armies[a.params?.into]
       if (!A || !B || A.owner !== a.actor.country) return { ok: false, reasons: ['not your armies'] }
       const bad = mergeProblems(ctx, A, B); return bad.length ? { ok: false, reasons: bad } : { ok: true } },
-    apply: (ctx, a) => { const W = ctx.state.war, A = W.armies[a.params.from], B = W.armies[a.params.into]; if (!A || !B) return
-      const depths = { ...depthsOf(ctx, B) }
-      for (const d of DETACHMENTS) { const nA = troopsIn(ctx, A, d), nB = troopsIn(ctx, B, d); if (!(nA > 0)) continue
-        const pA = positionOf(ctx, A, d), pB = positionOf(ctx, B, d), p = nB > 0 ? { x: (nA * pA.x + nB * pB.x) / (nA + nB), y: (nA * pA.y + nB * pB.y) / (nA + nB) } : pA
-        depths[d] = depthOfPoint(B, p) }
-      for (const id of A.units) { const u = W.units[id]; if (u) u.army = B.id; B.units.push(id) }
-      B.depths = depths; delete W.armies[A.id] } })
+    apply: (ctx, a) => { const W = ctx.state.war, A = W.armies[a.params.from], B = W.armies[a.params.into]; if (A && B) mergeInto(ctx, A, B) } })
   reg.register({ id: 'splitArmy', module: 'war', class: 'commitment', gateDomain: () => null, defaultVisibility: 'public', costs: () => [],
     validate: (ctx, a) => { const army = ctx.state.war.armies[a.params?.armyId], ids = a.params?.unitIds
       if (!army || army.owner !== a.actor.country) return { ok: false, reasons: ['not your army'] }

@@ -1,4 +1,5 @@
 // war/step.js — step 4: movement, supply, clashes, sieges/occupation, recovery.
+import { runMerges } from './plans.js'
 import { stepAllowed, findPath, bfsDistance } from './graph.js'
 import { pushStanding } from '../nations/standing.js'
 import { liberates } from './module.js'
@@ -149,4 +150,4 @@ function recover(ctx) {
   for (const u of Object.values(W(ctx).units)) { const back = (u.wounded ?? []).filter(w => w.returnTurn <= ctx.state.meta.turn); u.wounded = (u.wounded ?? []).filter(w => w.returnTurn > ctx.state.meta.turn); u.n += sum(back.map(w => w.n)) }
   for (const c of Object.values(ctx.state.polity.cells)) { c.warHarm = (c.warHarm ?? 0) * (1 - ctx.T('war.harm.decay'))
     const occ = ctx.derive.war.occupiedShare(c.key); if (occ > 0) c.warHarm += ctx.T('war.occ.harm') * occ; if (c.warHarm < 1e-6) c.warHarm = 0 } }
-export function step4(ctx) { moveArmies(ctx); formations(ctx); supply(ctx); raids(ctx); garrisons(ctx); clashes(ctx); sieges(ctx); recover(ctx); stepReinforcement(ctx); stepInternal(ctx) }
+export function step4(ctx) { runMerges(ctx); moveArmies(ctx); formations(ctx); runMerges(ctx); supply(ctx); raids(ctx); garrisons(ctx); clashes(ctx); sieges(ctx); recover(ctx); stepReinforcement(ctx); stepInternal(ctx) }

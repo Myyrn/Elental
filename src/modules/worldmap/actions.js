@@ -1,7 +1,7 @@
 // worldmap/actions.js — Region administration (the Reorganization Event and the Region capital setting) and population moves (the `settle` cell action, direct resettlement, Expulsion, free colonization).
 // kb World Map: Region, Population dynamics; spec: world_map__spec.md.
 import { covers } from '../../kernel/scope.js'
-import { applyReorg } from './reorg.js'
+import { planTransfer, applyReorg } from './reorg.js'
 import { planForcedMove, scopeFor, queueMove, settleProposal, settleUtility, checkSettle } from './migration.js'
 import { registerClaimActions } from './claim.js'
 
@@ -24,6 +24,12 @@ export function registerWorldmapActions(reg) {
     validate: (ctx, a) => { const r = applyReorg(ctx.state.world, a.actor.country, a.params?.ops); return r.ok ? { ok: true } : { ok: false, reasons: r.reasons } },
     costs: () => [], impact: () => ({ cost: 0, relief: 0 }),
     apply: (ctx, a) => { (ctx.state.world.pendingReorg ??= []).push({ country: a.actor.country, ops: structuredClone(a.params.ops) }) } })
+  // Transfer provinces (map paint): the same Reorganization Event, built from `move` ops; only the cells living in the Regions that lose or gain land hold the gate.
+  reg.register({ id: 'transferProvinces', module: 'worldmap', class: 'event', gateDomain: () => 'administration', defaultVisibility: 'public',
+    gateFilter: (ctx, a, key) => { const assignment = ctx.state.world.regionSnapshot.assignment, region = key.split('|')[2]; return region === a.params.to || a.params.provinces.some(p => assignment[p] === region) },
+    validate: (ctx, a) => { const r = planTransfer(ctx.state.world, a.actor.country, a.params?.provinces, a.params?.to); return r.ok ? { ok: true } : { ok: false, reasons: r.reasons } },
+    costs: () => [], impact: () => ({ cost: 0, relief: 0 }),
+    apply: (ctx, a) => { const r = planTransfer(ctx.state.world, a.actor.country, a.params.provinces, a.params.to); if (r.ok) (ctx.state.world.pendingReorg ??= []).push({ country: a.actor.country, ops: r.ops }) } })
   // The capital is a stored administrative setting of a Region of the actor's Country (a dial: free to change, no gate, kb Lifecycle classes 2026-11-17); it must be a province of that Region.
   reg.register({ id: 'setRegionCapital', module: 'worldmap', class: 'dial', gateDomain: () => null, defaultVisibility: 'public',
     validate: (ctx, a) => { const { region, province } = a.params ?? {}, w = ctx.state.world, ps = Object.entries(w.regionSnapshot.assignment).filter(([, r]) => r === region).map(([p]) => p)

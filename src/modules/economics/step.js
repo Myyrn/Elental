@@ -208,11 +208,18 @@ function taxation(ctx) {
     c.cash -= paid; c.wealth = c.wealth + c.salesValue - c.purchases - paid; if (c.wealth < 0) c.wealth = 0       // Wealth never negative
     ctx.scratch.tax[country] = (ctx.scratch.tax[country] ?? 0) + paid } }
 const govOfDebtor = d => (String(d).startsWith('gov:') ? String(d).slice(4) : null)         // a Government debtor is the id `gov:<country>` (2026-11-29)
+/** Loans are tracked only for cells holding at least `debt.trackMinPopShare` of their Country's people; smaller ones neither borrow nor lend. 0 = every cell. */
+export function loanTracked(ctx) {
+  const share = ctx.ruleset.tuning?.['debt.trackMinPopShare']?.value ?? 0; if (!(share > 0)) return () => true
+  const total = {}; for (const [k, c] of Object.entries(cells(ctx))) { const x = countryOfCell(ctx, k); total[x] = (total[x] ?? 0) + c.population }
+  return k => cells(ctx)[k].population >= share * (total[countryOfCell(ctx, k)] ?? 0) }
 function debtService(ctx) {
+  const tracked = loanTracked(ctx)
   const e = ctx.state.economy; const keep = []; ctx.scratch.govService = {}
   const min = minRecord(ctx)
   for (const o of e.obligations) { const creditor = cells(ctx)[o.creditor], gc = govOfDebtor(o.debtor), debtor = gc ? gov(ctx, gc) : cells(ctx)[o.debtor]; if (!debtor || !creditor) continue
     const owed = o.principal + (o.arrears ?? 0)
+    if (!tracked(o.creditor) || (!gc && !tracked(o.debtor))) { const back = gc ? 0 : Math.min(owed, debtor.wealth); if (back) { debtor.wealth -= back; creditor.wealth += back }; continue }   // an untracked cell's loan is settled from what the debtor has and closed
     if (!gc && owed < min) { const back = Math.min(owed, debtor.wealth); debtor.wealth -= back; creditor.wealth += back; continue }   // a debt too small to carry is repaid and closed
     const z = D.cellZone(ctx, gc ? o.creditor : o.debtor), rate = e.lastRate?.[z] ?? ctx.T('credit.r0'), due = o.principal * rate
     let paid
@@ -223,8 +230,8 @@ function debtService(ctx) {
     else keep.push(o) }
   e.obligations = keep }
 function creditClearing(ctx) {                                         // greedy matching; no anonymous debts
-  const e = ctx.state.economy, byZone = {}, govB = {}
-  for (const k of Object.keys(cells(ctx)).sort()) (byZone[D.cellZone(ctx, k)] ??= []).push(k)
+  const e = ctx.state.economy, byZone = {}, govB = {}, tracked = loanTracked(ctx)
+  for (const k of Object.keys(cells(ctx)).sort().filter(tracked)) (byZone[D.cellZone(ctx, k)] ??= []).push(k)
   for (const [c, g] of Object.entries(ctx.state.admin.governments)) if ((g.borrowRequest ?? 0) > 0) {                 // the Government's demand is its Borrow Event (2026-11-29): it borrows in the zone of its capital
     const p = ctx.derive.countries?.capital?.(c) ?? Object.keys(ctx.state.world.provinces).sort().find(q => ctx.state.world.provinces[q].owner === c)
     if (p) (govB[D.zoneOf(ctx, p)] ??= []).push({ k: `gov:${c}`, d: Math.min(g.borrowRequest, borrowRoom(ctx, c)) }) }

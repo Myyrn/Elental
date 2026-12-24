@@ -211,6 +211,8 @@ Code: per-rule notes
 
 Names (kb Rule 22, post-alpha): not built. Planned shape: an optional `name` on a province and on a Region record; the UI falls back to the id.
 
+- `transferProvinces {provinces, to}`: `reorg.planTransfer` orders `move` ops so each step stays legal (a donor keeps at least one province). `ActionType.gateFilter(ctx, a, cell)` narrows the gate holders (`engine.gate`).
+
 ## Status
 - **Implemented and tested**: odd-r grid and distance, Mountain-edge rule, Region derivation (contiguity, size, determinism, id stability), split/merge by presence share, natural population growth with density ceiling and presence mirroring (test files: `worldmap.test.js`, `population.test.js`; names of the population tests not re-verified).
 - **Implemented 2026-11-17, suite green since 2026-11-18**: Region capital (`regionCapitalOf`, derive `regionCapital`, `setRegionCapital`), the Reorganization Event (`applyReorg`, `retargetLaws`, `reorganizeRegions`, queue and application at step 8 through the refactored `rekeyCells`); registered in `src/modules/index.js` (`createRegistry`).

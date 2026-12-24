@@ -75,3 +75,19 @@ export function retargetLaws(L, res) {
     return [...out.values()] }
   for (const kind of ['rights', 'duties']) for (const id of Object.keys(L[kind] ?? {})) L[kind][id] = remap(L[kind][id], scopeKey, (n, o) => (n.declaredTurn ?? 0) >= (o.declaredTurn ?? 0))
   if (L.requisitions) L.requisitions = remap(L.requisitions, e => `${scopeKey(e)}|${e.target?.good}`, (n, o) => n.amount > o.amount) }
+
+/** "Transfer provinces" as `move` ops, taken in any order in which each step keeps the Regions legal. {ok, ops, donors} or {ok:false, reasons}. */
+export function planTransfer(w, country, provinces, to) {
+  const assignment = w.regionSnapshot.assignment, left = new Set(provinces ?? []), ops = []
+  if (!left.size) return { ok: false, reasons: ['name at least one province'] }
+  const donors = [...new Set([...left].map(p => assignment[p]))]
+  while (left.size) { let done = false, why = []
+    for (const p of [...left].sort()) { const from = assignment[p]
+      const moved = new Set(ops.filter(o => assignment[o.province] === from).map(o => o.province)), rest = Object.keys(assignment).filter(q => assignment[q] === from && q !== p && !moved.has(q)).sort()
+      const capital = regionCapitalOf(w, from), prior = ops.findLast(o => o.fromCapital && assignment[o.province] === from)?.fromCapital ?? capital
+      const op = { kind: 'move', province: p, to, ...(prior === p && rest.length ? { fromCapital: rest.find(q => !left.has(q)) ?? rest[0] } : {}) }
+      const r = applyReorg(w, country, [...ops, op])
+      if (r.ok) { ops.push(op); left.delete(p); done = true; break }
+      why = r.reasons }
+    if (!done) return { ok: false, reasons: why } }
+  return { ok: true, ops, donors } }

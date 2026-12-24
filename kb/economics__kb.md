@@ -183,6 +183,8 @@ net_position(actor) = Wealth + Σ claims − Σ obligations owed      // derived
 
 **Lending between zones — alpha form (2026-12-13, numbers delegated; placeholders)**: before matching, lending supply moves along a zone edge to the dearer zone until the rate gap equals the spread. `spread = 0.01 × (1 + 4 × (1 − weaker hub infrastructure / 100)) / border openness`; a closed border lends nothing. The loan is recorded in the borrower's zone rate, the creditor stays where it is.
 
+**Loan tracking threshold (2026-12-24, alpha)**: a cell below `debt.trackMinPopShare` = 1% of its Country's population neither borrows nor lends; an existing record with such a cell is settled from what the debtor has and closed. Setting the key to 0 restores tracking for every cell.
+
 ### Prices (settled shape 2026-11-02)
 ```
 price(good, zone) = base_value(good) × scarcity(good, zone) × price_level   // derived at resolution, never stored

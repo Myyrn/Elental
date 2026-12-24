@@ -61,7 +61,7 @@ SliceOrder = ordered permutation of {Region, Estate, Nation}   // player-reorder
 ScopeTree(country, SliceOrder) = nested groups of the actor-cell cube
 ```
 (Region = administrative Region, World Map; Estate and Empire scopes exist only when the technology flag enables them — see `internal_politics__kb.md`.)
-- **Realm view** (Map workspace, Statistics side): a **treemap** of the current
+- **Realm view** (**removed from the Map screen, 2026-12-24**): a **treemap** of the current
   scope, placed **below** the map box (not to its right). Tile area = any extensive readout (population, Wealth, output); tile
   colour = any intensive readout (grievance − compliance, Opinion-toward-
   Government, ...). Click drills down; breadcrumbs go up.
@@ -402,8 +402,14 @@ ledger · Open a Peace Conference / Edit its table / Sign off / Edit Peace Confe
 45. **The Diplomacy tab shows each Country's absolute Leverage, the mean over all other Countries, never yours over another (2026-12-24).** For Military this is the Country's fielded men less Exhaustion plus Show of Force, the other side's men not subtracted.
 46. **Region ledger only: up to 3 dominant nations per Region. The largest is dominant; each next one is dominant while its share of the Region's population is no more than 10 percentage points below the dominant nation ranked above it (2026-12-24).**
 47. **Polity has an Empire ledger (2026-12-24): the Region ledger's columns per Empire, plus Regions, Nations and provinces counts, Wealth and military strength; no dominant-nations column.**
-48. **Battle Plan objectives offered: defend a Region, screen another plan, capture a province, capture a Region, eliminate armies of chosen Countries in chosen Regions (2026-12-24).**
+48. **Battle Plan objectives offered: defend Regions, defend the whole country, screen another plan, capture a province, capture Regions, capture a whole Country, eliminate armies of chosen Countries in chosen Regions (2026-12-24).**
 49. **A fortress is drawn as a wall along each border it covers, in its holder's colour, dashed where reduced; the build form picks a continuous line of borders, over one or more provinces (2026-12-24, proposed form).**
+50. **A dial applies the moment it is set and counts in the calculation from this turn to the next; only other acts wait in the Orders tray (2026-12-24).**
+51. **The Plans tab has the plans on the left and the armies to drag on the right (2026-12-24).**
+52. **The Map screen has no scope tree; the map always takes the left 75% of the screen and stays zoomable (2026-12-24). Supersedes "the scope tree sits under the map" (rule 19).**
+53. **There is no Actions button: actions are a context menu on right click on the map (2026-12-24).** Your own province offers every group except Foreign; a foreign one offers Foreign and Military. Military actions are the same on both, except the diplomatic ones (declare war, propose peace, Peace Conference), which show on foreign land only.
+54. **Merge order: pick the meeting province and drag armies into the merge list (2026-12-24).**
+55. **Provinces are moved between Regions by painting them on the map (2026-12-24)**; the veto verdict shows before the order is queued.
 
 
 ## Cross-references

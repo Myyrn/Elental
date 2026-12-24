@@ -10,7 +10,7 @@ export function simpleWarOrders(ctx) {
     if (!mine.length) {                                                                              // raise one army in the Region nearest the enemy
       const border = Object.entries(ctx.state.world.provinces).filter(([, p]) => p.owner === cid).map(([id]) => id).filter(id => ctx.derive.worldmap.neighbors(id).some(n => enemies.includes(controller(ctx, n))))
       const at = border.sort()[0], region = at && ctx.state.world.regionSnapshot.assignment[at]
-      const cell = Object.values(ctx.state.polity.cells).filter(x => x.region === region && x.estate === 'peasants').sort((a, b) => b.population - a.population)[0]
+      const cell = Object.values(ctx.state.polity.cells).filter(x => x.region === region && (x.estate === 'peasants' || x.estate === 'slaves')).sort((a, b) => b.population - a.population)[0]
       if (cell) { const n = Math.floor(((cell.labour['Shock Infantry'] ?? 0) - (cell.labourCommitted['Shock Infantry'] ?? 0)) * 0.6); if (n > 0) out.push({ id: `ai.${cid}.field.${ctx.state.meta.turn}`, actor: { kind: 'government', country: cid }, type: 'fieldUnits', params: { originCell: cell.key, composition: { 'Shock Infantry': n }, at } }) }
     }
     for (const a of mine) { if (a.path?.length) continue                                              // idle: march on the nearest enemy army, else the nearest enemy province

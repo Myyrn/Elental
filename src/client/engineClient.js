@@ -1,5 +1,5 @@
 // client/engineClient.js — async API, main-thread implementation (a Worker can implement the same interface later).
-import { makeCtx } from '../engine/engine.js'
+import { makeCtx, gate, validate, writeLog } from '../engine/engine.js'
 import { preview, preflight, listActions } from '../engine/preview.js'
 import { makeSnapshot, readSnapshot } from './saveGames.js'
 import { createModules, createRegistry } from '../modules/index.js'
@@ -19,7 +19,7 @@ export class EngineClient {
   /** Compute turns in a background worker: ahead of End Turn, and without freezing the page. `spawn()` returns a module Worker running client/turnWorker.js.
    *  Without it (Node, tests) turns resolve on this thread, with the same result. */
   enablePrecompute(spawn, options) { this.background = new Precompute(spawn, options); this.prepare() }
-  turnRequest() { return { state: this.state, ruleset: this.ruleset, orders: this.orders } }
+  turnRequest(autopilot = false) { return { state: this.state, ruleset: this.ruleset, orders: this.orders, ...(autopilot ? { autopilot } : {}) } }
   prepare() { if (this.state && !this.resolving) this.background?.schedule(() => this.turnRequest()) }
   /** Orders and the state may not change while a turn is being resolved. */
   guard() { if (this.resolving) throw new Error('the turn is being resolved') }
@@ -28,20 +28,31 @@ export class EngineClient {
   viewCtx() { if (!this._view || this._viewTurn !== this.version) { this._view = this.ctx(); this._viewTurn = this.version } return this._view }
   ctx() { return makeCtx(structuredClone(this.state), this.ruleset, { modules: this.modules, registry: this.registry, start: this.state }) }
   orderFrom(order) { return { id: `o${this.state.meta.turn}.${this.seq++}`, ...order } }
-  async submit(order) { this.guard(); this.orders.push(this.orderFrom(order)); this.prepare(); return this.orders.length }
+  /** A dial takes effect the moment it is set; every other act waits in the queue for End Turn. Returns the queue length. */
+  async submit(order) { this.guard(); const a = this.orderFrom(order); if (!this.applyDial(a)) this.orders.push(a); this.prepare(); return this.orders.length }
+  /** false = not a dial, invalid, or gated and refused: it stays in the queue, so the turn report names the reason. */
+  applyDial(a) {
+    const t = this.registry.get(a.type); if (t.class !== 'dial') return false
+    const state = structuredClone(this.state), ctx = makeCtx(state, this.ruleset, { modules: this.modules, registry: this.registry, start: this.state })
+    if (!validate(ctx, a).ok || gate(ctx, a).blocked || (t.costs?.(ctx, a) ?? []).length) return false
+    const loads = typeof t.axisShift === 'function' ? t.axisShift(ctx, a) : t.axisLoads
+    for (const m of ctx.modules) m.onAct?.(ctx, a, t)
+    t.apply(ctx, a); writeLog(ctx, a, t, loads)
+    this.state = state; this.version = (this.version ?? 0) + 1; this._view = null; this.background?.invalidate(); return true }
   async setOrders(orders) { this.guard(); this.orders = orders.map(o => this.orderFrom(o)); this.prepare(); return this.orders.length }
   async getOrders() { return structuredClone(this.orders) }
   async clearOrders() { this.guard(); this.orders = []; this.prepare() }
   async removeOrder(id) { this.guard(); this.orders = this.orders.filter(o => o.id !== id); this.prepare() }
-  async endTurn() { this.guard(); this.resolving = true
-    try { const r = await this.resolve(); this.background?.invalidate(); this.state = r.state; this.orders = []
+  async endTurn({ autopilot = false } = {}) { this.guard(); this.resolving = true
+    try { const r = await this.resolve(autopilot); this.background?.invalidate(); this.state = r.state; this.orders = []
       this.version++; this.history.push(this.summary()); return { report: r.report, turn: this.state.meta.turn } }
     finally { this.resolving = false; this.prepare() } }
   /** The prepared background result when there is one; otherwise, or if the worker fails, the turn is resolved here. */
-  async resolve() {
-    if (this.background) { try { return await this.background.run(this.turnRequest()) } catch (e) { console.warn('background turn failed, resolving on the page', e); this.background.invalidate() } }
-    return runTurn(this.turnRequest(), { modules: this.modules, registry: this.registry }) }
-  async runTurns(n) { for (let i = 0; i < n; i++) await this.endTurn(); return this.snapshotMeta() }
+  async resolve(autopilot) {
+    if (this.background) { try { return await this.background.run(this.turnRequest(autopilot)) } catch (e) { console.warn('background turn failed, resolving on the page', e); this.background.invalidate() } }
+    return runTurn(this.turnRequest(autopilot), { modules: this.modules, registry: this.registry }) }
+  /** Several turns in a row: the player's Country is run by the AI meanwhile (`autopilot`). */
+  async runTurns(n) { for (let i = 0; i < n; i++) await this.endTurn({ autopilot: true }); return this.snapshotMeta() }
   /** Dry run of the queued (or given) orders for one Country, the player's by default. Nothing is changed. */
   async preview(orders = this.orders, viewer = this.state.player) { return preview(this.state, this.ruleset, orders, viewer, { modules: this.modules, registry: this.registry }) }
   async preflight(viewer = this.state.player) { return preflight(this.state, this.ruleset, this.orders, viewer, { modules: this.modules, registry: this.registry }) }

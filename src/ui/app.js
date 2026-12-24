@@ -5,8 +5,9 @@ import { readPackage } from '../data/loaders/readPackage.js'
 import { EngineClient } from '../client/engineClient.js'
 import { loadPackage } from '../editor/bundle.js'
 import { h, bar, card, fmt, short, badge, tabs, kv, rawView, table } from './dom.js'
-import { scopeOf, scopeLabel, SLICE_ORDERS } from './scope.js'
-import { FORMS, ACTION_MENU, buildOrder, defaults, describeOrder } from './forms.js'
+import { scopeOf, scopeLabel } from './scope.js'
+import { FORMS, buildOrder, defaults, describeOrder } from './forms.js'
+import { closeContextMenu } from './contextmenu.js'
 import * as mapView from './views/map.js'
 import * as polityView from './views/polity.js'
 import * as apparatusView from './views/apparatus.js'
@@ -21,7 +22,7 @@ const params = new URLSearchParams(location.search), scn = params.get('scenario'
 const readJson = async url => { const r = await fetch(url); if (!r.ok) throw new Error(`${url}: ${r.status}`); return r.json() }
 export const WORKSPACES = { Map: mapView, Apparatus: apparatusView, Polity: polityView, Economy: economyView, Military: militaryView, Diplomacy: worldView }
 const LIFT = { propaganda: 'liftPropaganda', freeColonization: 'liftFreeColonization', extendDebates: 'liftExtendDebates' }      // standing commitments the ledger can release, and the form that does it
-export const app = { client: new EngineClient(), ui: { workspace: 'Map', tab: {}, filter: {}, sliceOrder: 0, lens: 'owner', lensParam: null, mapMode: 'Map', selected: null, mapView: null, mapHeight: null, debug: false, country: null, report: null, trayOpen: false, ledgerOpen: false, feed: [], feedOpen: false, armed: null, back: [], fwd: [], runN: 5 }, rules: null }
+export const app = { client: new EngineClient(), ui: { workspace: 'Map', tab: {}, filter: {}, paint: null, lens: 'owner', lensParam: null, mapMode: 'Map', selected: null, mapView: null, mapHeight: null, debug: false, country: null, report: null, trayOpen: false, ledgerOpen: false, feed: [], feedOpen: false, armed: null, back: [], fwd: [], runN: 5 }, rules: null }
 app.q = (name, args = {}) => app.client.query(name, args)
 app.me = () => app.ui.country
 app.scope = () => scopeOf(app.ui.filter)
@@ -43,17 +44,16 @@ function buildTop() {
   $('end').onclick = () => X.preflightSheet(app, () => run(1))
   const label = () => `Run ${app.ui.runN}`, r5 = $('run5'); r5.textContent = label(); r5.onclick = () => run(app.ui.runN)
   r5.before(h('input', { type: 'range', id: 'runN', min: 1, max: 100, value: app.ui.runN, oninput: e => { app.ui.runN = +e.target.value; r5.textContent = label() } }))
-  document.addEventListener('keydown', async e => { if (e.key === 'Escape' && !$('draft').firstChild) await clearFocus() })
+  document.addEventListener('keydown', async e => { if (e.key !== 'Escape') return; closeContextMenu(); if (app.ui.paint) { app.ui.paint = null; return renderAll() } if (!$('draft').firstChild) await clearFocus() })
   $('debug').onchange = async e => { app.ui.debug = e.target.checked; await renderAll() }
   $('workspaces').replaceChildren(...Object.keys(WORKSPACES).map(n => h('button', { class: 'ws', id: `ws-${n}`, onclick: async () => { app.ui.workspace = n; X.read(app, n); await renderAll() } }, n)))
-  $('top-actions').append(draftMenu())
   $('traytoggle').onclick = async () => { app.ui.trayOpen = !app.ui.trayOpen; await renderTray() }
   $('ledgertoggle').onclick = async () => { app.ui.ledgerOpen = !app.ui.ledgerOpen; await renderTray() } }
 
 export async function run(n) {
   if (app.client.resolving) return
   $('status').textContent = 'resolving…'; document.body.inert = true; let rep      // no orders or clicks while the turn is resolved
-  try { for (let i = 0; i < n; i++) { const r = await app.client.endTurn(); rep = r.report; if (X.collect(app, rep, r.turn)) break } } finally { document.body.inert = false }
+  try { for (let i = 0; i < n; i++) { const r = await app.client.endTurn({ autopilot: n > 1 }); rep = r.report; if (X.collect(app, rep, r.turn)) break } } finally { document.body.inert = false }
   app.ui.report = rep; $('status').textContent = ''; app.ui.armed = null; app.ui.feedOpen ||= app.ui.feed.some(m => m.unread && m.urgent); await renderAll() }
 
 // Battle Report (ui__kb): one message per battle, a row per round; the matchup is shown as a label and a colour, never colour alone
@@ -64,6 +64,7 @@ function battleCard(b) {
     h('ul', null, b.rounds.map(r => h('li', null, `${r.step} (${r.actions}): ${sides.A} ${r.stance_A}, ${n(r.casualties_A)} lost, `, mark(r.matchup_A), `; ${sides.B} ${r.stance_B}, ${n(r.casualties_B)} lost, `, mark(r.matchup_B))))) }
 
 export async function renderAll() {
+  closeContextMenu(); document.body.classList.toggle('mapws', app.ui.workspace === 'Map')
   const u = app.ui, ests = await app.q('estates', { country: u.country }), turn = app.client.snapshotMeta().turn
   $('turn').textContent = turn
   for (const n of Object.keys(WORKSPACES)) { const b = $(`ws-${n}`), c = X.badgeCount(app, n); if (b) { b.classList.toggle('on', n === u.workspace); b.replaceChildren(n, c ? h('span', { class: 'dot' }, c) : '') } }
@@ -79,8 +80,7 @@ function renderScopePicker(ests) {
   const step = (from, to) => async () => { if (!from.length) return; to.push({ ...app.ui.filter }); app.ui.filter = from.pop(); await renderAll() }
   $('scope').replaceChildren(h('button', { title: 'Back', disabled: !app.ui.back.length, onclick: step(app.ui.back, app.ui.fwd) }, '←'), h('button', { title: 'Forward', disabled: !app.ui.fwd.length, onclick: step(app.ui.fwd, app.ui.back) }, '→'), h('span', { class: 'muted' }, 'Scope'), sel('nation', 'Nation'), sel('estate', 'Estate'), sel('region', 'Region'), h('button', { id: 'scope-reset', onclick: clearFocus }, 'Empire'),
     h('span', { class: `chip ${sc.error ? 'bad' : ''}`, id: 'scope-label', title: sc.error ?? 'Scope used by drafts' }, one ? `Province ${one}${f.region ? ` · ${f.region}` : ''}` : sc.error ? '⚠ ' + scopeLabel(f) : scopeLabel(sc.scope)),
-    h('button', { id: 'back-to-empire', title: 'Back to the whole Empire (Esc)', disabled: !narrowed, onclick: clearFocus }, 'Back to Empire'),
-    h('select', { id: 'slice', title: 'SliceOrder (scope tree)', onchange: async e => { app.ui.sliceOrder = +e.target.value; await renderAll() } }, SLICE_ORDERS.map((o, i) => h('option', { value: i, selected: i === app.ui.sliceOrder }, o.map(x => x[0].toUpperCase()).join('›'))))) }
+    h('button', { id: 'back-to-empire', title: 'Back to the whole Empire (Esc)', disabled: !narrowed, onclick: clearFocus }, 'Back to Empire')) }
 
 export function select(kind, id) { app.ui.selected = { kind, id }; return renderDock() }
 async function renderDock() {
@@ -95,7 +95,7 @@ async function renderTray() {
   fb.textContent = `Messages (${app.ui.feed.filter(m => m.unread).length})`
   const body = h('div', { class: 'trayBody' })
   if (app.ui.trayOpen) {
-    if (!orders.length) body.append(h('p', { class: 'muted' }, 'No orders queued. Orders resolve together when you end the turn; open a draft from any workspace or the Draft menu.'))
+    if (!orders.length) body.append(h('p', { class: 'muted' }, 'No orders queued. Orders resolve together when you end the turn; right-click the map for actions. Dials apply at once and are not queued.'))
     for (const o of orders) { const pv = await app.q('preview', { order: o })
       body.append(h('div', { class: 'order', 'data-order': o.id }, h('b', null, o.actor.country ?? o.actor.key), ' ', describeOrder(o), ' ',
         pv.valid ? (pv.blocked ? badge(`Veto: ${pv.holders.join(', ')}`, 'warn') : badge(pv.gateDomain ? `gate ${pv.gateDomain}: clear` : pv.class, 'ok')) : badge(`invalid: ${(pv.reasons ?? []).join(', ')}`, 'bad'), ' ',
@@ -163,13 +163,32 @@ export async function openDraft(type, preset = {}) {
       pv.meter ? h('div', null, 'Threshold ', bar(pv.meter.committed / (pv.meter.need || 1)), ` ${Math.round(pv.meter.committed)} of ${Math.round(pv.meter.need)} · ${pv.meter.committed >= pv.meter.need ? 'met' : 'below: nothing happens, no refund'}`) : null,
       pv.verdicts.length ? h('details', null, h('summary', null, 'Veto factors'), h('table', { class: 'grid mini' }, pv.verdicts.map(v => h('tr', null, h('td', null, v.cell), h('td', null, `stance ${v.stance}`), h('td', null, `opinion ${v.opinion}`), h('td', null, `enforceable ${v.involuntary}`))))) : null,
       pv.blocked ? h('button', { class: 'bad', title: 'Impose by Control: the holders lose an entitlement and resent it', onclick: async () => { await app.client.submit({ ...b.order, forceThroughControl: true }); sheet.replaceChildren(); app.ui.trayOpen = true; await renderTray() } }, 'Force through') : null) } return b.order }
-  const queue = async () => { const order = await preview(); if (!order) return; const pv = await app.q('preview', { order }); if (!pv.valid) return; await app.client.submit(order); sheet.replaceChildren(); app.ui.trayOpen = true; await renderTray() }
+  const dial = app.client.registry.get(type).class === 'dial'
+  const queue = async () => { const order = await preview(); if (!order) return; const pv = await app.q('preview', { order }); if (!pv.valid) return
+    const before = (await app.q('orders')).length, after = await app.client.submit(order); sheet.replaceChildren()
+    if (after === before) return renderAll()                                   // a dial: already in force
+    app.ui.trayOpen = true; await renderTray() }
   sheet.replaceChildren(h('div', { class: 'sheet', id: 'draftSheet' }, h('h3', null, f.title, ' ', f.scoped ? h('span', { class: 'chip' }, 'scope: ' + (o.scopeError ? '⚠' : scopeLabel(o.scope))) : null), f.help ? h('p', { class: 'muted' }, f.help) : null,
-    (redraw(), fields), result, h('div', { class: 'row' }, h('button', { id: 'draft-preview', onclick: preview }, 'Preview'), h('button', { id: 'draft-queue', class: 'primary', onclick: queue }, 'Queue order'), h('button', { onclick: () => sheet.replaceChildren() }, 'Cancel')))) }
+    (redraw(), fields), result, h('div', { class: 'row' }, h('button', { id: 'draft-preview', onclick: preview }, 'Preview'), h('button', { id: 'draft-queue', class: 'primary', onclick: queue }, dial ? 'Apply' : 'Queue order'), h('button', { onclick: () => sheet.replaceChildren() }, 'Cancel')))) }
 
-export function draftMenu() { return h('button', { id: 'draftmenu', class: 'primary', onclick: () => actionMenu() }, 'Actions…') }
-function actionMenu(path = []) {
-  const sheet = $('draft'), node = path.reduce((n, k) => n[k], ACTION_MENU), leaf = Array.isArray(node)
-  const items = leaf ? node.map(id => h('button', { 'data-action': id, title: TIPS[id] ?? FORMS[id].help ?? FORMS[id].title, onclick: () => openDraft(id) }, FORMS[id].title)) : Object.keys(node).map(k => h('button', { onclick: () => actionMenu([...path, k]) }, k, ' ›'))
-  sheet.replaceChildren(h('div', { class: 'sheet', id: 'actionMenu' }, h('h3', null, ['Actions', ...path].join(' › ')), h('div', { class: 'menuGrid' }, items),
-    h('div', { class: 'row' }, path.length ? h('button', { onclick: () => actionMenu(path.slice(0, -1)) }, '‹ Back') : null, h('button', { onclick: () => sheet.replaceChildren() }, 'Close')))) }
+/** Merge order (ui__kb): the meeting province, then drag armies into the merge list. */
+export async function openMerge(at) {
+  const me = app.me(), sheet = $('draft'), { armies } = await app.q('plans', { country: me }), vals = { at, ids: armies.filter(a => a.position === at).map(a => a.id) }
+  const provinces = Object.entries((await app.q('map')).provinces).filter(([, p]) => p.terrain !== 'Sea').map(([id]) => id), msg = h('div', { class: 'verdict' })
+  const draw = () => {
+    const chip = a => h('span', { class: 'chip', draggable: 'true', 'data-army': a.id, title: 'Drag (or click) to move between the lists', ondragstart: e => e.dataTransfer.setData('text/plain', a.id), onclick: () => move(a.id, !vals.ids.includes(a.id)) }, `${a.id} · ${a.men} men at ${a.position}${a.merge ? ` (merging at ${a.merge})` : ''}`)
+    const zone = (title, into, list) => h('div', { class: 'col' }, h('h4', null, title), h('div', { class: 'col dropzone', id: into ? 'merge-list' : 'merge-pool', ondragover: e => e.preventDefault(), ondrop: e => { e.preventDefault(); move(e.dataTransfer.getData('text/plain'), into) } }, list.length ? list.map(chip) : h('p', { class: 'muted' }, into ? 'Drag armies here.' : 'None.')))
+    sheet.replaceChildren(h('div', { class: 'sheet', id: 'mergeSheet' }, h('h3', null, 'Merge armies'), h('p', { class: 'muted' }, 'They march to the meeting province and join as soon as any two of them meet, on the road included.'),
+      h('label', { class: 'fld' }, h('span', null, 'Merge in'), h('select', { name: 'at', onchange: e => { vals.at = e.target.value } }, provinces.map(p => h('option', { value: p, selected: p === vals.at }, p)))),
+      h('div', { class: 'split' }, zone('Merge list', true, armies.filter(a => vals.ids.includes(a.id))), zone('Your armies', false, armies.filter(a => !vals.ids.includes(a.id)))), msg,
+      h('div', { class: 'row' }, h('button', { class: 'primary', id: 'merge-go', disabled: vals.ids.length < 2, onclick: go }, 'Order merge'),
+        armies.some(a => vals.ids.includes(a.id) && a.merge) ? h('button', { onclick: async () => { for (const a of armies) if (vals.ids.includes(a.id) && a.merge) await app.client.submit({ actor: { kind: 'government', country: me }, type: 'cancelMerge', params: { armyId: a.id } }); sheet.replaceChildren(); await renderAll() } }, 'Cancel their merge') : null,
+        h('button', { onclick: () => sheet.replaceChildren() }, 'Close')))) }
+  const move = (id, into) => { if (!armies.some(a => a.id === id)) return; vals.ids = vals.ids.filter(x => x !== id); if (into) vals.ids.push(id); draw() }
+  const go = async () => { const order = { actor: { kind: 'government', country: me }, type: 'orderMerge', params: { armyIds: vals.ids, at: vals.at } }, pv = await app.q('preview', { order })
+    if (!pv.valid) return msg.replaceChildren(badge((pv.reasons ?? []).join(', '), 'bad'))
+    await app.client.submit(order); sheet.replaceChildren(); await renderAll() }
+  draw() }
+
+/** Map paint for moving provinces into a Region (ui__kb): paint on the map, then confirm; the veto verdict shows in the draft sheet. */
+export async function startPaint(to) { app.ui.paint = { to, provinces: [] }; app.ui.workspace = 'Map'; app.ui.mapMode = 'Map'; await renderAll() }

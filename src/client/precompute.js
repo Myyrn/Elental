@@ -7,9 +7,9 @@ export class Precompute {
   schedule(request) { clearTimeout(this.timer); if (this.broken) return
     this.timer = setTimeout(() => { this.run(request()).catch(() => {}) }, this.delay) }
   /** Promise of {state, report} for exactly these orders; reuses the running or finished job when the orders are unchanged. */
-  run({ state, ruleset, orders }) {
+  run({ state, ruleset, orders, autopilot }) {
     clearTimeout(this.timer)
-    const key = JSON.stringify(orders)
+    const key = JSON.stringify([orders, !!autopilot])
     if (this.job?.key === key) return this.job.promise
     if (this.broken) return Promise.reject(new Error('background worker unavailable'))
     if (this.job && !this.job.settled) this.kill()
@@ -24,7 +24,7 @@ export class Precompute {
           else if (data.error) fail(new Error(data.error))
           else { job.settled = true; resolve(data.result) } }
         w.onerror = e => { this.broken = true; this.kill(); fail(new Error(e?.message ?? 'background worker failed')) }
-        w.postMessage({ id, job: { state, ruleset, orders, ai: this.ai } })
+        w.postMessage({ id, job: { state, ruleset, orders, autopilot, ai: this.ai } })
       } catch (error) { this.broken = true; fail(error) } })
     return job.promise }
   kill() { this.worker?.terminate(); this.worker = null; const j = this.job; this.job = null; if (j && !j.settled) j.cancel() }

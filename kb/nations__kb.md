@@ -114,7 +114,7 @@ Five Countries seed the alpha scenario package (`nations.json` / `countries.json
 The axis values are the Nation/Country Preference baselines (Internal Politics: Preference vector, Government Portrait). **Estates** (two of the four per Country are relabelled by configuration; the other two keep their defaults):
 - **Family** — Nobility (highly privileged) + Peasantry (depraved, enforced serfdom).
 - **Alatyr** — Clergy + Peasantry (somewhat depraved, free movement, marriage restricted).
-- **Yuku** — Overlords (no Council, high Corvée) + Slaves (more deprived than Family's peasants).
+- **Yuku** — Overlords (no Council, high Corvée) + Slaves (more deprived than Family's peasants). **They are Estates of their own, not a relabelled nobility and peasantry (2026-12-24)**, with their own share, wealth and Preferences.
 - **Venz** — Nobility + Peasantry (serfs, mild).
 - **Retlaytiland** — Burghers + Peasantry (free).
 

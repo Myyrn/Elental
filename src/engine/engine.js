@@ -40,7 +40,7 @@ export function runDue(ctx, step) {
 export function gate(ctx, a) {
   const t = ctx.registry.get(a.type), domain = t.gateDomain?.(ctx, a) ?? null
   if (!domain) return {blocked: false}
-  const holders = ctx.module('polity').gateHolders(ctx, a.actor, domain), foreign = ctx.module('diplomacy')?.foreignVetoes?.(ctx, a, domain) ?? []      // DomainVeto grantees (Countries) also hold a Veto
+  const holders = ctx.module('polity').gateHolders(ctx, a.actor, domain).filter(c => !t.gateFilter || t.gateFilter(ctx, a, c)), foreign = ctx.module('diplomacy')?.foreignVetoes?.(ctx, a, domain) ?? []      // DomainVeto grantees (Countries) also hold a Veto
   if (!holders.length && !foreign.length) return {blocked: false}
   const verdicts = holders.map(c => ({cell: c, s: stance(c, a, ctx, ctx.module('polity').stanceFns(ctx, a.type))}))
   const refusers = verdicts.filter(v => !approves(v.s, ctx))

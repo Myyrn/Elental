@@ -51,6 +51,7 @@ export function registerWarActions(reg) {
   reg.register({ id: 'orderMove', module: 'war', class: 'dial', gateDomain: () => null, defaultVisibility: 'public', costs: () => [],
     validate: (ctx, a) => { const ar = myArmy(ctx, a); if (!ar) return { ok: false, reasons: ['not your army'] }; const path = findPath(ctx, ar.position, a.params.to, ar); return path ? { ok: true } : { ok: false, reasons: ['no passable route'] } },
     apply: (ctx, a) => { const ar = myArmy(ctx, a); if (!ar) return                        // merged away earlier in this resolution
+      delete ar.merge
       if (ctx.state.countries[a.actor.country]?.isPlayer) ar.manual = true              // a manual order comes before the army's Battle Plan
       const heading = ar.rerouteFrom ?? ar.path?.[0]; ar.destination = a.params.to; ar.path = findPath(ctx, ar.position, a.params.to, ar) ?? []
       if (heading !== undefined && ar.path[0] !== heading) ar.rerouteFrom = heading; else delete ar.rerouteFrom } })      // a changed next step costs this turn's movement (step.js)

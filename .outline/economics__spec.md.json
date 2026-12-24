@@ -1,5 +1,5 @@
 {"file":"spec/economics__spec.md","headings":[
-  {"l":1,"t":"Economics — Specification","s":1,"e":353},
+  {"l":1,"t":"Economics — Specification","s":1,"e":355},
   {"l":2,"t":"Data Structures","s":5,"e":287},
   {"l":3,"t":"Resource Tiers (45 goods, 5 tiers)","s":23,"e":27},
   {"l":3,"t":"Skilled Labor Pools (19, independent, non-fungible)","s":28,"e":37},
@@ -16,6 +16,6 @@
   {"l":3,"t":"Trade-Zone Edges","s":225,"e":232},
   {"l":3,"t":"Estate-Tariffs","s":233,"e":241},
   {"l":3,"t":"Warehousing (per province)","s":242,"e":287},
-  {"l":2,"t":"Rules","s":288,"e":317},
-  {"l":2,"t":"Status","s":318,"e":353}
+  {"l":2,"t":"Rules","s":288,"e":319},
+  {"l":2,"t":"Status","s":320,"e":355}
 ]}

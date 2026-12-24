@@ -27,7 +27,7 @@ async function boot() {
   $('qwar').onclick = () => queue({ actor: me(), type: 'declareWar', params: { target: other() } })
   $('qpeace').onclick = async () => { const w = (await client.query('wars')).find(x => x.active && !x.ended); if (!w || !selected) return; const owner = map.provinces[selected].owner
     queue({ actor: me(), type: 'proposePeace', params: { war: w.id, terms: { cede: owner === $('country').value ? [] : [{ province: selected, from: owner, to: $('country').value }] } } }) }
-  $('qfield').onclick = () => { if (!selected) return; const rid = map.regions[selected], cell = cells.find(x => x.key.split('|')[2] === rid && x.key.split('|')[1] === 'peasants' && map.provinces[selected].owner === $('country').value)
+  $('qfield').onclick = () => { if (!selected) return; const rid = map.regions[selected], cell = cells.find(x => x.key.split('|')[2] === rid && ['peasants', 'slaves'].includes(x.key.split('|')[1]) && map.provinces[selected].owner === $('country').value)
     if (!cell) return alert('select one of your provinces with a peasant cell'); const free = Math.floor(cell.freeShock * 0.5)
     queue({ actor: me(), type: 'fieldUnits', params: { originCell: cell.key, composition: { 'Shock Infantry': free }, at: selected } }) }
   $('qmove').onclick = () => { if (selected && $('armysel').value) queue({ actor: me(), type: 'orderMove', params: { armyId: $('armysel').value, to: selected } }) }

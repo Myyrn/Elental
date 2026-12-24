@@ -16,3 +16,14 @@ import { aiWelfareOrders } from './aiWelfare.js'
 import { aiTreasuryOrders } from './aiTreasury.js'
 import { aiPolicyOrders } from './aiPolicy.js'
 export const aiOrders = ctx => [...aiGovernOrders(ctx), ...aiEconomyOrders(ctx), ...aiSecurityOrders(ctx), ...aiRelationsOrders(ctx), ...aiPostureOrders(ctx), ...aiWelfareOrders(ctx), ...aiTreasuryOrders(ctx), ...aiPolicyOrders(ctx), ...simpleWarOrders(ctx), ...simpleDiplomacyOrders(ctx), ...(ctx.ruleset.aiDiplomacy?.enabled === true ? [...diplomacyOrders(ctx), ...aiWarOrders(ctx), ...aiPeaceOrders(ctx), ...aiTalkOrders(ctx)] : []), ...aiAnswerOrders(ctx)]
+
+/** What the AI never does for the player: war and peace, land, treaties and the other diplomatic acts. */
+const PLAYER_ONLY = new Set(['declareWar', 'proposePeace', 'annexProvince', 'setStance', 'demobilize'])
+/** Orders for the player's own Country while several turns are run at once: the same AI Government, without PLAYER_ONLY acts and diplomacy.
+ *  It leaves alone what the player has set this turn (`queued`, by action type) and the armies under a Battle Plan or a merge order. */
+export function autopilotOrders(ctx, queued = []) {
+  const me = ctx.state.player, co = ctx.state.countries[me]; if (!co) return []
+  co.isPlayer = false; co.aiProfile ??= 'default'
+  const taken = new Set(queued.map(o => o.type)), busy = id => { const ar = ctx.state.war.armies[id]; return !!(ar?.plan || ar?.merge || ar?.manual) }
+  return aiOrders(ctx).filter(o => o.actor?.country === me && !PLAYER_ONLY.has(o.type) && !taken.has(o.type) && ctx.registry.get(o.type).module !== 'diplomacy' && !busy(o.params?.armyId) && !busy(o.params?.from))
+    .map(o => ({ ...o, id: `auto.${o.id}` })) }

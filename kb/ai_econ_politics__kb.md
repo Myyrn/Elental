@@ -43,6 +43,9 @@ Alpha. Rules 1–14 are confirmed (2026-12-17), Rules 15–18 (2026-12-19); Rule
 23. **Free colonization** (confirmed 2026-12-19): with unsettled land of its own that has room for people and a positive spare Ledger, it commits to free colonization (incentive 1 per settler) and lifts it once no such land is left.
 24. **Lifting extensions** (confirmed 2026-12-19): lifts its own debate extension once the question is decided, expired or gone.
 
+### Running the player's Country (2026-12-24)
+When several turns are run at once, the AI governs the player's Country so it is not idle. Proposed limits: it never declares war, makes peace, annexes, takes diplomatic acts or disbands levies; it skips any kind of act the player has queued and any army under a plan, a merge order or a manual move. A single End Turn stays entirely the player's.
+
 ## Cross-references
 
 - `ai_diplomacy__kb.md`, `ai_war__kb.md`: the diplomatic and war acts.
@@ -54,4 +57,5 @@ Alpha. Rules 1–14 are confirmed (2026-12-17), Rules 15–18 (2026-12-19); Rule
 - **Confirmed (designer, 2026-12-19)**: Rules 15–24 (borrowing, standing spending, warehouses, border policy, selling stock, titular Nations, incentive, debt forgiveness, free colonization, lifting extensions). Still later: `directResettlement`, `liftPropaganda`.
 - **Rev:**
   - Data Structures > Action use = 7
+  - Rules > Running the player's Country (2026-12-24) = 1
   - Rules = 6

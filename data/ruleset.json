@@ -1634,6 +1634,18 @@
    "value": 0.5,
    "status": "placeholder"
   },
+  "debt.trackMinPopShare": {
+   "value": 0.01,
+   "status": "placeholder"
+  },
+  "war.plan.frontPerArmy": {
+   "value": 4,
+   "status": "placeholder"
+  },
+  "war.plan.maxArmies": {
+   "value": 3,
+   "status": "placeholder"
+  },
   "debt.minRecord": {
    "value": 0.01,
    "status": "placeholder"

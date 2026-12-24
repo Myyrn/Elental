@@ -25,8 +25,8 @@ export const COUNTRIES = [
   { id: 'alatyr', name: 'Alatyr', color: '#f4f1ea', at: [0.5, 0.9], weight: 1, hint: [], nation: { id: 'gospels', name: 'Gospels', temperament: 0.5, affinity: { Culture: 1.2, Teaching: 1.2 } }, pref: pref([-0.2, 0.5, 0, 0.2, 0.9]),
     labels: { clergy: 'Clergy', peasants: 'Peasantry' }, grant: { Council: ['clergy'], 'Veto.taxLaw': ['clergy'], LegalImmunity: ['clergy'] }, deny: { MarriageAutonomy: ['peasants'] }, corvee: { peasants: 0.15 }, tax: 0.06 },
   { id: 'yuku', name: 'Yuku', color: '#b5651d', at: [0.9, 0.5], weight: 1, hint: ['Desert', 'Jungle', 'Steppe'], nation: { id: 'yukan', name: 'Yukan', temperament: 0.8, affinity: { Cavalry: 1.3 } }, pref: pref([1, 0.2, 1, -0.5, 0.5]),
-    labels: { nobility: 'Overlords', peasants: 'Slaves', burghers: 'Free people' }, shares: { nobility: 0.02, peasants: 0.8, burghers: 0.18 }, grant: { 'Veto.war': ['nobility'], 'Veto.market': ['nobility'], LegalImmunity: ['nobility'] },
-    deny: { MovementAutonomy: ['peasants'], MarriageAutonomy: ['peasants'], Petition: ['peasants'], Lending: ['peasants'] }, corvee: { peasants: 0.6 }, tax: 0.08 },
+    labels: { burghers: 'Free people' }, shares: { overlords: 0.02, slaves: 0.8, burghers: 0.18 }, grant: { 'Veto.war': ['overlords', 'nobility'], 'Veto.market': ['overlords', 'nobility'], LegalImmunity: ['overlords', 'nobility'] },
+    deny: { MovementAutonomy: ['slaves', 'peasants'], MarriageAutonomy: ['slaves', 'peasants'], Petition: ['slaves', 'peasants'], Lending: ['slaves', 'peasants'] }, corvee: { slaves: 0.6, peasants: 0.6 }, tax: 0.08 },
   { id: 'venz', name: 'Venz', color: '#c0392b', at: [0.5, 0.5], weight: 2.5, hint: [], nation: { id: 'venzs', name: 'Venzs', temperament: 0.5, affinity: { Bureaucrats: 1.1 } }, pref: pref([0.2, 0.4, 0.5, -0.2, 0.5]),
     labels: { nobility: 'Nobility', peasants: 'Peasantry (serfs)' }, grant: { Council: ['nobility'], 'Veto.taxLaw': ['nobility'], 'Veto.market': ['nobility'] }, deny: { MovementAutonomy: ['peasants'] }, corvee: { peasants: 0.2 }, tax: 0.05 },
   { id: 'retlaytiland', name: 'Retlaytiland', color: '#1abc9c', at: [0.08, 0.5], weight: 1, hint: ['Wetland', 'Grassland', 'Jungle'], coastal: true,
@@ -44,6 +44,12 @@ const ESTATES = {      // four Estates everywhere (alpha scope); population shar
   burghers: { label: 'Burghers', populationShare: 0.06, wealthPerCap: 3, prefBaseline: { extraction_investment: 0.3, homogenizing_pluralist: 0.2 },
     labourShare: { 'Crafting/Industry': 0.3, 'Trade/Commerce': 0.3, Builders: 0.05, Bureaucrats: 0.08, Culture: 0.04, Teaching: 0.04, Medicine: 0.03, Diplomacy: 0.03 } },
 }
+
+// Yuku's own Estates (designer): overlords and slaves are not the nobility and the peasantry. Same work as those; they differ in share, wealth and Preferences.
+ESTATES.overlords = { ...ESTATES.nobility, label: 'Overlords', populationShare: 0.02, wealthPerCap: 8, prefBaseline: { extraction_investment: 0.8, conservatism_reformism: 0.6 } }
+ESTATES.slaves = { ...ESTATES.peasants, label: 'Slaves', populationShare: 0.8, wealthPerCap: 0.1, prefBaseline: { extraction_investment: -0.6, conservatism_reformism: -0.2 } }
+/** The Estate that works the land. */
+export const isFieldEstate = e => e === 'peasants' || e === 'slaves'
 
 export const ALPHA = {
   countries: COUNTRIES, playerCountry: 'venz',                                    // the player Country: Venz (designer 2026-11-28)
@@ -177,7 +183,7 @@ export function assembleAlpha(seed = ALPHA_SEED, over = {}) {
 
   // Reagent Gathering (designer, 2026-12-14): a share of the peasants' field labour in every Region with Jungle gathers Magical Reagents; without it no Ritual can be performed
   const jungle = new Set(Object.entries(regionsOf(docs).regions).filter(([, reg]) => reg.provinces.some(p => P[p]?.terrain === 'Jungle')).map(([r]) => r))
-  for (const [k, cell] of Object.entries(docs.polity.cells)) { const [, estate, r] = k.split('|'); if (estate !== 'peasants' || !jungle.has(r)) continue
+  for (const [k, cell] of Object.entries(docs.polity.cells)) { const [, estate, r] = k.split('|'); if (!isFieldEstate(estate) || !jungle.has(r)) continue
     const n = Math.round((cell.labour.Agriculture ?? 0) * REAGENT_SHARE); if (n > 0) { cell.labour.Agriculture -= n; cell.labour['Reagent Gathering'] = n } }
 
   // ---- stage 15 (the part that exists): report and constraints

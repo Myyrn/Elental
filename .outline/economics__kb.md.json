@@ -1,6 +1,6 @@
 {"file":"kb/economics__kb.md","headings":[
-  {"l":1,"t":"Economics — Knowledge Base","s":1,"e":356},
-  {"l":2,"t":"Data Structures","s":28,"e":243},
+  {"l":1,"t":"Economics — Knowledge Base","s":1,"e":358},
+  {"l":2,"t":"Data Structures","s":28,"e":245},
   {"l":3,"t":"Resource Tiers (45 goods, 5 tiers)","s":30,"e":41},
   {"l":3,"t":"Skilled Labor Pools (19, independent, non-fungible)","s":42,"e":50},
   {"l":3,"t":"Administrative Capability Envelope (per pool — production side)","s":51,"e":66},
@@ -9,14 +9,14 @@
   {"l":3,"t":"Contribution valuation (supplies Internal Politics' Fairness bucket — settled 2026-11-02 except ritual catalogue)","s":114,"e":139},
   {"l":3,"t":"Land (ownership share — settled 2026-11-02)","s":140,"e":150},
   {"l":3,"t":"Money (settled 2026-11-02)","s":151,"e":167},
-  {"l":3,"t":"Credit (obligation records — settled shape 2026-11-02)","s":168,"e":185},
-  {"l":3,"t":"Prices (settled shape 2026-11-02)","s":186,"e":195},
-  {"l":3,"t":"Resolution order within Economics (settled 2026-11-03)","s":196,"e":200},
-  {"l":3,"t":"Trade-Zone Network","s":201,"e":207},
-  {"l":3,"t":"Trade-Zone Edges","s":208,"e":214},
-  {"l":3,"t":"Estate-Tariffs","s":215,"e":223},
-  {"l":3,"t":"Warehousing (per province)","s":224,"e":243},
-  {"l":2,"t":"Rules","s":244,"e":297},
-  {"l":2,"t":"Cross-references","s":298,"e":313},
-  {"l":2,"t":"Status","s":314,"e":356}
+  {"l":3,"t":"Credit (obligation records — settled shape 2026-11-02)","s":168,"e":187},
+  {"l":3,"t":"Prices (settled shape 2026-11-02)","s":188,"e":197},
+  {"l":3,"t":"Resolution order within Economics (settled 2026-11-03)","s":198,"e":202},
+  {"l":3,"t":"Trade-Zone Network","s":203,"e":209},
+  {"l":3,"t":"Trade-Zone Edges","s":210,"e":216},
+  {"l":3,"t":"Estate-Tariffs","s":217,"e":225},
+  {"l":3,"t":"Warehousing (per province)","s":226,"e":245},
+  {"l":2,"t":"Rules","s":246,"e":299},
+  {"l":2,"t":"Cross-references","s":300,"e":315},
+  {"l":2,"t":"Status","s":316,"e":358}
 ]}

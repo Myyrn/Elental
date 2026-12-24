@@ -33,6 +33,7 @@ AI parity — and every executed action writes the same Decision Log.
   Free dials: Control Allocation, Observation Allocation, planning posture,
   garrison priority, Army Tactics (per detachment), standing share (War),
   border/customs policy (gated), a Region's capital setting (World Map, 2026-11-17). War stances are not dials: stance is automatic per Contingent (`war__kb.md`, 2026-11-11).
+  **A dial applies at once (2026-12-24)**: it is in force the moment it is set and counts in the calculation from the current turn to the next; it is not queued. A dial that a Veto would refuse stays queued, so the refusal is reported.
 - **Commitment** — a persistent claim on labour or stock until released, or
   renewed every turn (fielded units, Mobilization, army Merge/Split, garrisons, Emergency Powers, propaganda,
   Espionage). Releasable at will; renewal lapses it. Show of Force is not a commitment and not an action: it is derived from border deployment (`war__kb.md`, 2026-11-10; it replaced Troop Training).

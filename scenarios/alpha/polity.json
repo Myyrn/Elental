@@ -76,6 +76,47 @@
     "Medicine": 0.03,
     "Diplomacy": 0.03
    }
+  },
+  "overlords": {
+   "label": "Overlords",
+   "populationShare": 0.02,
+   "wealthPerCap": 8,
+   "prefBaseline": {
+    "extraction_investment": 0.8,
+    "conservatism_reformism": 0.6
+   },
+   "labourShare": {
+    "Bureaucrats": 0.25,
+    "Cavalry": 0.15,
+    "Diplomacy": 0.05,
+    "Espionage": 0.04,
+    "Culture": 0.05,
+    "Teaching": 0.05
+   }
+  },
+  "slaves": {
+   "label": "Slaves",
+   "populationShare": 0.8,
+   "wealthPerCap": 0.1,
+   "prefBaseline": {
+    "extraction_investment": -0.6,
+    "conservatism_reformism": -0.2
+   },
+   "labourShare": {
+    "Agriculture": 0.4,
+    "Mining": 0.04,
+    "Woodcraft": 0.04,
+    "Fishing": 0.01,
+    "Crafting/Industry": 0.2,
+    "Trade/Commerce": 0.02,
+    "Medicine": 0.01,
+    "Builders": 0.01,
+    "Teaching": 0.005,
+    "Culture": 0.005,
+    "Shock Infantry": 0.02,
+    "Pike Infantry": 0.01,
+    "Skirmishers": 0.01
+   }
   }
  },
  "lawTemplates": {
@@ -263,6 +304,14 @@
      {
       "scope": {
        "kind": "estate",
+       "estate": "overlords"
+      },
+      "value": true,
+      "declaredTurn": 0
+     },
+     {
+      "scope": {
+       "kind": "estate",
        "estate": "nobility"
       },
       "value": true,
@@ -270,6 +319,14 @@
      }
     ],
     "Veto.market": [
+     {
+      "scope": {
+       "kind": "estate",
+       "estate": "overlords"
+      },
+      "value": true,
+      "declaredTurn": 0
+     },
      {
       "scope": {
        "kind": "estate",
@@ -283,6 +340,14 @@
      {
       "scope": {
        "kind": "estate",
+       "estate": "overlords"
+      },
+      "value": true,
+      "declaredTurn": 0
+     },
+     {
+      "scope": {
+       "kind": "estate",
        "estate": "nobility"
       },
       "value": true,
@@ -290,6 +355,14 @@
      }
     ],
     "MovementAutonomy": [
+     {
+      "scope": {
+       "kind": "estate",
+       "estate": "slaves"
+      },
+      "value": false,
+      "declaredTurn": 0
+     },
      {
       "scope": {
        "kind": "estate",
@@ -303,6 +376,14 @@
      {
       "scope": {
        "kind": "estate",
+       "estate": "slaves"
+      },
+      "value": false,
+      "declaredTurn": 0
+     },
+     {
+      "scope": {
+       "kind": "estate",
        "estate": "peasants"
       },
       "value": false,
@@ -313,6 +394,14 @@
      {
       "scope": {
        "kind": "estate",
+       "estate": "slaves"
+      },
+      "value": false,
+      "declaredTurn": 0
+     },
+     {
+      "scope": {
+       "kind": "estate",
        "estate": "peasants"
       },
       "value": false,
@@ -320,6 +409,14 @@
      }
     ],
     "Lending": [
+     {
+      "scope": {
+       "kind": "estate",
+       "estate": "slaves"
+      },
+      "value": false,
+      "declaredTurn": 0
+     },
      {
       "scope": {
        "kind": "estate",
@@ -344,6 +441,14 @@
      }
     ],
     "Corvee": [
+     {
+      "scope": {
+       "kind": "estate",
+       "estate": "slaves"
+      },
+      "value": 0.6,
+      "declaredTurn": 0
+     },
      {
       "scope": {
        "kind": "estate",
@@ -498,8 +603,6 @@
    "template": "yuku",
    "overrides": {
     "estateLabels": {
-     "nobility": "Overlords",
-     "peasants": "Slaves",
      "burghers": "Free people"
     }
    }
@@ -2013,7 +2116,7 @@
     "Diplomacy": 0
    }
   },
-  "yukan|nobility|r12": {
+  "yukan|overlords|r12": {
    "population": 2,
    "wealth": 12,
    "labour": {
@@ -2025,7 +2128,7 @@
     "Teaching": 0
    }
   },
-  "yukan|peasants|r12": {
+  "yukan|slaves|r12": {
    "population": 90,
    "wealth": 45,
    "labour": {
@@ -2058,7 +2161,7 @@
     "Diplomacy": 1
    }
   },
-  "yukan|nobility|r18": {
+  "yukan|overlords|r18": {
    "population": 305,
    "wealth": 1830,
    "labour": {
@@ -2070,7 +2173,7 @@
     "Teaching": 15
    }
   },
-  "yukan|peasants|r18": {
+  "yukan|slaves|r18": {
    "population": 12193,
    "wealth": 6097,
    "labour": {
@@ -2104,7 +2207,7 @@
     "Diplomacy": 82
    }
   },
-  "yukan|nobility|r19": {
+  "yukan|overlords|r19": {
    "population": 34,
    "wealth": 204,
    "labour": {
@@ -2116,7 +2219,7 @@
     "Teaching": 2
    }
   },
-  "yukan|peasants|r19": {
+  "yukan|slaves|r19": {
    "population": 1346,
    "wealth": 673,
    "labour": {
@@ -2149,7 +2252,7 @@
     "Diplomacy": 9
    }
   },
-  "yukan|nobility|r20": {
+  "yukan|overlords|r20": {
    "population": 36,
    "wealth": 216,
    "labour": {
@@ -2161,7 +2264,7 @@
     "Teaching": 2
    }
   },
-  "yukan|peasants|r20": {
+  "yukan|slaves|r20": {
    "population": 1450,
    "wealth": 725,
    "labour": {
@@ -2194,7 +2297,7 @@
     "Diplomacy": 10
    }
   },
-  "yukan|nobility|r21": {
+  "yukan|overlords|r21": {
    "population": 698,
    "wealth": 4188,
    "labour": {
@@ -2206,7 +2309,7 @@
     "Teaching": 35
    }
   },
-  "yukan|peasants|r21": {
+  "yukan|slaves|r21": {
    "population": 27937,
    "wealth": 13969,
    "labour": {
@@ -2240,7 +2343,7 @@
     "Diplomacy": 189
    }
   },
-  "yukan|nobility|r22": {
+  "yukan|overlords|r22": {
    "population": 200,
    "wealth": 1200,
    "labour": {
@@ -2252,7 +2355,7 @@
     "Teaching": 10
    }
   },
-  "yukan|peasants|r22": {
+  "yukan|slaves|r22": {
    "population": 8012,
    "wealth": 4006,
    "labour": {
@@ -2285,7 +2388,7 @@
     "Diplomacy": 54
    }
   },
-  "yukan|nobility|r23": {
+  "yukan|overlords|r23": {
    "population": 447,
    "wealth": 2682,
    "labour": {
@@ -2297,7 +2400,7 @@
     "Teaching": 22
    }
   },
-  "yukan|peasants|r23": {
+  "yukan|slaves|r23": {
    "population": 17863,
    "wealth": 8932,
    "labour": {

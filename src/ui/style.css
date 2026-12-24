@@ -31,3 +31,9 @@ details.card>summary{cursor:pointer} details.card>summary h3{display:inline} det
 b.red{color:var(--bad)} b.green{color:var(--ok)}
 .rose{display:grid;grid-template-columns:repeat(4,44px);gap:4px}.rose button{grid-column:span 2;justify-self:center;width:44px}.rose button:nth-child(3){grid-column:1/span 2;justify-self:start}.rose button:nth-child(4){grid-column:3/span 2;justify-self:end}
 .dropzone { min-height: 2.5em; padding: .4em; border: 1px dashed currentColor; border-radius: 6px; }
+/* Map workspace: the map always takes the left 75% of the screen */
+body.mapws #body{grid-template-columns:75vw minmax(0,1fr)} body.mapws #mapview{height:calc(100vh - 220px)}
+@media(max-width:1000px){body.mapws #body{grid-template-columns:1fr}}
+.plansplit{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:10px;align-items:start} #planarmies{position:sticky;top:0} @media(max-width:800px){.plansplit{grid-template-columns:1fr}}
+#ctxmenu{position:fixed;z-index:30;width:270px;max-height:90vh;overflow:auto;background:var(--panel);border:1px solid var(--accent);border-radius:6px;padding:8px;box-shadow:0 6px 30px rgba(0,0,0,.35)}
+#ctxmenu button{display:block;width:100%;text-align:left;margin:2px 0} #ctxmenu summary{cursor:pointer;padding:3px 2px;font-weight:600} .ctxsub{padding-left:10px}

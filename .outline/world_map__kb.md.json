@@ -1,6 +1,6 @@
 {"file":"kb/world_map__kb.md","headings":[
-  {"l":1,"t":"World Map — Knowledge Base","s":1,"e":222},
-  {"l":2,"t":"Data Structures","s":8,"e":157},
+  {"l":1,"t":"World Map — Knowledge Base","s":1,"e":224},
+  {"l":2,"t":"Data Structures","s":8,"e":159},
   {"l":3,"t":"Grid","s":10,"e":16},
   {"l":3,"t":"Elental scenario map","s":17,"e":38},
   {"l":3,"t":"Province (hex)","s":39,"e":52},
@@ -10,10 +10,10 @@
   {"l":3,"t":"Resource Extraction","s":85,"e":104},
   {"l":3,"t":"Edges (not hex attributes)","s":105,"e":114},
   {"l":3,"t":"Population dynamics (settled shape 2026-11-02)","s":115,"e":124},
-  {"l":3,"t":"Region (administrative region, 2026-11-09)","s":125,"e":143},
-  {"l":3,"t":"Megaregion (derived, scale-conditional)","s":144,"e":147},
-  {"l":3,"t":"Water provinces and water source (substrate summary)","s":148,"e":157},
-  {"l":2,"t":"Rules","s":158,"e":181},
-  {"l":2,"t":"Cross-references","s":182,"e":192},
-  {"l":2,"t":"Status","s":193,"e":222}
+  {"l":3,"t":"Region (administrative region, 2026-11-09)","s":125,"e":145},
+  {"l":3,"t":"Megaregion (derived, scale-conditional)","s":146,"e":149},
+  {"l":3,"t":"Water provinces and water source (substrate summary)","s":150,"e":159},
+  {"l":2,"t":"Rules","s":160,"e":183},
+  {"l":2,"t":"Cross-references","s":184,"e":194},
+  {"l":2,"t":"Status","s":195,"e":224}
 ]}
