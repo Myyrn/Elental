@@ -45,5 +45,5 @@ export function registerFormationActions(reg) {
       if (!ids.length || ids.length >= parent.units.length) return
       const id = ctx.nextId('a')
       parent.units = parent.units.filter(x => !ids.includes(x)); for (const uid of ids) W.units[uid].army = id
-      W.armies[id] = { id, owner: parent.owner, units: ids, position: parent.position, prev: parent.prev ?? parent.position, destination: null, path: [], tactic: parent.tactic, ...(parent.tactics ? { tactics: { ...parent.tactics } } : {}), stance: parent.stance, traits: [], entrySide: entrySideOf(parent), routeSide: routeSideOf(parent), depths: { ...depthsOf(ctx, parent) } } } })
+      W.armies[id] = { id, owner: parent.owner, units: ids, ...(parent.plan ? { plan: parent.plan } : {}), position: parent.position, prev: parent.prev ?? parent.position, destination: null, path: [], tactic: parent.tactic, ...(parent.tactics ? { tactics: { ...parent.tactics } } : {}), stance: parent.stance, traits: [], entrySide: entrySideOf(parent), routeSide: routeSideOf(parent), depths: { ...depthsOf(ctx, parent) } } } })
 }

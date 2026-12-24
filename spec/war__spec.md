@@ -252,6 +252,13 @@ Code: `actions.js` (`setTactic`), `combat.js` (`tacticMod`), `positions.js` (`ta
 - **Target**: the kb list Seek Battle, Raid, Forced March, Siege, Garrison/Hold, Shadow/Screen, Blockade; Raid damages enemy production/Warehousing; Forced March trades Supply for speed/depth; Shadow/Screen is recon; Blockade commits strength ≥ `garrison × war.blockade.mult` against a soft target. Class stays dial (free to change). The code's three placeholder tactics are a gap against this target, not a conflict.
 - `orderMove {armyId, to}` is a dial (validates route with `findPath`).
 
+### Battle Plans (2026-12-24)
+Code: `src/modules/war/plans.js`
+- State: `war.plans[id] = {id, owner, objective, target, setting}` (id `bp.<country>.<n>`, chosen by the client), `army.plan`, `army.manual`.
+- Actions (dials, covert): `setBattlePlan {planId, objective, target, setting}` (create or replace), `assignBattlePlan {armyId, planId|null}` (the plan need not exist yet; a missing plan controls nothing), `deleteBattlePlan {planId}`.
+- `orderMove` by a player Country sets `army.manual`; `runBattlePlans` clears it once the path is empty and skips the army until then. A besieging army on a capture target is left in place.
+- `runBattlePlans(ctx)` runs at step 4 before `step4`; it writes `path`/`destination` with the reroute rule of `orderMove` and sets unit stances. Constants: `OBJECTIVES`, `SETTINGS`.
+
 ### Internal Armed Conflict (handed off from Internal Politics — settled 2026-11-01)
 Code: `internal.js`, `armedRevolt` cell action, `tests/internal_conflict.test.js`
 - Bloc: `state.war.blocs[id] = {id, country, need, goal: 'concession'|'independence', cells[], formed, secure, calm, status: active|conceded|suppressed|seceded}`; internal war record `{a: parent, b: blocId, internal: true}` so `atWar`, armies, sieges and peace work unchanged. Membership is the cell flag `flags.rebel = blocId` (survives Region re-derivation).
@@ -414,6 +421,8 @@ Code: per-rule notes
 45. (proposed) Reinforcement while supply is unbroken (code).
 46. **(2026-12-03, confirmed with changes; code 2026-12-04, tests written, not run; 2026-12-04 proposed additions marked)** A Peace Conference on the Negotiation Session: one per active war between two Countries, opened ungated by either party; terms Cede, treaty terms, Demand and Sanction (no Merger), each obligatory (default) or optional; satisfaction = `peaceEvaluation` of the obligatory terms; optional terms accepted one by one by their recipient; **the `war` Veto domain gates signing off (`acceptTerms`), not opening or editing; editing signs nobody off and clears both sign-offs; an AI side signs off only when the same gate would not block it**; a conference with no obligatory and no accepted optional term concludes as a White Peace; conclusion installs the accepted terms through `enactPeace` (a Cede whose province no longer belongs to the ceding party is struck), removes Occupation and ends the war; internal conflicts keep the one-shot path (`negotiation.js`, `module.js`). **(Proposed 2026-12-04)** `enactPeace` carries out a cession only if the province still belongs to the ceding side, on the one-shot path too; AI Countries open and propose with `openPeaceConference` / `putTerm` (`ai/aiPeace.js`).
 
+Rule 47 (Battle Plans): see Data Structures > Battle Plans.
+
 ### Gap closing (2026-12-13)
 - **Garrison labour** (`forts.js` `maintainGarrisons`, before `clashes`): `war.garrisons[p] = {men, from: [[cellKey, pool, n]]}`; commits and releases `cell.labourCommitted`; a province with no record reads as full strength.
 - **Stances**: `tactics.js` `STANCES` on `unit.stance`; dial `setStance {armyId, detachment, stance}`, valid only for non-player Countries.
@@ -460,6 +469,7 @@ Code for the kb alpha forms of 2026-12-13; numbers are `war__kb.md`'s, fallbacks
   - Data Structures > Battle Resolution (sequential, state carries forward) = 1 / 1
   - Data Structures > Battle Report (resolution trace — 2026-11-10) = 1 / -
   - Data Structures > Army Tactics = 3 / 3
+  - Data Structures > Battle Plans (2026-12-24) = 1 / 1
   - Data Structures > Internal Armed Conflict (handed off from Internal Politics — settled 2026-11-01) = 1 / 1
   - Data Structures > Show of Force (formerly Troop Training — 2026-11-10) = 1 / 1
   - Data Structures > Occupation (canonical — War-triggered, consequences owned elsewhere) = 2 / 2
@@ -471,4 +481,4 @@ Code for the kb alpha forms of 2026-12-13; numbers are `war__kb.md`'s, fallbacks
   - Data Structures > War Score (computed ledger, not spendable — revised 2026-11-01) = 1 / 1
   - Data Structures > War Exhaustion (derived, per-cell — revised 2026-11-01) = 1 / 1
   - Data Structures > Peace Conference (capability assessment, not War Score arithmetic) = 7 / 7
-  - Rules = 6 / -
+  - Rules = 7 / -

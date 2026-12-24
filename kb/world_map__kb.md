@@ -177,7 +177,7 @@ Water provinces (sea and lake) carry population, owner and warehouse fields like
 19. Sea Lane edges exist with Sea provinces on the grid and speed up sea travel along the coast (2026-11-25); the size of the speed-up is a naval-movement number.
 20. Unowned land is claimed only across a border, paid in Wealth and Builders labour: by the Government, or autonomously by a cell allowed to settle that has a motive (grievance, profit, low standing). The claimed province joins the neighbouring Region as frontier (2026-12-17).
 21. `elental` terrain follows the closed per-continent lists and placement rules of `Elental scenario map`; a terrain not listed for a continent never appears on it (2026-12-23).
-
+22. **Provinces and Regions have their own names (post-alpha, designer 2026-12-24).** A name is authored or generated with the world and is what the UI shows in place of coordinates and Region ids; ids stay the keys. Alpha keeps showing ids. Naming of Regions created or changed by a Reorganization Event is open.
 
 ## Cross-references
 - **Economics** — reads terrain-favor/forestation for yields, habitability for developability. `trade_infrastructure_level` is a separate Economics-owned stock (see Rule 9) — its definition is settled in Economics (per-province stock, 2026-11-02).
@@ -218,4 +218,4 @@ Water provinces (sea and lake) carry population, owner and warehouse fields like
   - Data Structures > Region (administrative region, 2026-11-09) = 1
   - Data Structures > Megaregion (derived, scale-conditional) = 1
   - Data Structures > Water provinces and water source (substrate summary) = 1
-  - Rules = 7
+  - Rules = 8

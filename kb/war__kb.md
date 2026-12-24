@@ -451,6 +451,28 @@ for Speed/depth; Shadow/Screen is pure recon; Blockade commits strength ≥
 | Blockade | 0.9 | 1 | lets supply pass a soft Fortress at ×3 its garrison |
 `balanced` is the default (no modifier).
 
+### Battle Plans (2026-12-24)
+```
+plan  = { id, owner, objective, target, setting }        // a player's standing instruction; army.plan = id
+objective ∈ defend(Region) | screen_province(province) | screen_plan(another plan)
+          | capture(province) | eliminate(enemy Country or bloc)
+setting   ∈ aggressive | balanced | cautious
+```
+The player adds armies to a plan and AI control moves them. **A manual move order supersedes the plan until the army has completed it**; the army then follows the plan again. Tactics stay the player's dials. A plan issues no war declaration, siege order or mobilization. A split army stays in its parent's plan. Removing an army or deleting a plan halts the army and returns it to Balanced.
+
+**Alpha behaviour (numbers placeholders, chosen 2026-12-24)**: an army attacks when the plan's total strength ≥ ratio × the enemy strength in the target province.
+| Setting | ratio | stance of the plan's Contingents |
+|---|---|---|
+| aggressive | 0.8 | Aggressive |
+| balanced | 1.1 | Balanced |
+| cautious | 1.5 | Cautious |
+- **defend**: attack enemies inside the Region (aggressive also next to it) when the ratio allows, else hold posts spread over the Region's border provinces.
+- **screen_province**: stand between the province and the nearest enemy within 2 steps; attack an enemy beside that post when the ratio allows.
+- **screen_plan**: the same around the first army of the other plan.
+- **capture**: at war with its controller and with the ratio met, march in; else wait on an own neighbouring province; hold it once taken.
+- **eliminate**: march on the nearest army of the target that the ratio allows, else hold.
+Plans run at the start of step 4, before movement, only against Countries the owner is at war with.
+
 ### Internal Armed Conflict (handed off from Internal Politics — settled 2026-11-01)
 A faction's armed rung (armed retinue / revolt) resolves here, on the same
 combat, Supply, Siege and Occupation machinery.
@@ -635,10 +657,11 @@ Stack(side) = list of Proposals defined by that side; no size limit
 40. Split moves whole Contingents into a new army at the same position with the parent's depths, so the two can be merged immediately; Split is a Commitment (2026-11-10).
 41. Contingents can be reassigned between detachments of an army only while the two detachments' depths are within tolerance (2026-11-10).
 42. Depth tolerance is derived from the troops' relative speed (terrain and obstacles post-alpha); quicker troops have a larger tolerance; Merge uses the lower `army_speed` of the two armies, Reassign the lower speed of the moved Contingent and the receiving detachment (2026-11-11).
-43. Stance is set automatically per Contingent and is Balanced for now; AI — War will change it for AI armies; tactic is set per detachment (2026-11-11).
+43. Stance is set automatically per Contingent and is Balanced for now (except armies under a Battle Plan, which take the plan's stance); AI — War will change it for AI armies; tactic is set per detachment (2026-11-11).
 44. Vanguard, Center and Rearguard are strategic roles (scouting/screening/foraging; fighting and sieges; supply-line protection); the Rearguard intercepts Vanguard raids on supply routes (same `screening_strength` contest as Compel), prevents encirclement and keeps broken main forces in order, and can be scattered and caught away from the main body under the same spread gate as the Vanguard (2026-11-10, revised 2026-11-11).
 45. **(proposed)** Reinforcement: while a Contingent's supply path is unbroken, it regains lost strength up to `mustered_count` each turn at the cost of its origin cell's Army pool, staying in the same detachment (2026-11-11).
 46. **(2026-12-03, confirmed with changes; 2026-12-04 proposed addition marked)** A Peace Conference on the Negotiation Session: one per active war between two Countries, opened ungated by either party; terms Cede, treaty terms, Demand and Sanction (no Merger; Demand and Sanction confirmed 2026-12-15), each obligatory (default) or optional; a side's satisfaction is its `peace_evaluation` of the obligatory terms on the table; optional terms are accepted one by one by their recipient; the `war` Veto domain gates signing off the deal (not opening, not editing), editing does not sign the editor off, and every edit clears both sign-offs; a conference with no obligatory and no accepted optional term concludes as a White Peace (shown as such in the UI); on conclusion the accepted terms are installed (a Cede whose province no longer belongs to the ceding side is struck), Occupation is removed and the war ends; internal conflicts use the same session with Concession and Secession terms drafted by the Government alone (confirmed by the designer 2026-12-16). **(Proposed 2026-12-04)** a cession is carried out only if the province still belongs to the ceding side, on the one-shot path as well; AI Countries open and propose in a Peace Conference through the player's own acts (`ai_war__kb.md`).
+47. Armies may be placed under a Battle Plan; a manual move order comes first until completed, and the plan sets their Contingents' stance (2026-12-24).
 
 ## Cross-references
 - **Economics** — Army pool/envelope ground truth; Heavy Industry goods consumed at fielding; Warehousing backs Supply and equipment purchase.
@@ -700,6 +723,7 @@ Stack(side) = list of Proposals defined by that side; no size limit
   - Data Structures > Battle Resolution (sequential, state carries forward) = 1
   - Data Structures > Battle Report (resolution trace — 2026-11-10) = 1
   - Data Structures > Army Tactics = 3
+  - Data Structures > Battle Plans (2026-12-24) = 1
   - Data Structures > Internal Armed Conflict (handed off from Internal Politics — settled 2026-11-01) = 1
   - Data Structures > Show of Force (formerly Troop Training — 2026-11-10) = 1
   - Data Structures > Occupation (canonical — War-triggered, consequences owned elsewhere) = 2
@@ -711,4 +735,4 @@ Stack(side) = list of Proposals defined by that side; no size limit
   - Data Structures > War Score (computed ledger, not spendable — revised 2026-11-01) = 1
   - Data Structures > War Exhaustion (derived, per-cell — revised 2026-11-01) = 1
   - Data Structures > Peace Conference (capability assessment, not War Score arithmetic) = 7
-  - Rules = 6
+  - Rules = 7

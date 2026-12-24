@@ -9,6 +9,10 @@ export const fortEdge = (ctx, a, b) => { const e = ctx.state.world.edges[edgeKey
 /** 'hard' blocks movement until reduced; 'soft' only interdicts Supply. */
 export const blockadeType = (ctx, a, b) => (HARD_EDGES.includes(ctx.state.world.edges[edgeKey(a, b)]?.type) || [a, b].some(p => P(ctx)[p].forestation >= ctx.T('war.forest.block')) ? 'hard' : 'soft')
 
+/** Who controls a fortress (display, ui__kb Rule 41): the controller of its home province, the one its `owner` holds, else its first end. */
+export const fortController = (e, provinces, occupations) => { const home = [e.a, e.b].find(p => e.owner && provinces[p]?.owner === e.owner) ?? e.a
+  return occupations[home]?.occupier ?? provinces[home]?.owner ?? e.owner }
+
 // ---- Garrison: a recurring claim on the Army labour of the province's Region. Losses are not traced to war harm (anonymous), but the dead leave the cells. ----
 // `war.garrisons[p] = {men, from: [[cellKey, pool, n]]}`. Strength points = men / war.garrison.men. A province with no record yet reads as full (what it can muster).
 const sum = a => a.reduce((s, x) => s + x, 0)

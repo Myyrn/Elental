@@ -30,3 +30,4 @@ details.card>summary{cursor:pointer} details.card>summary h3{display:inline} det
 .flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.flow span{border:1px solid var(--line);border-radius:6px;padding:4px 8px} td.pendOk{outline:3px solid var(--ok)} td.pendNo{outline:3px solid var(--warn)} button.bad{border-color:var(--bad);color:var(--bad)}
 b.red{color:var(--bad)} b.green{color:var(--ok)}
 .rose{display:grid;grid-template-columns:repeat(4,44px);gap:4px}.rose button{grid-column:span 2;justify-self:center;width:44px}.rose button:nth-child(3){grid-column:1/span 2;justify-self:start}.rose button:nth-child(4){grid-column:3/span 2;justify-self:end}
+.dropzone { min-height: 2.5em; padding: .4em; border: 1px dashed currentColor; border-radius: 6px; }

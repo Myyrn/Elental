@@ -4,6 +4,8 @@ import { TERRAIN, SURFACE, geometry as geom, hexPath, drawEdges } from '../hexma
 import { fit, zoomAt, panBy, toMap, nearestHex } from '../mapview.js'
 import { select, renderAll } from '../app.js'
 import { SLICE_ORDERS } from '../scope.js'
+import { fortController } from '../../modules/war/forts.js'
+const DOUBLE_CLICK_MS = 400
 export const LENSES = { Terrain: 'terrain', Owner: 'owner', Population: 'population', Subsistence: 'subsistence', Unrest: 'unrest', Grievance: 'grievance', Goods: 'goods', Roads: 'roads', Commerce: 'commerce', Claims: 'claims', Military: 'military', Cultural: 'cultural' }
 const TREE_CELLS = 50                                   // the scope tree shows only the Country's biggest cells
 export async function render(app) {
@@ -25,7 +27,8 @@ export async function render(app) {
       hexPath(ctx, cx, cy, g.s); ctx.fillStyle = colour(hx, id); ctx.fill(); ctx.strokeStyle = sel ? '#fff' : 'rgba(0,0,0,.25)'; ctx.lineWidth = (sel ? 3 : 1) * k; ctx.stroke() }
     const at = id => g.ctr(...id.slice(2).split(',').map(Number)), f = u.filter
     for (const hx of hexes) { const id = `p:${hx.x},${hx.y}`, p = map.provinces[id], [cx, cy] = g.ctr(hx.x, hx.y); if (!p || hx.surface !== 'land' || !shown(cx, cy)) continue
-      if ((f.region && map.regions[id] !== f.region) || (f.nation && p.owner !== app.me())) { hexPath(ctx, cx, cy, g.s); ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.fill() }
+      const one = u.selected?.kind === 'province' ? u.selected.id : null
+      if ((one && one !== id) || (f.region && map.regions[id] !== f.region) || (f.nation && p.owner !== app.me())) { hexPath(ctx, cx, cy, g.s); ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.fill() }
       const occ = map.occupations[id]?.occupier
       if (occ && occ !== p.owner) { ctx.save(); hexPath(ctx, cx, cy, g.s); ctx.clip(); ctx.beginPath(); for (let d = -2 * g.s; d < 2 * g.s; d += 7) { ctx.moveTo(cx + d - g.s, cy + g.s); ctx.lineTo(cx + d + g.s, cy - g.s); ctx.moveTo(cx + d - g.s, cy - g.s); ctx.lineTo(cx + d + g.s, cy + g.s) } ctx.strokeStyle = map.countries[occ]?.color ?? '#fff'; ctx.lineWidth = 2 * k; ctx.stroke(); ctx.restore() }
       if (map.capitals.includes(id)) { ctx.beginPath(); ctx.arc(cx, cy, g.s * .45, 0, 7); ctx.strokeStyle = '#fff'; ctx.lineWidth = 4 * k; ctx.stroke() }
@@ -33,7 +36,7 @@ export async function render(app) {
     for (const a of mil.armies.filter(a => a.prev && a.prev !== a.position && a.prev.startsWith?.('p:'))) { const [x, y] = at(a.position), [px, py] = at(a.prev), an = Math.atan2(y - py, x - px); ctx.beginPath(); ctx.moveTo(x + 16 * Math.cos(an), y + 16 * Math.sin(an)); for (const d of [2.6, -2.6]) ctx.lineTo(x + 9 * Math.cos(an) + 6 * Math.cos(an + d), y + 9 * Math.sin(an) + 6 * Math.sin(an + d)); ctx.fillStyle = '#fff'; ctx.fill() }
     for (const a of mil.armies) { const [x, y] = a.position.slice(2).split(',').map(Number), [cx, cy] = g.ctr(x, y), r = 7 * Math.max(k, Math.min(1, 4 / scale)); ctx.beginPath(); ctx.arc(cx, cy, r, 0, 7); ctx.fillStyle = map.countries[a.owner]?.color ?? '#555'; ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2 * k; ctx.stroke() }
     drawBorders(ctx, k, shown)
-    drawEdges(ctx, g, Object.values(map.edges), k)
+    drawEdges(ctx, g, Object.values(map.edges), k, e => map.countries[fortController(e, map.provinces, map.occupations)]?.color)
     for (const r of routes) { ctx.beginPath(); for (const id of [r.from, ...r.path]) ctx.lineTo(...g.ctr(...id.slice(2).split(',').map(Number))); ctx.strokeStyle = '#fff'; ctx.lineWidth = 3 * k; ctx.setLineDash([6 * k, 4 * k]); ctx.stroke(); ctx.setLineDash([]) } }
   // Borders (ui__kb, Rule 18): Country and Region in every lens; on the Owner lens Region borders are bold too.
   const drawBorders = (ctx, k, shown) => {
@@ -45,16 +48,22 @@ export async function render(app) {
     const stroke = (sides, width, style) => { ctx.beginPath(); for (const [i, cx, cy] of sides) for (const [j, m] of [[i, 'moveTo'], [i + 1, 'lineTo']]) { const a = Math.PI / 180 * (60 * j - 30); ctx[m](cx + g.s * Math.cos(a), cy + g.s * Math.sin(a)) }
       ctx.strokeStyle = style; ctx.lineWidth = width * k; ctx.lineCap = 'round'; ctx.stroke() }
     stroke(inner, lensKey === 'owner' ? 4 : 1.5, '#222'); stroke(outer, lensKey === 'owner' ? 7 : 5, '#000') }
-  const pick = async (mx, my) => { const best = nearestHex(g, hexes, mx, my), id = best && `p:${best.x},${best.y}`
+  // Scope by clicking (ui__kb, Rules 38-39): one click = the province, a double click = its Region; an army is picked by clicking its marker.
+  const pick = async (mx, my, at) => { const best = nearestHex(g, hexes, mx, my), id = best && `p:${best.x},${best.y}`
     if (!id || !map.provinces[id]) return
-    const own = mil.armies.find(a => a.owner === app.me() && a.position === id)
-    if (u.armed && own?.id !== u.armed) { const r = await app.q('route', { armyId: u.armed, to: id })
-      if (!r?.path) { document.getElementById('status').textContent = 'no route there'; return }
+    const [cx, cy] = g.ctr(best.x, best.y), own = mil.armies.find(a => a.owner === app.me() && a.position === id), onMarker = own && Math.hypot(mx - cx, my - cy) <= g.s * .5
+    const double = u.click?.id === id && at - u.click.at < DOUBLE_CLICK_MS, region = map.regions[id], status = document.getElementById('status')
+    u.click = double ? null : { id, at }
+    const narrow = () => { const f = region && map.provinces[id].owner === app.me() ? { region } : {}      // the politics filter only holds your own Regions
+      if (f.region !== u.filter.region || u.filter.nation || u.filter.estate) { u.back.push({ ...u.filter }); u.fwd = []; u.filter = f } }
+    if (double) { u.armed = null; status.textContent = ''; narrow(); u.selected = region ? { kind: 'region', id: region } : null; return renderAll() }
+    if (u.armed && own?.id !== u.armed) { u.click = null; const r = await app.q('route', { armyId: u.armed, to: id })
+      if (!r?.path) { status.textContent = 'no route there'; return }
       for (const o of moves) if (o.params.armyId === u.armed) await app.client.removeOrder(o.id)
       await app.client.submit({ actor: { kind: 'government', country: app.me() }, type: 'orderMove', params: { armyId: u.armed, to: id } }); u.armed = null
-      document.getElementById('status').textContent = `move queued: ${r.path.length} step(s)` }
-    else if (own) { u.armed = own.id; document.getElementById('status').textContent = `${own.id} selected: click a destination (Esc cancels)`; await select('army', own.id); return renderAll() }
-    await select('province', id); await renderAll() }
+      status.textContent = `move queued: ${r.path.length} step(s)`; return renderAll() }
+    if (onMarker) { u.armed = own.id; status.textContent = `${own.id} selected: click a destination (Esc cancels)`; await select('army', own.id); return renderAll() }
+    u.armed = null; narrow(); await select('province', id); await renderAll() }
   const legend = h('div', { class: 'legend' }, lens && lens.max > 0 && lensKey !== 'cultural' ? [h('span', null, '0'), h('i', { class: 'grad' }), h('span', null, fmt(lens.max, 1))] : lensKey === 'owner' ? Object.entries(map.countries).map(([id, c]) => h('span', { class: 'chip', style: { borderColor: c.color } }, c.name)) : lensKey === 'cultural' ? [...new Set(Object.values(lens.values).filter(Boolean))].map(n => h('span', { class: 'chip', style: { borderColor: nationColor(n) } }, n)) : null)
   const modes = tabs(['Map', 'Table', 'Detail'], u.mapMode, async m => { u.mapMode = m; await renderAll() })
   const provRows = Object.entries(map.provinces).map(([id, p]) => ({ id, owner: p.owner, terrain: p.terrain, population: Math.round(p.population), value: lens ? lens.values[id] : null, region: map.regions[id] }))
@@ -88,7 +97,7 @@ function mapViewport(u, g, draw, pick) {
     if (other) { moved += 5; zoom(dist(q) / (dist(p) || 1), (q[0] + other[0]) / 2, (q[1] + other[1]) / 2) }
     else if (moved >= 5) { const v = size(); set(panBy(fit(u.mapView, g, v), g, v, q[0] - p[0], q[1] - p[1])) } })
   cv.addEventListener('pointerup', e => { if (!pointers.delete(e.pointerId) || pointers.size || moved >= 5) return
-    const v = size(); pick(...toMap(fit(u.mapView, g, v), v, ...at(e))) })
+    const v = size(); pick(...toMap(fit(u.mapView, g, v), v, ...at(e)), e.timeStamp) })
   cv.addEventListener('pointercancel', e => pointers.delete(e.pointerId))
   new ResizeObserver(() => { if (!box.isConnected) return; if (box.style.height) u.mapHeight = box.offsetHeight; redraw() }).observe(box)
   const btn = (label, title, fn) => h('button', { title, onclick: fn }, label)

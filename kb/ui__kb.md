@@ -68,6 +68,7 @@ ScopeTree(country, SliceOrder) = nested groups of the actor-cell cube
   **Size limit (2026-12-23)**: the tree shows only the **50 biggest cells** (by population) of the Country; a group with none of them is left out, and a group shown still reads the totals of all its cells.
 - **Back / Forward** (2026-11-09): arrows beside the ScopePicker on every screen that can descend to smaller scopes (treemap, Estates, Laws, Regions rendering). They walk the scope history like a browser; breadcrumbs still go up. History is UI-local state.
 - **Scope highlight on the map**: whatever the global Scope covers is highlighted — a Region scope outlines and brightens its provinces; a Nation / Estate scope shades provinces by that group's presence share; a cell scope highlights its Region. Out-of-scope provinces are dimmed.
+- **Scope by clicking the map (2026-12-24)**: one left click on a province sets the scope to **that province**; a double left click (two clicks on it within 400 ms) sets the scope to the **Region** it belongs to; a **Back to Empire** button, always present beside the ScopePicker, returns to the whole Empire (also Esc). Province scope is a view scope: the province card, the highlight and the province-resolution readouts (goods stock, production, demand) read the province, while Internal Politics readouts and drafts read its Region (a province is never a politics key). On a foreign province the politics filter stays at the Empire.
 - **Aggregation**: extensive readouts sum; intensive readouts are
   Weight-weighted unless the readout declares otherwise. Every aggregate tile
   also shows a **hottest-child marker** (worst child), because cells act and an
@@ -121,13 +122,14 @@ army marker       circle in the owner's colour + an arrow pointing in the direct
                   the army moved into during the previous turn
 ```
 - A **fortified Region capital** is drawn as the bold circle with a small triangle inside **(proposed)**. Fortress icons on a chokepoint **edge** keep their edge placement (Edge Rendering, unchanged).
+- **A fortress is coloured as its current controller Country (2026-12-24)**: the controller of the fortress's home province (the adjacent province its holder owns, else its first end), which is the occupier while that province is occupied and the owner otherwise. Display only: passage still follows the fortress's holder (War).
 - **Region capital** is the Region's stored `capital_province` (World Map, 2026-11-10): an administrative setting chosen by the player or AI when the Region is defined or redefined. The UI only draws it; the Region card and the reorganization draft expose the setting. The Country capital keeps its Political-lens marker.
 - The army arrow is the side the army last advanced through (`route_side`); an army that did not move last turn shows the circle with no arrow **(proposed)**. A stack count badge appears when several armies share a province.
 - Symbols obey the threshold-gated icon density rule (Rules 15, 22) and are drawn in every lens above that threshold.
 
 ### Army Orders (click-to-move — 2026-11-10)
 ```
-left click army → army selected: Army card opens, reachable provinces highlight
+left click army marker → army selected (elsewhere in the hex the click scopes the province): Army card opens, reachable provinces highlight
 left click target province → a move order is queued to the Orders tray with a route preview
 ```
 This replaces the earlier movement control. An adjacent target is a single move; a non-adjacent target is a multi-turn route planned along the edge graph **(proposed)**. The preview shows each edge's `edge_quality`, blocked edges (non-pass Mountain edges, Sea and lake provinces, hard fortresses), the expected progress per turn from `army_speed` and the Supply state along the route. Clicking another province replaces the queued order; clicking empty map or pressing Esc deselects. Army Tactics, stances and the Vanguard/Center/Rearguard depths remain dials on the Army card (War, unchanged).
@@ -320,6 +322,14 @@ Money: `price_level`, fineness per issuer, Mint draft.
 - *Military*: Army roster/fielding queue (units marked levy or standing), Mobilization controls, the standing-share dial, Supply, garrison priority (scalar dial per Region, War), Tactics/stance dials, Show of Force readout (formerly the Troop Training commitment), War Score
   ledger by cell, Exhaustion readout, Peace Conference negotiation — a **stack editor** per side (each proposal marked obligatory or optional; obligatory proposals only accepted/refused, optional ones accepted or refused individually; no size limit) with the negotiation meter and Withdraw, an **Open a Peace Conference** button for each active war, and the **White Peace** display when the table holds no terms (Analysis Widgets).
 
+**Military tabs added (2026-12-24)**
+- *Plans*: a form (objective, target, setting) creating a Battle Plan (War); one card per plan and one for armies under manual command; armies are **dragged onto a plan** (a per-army select does the same without a mouse); an army on a manual order is marked. Changes are queued orders, and the cards show the queued state.
+- *Forts*: one row per fortress of the Country (held by it or on its land): border, Region, controller, hard/soft, standing/reduced, upkeep (garrison men under arms), garrison strength and full strength. No build button here.
+
+**Ledger columns (2026-12-24)**
+- *Region ledger*: a **dominant nations** column (Rule 46).
+- *Empire ledger* (Polity): one row per living Country with the Region ledger's figures (population, grievance, compliance, opinion, Wealth, cells) plus Regions, Nations and provinces counts and military strength.
+
 ### Docked Detail Panel (live from owning module)
 - **Province card** — terrain, population, habitability, owner, garrison, warehouse, both infrastructure stocks, linked cells; controller and siege/occupation display when contested (above).
 - **Region card** — administrative Region summary: cells, hottest child, Observation committed, Control received; the Region's capital province (administrative setting); Mobilize Region / Mobilize Empire controls.
@@ -382,6 +392,17 @@ ledger · Open a Peace Conference / Edit its table / Sign off / Edit Peace Confe
 36. **Focus and forts (2026-12-24): one control drops the selection and Scope back to the Empire; a fortress is placed by choosing a border on a six-sided rose; a province card lists its fortresses; "Explore everything" lists every entry (no 4-6 limit).**
 37. **Goods are shown as stock, production and demand for the selected province, Region or the Empire (replaces the supply column of Rule 34, 2026-12-24).**
 
+38. **One left click on a province scopes that province (2026-12-24)** (Scope).
+39. **A double left click scopes the Region of that province (2026-12-24).**
+40. **A Back to Empire button is always present beside the ScopePicker (2026-12-24).**
+41. **Fortresses are coloured as their current controller Country (2026-12-24).**
+42. **Building a fortress is offered with the other construction actions (Economy › Building), not among the military actions (2026-12-24).**
+43. **The Military workspace has a Forts tab: position, upkeep, garrison amount and strength (2026-12-24).**
+44. **Battle Plans are made in the Military workspace; armies are added by dragging them onto a plan (2026-12-24).**
+45. **The Diplomacy tab shows each Country's absolute Leverage, the mean over all other Countries, never yours over another (2026-12-24).** For Military this is the Country's fielded men less Exhaustion plus Show of Force, the other side's men not subtracted.
+46. **Region ledger only: up to 3 dominant nations per Region. The largest is dominant; each next one is dominant while its share of the Region's population is no more than 10 percentage points below the dominant nation ranked above it (2026-12-24).**
+47. **Polity has an Empire ledger (2026-12-24): the Region ledger's columns per Empire, plus Regions, Nations and provinces counts, Wealth and military strength; no dominant-nations column.**
+
 ## Cross-references
 - **World Map** — sole source of terrain/edge/Region/ownership ground truth, administrative Region partition (including each Region's stored capital province) and the grid substrate; both infrastructure stocks are rendered as separate lenses; sea and lake provinces render as water (2026-11-10).
 - **Internal Politics** — Questions/Estates/Nations/Laws tabs read grievance, compliance, Rights/Duties, scope ladder and Precedence flag, Foreign Standing, Preference vectors, Decision Log live; Rights/Duties edits are Event Drafts. The Veto factors panel reads the stance function and the acceptance inputs (2026-11-10).
@@ -407,13 +428,14 @@ ledger · Open a Peace Conference / Edit its table / Sign off / Edit Peace Confe
 - **2026-12-03 — Negotiations card and Peace Conference rows, designer-confirmed (Analysis Widgets rev 3, Workspace Specs rev 3, Rule 29)**: the card's placement is **confirmed** and the Peace Conference rows (class of each term, the Open a Peace Conference button also on the Military tab, explicit Sign off through the gating panel) are **confirmed as proposed**, with the designer's change that a white peace is displayed as **White Peace** with an explanation, never as a lack of terms. **Open**: the card's final layout (a card or a dedicated tab); how a refused sign-off lists the `war` Veto holders beyond the "order refused" message; the exact wording of the White Peace explanation (the text above is a working draft).
 - **kb gap still open**: the Question slate and debates card, the Emergency Powers card and the Persuade / `proposeAnswer` / Emergency Powers drafts have no UI-kb section of their own (the Administration kb describes the mechanics; the Apparatus workspace line above names Emergency Powers only).
 - **2026-12-23 — designer input**: the scope tree shows only the Country's 50 biggest cells; the map is zoomable (mouse wheel over it) from a single hex filling the viewport to a bird view, independently of the page.
+- **2026-12-24 — designer input (UI rules 38-47)**: map click scoping, Back to Empire, fortress colours, Forts tab, building moved, absolute Leverage, dominant nations, Empire ledger, Battle Plans (`war__kb.md`). **Open**: right mouse button actions (possible, none assigned).
 - **Rev:** (tracked = every `###` under Data Structures; `Rules` as one section while it has no `###`; bootstrap 2026-11-14)
   - Data Structures > Shell (persistent across workspaces) = 1
   - Data Structures > Workspace (top-level enum, replaces Screen) = 1
-  - Data Structures > Scope (one syntax, shared with Rights/Duties/Control/Requisition) = 2
+  - Data Structures > Scope (one syntax, shared with Rights/Duties/Control/Requisition) = 3
   - Data Structures > Lens System (Map workspace — togglable, instant, non-destructive) = 2
-  - Data Structures > Map Symbols and Army Markers (2026-11-10) = 1
-  - Data Structures > Army Orders (click-to-move — 2026-11-10) = 1
+  - Data Structures > Map Symbols and Army Markers (2026-11-10) = 2
+  - Data Structures > Army Orders (click-to-move — 2026-11-10) = 2
   - Data Structures > Occupation and Siege Display (2026-11-10, confirmed) = 1
   - Data Structures > Battle Report message (2026-11-10) = 1
   - Data Structures > Mobilization and Standing Army controls (2026-11-10) = 1
@@ -426,8 +448,8 @@ ledger · Open a Peace Conference / Edit its table / Sign off / Edit Peace Confe
   - Data Structures > Threshold Meter (fixed-threshold actions) = 1
   - Data Structures > Event Draft (staged pipeline for events) = 1
   - Data Structures > Analysis Widgets = 3
-  - Data Structures > Workspace Specs = 3
+  - Data Structures > Workspace Specs = 4
   - Data Structures > Docked Detail Panel (live from owning module) = 1
   - Data Structures > Debug Mode = 1
   - Data Structures > Actions (UI-level) = 2
-  - Rules = 7
+  - Rules = 8

@@ -10,6 +10,7 @@ import { armorParamOk, registerArmorActions } from './armor.js'
 import { registerTemplateActions, getTemplate, autoSort } from './templates.js'
 import { registerFormationActions } from './formation.js'
 import { registerSiegeActions } from './forts.js'
+import { registerPlanActions } from './plans.js'
 import { TACTIC_IDS, STANCES } from './tactics.js'
 import { grantCB, addReputation, closeness } from '../diplomacy/readouts.js'
 const sum = a => a.reduce((s, x) => s + x, 0)
@@ -23,6 +24,7 @@ export function registerWarActions(reg) {
   registerTemplateActions(reg)
   registerFormationActions(reg)
   registerSiegeActions(reg)
+  registerPlanActions(reg)
   reg.register({ id: 'setStance', module: 'war', class: 'dial', gateDomain: () => null, defaultVisibility: 'covert', costs: () => [],          // AI-War only (kb: the player's stances are automatic)
     validate: (ctx, a) => (!ctx.state.countries[a.actor.country]?.isPlayer && ctx.state.war.armies[a.params?.armyId]?.owner === a.actor.country && STANCES[a.params.stance] && DETACHMENTS.includes(a.params.detachment) ? { ok: true } : { ok: false, reasons: ['bad stance order'] }),
     apply: (ctx, a) => { const ar = ctx.state.war.armies[a.params.armyId]; if (!ar) return
@@ -49,6 +51,7 @@ export function registerWarActions(reg) {
   reg.register({ id: 'orderMove', module: 'war', class: 'dial', gateDomain: () => null, defaultVisibility: 'public', costs: () => [],
     validate: (ctx, a) => { const ar = myArmy(ctx, a); if (!ar) return { ok: false, reasons: ['not your army'] }; const path = findPath(ctx, ar.position, a.params.to, ar); return path ? { ok: true } : { ok: false, reasons: ['no passable route'] } },
     apply: (ctx, a) => { const ar = myArmy(ctx, a); if (!ar) return                        // merged away earlier in this resolution
+      if (ctx.state.countries[a.actor.country]?.isPlayer) ar.manual = true              // a manual order comes before the army's Battle Plan
       const heading = ar.rerouteFrom ?? ar.path?.[0]; ar.destination = a.params.to; ar.path = findPath(ctx, ar.position, a.params.to, ar) ?? []
       if (heading !== undefined && ar.path[0] !== heading) ar.rerouteFrom = heading; else delete ar.rerouteFrom } })      // a changed next step costs this turn's movement (step.js)
   reg.register({ id: 'setTactic', module: 'war', class: 'dial', gateDomain: () => null, defaultVisibility: 'public', costs: () => [],

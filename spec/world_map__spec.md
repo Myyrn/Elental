@@ -209,6 +209,8 @@ Code: per-rule notes
 18. `capital_province`: a stored setting (`world.regions[rid].capital`) set by `setRegionCapital` or by the capitals named in a Reorganization; always a province of its Region (an invalid stored value reads as the most-populous fallback); no gameplay effect.
 19. **Sea lane edges exist with Sea provinces and speed up sea travel along the coast (kb 2026-11-25); in code only as edge data (validated, drawn); the speed-up and naval movement are targets.**
 
+Names (kb Rule 22, post-alpha): not built. Planned shape: an optional `name` on a province and on a Region record; the UI falls back to the id.
+
 ## Status
 - **Implemented and tested**: odd-r grid and distance, Mountain-edge rule, Region derivation (contiguity, size, determinism, id stability), split/merge by presence share, natural population growth with density ceiling and presence mirroring (test files: `worldmap.test.js`, `population.test.js`; names of the population tests not re-verified).
 - **Implemented 2026-11-17, suite green since 2026-11-18**: Region capital (`regionCapitalOf`, derive `regionCapital`, `setRegionCapital`), the Reorganization Event (`applyReorg`, `retargetLaws`, `reorganizeRegions`, queue and application at step 8 through the refactored `rekeyCells`); registered in `src/modules/index.js` (`createRegistry`).
@@ -243,4 +245,4 @@ Code: per-rule notes
   - Data Structures > Region (administrative region, 2026-11-09) = 1 / 1
   - Data Structures > Megaregion (derived, scale-conditional) = 1 / -
   - Data Structures > Water provinces and water source (substrate summary) = 1 / 1
-  - Rules = 7 / -
+  - Rules = 8 / -

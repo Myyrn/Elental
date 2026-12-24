@@ -4,6 +4,7 @@ import { validate, gate } from '../engine/engine.js'
 import { needOf } from '../modules/war/logistics.js'
 import { mobilizationPlan } from '../modules/war/mobilization.js'
 import { findPath } from '../modules/war/graph.js'
+import { fortController, garrisonStrength, garrisonCapacity, blockadeType } from '../modules/war/forts.js'
 import { observationAt, opThreshold } from '../modules/diplomacy/covert.js'
 import { covers } from '../kernel/scope.js'
 import { parseCellKey } from '../kernel/ids.js'
@@ -180,11 +181,32 @@ export const readouts = {
       const would = plan.flatMap(p => p.parts.map(x => ({ pool: x.pool, n: x.n, originCell: x.cell, kind: 'levy' })))
       return { region, levy: men(levy), potential, mobilized: levy.length > 0, on: use(levy.length ? levy : would) } })
     return { armies, types, regions, standing: { men: men(standing), cost: use(standing) }, total: { men: men(all), strength: str(all), consumption: use(all) } } },
-  countries(client, ctx, { country }) {
-    const W = ctx.state.war
-    return Object.keys(ctx.state.countries).filter(c => ctx.state.countries[c].dissolved === undefined).map(id => { const L = id === country ? {} : leverage(ctx, country, id)
+  /** Every living Country. Its four Leverages are absolute: the mean over all other Countries (ui__kb, Rule 45), never "yours over them". */
+  countries(client, ctx) {
+    const W = ctx.state.war, ids = Object.keys(ctx.state.countries).filter(c => ctx.state.countries[c].dissolved === undefined)
+    const menOf = id => sum(Object.values(W.armies).filter(a => a.owner === id).flatMap(a => a.units.map(u => W.units[u].n)))
+    return ids.map(id => { const others = ids.filter(o => o !== id), Ls = others.map(o => { const L = leverage(ctx, id, o); return { ...L, military: L.military + menOf(o) } })      // without the other side's men
       return { id, name: ctx.state.countries[id].name, population: Math.round(sum(cellsOf(ctx, id).map(c => c.population))), strength: Math.round(sum(Object.values(W.armies).filter(a => a.owner === id).flatMap(a => a.units.map(u => W.units[u].n * W.units[u].cohesion * W.units[u].supply)))),
-        income: Math.round(sum(provincesOf(ctx, id).map(p => ctx.state.economy.lastOutput?.[p] ?? 0))), ...Object.fromEntries(['economic', 'diplomatic', 'military', 'cultural'].map(k => [k, id === country ? null : r2(L[k])])) } }) },
+        income: Math.round(sum(provincesOf(ctx, id).map(p => ctx.state.economy.lastOutput?.[p] ?? 0))), ...Object.fromEntries(['economic', 'diplomatic', 'military', 'cultural'].map(k => [k, Ls.length ? r2(sum(Ls.map(L => L[k])) / Ls.length) : null])) } }) },
+  /** One row per living Country: the Region ledger's figures for a whole Empire, plus its counts, Wealth and military strength (ui__kb, Rule 47). */
+  empires(client, ctx) {
+    const W = ctx.state.war
+    return Object.keys(ctx.state.countries).filter(c => ctx.state.countries[c].dissolved === undefined).map(id => { const cs = cellsOf(ctx, id).filter(c => c.population > 0), pop = sum(cs.map(c => c.population)), avg = f => r2(sum(cs.map(c => f(c) * c.population)) / (pop || 1)), ps = provincesOf(ctx, id)
+      return { id, name: ctx.state.countries[id].name, population: Math.round(pop), grievance: avg(c => Math.max(0, ...Object.values(c.grievance ?? {}))), compliance: avg(c => ctx.derive.polity.compliance(c.key).total), opinion: avg(c => ctx.derive.polity.opinionGov(c.key)),
+        wealth: Math.round(sum(cs.map(c => c.wealth))), cells: cs.length, regions: new Set(ps.map(p => ctx.state.world.regionSnapshot.assignment[p]).filter(Boolean)).size, nations: new Set(cs.map(c => c.nation)).size, provinces: ps.length,
+        strength: Math.round(sum(Object.values(W.armies).filter(a => a.owner === id).flatMap(a => a.units.map(u => W.units[u].n * W.units[u].cohesion * W.units[u].supply)))) } }) },
+  /** The Country's fortresses: held by it or standing on its land. Upkeep = the men its guarded provinces hold under arms; a fortress costs no coin. */
+  forts(client, ctx, { country }) {
+    const P = ctx.state.world.provinces, W = ctx.state.war
+    return Object.values(ctx.state.world.edges).filter(e => e.fortress && e.a && e.b).map(e => ({ e, controller: fortController(e, P, W.occupations) }))
+      .filter(({ e, controller }) => [e.owner, controller, P[e.a]?.owner, P[e.b]?.owner].includes(country)).map(({ e, controller }) => {
+        const guards = [e.a, e.b].filter(p => P[p]?.owner === controller)
+        return { id: `${e.a}|${e.b}`, a: e.a, b: e.b, region: ctx.state.world.regionSnapshot.assignment[guards[0] ?? e.a], holder: e.owner ?? null, controller, type: blockadeType(ctx, e.a, e.b), state: e.reduced ? 'reduced' : 'standing',
+          men: Math.round(sum(guards.map(p => W.garrisons?.[p]?.men ?? 0))), strength: r2(sum(guards.map(p => (W.garrisons?.[p] ? garrisonStrength(ctx, p) : 0)))), capacity: r2(sum(guards.map(p => garrisonCapacity(ctx, p)))) } }) },
+  /** Battle Plans of the Country and the plan each of its armies is in. */
+  plans(client, ctx, { country }) {
+    const W = ctx.state.war
+    return { plans: Object.values(W.plans ?? {}).filter(p => p.owner === country), armies: Object.values(W.armies).filter(a => a.owner === country).map(a => ({ id: a.id, position: a.position, plan: a.plan ?? null, manual: !!a.manual && !!a.path?.length, men: Math.round(sum(a.units.map(u => W.units[u].n))) })) } },
   /** Stock, production and demand per good in a province, a Region or the Country. Stock is the area's warehouses; raw production is by province, crafted production by Region and demand by trade zone, both shared out by population. */
   balance(client, ctx, { country, province, region }) {
     const zs = zones(ctx), E = ctx.state.economy, M = E.lastMarket ?? {}, P = ctx.state.world.provinces, asg = ctx.state.world.regionSnapshot.assignment, lvl = ctx.derive.economics.priceLevel()
