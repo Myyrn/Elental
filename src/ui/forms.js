@@ -167,7 +167,7 @@ form('resortArmy', 'War', 'Re-sort army by template', o => [ARMY(o), txt('templa
 form('reassignContingent', 'War', 'Move a Contingent', o => [ARMY(o), sel('unitId', 'Contingent', o.units), sel('to', 'To', ['vanguard', 'center', 'rearguard'])], v => ({ armyId: v.armyId, unitId: v.unitId, to: v.to }))
 form('mergeArmies', 'War', 'Merge armies', o => [sel('from', 'From', o.armies), sel('into', 'Into', o.armies, o.armies?.[1])], v => ({ from: v.from, into: v.into }))
 form('splitArmy', 'War', 'Split an army', o => [ARMY(o), { name: 'unitIds', label: 'Contingents that leave', type: 'multi', options: opts(o.units) }], v => ({ armyId: v.armyId, unitIds: v.unitIds ?? [] }))
-form('buildFortress', 'Government', 'Build a fortress', o => [txt('a', 'Your province', o.selectedProvince ?? ''), { name: 'b', label: 'Which border', type: 'rose', default: '' }], v => ({ edge: v.a && v.b ? [v.a, v.b] : [] }))
+form('buildFortress', 'Government', 'Build a fortress', o => [txt('a', 'Your province', o.selectedProvince ?? ''), { name: 'edges', label: 'Borders (one continuous line)', type: 'wall', default: [] }], v => ({ edges: v.edges ?? [] }))
 form('foreignPropaganda', 'Diplomacy', 'Foreign propaganda', o => [THEIRS(o), num('labour', 'Espionage labour', 10), sel('tier', 'Tier', ['overt', 'covert'])], (v, o) => ({ target: o.regionOwner?.[v.region], region: v.region, labour: +v.labour, tier: v.tier }))
 form('covertInfluence', 'Diplomacy', 'Covert influence', o => [THEIRS(o), num('labour', 'Espionage labour', 10), sel('concealment', 'Concealment', ['low', 'medium', 'high']), num('opinion', 'Opinion push (-1 to 1)', -0.5), sel('grievanceNeed', 'Stir a grievance', [opt('', 'none'), 'subsistence', 'fairness', 'security'])],
   (v, o) => ({ target: o.regionOwner?.[v.region], region: v.region, labour: +v.labour, concealment: v.concealment, opinion: +v.opinion, ...(v.grievanceNeed ? { grievanceNeed: v.grievanceNeed } : {}) }))
@@ -198,7 +198,7 @@ export function buildOrder(type, values, o) {
 export const defaults = (type, o) => Object.fromEntries((FORMS[type]?.fields(o) ?? []).map(f => [f.name, f.default ?? (f.type === 'multi' ? [] : f.type === 'check' ? false : '')]))
 export const describeOrder = order => `${order.type}${order.params ? ' ' + JSON.stringify(order.params).slice(0, 90) : ''}`
 // Nothing is typed (Rule 31): the answer to a debated Question is one of the orders already queued.
-FORMS.buildFortress.help = 'Needs 3000 coin in the Ledger and 150 free Builders in the Region of your province; an order that lacks either is rejected at End Turn.'
+FORMS.buildFortress.help = 'Each border needs 3000 coin in the Ledger and 150 free Builders in its Region; the borders must join end to end. An order that lacks any of this is rejected at End Turn.'
 FORMS.proposeAnswer = { group: 'Apparatus', title: 'Propose an answer to a debate', help: 'Queue the act first, then choose it here as the answer the assembly votes on.',
   fields: o => [sel('questionKey', 'Question', o.debates), sel('act', 'Queued order to put to the vote', (o.queued ?? []).map((q, i) => opt(String(i), describeOrder(q))))],
   build: (v, o) => { const a = o.queued?.[v.act]; return v.questionKey && a ? { params: { questionKey: v.questionKey, act: { type: a.type, params: a.params } } } : { error: 'choose a Question and queue an order to propose' } } }

@@ -2,7 +2,7 @@
 // `war.plans[id] = {id, owner, objective, target, setting}`; membership is `army.plan`. All numbers are placeholders.
 import { findPath, bfsDistance } from './graph.js'
 import { atWar, armyStrength } from './step.js'
-export const OBJECTIVES = ['defend', 'screen_province', 'screen_plan', 'capture', 'eliminate']
+export const OBJECTIVES = ['defend', 'screen_plan', 'capture_province', 'capture_region', 'eliminate']
 /** ratio: own / enemy strength needed to attack; stance: given to every Contingent the plan controls. */
 export const SETTINGS = { aggressive: { ratio: 0.8, stance: 'aggressive' }, balanced: { ratio: 1.1, stance: 'balanced' }, cautious: { ratio: 1.5, stance: 'cautious' } }
 const W = ctx => ctx.state.war, P = ctx => ctx.state.world.provinces
@@ -13,9 +13,13 @@ const ids = list => [...list].sort()
 
 function targetProblem(ctx, me, id, objective, target) {
   if (objective === 'defend') return ctx.derive.worldmap.regionOwner(target) === me ? null : 'defend needs one of your Regions'
-  if (objective === 'screen_province' || objective === 'capture') return P(ctx)[target] ? null : 'no such province'
   if (objective === 'screen_plan') return target !== id && String(target).startsWith(`bp.${me}.`) ? null : 'pick another of your plans'
-  return target !== me && (ctx.state.countries[target] || W(ctx).blocs?.[target]) ? null : 'pick an enemy' }
+  if (objective === 'capture_province') return P(ctx)[target] ? null : 'no such province'
+  const isRegion = r => ctx.derive.worldmap.regionProvinces(r)?.length > 0
+  if (objective === 'capture_region') return isRegion(target) ? null : 'no such Region'
+  const { countries = [], regions = [] } = target ?? {}
+  if (!countries.length || !countries.every(c => c !== me && (ctx.state.countries[c] || W(ctx).blocs?.[c]))) return 'pick at least one enemy'
+  return regions.every(isRegion) ? null : 'no such Region' }
 
 export function registerPlanActions(reg) {
   const no = reason => ({ ok: false, reasons: [reason] })
@@ -59,29 +63,38 @@ function destinations(ctx, plan, free, all, plans) {
   const at = p => foes.filter(o => o.position === p).reduce((s, o) => s + armyStrength(ctx, o), 0)
   const canTake = p => strength >= ratio * at(p)
   const each = f => free.map((ar, i) => [ar, f(ar, i)])
+  const home = ar => ar.position
   /** Stand between `point` and the nearest threat; attack a threat beside that post if the ratio allows. */
   const screen = (ar, point) => {
     const ring = ids(near(ctx, point)), threats = foes.filter(o => distance(ctx, point, o.position) <= 2)
-    if (!threats.length) return ring.find(p => ctrl(ctx, p) !== me && P(ctx)[p]) ? point : ar.position === point || ring.includes(ar.position) ? ar.position : point
+    if (!threats.length) return ring.find(p => ctrl(ctx, p) !== me && P(ctx)[p]) ? point : ring.includes(ar.position) ? ar.position : point
     const threat = closest(ctx, point, threats.map(o => o.position)), post = closest(ctx, threat, ring.filter(p => findPath(ctx, ar.position, p, ar))) ?? point
     return (near(ctx, post).includes(threat) || post === threat) && canTake(threat) ? threat : post }
+  const stage = (ar, p) => closest(ctx, ar.position, near(ctx, p).filter(n => ctrl(ctx, n) === me)) ?? ar.position
+  const march_on = (ar, p) => (ctrl(ctx, p) && atWar(ctx, me, ctrl(ctx, p)) && canTake(p) ? p : stage(ar, p))
 
-  if (plan.objective === 'eliminate') {
-    const targets = foes.filter(o => o.owner === plan.target && canTake(o.position)).map(o => o.position)
-    return each(ar => closest(ctx, ar.position, targets) ?? ar.position) }
-  if (plan.objective === 'capture') {
-    const p = plan.target, holder = ctrl(ctx, p), stage = ar => closest(ctx, ar.position, near(ctx, p).filter(n => ctrl(ctx, n) === me)) ?? ar.position
-    if (holder === me) return each(() => p)
-    return each(ar => (holder && atWar(ctx, me, holder) && canTake(p) ? p : stage(ar))) }
+  if (plan.objective === 'eliminate') { const { countries, regions = [] } = plan.target
+    const targets = foes.filter(o => countries.includes(o.owner) && (!regions.length || regions.includes(regionOf(ctx, o.position))) && canTake(o.position)).map(o => o.position)
+    return each(ar => closest(ctx, ar.position, targets) ?? home(ar)) }
+  if (plan.objective === 'capture_province') { const p = plan.target
+    return each(ar => (ctrl(ctx, p) === me ? p : march_on(ar, p))) }
+  if (plan.objective === 'capture_region') {
+    const land = ids(ctx.derive.worldmap.regionProvinces(plan.target)), pending = land.filter(p => ctrl(ctx, p) !== me)
+    if (!pending.length) return each((ar, i) => land[Math.floor(i * land.length / free.length)])
+    const lead = free[0]?.position
+    const defended = pending.filter(p => at(p) > 0)
+    if (defended.length) { const p = closest(ctx, lead, defended); return each(ar => march_on(ar, p)) }      // concentrate on a defender
+    const open = [...pending]                                                                              // undefended: spread out
+    return each(ar => { const p = closest(ctx, ar.position, open.length ? open : pending); const k = open.indexOf(p); if (k >= 0) open.splice(k, 1); return march_on(ar, p) }) }
   if (plan.objective === 'defend') {
     const land = ids(ctx.derive.worldmap.regionProvinces(plan.target)), reach = new Set(land)
     if (plan.setting === 'aggressive') for (const p of land) for (const n of near(ctx, p)) reach.add(n)
     const intruders = foes.filter(o => reach.has(o.position) && canTake(o.position)).map(o => o.position)
     const border = land.filter(p => near(ctx, p).some(n => P(ctx)[n]?.owner && ctrl(ctx, n) !== me)), posts = border.length ? border : land
-    return each((ar, i) => closest(ctx, ar.position, intruders) ?? (posts.length ? posts[Math.floor(i * posts.length / free.length)] : ar.position)) }
-  if (plan.objective === 'screen_province') return each(ar => screen(ar, plan.target))
-  const lead = Object.values(W(ctx).armies).filter(a => a.plan === plan.target && plans[plan.target]).sort((a, b) => a.id.localeCompare(b.id))[0]
-  return each(ar => (lead ? screen(ar, lead.position) : ar.position)) }
+    return each((ar, i) => closest(ctx, ar.position, intruders) ?? (posts.length ? posts[Math.floor(i * posts.length / free.length)] : home(ar))) }
+  if (plan.objective !== 'screen_plan' || !plans[plan.target]) return each(home)
+  const leads = Object.values(W(ctx).armies).filter(a => a.plan === plan.target).sort((a, b) => a.id.localeCompare(b.id))
+  return each((ar, i) => (leads.length ? screen(ar, leads[i % leads.length].position) : home(ar))) }
 
 /** Start of step 4, before movement: each plan gives its free armies a destination and a stance. A manual move (`army.manual`) holds until it has arrived. */
 export function runBattlePlans(ctx) {
@@ -89,6 +102,7 @@ export function runBattlePlans(ctx) {
   const plans = W(ctx).plans ?? {}
   for (const id of ids(Object.keys(plans))) { const plan = plans[id]
     const all = Object.values(W(ctx).armies).filter(a => a.plan === id && a.owner === plan.owner).sort((a, b) => a.id.localeCompare(b.id))
-    const free = all.filter(a => !a.manual && !(W(ctx).sieges[a.position]?.besieger === a.owner && plan.objective === 'capture' && a.position === plan.target))
+    const goal = p => (plan.objective === 'capture_province' && p === plan.target) || (plan.objective === 'capture_region' && regionOf(ctx, p) === plan.target)
+    const free = all.filter(a => !a.manual && !(W(ctx).sieges[a.position]?.besieger === a.owner && goal(a.position)))
     for (const ar of all) setStance(ctx, ar, SETTINGS[plan.setting].stance)
     for (const [ar, to] of destinations(ctx, plan, free, all, plans)) march(ctx, ar, to) } }

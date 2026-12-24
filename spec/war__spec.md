@@ -255,9 +255,17 @@ Code: `actions.js` (`setTactic`), `combat.js` (`tacticMod`), `positions.js` (`ta
 ### Battle Plans (2026-12-24)
 Code: `src/modules/war/plans.js`
 - State: `war.plans[id] = {id, owner, objective, target, setting}` (id `bp.<country>.<n>`, chosen by the client), `army.plan`, `army.manual`.
-- Actions (dials, covert): `setBattlePlan {planId, objective, target, setting}` (create or replace), `assignBattlePlan {armyId, planId|null}` (the plan need not exist yet; a missing plan controls nothing), `deleteBattlePlan {planId}`.
-- `orderMove` by a player Country sets `army.manual`; `runBattlePlans` clears it once the path is empty and skips the army until then. A besieging army on a capture target is left in place.
-- `runBattlePlans(ctx)` runs at step 4 before `step4`; it writes `path`/`destination` with the reroute rule of `orderMove` and sets unit stances. Constants: `OBJECTIVES`, `SETTINGS`.
+- `OBJECTIVES`: `defend` (own Region id), `screen_plan` (plan id), `capture_province` (province id), `capture_region` (Region id), `eliminate` (`{countries: [], regions: []}`; countries non-empty).
+- Actions (dials, covert): `setBattlePlan {planId, objective, target, setting}` (create or replace), `assignBattlePlan {armyId, planId|null}` (the plan need not exist yet), `deleteBattlePlan {planId}`.
+- `orderMove` by a player Country sets `army.manual`; `runBattlePlans` clears it once the path is empty and skips the army until then. A besieging army inside a capture target is left in place.
+- `runBattlePlans(ctx)` runs at step 4 before `step4`; it writes `path`/`destination` with the reroute rule of `orderMove` and sets unit stances.
+
+### Fortress holder and length (kb Fortress rev 5)
+Code: `war/forts.js`
+- Edge fields: `fortress`, `owner` (builder), `home` (province built from), `fort` (id shared by the borders of one fortress), `reduced`, `progress`.
+- `fortController` = controller of `home` (fallback: the owner's adjacent province, else `a`); `passesFort(ctx, country, edge)` = holder, ally tier or Military Access (`hasAccess`, shared with `supplyNetwork`). Used by `graph.js` movement, `supplyInterdicted`, `reduceForts`.
+- `fortressCount` counts distinct fortresses held by the province's controller.
+- `buildFortress {edges: [[a, b], …]}` (`{edge}` still accepted); `isContinuous`/`bordersTouch`.
 
 ### Internal Armed Conflict (handed off from Internal Politics — settled 2026-11-01)
 Code: `internal.js`, `armedRevolt` cell action, `tests/internal_conflict.test.js`
@@ -463,13 +471,13 @@ Code for the kb alpha forms of 2026-12-13; numbers are `war__kb.md`'s, fallbacks
   - Data Structures > Army Position & Maneuver = 3 / 3
   - Data Structures > Evasion / Compel = 2 / 2
   - Data Structures > Supply = 2 / 2
-  - Data Structures > Fortress / Blockade Typing (derived) = 4 / 4
+  - Data Structures > Fortress / Blockade Typing (derived) = 5 / 5
   - Data Structures > Settlements = 1 / -
   - Data Structures > Siege State = 2 / 2
   - Data Structures > Battle Resolution (sequential, state carries forward) = 1 / 1
   - Data Structures > Battle Report (resolution trace — 2026-11-10) = 1 / -
   - Data Structures > Army Tactics = 3 / 3
-  - Data Structures > Battle Plans (2026-12-24) = 1 / 1
+  - Data Structures > Battle Plans (2026-12-24) = 2 / 2
   - Data Structures > Internal Armed Conflict (handed off from Internal Politics — settled 2026-11-01) = 1 / 1
   - Data Structures > Show of Force (formerly Troop Training — 2026-11-10) = 1 / 1
   - Data Structures > Occupation (canonical — War-triggered, consequences owned elsewhere) = 2 / 2
@@ -481,4 +489,4 @@ Code for the kb alpha forms of 2026-12-13; numbers are `war__kb.md`'s, fallbacks
   - Data Structures > War Score (computed ledger, not spendable — revised 2026-11-01) = 1 / 1
   - Data Structures > War Exhaustion (derived, per-cell — revised 2026-11-01) = 1 / 1
   - Data Structures > Peace Conference (capability assessment, not War Score arithmetic) = 7 / 7
-  - Rules = 7 / -
+  - Rules = 8 / -

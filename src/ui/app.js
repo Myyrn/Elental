@@ -1,5 +1,6 @@
 // ui/app.js — the game shell: TopBar, ScopePicker, workspace tabs, DockedDetailPanel, Orders tray, Commitments ledger, Event Draft sheet, turn report.
 // Reads ONLY through EngineClient queries; holds UI-local state only (UI Rule 4). Plain ES modules, no bundler.
+import { bordersTouch } from '../modules/war/forts.js'
 import { readPackage } from '../data/loaders/readPackage.js'
 import { EngineClient } from '../client/engineClient.js'
 import { loadPackage } from '../editor/bundle.js'
@@ -105,12 +106,22 @@ async function renderTray() {
   t.querySelector('#trayBody')?.replaceChildren(body, led, app.ui.feedOpen ? X.feedList(app, battleCard) : '') }
 
 // ---- Event Draft sheet: choose fields -> Preview (validate + gating verdict) -> Queue
+/** Borders of one continuous fortress: the rose toggles a border of the chosen province; change the province to carry on along the line. */
+function wall(vals, o, on) {
+  const hexAdjacent = (a, b) => { const [x, y] = a.slice(2).split(',').map(Number), odd = y & 1; return [[odd - 1, -1], [odd, -1], [-1, 0], [1, 0], [odd - 1, 1], [odd, 1]].some(([dx, dy]) => b === `p:${x + dx},${y + dy}`) }
+  const same = (e, a, b) => (e[0] === a && e[1] === b) || (e[0] === b && e[1] === a), box = h('div')
+  const draw = () => { const edges = vals.edges ?? [], a = String(vals.a), taken = to => edges.some(e => same(e, a, to))
+    box.replaceChildren(rose(vals, o, to => { vals.edges = taken(to) ? edges.filter(e => !same(e, a, to)) : [...edges, [a, to]]; draw() },
+      to => taken(to), to => !taken(to) && edges.length > 0 && !edges.some(e => bordersTouch(e, [a, to], hexAdjacent))),
+    h('div', { class: 'row' }, edges.length ? edges.map(e => h('span', { class: 'chip' }, `${e[0]} / ${e[1]}`)) : h('span', { class: 'muted' }, 'No border picked.'),
+      edges.length ? h('button', { onclick: ev => { ev.preventDefault(); vals.edges = []; draw() } }, 'Clear') : null)) }
+  draw(); return box }
 // The six borders of a province as a compass rose (odd-r hexes); the pick is the neighbouring province.
-function rose(vals, o, on) {
+function rose(vals, o, on, chosen = to => vals.b === to, blocked = () => false) {
   const [x, y] = String(vals.a).slice(2).split(',').map(Number), odd = y & 1
   const sides = [['NW', odd - 1, -1], ['NE', odd, -1], ['W', -1, 0], ['E', 1, 0], ['SW', odd - 1, 1], ['SE', odd, 1]], land = new Set(o.provinces.map(p => p.v))
   const box = h('div', { class: 'rose' }), draw = () => box.replaceChildren(...sides.map(([name, dx, dy]) => { const to = `p:${x + dx},${y + dy}`
-    return h('button', { class: vals.b === to ? 'primary' : '', disabled: !land.has(to), title: land.has(to) ? `Fortify the ${name} border (toward ${to})` : 'No land border on this side', onclick: e => { e.preventDefault(); on(to); draw() } }, name) }))
+    return h('button', { class: chosen(to) ? 'primary' : '', disabled: !land.has(to) || blocked(to), title: land.has(to) ? `Fortify the ${name} border (toward ${to})` : 'No land border on this side', onclick: e => { e.preventDefault(); on(to); draw() } }, name) }))
   if (!land.has(vals.b) || !sides.some(([, dx, dy]) => vals.b === `p:${x + dx},${y + dy}`)) { vals.b = '' }
   draw(); return box }
 async function draftOptions() {
@@ -139,12 +150,12 @@ export async function openDraft(type, preset = {}) {
   const field = fd => { if (fd.type === 'multi' && typeof vals[fd.name] === 'string') vals[fd.name] = vals[fd.name].split(',').filter(Boolean)
     if (fd.type === 'select' && !fd.options.some(x => String(x.v) === String(vals[fd.name]))) vals[fd.name] = fd.options[0]?.v
     const on = (k, v) => { vals[k] = v; if (k === 'a') redraw(); if (k === 'entry') { vals.value = 'true'; redraw() } }
-    const input = fd.type === 'rose' ? rose(vals, o, v => on(fd.name, v)) : fd.type === 'select' ? h('select', { name: fd.name, onchange: e => on(fd.name, e.target.value) }, fd.options.map(x => h('option', { value: x.v, selected: String(x.v) === String(vals[fd.name]) }, x.l)))
+    const input = fd.type === 'wall' ? wall(vals, o) : fd.type === 'rose' ? rose(vals, o, v => on(fd.name, v)) : fd.type === 'select' ? h('select', { name: fd.name, onchange: e => on(fd.name, e.target.value) }, fd.options.map(x => h('option', { value: x.v, selected: String(x.v) === String(vals[fd.name]) }, x.l)))
       : fd.type === 'check' ? h('input', { type: 'checkbox', name: fd.name, checked: !!vals[fd.name], onchange: e => on(fd.name, e.target.checked) })
       : fd.type === 'multi' ? h('span', { class: 'multi' }, fd.options.map(x => h('label', null, h('input', { type: 'checkbox', value: x.v, checked: (vals[fd.name] ?? []).includes(x.v), onchange: e => { const s = new Set(vals[fd.name] ?? []); e.target.checked ? s.add(x.v) : s.delete(x.v); on(fd.name, [...s]) } }), x.l)))
       : fd.type === 'json' ? h('textarea', { name: fd.name, rows: 2, onchange: e => on(fd.name, e.target.value) }, vals[fd.name] ?? '')
       : h('input', { type: fd.type === 'number' ? 'number' : 'text', name: fd.name, value: vals[fd.name] ?? '', min: fd.min, max: fd.max, step: fd.step, onchange: e => on(fd.name, e.target.value) })
-    return h('label', { class: 'fld' }, h('span', null, fd.label), input) }
+    return h(fd.type === 'wall' ? 'div' : 'label', { class: 'fld' }, h('span', null, fd.label), input) }
   const build = () => buildOrder(type, vals, o)
   const preview = async () => { const b = build(); result.replaceChildren(); if (b.error) { result.append(badge(b.error, 'bad')); return null }
     const pv = await app.q('preview', { order: b.order }); if (!pv.valid) result.append(badge(`invalid: ${(pv.reasons ?? []).join(', ')}`, 'bad'))

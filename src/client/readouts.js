@@ -198,11 +198,13 @@ export const readouts = {
   /** The Country's fortresses: held by it or standing on its land. Upkeep = the men its guarded provinces hold under arms; a fortress costs no coin. */
   forts(client, ctx, { country }) {
     const P = ctx.state.world.provinces, W = ctx.state.war
-    return Object.values(ctx.state.world.edges).filter(e => e.fortress && e.a && e.b).map(e => ({ e, controller: fortController(e, P, W.occupations) }))
-      .filter(({ e, controller }) => [e.owner, controller, P[e.a]?.owner, P[e.b]?.owner].includes(country)).map(({ e, controller }) => {
-        const guards = [e.a, e.b].filter(p => P[p]?.owner === controller)
-        return { id: `${e.a}|${e.b}`, a: e.a, b: e.b, region: ctx.state.world.regionSnapshot.assignment[guards[0] ?? e.a], holder: e.owner ?? null, controller, type: blockadeType(ctx, e.a, e.b), state: e.reduced ? 'reduced' : 'standing',
-          men: Math.round(sum(guards.map(p => W.garrisons?.[p]?.men ?? 0))), strength: r2(sum(guards.map(p => (W.garrisons?.[p] ? garrisonStrength(ctx, p) : 0)))), capacity: r2(sum(guards.map(p => garrisonCapacity(ctx, p)))) } }) },
+    const groups = new Map()
+    for (const e of Object.values(ctx.state.world.edges)) if (e.fortress && e.a && e.b) { const id = e.fort ?? `${e.a}|${e.b}`; (groups.get(id) ?? groups.set(id, []).get(id)).push({ e, controller: fortController(e, P, W.occupations) }) }
+    return [...groups].filter(([, g]) => g.some(({ e, controller }) => [e.owner, controller, P[e.a]?.owner, P[e.b]?.owner].includes(country))).map(([id, g]) => {
+      const uniq = f => [...new Set(g.flatMap(f))], guards = uniq(({ e, controller }) => [e.a, e.b].filter(p => P[p]?.owner === controller)), down = g.filter(x => x.e.reduced).length
+      return { id, borders: g.map(({ e }) => `${e.a} / ${e.b}`).join('; '), region: uniq(({ e }) => [ctx.state.world.regionSnapshot.assignment[e.home ?? e.a]]).join(', '), controller: uniq(x => [x.controller]).join(', '),
+        type: uniq(({ e }) => [blockadeType(ctx, e.a, e.b)]).join(', '), state: down ? `${down} of ${g.length} reduced` : 'standing',
+        men: Math.round(sum(guards.map(p => W.garrisons?.[p]?.men ?? 0))), strength: r2(sum(guards.map(p => garrisonStrength(ctx, p)))), capacity: r2(sum(guards.map(p => garrisonCapacity(ctx, p)))) } }) },
   /** Battle Plans of the Country and the plan each of its armies is in. */
   plans(client, ctx, { country }) {
     const W = ctx.state.war

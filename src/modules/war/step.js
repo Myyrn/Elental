@@ -2,7 +2,7 @@
 import { stepAllowed, findPath, bfsDistance } from './graph.js'
 import { pushStanding } from '../nations/standing.js'
 import { liberates } from './module.js'
-import { fortEdge, blockadeType, supplyInterdicted, garrisonStrength, setGarrison, garrisonUnit, maintainGarrisons } from './forts.js'
+import { fortEdge, blockadeType, supplyInterdicted, garrisonStrength, setGarrison, garrisonUnit, maintainGarrisons, fortController, passesFort, hasAccess } from './forts.js'
 import { acquireUpkeep, needOf, stocked, regionOf } from './logistics.js'
 import { compel, detachmentScreen } from './screening.js'
 import { tacticStats } from './tactics.js'
@@ -33,11 +33,9 @@ function moveArmies(ctx) {
       if (enemyArmies(ctx, army, army.position).length || (controller(ctx, army.position) !== army.owner && atWar(ctx, army.owner, controller(ctx, army.position)))) break } }   // stop to fight / besiege
 }
 function formations(ctx) { for (const army of Object.values(W(ctx).armies)) advanceDepths(ctx, army) }          // march stretches, halt regroups
-const SUPPLY_ALLIES = ['Confederation', 'Defensive', 'Coalition', 'StandingOffensive']
 /** Where an army's supply may pass and start (kb Supply): own or allied territory not occupied by anyone else, or territory it occupies; a besieged province passes nothing out as a source. */
 export function supplyNetwork(ctx, army) {
-  const me = army.owner, granted = o => (ctx.state.diplomacy?.treaties ?? []).some(t => t.status === 'active' && t.kind === 'MilitaryAccess' && t.grantor === o && t.parties.includes(me))
-  const allied = o => o === me || SUPPLY_ALLIES.includes(ctx.derive.diplomacy?.treatyTier(me, o)) || granted(o)
+  const me = army.owner, allied = o => hasAccess(ctx, me, o)
   const friendly = p => { const occ = W(ctx).occupations[p]?.occupier; if (occ === me) return true
     const owner = P(ctx)[p].owner; return Boolean(owner) && allied(owner) && controller(ctx, p) === owner && (!occ || allied(occ)) }        // another side's occupation interdicts
   const besieged = p => { const s = W(ctx).sieges?.[p]; return Boolean(s) && s.besieger !== me && atWar(ctx, me, s.besieger) }
@@ -102,15 +100,15 @@ function clashes(ctx) {
     resolveLoser(ctx, r.winner === 'A' ? defender : attacker) } }
 /** The besieger's siege strength: men x the pool's siege rating x supply. Shared by `sieges` and the siege readout (war/readouts.js). */
 export const siegeStrength = (ctx, army) => sum(army.units.map(id => { const u = W(ctx).units[id], s = ctx.ruleset.pools[u.pool].combat; return u.n * (s.siege ?? 0.2) * u.supply * statsOf(army, u).siege }))
-/** 1 + the number of fortress edges touching the province (the siege defence multiplier). */
-export const fortressCount = (ctx, p) => 1 + Object.keys(ctx.state.world.edges).filter(k => k.includes(p) && ctx.state.world.edges[k].fortress).length
+/** 1 + the number of fortresses touching the province and held by its controller (the siege defence multiplier). */
+export const fortressCount = (ctx, p) => 1 + new Set(Object.entries(ctx.state.world.edges).filter(([k, e]) => e.fortress && k.split(/[~|]/).includes(p) && (!e.owner || fortController(e, P(ctx), W(ctx).occupations) === controller(ctx, p))).map(([k, e]) => e.fort ?? k)).size
 /** The defence a besieger must overcome at `p`. */
 const defenceOf = (ctx, p, garrison) => ctx.T('war.siege.defRate') * garrison * fortressCount(ctx, p) * 10
 /** A hard Fortress edge is reduced from the province in front of it by an army with a detachment on the `siege` tactic. */
 function reduceForts(ctx, army) {
   if (!['vanguard', 'center', 'rearguard'].some(d => tacticOf(army, d) === 'siege')) return
   for (const n of ctx.derive.worldmap.neighbors(army.position)) { const e = fortEdge(ctx, army.position, n), ctl = P(ctx)[n] && controller(ctx, n)
-    if (!e || e.owner === army.owner || !atWar(ctx, army.owner, ctl) || blockadeType(ctx, army.position, n) !== 'hard') continue
+    if (!e || passesFort(ctx, army.owner, e) || !atWar(ctx, army.owner, fortController(e, P(ctx), W(ctx).occupations) ?? ctl) || blockadeType(ctx, army.position, n) !== 'hard') continue
     const str = ctx.T('war.siege.rate') * siegeStrength(ctx, army), def = defenceOf(ctx, n, garrisonStrength(ctx, n))
     e.progress = (e.progress ?? 0) + ctx.T('war.siege.capture') / ctx.T('war.siege.turns') * (str / (str + def + 1e-9))
     if (e.progress >= ctx.T('war.siege.capture')) e.reduced = true } }

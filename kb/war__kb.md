@@ -372,6 +372,10 @@ soft → movement unimpeded; interdicts Supply unless blockaded at strength
 River hard-block applies only to the specific crossing edge. Province
 Fortress fixed at `depth = 0.5` regardless of entry side.
 
+**Holder, passage and length (designer 2026-12-24, rev 5)**:
+- A fortress on an **occupied** province is treated as the occupier's for passage. Its **holder** is the controller of its home province (the one it was built from). The holder passes; so do its allies and Countries it grants Military Access. The builder, once it has lost the province, does **not** pass unless it becomes the holder's ally or gets that access. Supply interdiction and reduction by Siege follow the holder too.
+- One fortress may cover **several borders**, as long as they are **continuous** (each joined to the line at a hex corner). Proposed: cost and Builders are charged per border; each border is held, besieged and reduced on its own, by its own home province; the whole fortress counts once in a province's siege defence.
+
 **Building a fortress (2026-12-19, proposed — awaiting OK; numbers placeholders)**: a Government may raise a fortress on a border edge that touches one of its provinces and has none yet (`buildFortress`). It costs `war.fort.cost` (3000) from the Government's Ledger and needs `war.fort.builders` (150) free Builders in the Region of its province; it is finished at once, the edge becomes the Country's fortress (it passes that Country) and any earlier reduction is cleared. It is refused while a **Fortification ban** (Diplomacy Axis Bundle, `ban` mode, over the Country's Regions or all of them) binds the Country in that Region. A forced dismantling (`dismantle` mode) takes the fortresses down as before.
 
 **Alpha form (2026-12-13, numbers and effects delegated to Claude by the designer; all placeholders)**:
@@ -454,23 +458,23 @@ for Speed/depth; Shadow/Screen is pure recon; Blockade commits strength ≥
 ### Battle Plans (2026-12-24)
 ```
 plan  = { id, owner, objective, target, setting }        // a player's standing instruction; army.plan = id
-objective ∈ defend(Region) | screen_province(province) | screen_plan(another plan)
-          | capture(province) | eliminate(enemy Country or bloc)
+objective ∈ defend(Region) | screen_plan(another plan) | capture_province(province)
+          | capture_region(Region) | eliminate(countries X, Y, …; Regions D, E, …)
 setting   ∈ aggressive | balanced | cautious
 ```
 The player adds armies to a plan and AI control moves them. **A manual move order supersedes the plan until the army has completed it**; the army then follows the plan again. Tactics stay the player's dials. A plan issues no war declaration, siege order or mobilization. A split army stays in its parent's plan. Removing an army or deleting a plan halts the army and returns it to Balanced.
 
-**Alpha behaviour (numbers placeholders, chosen 2026-12-24)**: an army attacks when the plan's total strength ≥ ratio × the enemy strength in the target province.
+**Alpha behaviour (numbers placeholders, proposed)**: an army attacks when the plan's total strength ≥ ratio × the enemy strength in the target province.
 | Setting | ratio | stance of the plan's Contingents |
 |---|---|---|
 | aggressive | 0.8 | Aggressive |
 | balanced | 1.1 | Balanced |
 | cautious | 1.5 | Cautious |
 - **defend**: attack enemies inside the Region (aggressive also next to it) when the ratio allows, else hold posts spread over the Region's border provinces.
-- **screen_province**: stand between the province and the nearest enemy within 2 steps; attack an enemy beside that post when the ratio allows.
-- **screen_plan**: the same around the first army of the other plan.
-- **capture**: at war with its controller and with the ratio met, march in; else wait on an own neighbouring province; hold it once taken.
-- **eliminate**: march on the nearest army of the target that the ratio allows, else hold.
+- **screen_plan**: the screening armies are shared over the screened plan's armies; each stands between its ward and the nearest enemy within 2 steps and attacks an enemy beside that post when the ratio allows.
+- **capture_province**: at war with its controller and with the ratio met, march in; else wait on an own neighbouring province; hold it once taken.
+- **capture_region**: the same over the Region's provinces not yet held: the armies concentrate on a defended one, spread over undefended ones, and hold the Region once all are taken.
+- **eliminate**: march on the nearest army of the listed enemies that stands in the listed Regions (no Region listed = anywhere) and that the ratio allows, else hold.
 Plans run at the start of step 4, before movement, only against Countries the owner is at war with.
 
 ### Internal Armed Conflict (handed off from Internal Politics — settled 2026-11-01)
@@ -662,6 +666,8 @@ Stack(side) = list of Proposals defined by that side; no size limit
 45. **(proposed)** Reinforcement: while a Contingent's supply path is unbroken, it regains lost strength up to `mustered_count` each turn at the cost of its origin cell's Army pool, staying in the same detachment (2026-11-11).
 46. **(2026-12-03, confirmed with changes; 2026-12-04 proposed addition marked)** A Peace Conference on the Negotiation Session: one per active war between two Countries, opened ungated by either party; terms Cede, treaty terms, Demand and Sanction (no Merger; Demand and Sanction confirmed 2026-12-15), each obligatory (default) or optional; a side's satisfaction is its `peace_evaluation` of the obligatory terms on the table; optional terms are accepted one by one by their recipient; the `war` Veto domain gates signing off the deal (not opening, not editing), editing does not sign the editor off, and every edit clears both sign-offs; a conference with no obligatory and no accepted optional term concludes as a White Peace (shown as such in the UI); on conclusion the accepted terms are installed (a Cede whose province no longer belongs to the ceding side is struck), Occupation is removed and the war ends; internal conflicts use the same session with Concession and Secession terms drafted by the Government alone (confirmed by the designer 2026-12-16). **(Proposed 2026-12-04)** a cession is carried out only if the province still belongs to the ceding side, on the one-shot path as well; AI Countries open and propose in a Peace Conference through the player's own acts (`ai_war__kb.md`).
 47. Armies may be placed under a Battle Plan; a manual move order comes first until completed, and the plan sets their Contingents' stance (2026-12-24).
+48. A fortress on an occupied province passes its occupier and no longer its builder, unless allied or granted Military Access by the occupier (2026-12-24).
+49. A fortress may cover several continuous borders (2026-12-24).
 
 ## Cross-references
 - **Economics** — Army pool/envelope ground truth; Heavy Industry goods consumed at fielding; Warehousing backs Supply and equipment purchase.
@@ -717,13 +723,13 @@ Stack(side) = list of Proposals defined by that side; no size limit
   - Data Structures > Army Position & Maneuver = 3
   - Data Structures > Evasion / Compel = 2
   - Data Structures > Supply = 2
-  - Data Structures > Fortress / Blockade Typing (derived) = 4
+  - Data Structures > Fortress / Blockade Typing (derived) = 5
   - Data Structures > Settlements = 1
   - Data Structures > Siege State = 2
   - Data Structures > Battle Resolution (sequential, state carries forward) = 1
   - Data Structures > Battle Report (resolution trace — 2026-11-10) = 1
   - Data Structures > Army Tactics = 3
-  - Data Structures > Battle Plans (2026-12-24) = 1
+  - Data Structures > Battle Plans (2026-12-24) = 2
   - Data Structures > Internal Armed Conflict (handed off from Internal Politics — settled 2026-11-01) = 1
   - Data Structures > Show of Force (formerly Troop Training — 2026-11-10) = 1
   - Data Structures > Occupation (canonical — War-triggered, consequences owned elsewhere) = 2
@@ -735,4 +741,4 @@ Stack(side) = list of Proposals defined by that side; no size limit
   - Data Structures > War Score (computed ledger, not spendable — revised 2026-11-01) = 1
   - Data Structures > War Exhaustion (derived, per-cell — revised 2026-11-01) = 1
   - Data Structures > Peace Conference (capability assessment, not War Score arithmetic) = 7
-  - Rules = 7
+  - Rules = 8

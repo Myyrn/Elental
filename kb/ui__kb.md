@@ -324,7 +324,7 @@ Money: `price_level`, fineness per issuer, Mint draft.
 
 **Military tabs added (2026-12-24)**
 - *Plans*: a form (objective, target, setting) creating a Battle Plan (War); one card per plan and one for armies under manual command; armies are **dragged onto a plan** (a per-army select does the same without a mouse); an army on a manual order is marked. Changes are queued orders, and the cards show the queued state.
-- *Forts*: one row per fortress of the Country (held by it or on its land): border, Region, controller, hard/soft, standing/reduced, upkeep (garrison men under arms), garrison strength and full strength. No build button here.
+- *Forts*: one row per fortress of the Country (held by it or on its land), however many borders it covers: borders, Region, controller, hard/soft, standing/reduced, upkeep (garrison men under arms), garrison strength and full strength. No build button here.
 
 **Ledger columns (2026-12-24)**
 - *Region ledger*: a **dominant nations** column (Rule 46).
@@ -402,6 +402,9 @@ ledger · Open a Peace Conference / Edit its table / Sign off / Edit Peace Confe
 45. **The Diplomacy tab shows each Country's absolute Leverage, the mean over all other Countries, never yours over another (2026-12-24).** For Military this is the Country's fielded men less Exhaustion plus Show of Force, the other side's men not subtracted.
 46. **Region ledger only: up to 3 dominant nations per Region. The largest is dominant; each next one is dominant while its share of the Region's population is no more than 10 percentage points below the dominant nation ranked above it (2026-12-24).**
 47. **Polity has an Empire ledger (2026-12-24): the Region ledger's columns per Empire, plus Regions, Nations and provinces counts, Wealth and military strength; no dominant-nations column.**
+48. **Battle Plan objectives offered: defend a Region, screen another plan, capture a province, capture a Region, eliminate armies of chosen Countries in chosen Regions (2026-12-24).**
+49. **A fortress is drawn as a wall along each border it covers, in its holder's colour, dashed where reduced; the build form picks a continuous line of borders, over one or more provinces (2026-12-24, proposed form).**
+
 
 ## Cross-references
 - **World Map** — sole source of terrain/edge/Region/ownership ground truth, administrative Region partition (including each Region's stored capital province) and the grid substrate; both infrastructure stocks are rendered as separate lenses; sea and lake provinces render as water (2026-11-10).
@@ -434,7 +437,7 @@ ledger · Open a Peace Conference / Edit its table / Sign off / Edit Peace Confe
   - Data Structures > Workspace (top-level enum, replaces Screen) = 1
   - Data Structures > Scope (one syntax, shared with Rights/Duties/Control/Requisition) = 3
   - Data Structures > Lens System (Map workspace — togglable, instant, non-destructive) = 2
-  - Data Structures > Map Symbols and Army Markers (2026-11-10) = 2
+  - Data Structures > Map Symbols and Army Markers (2026-11-10) = 3
   - Data Structures > Army Orders (click-to-move — 2026-11-10) = 2
   - Data Structures > Occupation and Siege Display (2026-11-10, confirmed) = 1
   - Data Structures > Battle Report message (2026-11-10) = 1
@@ -448,8 +451,8 @@ ledger · Open a Peace Conference / Edit its table / Sign off / Edit Peace Confe
   - Data Structures > Threshold Meter (fixed-threshold actions) = 1
   - Data Structures > Event Draft (staged pipeline for events) = 1
   - Data Structures > Analysis Widgets = 3
-  - Data Structures > Workspace Specs = 4
+  - Data Structures > Workspace Specs = 5
   - Data Structures > Docked Detail Panel (live from owning module) = 1
   - Data Structures > Debug Mode = 1
   - Data Structures > Actions (UI-level) = 2
-  - Rules = 8
+  - Rules = 9

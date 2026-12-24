@@ -1,6 +1,6 @@
 // war/graph.js — land movement graph: World Map edges only (not trade edges).
 import { edgePassable, edgeKey } from '../worldmap/hex.js'
-import { fortEdge, blockadeType } from './forts.js'
+import { fortEdge, blockadeType, passesFort } from './forts.js'
 import { isLane, lanesFrom, canSail } from './naval.js'
 export const hasTrait = (army, t) => (army?.traits ?? []).includes(t)
 /** Water provinces (terrain Sea, an open sea or a lake: `waterBody`) are not land: `ruleset.traversal.Sea|Lake.land === false` keeps armies on foot out of them (kb 2026-11-09/10; crossing by sea lane: naval.js). */
@@ -13,7 +13,7 @@ export function stepAllowed(ctx, a, b, army) {
   if (isLane(ctx, a, b)) return army && canSail(ctx, army) ? { cost: 1 } : false        // a lane is one quick hop, for an army its Country can ship
   if (!edgePassable(a, b, ctx.state.world.edges, p => P[p].terrain)) return false
   if (P[b].forestation >= ctx.T('war.forest.block') && !hasTrait(army, 'forest_movement')) return false
-  const e = ctx.state.world.edges[edgeKey(a, b)]; const f = fortEdge(ctx, a, b); if (f && f.owner !== (army?.owner ?? null) && blockadeType(ctx, a, b) === 'hard') return false
+  const e = ctx.state.world.edges[edgeKey(a, b)]; const f = fortEdge(ctx, a, b); if (f && !(army && passesFort(ctx, army.owner, f)) && blockadeType(ctx, a, b) === 'hard') return false
   return { cost: e?.type === 'river' && !e.bridge ? ctx.T('war.river.cost') : 1 } }
 export function findPath(ctx, from, to, army) {                         // Dijkstra over passable edges; returns provinces after `from`
   if (from === to) return []

@@ -214,6 +214,7 @@ Code: per-rule notes
 33. Readouts `forces`, `countries`, `balance`; `views/military.js`; workspaces Map, Apparatus, Polity, Economy, Military, Diplomacy (`views/world.js`); `dom.table` paginates by 50. Strength = men x cohesion x supply; coin = upkeep goods at base value x price level; Country 'output' = last output of its provinces; 'working' = free labour of a pool some good of the Region employs (display only, the engine's commitment is unchanged).
 34. `economy.lastProduced` (step.js) + `balance` readout: stock, production, demand; `buildFortress` uses a `rose` field and the engine now stores edge ends `a`/`b` (without them a fort on a plain border was not drawn).
 35. kb Rules 38-47: `views/map.js` `pick` (single click: `selected` = province, `filter` = own Region; double click within `DOUBLE_CLICK_MS`: `selected` = Region; army only by its marker); `#back-to-empire` in `renderScopePicker`; `war/forts.js` `fortController` colours `drawEdges`; `buildFortress` under Economy › Building; `views/military.js` Forts tab (`forts` readout); `views/plans.js` Plans tab (`plans` readout, queued orders overlaid, HTML5 drag and drop); `countries` readout = mean Leverage over other Countries (table and Country card); `scope.js` `dominantNations`; `empires` readout = Empire ledger.
+36. kb Rules 48-49: `views/plans.js` objectives (tick lists for `eliminate`); `app.js` `wall` field for `buildFortress` (rose toggles borders); `hexmap.js` draws the wall segment; `forts` readout groups borders by `fort`.
 
 ## Status
 - **Implemented (debug shell)**: five workspaces, global Scope filter with six slice orders and the population treemap with hottest-child marker, twelve lenses over a canvas hex map with armies as circles, table and detail modes, docked province/cell/country/army cards, Orders tray with preview verdicts, Commitments ledger, 20 Event Draft forms with Preview and Queue, Laws matrix with override highlighting, Questions/Estates/Government tables, World workspace (relations graph, treaties, mirror, military), Debug raw view. Tests: `tests/ui.test.js`, `tests/client.test.js` (files checked, names not).
@@ -234,7 +235,7 @@ Code: per-rule notes
   - Data Structures > Workspace (top-level enum, replaces Screen) = 1 / -
   - Data Structures > Scope (one syntax, shared with Rights/Duties/Control/Requisition) = 3 / -
   - Data Structures > Lens System (Map workspace — togglable, instant, non-destructive) = 1 / -
-  - Data Structures > Map Symbols and Army Markers (2026-11-10) = 2 / -
+  - Data Structures > Map Symbols and Army Markers (2026-11-10) = 3 / -
   - Data Structures > Army Orders (click-to-move — 2026-11-10) = 2 / -
   - Data Structures > Occupation and Siege Display (2026-11-10, confirmed) = 1 / -
   - Data Structures > Battle Report message (2026-11-10) = 1 / -
@@ -248,8 +249,8 @@ Code: per-rule notes
   - Data Structures > Threshold Meter (fixed-threshold actions) = 1 / -
   - Data Structures > Event Draft (staged pipeline for events) = 1 / -
   - Data Structures > Analysis Widgets = 3 / -
-  - Data Structures > Workspace Specs = 4 / -
+  - Data Structures > Workspace Specs = 5 / -
   - Data Structures > Docked Detail Panel (live from owning module) = 1 / -
   - Data Structures > Debug Mode = 1 / -
   - Data Structures > Actions (UI-level) = 2 / -
-  - Rules = 8 / -
+  - Rules = 9 / -
