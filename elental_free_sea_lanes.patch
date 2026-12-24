@@ -1,0 +1,216 @@
+diff --git a/.outline/war__kb.md.json b/.outline/war__kb.md.json
+index bb40649..e1cac10 100644
+--- a/.outline/war__kb.md.json
++++ b/.outline/war__kb.md.json
+@@ -1,6 +1,6 @@
+ {"file":"kb/war__kb.md","headings":[
+-  {"l":1,"t":"War — Knowledge Base","s":1,"e":745},
+-  {"l":2,"t":"Data Structures","s":55,"e":620},
++  {"l":1,"t":"War — Knowledge Base","s":1,"e":747},
++  {"l":2,"t":"Data Structures","s":55,"e":622},
+   {"l":3,"t":"Technology Tier","s":57,"e":68},
+   {"l":3,"t":"Army Roster","s":69,"e":84},
+   {"l":3,"t":"Fielded Unit (Standing Commitment)","s":85,"e":103},
+@@ -30,12 +30,12 @@
+   {"l":3,"t":"Occupation garrison (soft, substitutable — settled 2026-11-02)","s":523,"e":525},
+   {"l":3,"t":"Occupation and siege readouts (2026-11-10, confirmed — no rule change)","s":526,"e":538},
+   {"l":3,"t":"Civil-war martial law (settled 2026-11-02)","s":539,"e":541},
+-  {"l":3,"t":"Naval scope (alpha — settled 2026-11-02)","s":542,"e":546},
+-  {"l":3,"t":"Internal armed conflict — sizing and resolution (settled 2026-11-02)","s":547,"e":551},
+-  {"l":3,"t":"War Score (computed ledger, not spendable — revised 2026-11-01)","s":552,"e":571},
+-  {"l":3,"t":"War Exhaustion (derived, per-cell — revised 2026-11-01)","s":572,"e":587},
+-  {"l":3,"t":"Peace Conference (capability assessment, not War Score arithmetic)","s":588,"e":620},
+-  {"l":2,"t":"Rules","s":621,"e":671},
+-  {"l":2,"t":"Cross-references","s":672,"e":683},
+-  {"l":2,"t":"Status","s":684,"e":745}
++  {"l":3,"t":"Naval scope (alpha — settled 2026-11-02)","s":542,"e":548},
++  {"l":3,"t":"Internal armed conflict — sizing and resolution (settled 2026-11-02)","s":549,"e":553},
++  {"l":3,"t":"War Score (computed ledger, not spendable — revised 2026-11-01)","s":554,"e":573},
++  {"l":3,"t":"War Exhaustion (derived, per-cell — revised 2026-11-01)","s":574,"e":589},
++  {"l":3,"t":"Peace Conference (capability assessment, not War Score arithmetic)","s":590,"e":622},
++  {"l":2,"t":"Rules","s":623,"e":673},
++  {"l":2,"t":"Cross-references","s":674,"e":685},
++  {"l":2,"t":"Status","s":686,"e":747}
+ ]}
+diff --git a/.outline/war__spec.md.json b/.outline/war__spec.md.json
+index 98104f8..4eee656 100644
+--- a/.outline/war__spec.md.json
++++ b/.outline/war__spec.md.json
+@@ -1,6 +1,6 @@
+ {"file":"spec/war__spec.md","headings":[
+-  {"l":1,"t":"War — Specification","s":1,"e":493},
+-  {"l":2,"t":"Data Structures","s":5,"e":382},
++  {"l":1,"t":"War — Specification","s":1,"e":494},
++  {"l":2,"t":"Data Structures","s":5,"e":383},
+   {"l":3,"t":"Technology Tier","s":17,"e":20},
+   {"l":3,"t":"Army Roster","s":21,"e":25},
+   {"l":3,"t":"Fielded Unit (Standing Commitment)","s":26,"e":42},
+@@ -31,12 +31,12 @@
+   {"l":3,"t":"Occupation garrison (soft, substitutable — settled 2026-11-02)","s":297,"e":305},
+   {"l":3,"t":"Occupation and siege readouts (2026-11-10, confirmed — no rule change)","s":306,"e":314},
+   {"l":3,"t":"Civil-war martial law (settled 2026-11-02)","s":315,"e":319},
+-  {"l":3,"t":"Naval scope (alpha — settled 2026-11-02)","s":320,"e":323},
+-  {"l":3,"t":"Internal armed conflict — sizing and resolution (settled 2026-11-02)","s":324,"e":335},
+-  {"l":3,"t":"War Score (computed ledger, not spendable — revised 2026-11-01)","s":336,"e":343},
+-  {"l":3,"t":"War Exhaustion (derived, per-cell — revised 2026-11-01)","s":344,"e":348},
+-  {"l":3,"t":"Peace Conference (capability assessment, not War Score arithmetic)","s":349,"e":382},
+-  {"l":2,"t":"Rules","s":383,"e":444},
+-  {"l":3,"t":"Gap closing (2026-12-13)","s":434,"e":444},
+-  {"l":2,"t":"Status","s":445,"e":493}
++  {"l":3,"t":"Naval scope (alpha — settled 2026-11-02)","s":320,"e":324},
++  {"l":3,"t":"Internal armed conflict — sizing and resolution (settled 2026-11-02)","s":325,"e":336},
++  {"l":3,"t":"War Score (computed ledger, not spendable — revised 2026-11-01)","s":337,"e":344},
++  {"l":3,"t":"War Exhaustion (derived, per-cell — revised 2026-11-01)","s":345,"e":349},
++  {"l":3,"t":"Peace Conference (capability assessment, not War Score arithmetic)","s":350,"e":383},
++  {"l":2,"t":"Rules","s":384,"e":445},
++  {"l":3,"t":"Gap closing (2026-12-13)","s":435,"e":445},
++  {"l":2,"t":"Status","s":446,"e":494}
+ ]}
+diff --git a/changelog/2026-12-22.md b/changelog/2026-12-22.md
+index 1409d2b..25dbab4 100644
+--- a/changelog/2026-12-22.md
++++ b/changelog/2026-12-22.md
+@@ -1,5 +1,11 @@
+ # Changelog — 2026-12-22 (partition 2026-12-22; newest entry first; closes at 32 kb; the previous partition is changelog/2026-12-19.md)
+ 
++## war: free sea lanes in elental — 2026-12-24
++
++- Designer: sea lanes are passable without Ships in the `elental` scenario (war kb, Naval scope).
++- Built: tuning `war.sea.needShips` (default 1), `scenarios/elental/overrides.json` sets 0; test added in `tests/naval_epidemic.test.js` (not run).
++- Chosen by Claude, awaiting OK: rebel armies cross too; Supply crosses free.
++
+ ## war/ui: plan objectives, occupied forts, multi-border forts — 2026-12-24
+ 
+ - Designer: five Battle Plan objectives (screen province dropped, capture Region added, eliminate takes several Countries and Regions); an occupied fort passes its occupier; forts may cover continuous borders (war kb rules 48-49).
+diff --git a/data/ruleset.json b/data/ruleset.json
+index 3eb0ef9..a2d5ceb 100644
+--- a/data/ruleset.json
++++ b/data/ruleset.json
+@@ -2716,6 +2716,10 @@
+    "value": 0.1,
+    "status": "placeholder"
+   },
++  "war.sea.needShips": {
++   "value": 1,
++   "status": "placeholder"
++  },
+   "epidemic.rate": {
+    "value": 0,
+    "status": "placeholder"
+diff --git a/kb/war__kb.md b/kb/war__kb.md
+index 7235ca3..9f901f8 100644
+--- a/kb/war__kb.md
++++ b/kb/war__kb.md
+@@ -544,6 +544,8 @@ Sea lanes carry **transport and supply only**: movement along a sea lane is limi
+ 
+ **Alpha shape (confirmed 2026-12-17)**: an army moves over a sea lane in one hop when its Country holds at least one Ships per `war.sea.menPerShip` men (Government inventory plus stock in its provinces); each crossing wears out `war.sea.wear` of the Ships used. Supply crosses a lane under the same Ships condition, without wear. Armies without a Country (rebels) cannot sail; open sea is not traversable.
+ 
++**Free sea lanes (designer, 2026-12-24)**: a scenario may set `war.sea.needShips` to 0 (default 1). Its sea lanes then need no Ships: any army, rebels included, crosses in one hop, Supply crosses too, and no Ships wear out. Open sea stays untraversable. The `elental` scenario sets it (`scenarios/elental/overrides.json`).
++
+ ### Internal armed conflict — sizing and resolution (settled 2026-11-02)
+ - **Retinue Right is a scalar** per cell (like Estate Mobility): the maximum fraction of the cell's **own** armed pools that can serve as retinue. Cells without the Right cannot take the armed rung; their labour inside Government pools can still defect under Administration's leaderless defection rule.
+ - **Rebel Peace Conference**: internal conflicts resolve through the **same capability-assessment Peace Conference**. Terms use Internal Politics' vocabulary — concessions are Rights/Duties Events, secession is Formation (Countries). Rebels facing the Government alone get only terms the parent accepts or that they win militarily; **recognized** rebels (Countries, international-recognition route) can have terms backed by recognizers (e.g. Guarantee tier).
+@@ -736,7 +738,7 @@ Stack(side) = list of Proposals defined by that side; no size limit
+   - Data Structures > Occupation garrison (soft, substitutable — settled 2026-11-02) = 1
+   - Data Structures > Occupation and siege readouts (2026-11-10, confirmed — no rule change) = 1
+   - Data Structures > Civil-war martial law (settled 2026-11-02) = 1
+-  - Data Structures > Naval scope (alpha — settled 2026-11-02) = 2
++  - Data Structures > Naval scope (alpha — settled 2026-11-02) = 3
+   - Data Structures > Internal armed conflict — sizing and resolution (settled 2026-11-02) = 2
+   - Data Structures > War Score (computed ledger, not spendable — revised 2026-11-01) = 1
+   - Data Structures > War Exhaustion (derived, per-cell — revised 2026-11-01) = 1
+diff --git a/scenarios/alpha/tuning.defaults.json b/scenarios/alpha/tuning.defaults.json
+index fdf3ec7..ac8f532 100644
+--- a/scenarios/alpha/tuning.defaults.json
++++ b/scenarios/alpha/tuning.defaults.json
+@@ -287,6 +287,7 @@
+   "dep.strain": {"value": 0.5, "status": "placeholder"},
+   "war.sea.menPerShip": {"value": 100, "status": "placeholder"},
+   "war.sea.wear": {"value": 0.1, "status": "placeholder"},
++  "war.sea.needShips": {"value": 1, "status": "placeholder"},
+   "epidemic.rate": {"value": 0, "status": "placeholder"},
+   "epidemic.intensity": {"value": 1, "status": "placeholder"},
+   "epidemic.decay": {"value": 0.5, "status": "placeholder"},
+diff --git a/scenarios/elental/overrides.json b/scenarios/elental/overrides.json
+new file mode 100644
+index 0000000..836908f
+--- /dev/null
++++ b/scenarios/elental/overrides.json
+@@ -0,0 +1 @@
++{"tuning":{"war.sea.needShips":{"value":0,"status":"placeholder"}}}
+diff --git a/spec/war__spec.md b/spec/war__spec.md
+index 56af4d4..a149f45 100644
+--- a/spec/war__spec.md
++++ b/spec/war__spec.md
+@@ -320,6 +320,7 @@ Code: `internal.js` (`endBloc 'suppressed'`, `martialCost`), `stepInternal`
+ ### Naval scope (alpha — settled 2026-11-02)
+ Code (confirmed 2026-12-17): `war/naval.js` (`lanesFrom`, `shipsHeld`, `shipsNeeded`, `canSail`, `wearShips`); `graph.js` `stepAllowed`/`findPath` use lanes; `step.js` wears Ships on a crossing and lets Supply use lanes. Tests: `tests/naval_epidemic.test.js`. AI orders still plan by land.
+ - Sea lanes carry transport and supply only; capacity limited by the Ships good (Economics). No fleet combat, no naval pool; fleet battles post-alpha.
++- Free sea lanes (kb 2026-12-24): tuning `war.sea.needShips` (default 1). At 0, `canSail` is true for any army (also without an owner) and `wearShips` does nothing. Set per scenario in `overrides.json` under `tuning`; `elental` sets 0.
+ 
+ ### Internal armed conflict — sizing and resolution (settled 2026-11-02)
+ Code: `internal.js` (`retinueScalar`, `internalPeaceEvaluation`, `resolveInternalPeace`, `concessionValue`)
+@@ -484,7 +485,7 @@ Code for the kb alpha forms of 2026-12-13; numbers are `war__kb.md`'s, fallbacks
+   - Data Structures > Occupation garrison (soft, substitutable — settled 2026-11-02) = 1 / 1
+   - Data Structures > Occupation and siege readouts (2026-11-10, confirmed — no rule change) = 1 / 1
+   - Data Structures > Civil-war martial law (settled 2026-11-02) = 1 / 1
+-  - Data Structures > Naval scope (alpha — settled 2026-11-02) = 2 / 2
++  - Data Structures > Naval scope (alpha — settled 2026-11-02) = 3 / 3
+   - Data Structures > Internal armed conflict — sizing and resolution (settled 2026-11-02) = 2 / 2
+   - Data Structures > War Score (computed ledger, not spendable — revised 2026-11-01) = 1 / 1
+   - Data Structures > War Exhaustion (derived, per-cell — revised 2026-11-01) = 1 / 1
+diff --git a/src/modules/war/naval.js b/src/modules/war/naval.js
+index 33fb640..43713ca 100644
+--- a/src/modules/war/naval.js
++++ b/src/modules/war/naval.js
+@@ -1,5 +1,5 @@
+-// war/naval.js — alpha naval scope (kb war__kb.md, Naval scope): sea lanes carry transport and supply only, limited by the Ships good. No fleets, no naval pool.
+-export const NAVAL_DEFAULTS = { 'war.sea.menPerShip': 100, 'war.sea.wear': 0.1 }                 // placeholders (numbers pass)
++// war/naval.js — alpha naval scope (kb war__kb.md, Naval scope): sea lanes carry transport and supply only, limited by the Ships good (unless a scenario frees the lanes). No fleets, no naval pool.
++export const NAVAL_DEFAULTS = { 'war.sea.menPerShip': 100, 'war.sea.wear': 0.1, 'war.sea.needShips': 1 }                 // placeholders (numbers pass)
+ const TK = (ctx, k) => ctx.ruleset?.tuning?.[k]?.value ?? NAVAL_DEFAULTS[k]
+ /** The other ends of the sea lanes at `p` that are not simply next door (those are ordinary land movement). */
+ export function lanesFrom(ctx, p) {
+@@ -11,9 +11,11 @@ export function shipsHeld(ctx, country) {
+   const inv = ctx.state.admin?.governments?.[country]?.inventory?.Ships ?? 0
+   return inv + Object.entries(ctx.state.world.provinces).reduce((s, [id, p]) => s + (p.owner === country ? ctx.state.economy?.warehouses?.[id]?.stock?.Ships ?? 0 : 0), 0) }
+ export const shipsNeeded = (ctx, army) => Math.ceil((army.units ?? []).reduce((s, id) => s + ctx.state.war.units[id].n, 0) / TK(ctx, 'war.sea.menPerShip'))
+-export const canSail = (ctx, army) => !!army?.owner && shipsHeld(ctx, army.owner) >= Math.max(1, shipsNeeded(ctx, army))
++const needsShips = ctx => TK(ctx, 'war.sea.needShips') > 0
++export const canSail = (ctx, army) => !needsShips(ctx) || (!!army?.owner && shipsHeld(ctx, army.owner) >= Math.max(1, shipsNeeded(ctx, army)))
+ /** A crossing wears out a share of the Ships that carried it (inventory first, then warehouses by province id). */
+ export function wearShips(ctx, army) {
++  if (!needsShips(ctx)) return
+   let left = shipsNeeded(ctx, army) * TK(ctx, 'war.sea.wear')
+   const stocks = [ctx.state.admin?.governments?.[army.owner]?.inventory, ...Object.keys(ctx.state.world.provinces).sort().filter(id => ctx.state.world.provinces[id].owner === army.owner).map(id => ctx.state.economy?.warehouses?.[id]?.stock)]
+   for (const s of stocks) { if (left <= 0) break; if (!s?.Ships) continue; const t = Math.min(left, s.Ships); s.Ships -= t; left -= t } }
+diff --git a/tests/naval_epidemic.test.js b/tests/naval_epidemic.test.js
+index fe2ffd6..def16b9 100644
+--- a/tests/naval_epidemic.test.js
++++ b/tests/naval_epidemic.test.js
+@@ -2,10 +2,10 @@
+ import test from 'node:test'
+ import assert from 'node:assert/strict'
+ import { readFileSync } from 'node:fs'
+-import { readPackage } from '../src/data/loaders/readPackage.js'
++import { readPackage, effectiveRuleset } from '../src/data/loaders/readPackage.js'
+ import { EngineClient } from '../src/client/engineClient.js'
+ import { stepAllowed, findPath } from '../src/modules/war/graph.js'
+-import { wearShips, shipsHeld } from '../src/modules/war/naval.js'
++import { wearShips, shipsHeld, canSail } from '../src/modules/war/naval.js'
+ import { stepEpidemics } from '../src/modules/worldmap/epidemic.js'
+ import { edgeKey } from '../src/modules/worldmap/hex.js'
+ const readJson = async path => JSON.parse(readFileSync(new URL('../' + path, import.meta.url)))
+@@ -23,6 +23,12 @@ test('an army crosses a sea lane only while its Country holds enough Ships, and
+   assert.deepEqual(stepAllowed(x, a, b, army), { cost: 1 }); assert.deepEqual(findPath(x, a, b, army), [b])
+   wearShips(x, army); assert.ok(shipsHeld(x, 'vantiria') < 3)
+ })
++test('the elental scenario frees its sea lanes: no Ships needed, none worn', async () => {
++  const pkg = await readPackage(readJson, 'scenarios/elental'), x = { ruleset: effectiveRuleset(await readJson('data/ruleset.json'), pkg.overrides) }
++  assert.equal(x.ruleset.tuning['war.sea.needShips'].value, 0)
++  assert.equal(canSail(x, { owner: null, units: [] }), true)
++  wearShips(x, { owner: null, units: [] })             // touches no state
++})
+ test('an epidemic strikes a crowded, unsanitary province and then fades; with rate 0 nothing is drawn', async () => {
+   const c = await boot(), x = c.ctx(), P = x.state.world.provinces, id = Object.keys(P).sort().find(k => P[k].population > 0)
+   x.state.polity.cells = {}; Object.assign(P[id], { urbanization: 1, sanitation: 0 })
