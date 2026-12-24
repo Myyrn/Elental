@@ -1,0 +1,1129 @@
+From c463d4ebd5e5038d655636ceff1bc3231d058b46 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 09:33:56 +0000
+Subject: [PATCH 1/4] =?UTF-8?q?ui:=20kb=20=E2=80=94=20click=20scoping,=20f?=
+ =?UTF-8?q?ort=20colours/tab,=20absolute=20leverage,=20dominance,=20Empire?=
+ =?UTF-8?q?=20ledger;=20war:=20kb=20Battle=20Plans;=20world=5Fmap:=20kb=20?=
+ =?UTF-8?q?names=20(post-alpha)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+---
+ .outline/ui__kb.md.json  | 50 ++++++++++++++++++++--------------------
+ .outline/war__kb.md.json | 33 +++++++++++++-------------
+ kb/ui__kb.md             | 34 ++++++++++++++++++++++-----
+ kb/war__kb.md            | 28 ++++++++++++++++++++--
+ kb/world_map__kb.md      |  4 ++--
+ 5 files changed, 98 insertions(+), 51 deletions(-)
+
+diff --git a/.outline/ui__kb.md.json b/.outline/ui__kb.md.json
+index 3807c72..d3436ca 100644
+--- a/.outline/ui__kb.md.json
++++ b/.outline/ui__kb.md.json
+@@ -1,29 +1,29 @@
+ {"file":"kb/ui__kb.md","headings":[
+-  {"l":1,"t":"UI — Knowledge Base","s":1,"e":434},
+-  {"l":2,"t":"Data Structures","s":17,"e":344},
++  {"l":1,"t":"UI — Knowledge Base","s":1,"e":456},
++  {"l":2,"t":"Data Structures","s":17,"e":354},
+   {"l":3,"t":"Shell (persistent across workspaces)","s":19,"e":42},
+   {"l":3,"t":"Workspace (top-level enum, replaces Screen)","s":43,"e":55},
+-  {"l":3,"t":"Scope (one syntax, shared with Rights/Duties/Control/Requisition)","s":56,"e":81},
+-  {"l":3,"t":"Lens System (Map workspace — togglable, instant, non-destructive)","s":82,"e":113},
+-  {"l":3,"t":"Map Symbols and Army Markers (2026-11-10)","s":114,"e":127},
+-  {"l":3,"t":"Army Orders (click-to-move — 2026-11-10)","s":128,"e":134},
+-  {"l":3,"t":"Occupation and Siege Display (2026-11-10, confirmed)","s":135,"e":141},
+-  {"l":3,"t":"Battle Report message (2026-11-10)","s":142,"e":148},
+-  {"l":3,"t":"Mobilization and Standing Army controls (2026-11-10)","s":149,"e":153},
+-  {"l":3,"t":"Veto Factors Panel (2026-11-10)","s":154,"e":156},
+-  {"l":3,"t":"Grid (rendering)","s":157,"e":163},
+-  {"l":3,"t":"Edge Rendering (structural, identical across lenses)","s":164,"e":168},
+-  {"l":3,"t":"Habitability Visual States / Resource Iconography","s":169,"e":173},
+-  {"l":3,"t":"Visibility Stamp (on every political, covert or foreign readout)","s":174,"e":183},
+-  {"l":3,"t":"Allocation Dial (the generic dial widget — settled 2026-11-03)","s":184,"e":227},
+-  {"l":3,"t":"Threshold Meter (fixed-threshold actions)","s":228,"e":237},
+-  {"l":3,"t":"Event Draft (staged pipeline for events)","s":238,"e":251},
+-  {"l":3,"t":"Analysis Widgets","s":252,"e":273},
+-  {"l":3,"t":"Workspace Specs","s":274,"e":322},
+-  {"l":3,"t":"Docked Detail Panel (live from owning module)","s":323,"e":329},
+-  {"l":3,"t":"Debug Mode","s":330,"e":337},
+-  {"l":3,"t":"Actions (UI-level)","s":338,"e":344},
+-  {"l":2,"t":"Rules","s":345,"e":384},
+-  {"l":2,"t":"Cross-references","s":385,"e":395},
+-  {"l":2,"t":"Status","s":396,"e":434}
++  {"l":3,"t":"Scope (one syntax, shared with Rights/Duties/Control/Requisition)","s":56,"e":82},
++  {"l":3,"t":"Lens System (Map workspace — togglable, instant, non-destructive)","s":83,"e":114},
++  {"l":3,"t":"Map Symbols and Army Markers (2026-11-10)","s":115,"e":129},
++  {"l":3,"t":"Army Orders (click-to-move — 2026-11-10)","s":130,"e":136},
++  {"l":3,"t":"Occupation and Siege Display (2026-11-10, confirmed)","s":137,"e":143},
++  {"l":3,"t":"Battle Report message (2026-11-10)","s":144,"e":150},
++  {"l":3,"t":"Mobilization and Standing Army controls (2026-11-10)","s":151,"e":155},
++  {"l":3,"t":"Veto Factors Panel (2026-11-10)","s":156,"e":158},
++  {"l":3,"t":"Grid (rendering)","s":159,"e":165},
++  {"l":3,"t":"Edge Rendering (structural, identical across lenses)","s":166,"e":170},
++  {"l":3,"t":"Habitability Visual States / Resource Iconography","s":171,"e":175},
++  {"l":3,"t":"Visibility Stamp (on every political, covert or foreign readout)","s":176,"e":185},
++  {"l":3,"t":"Allocation Dial (the generic dial widget — settled 2026-11-03)","s":186,"e":229},
++  {"l":3,"t":"Threshold Meter (fixed-threshold actions)","s":230,"e":239},
++  {"l":3,"t":"Event Draft (staged pipeline for events)","s":240,"e":253},
++  {"l":3,"t":"Analysis Widgets","s":254,"e":275},
++  {"l":3,"t":"Workspace Specs","s":276,"e":332},
++  {"l":3,"t":"Docked Detail Panel (live from owning module)","s":333,"e":339},
++  {"l":3,"t":"Debug Mode","s":340,"e":347},
++  {"l":3,"t":"Actions (UI-level)","s":348,"e":354},
++  {"l":2,"t":"Rules","s":355,"e":405},
++  {"l":2,"t":"Cross-references","s":406,"e":416},
++  {"l":2,"t":"Status","s":417,"e":456}
+ ]}
+diff --git a/.outline/war__kb.md.json b/.outline/war__kb.md.json
+index 23c6f06..6ef2235 100644
+--- a/.outline/war__kb.md.json
++++ b/.outline/war__kb.md.json
+@@ -1,6 +1,6 @@
+ {"file":"kb/war__kb.md","headings":[
+-  {"l":1,"t":"War — Knowledge Base","s":1,"e":715},
+-  {"l":2,"t":"Data Structures","s":55,"e":594},
++  {"l":1,"t":"War — Knowledge Base","s":1,"e":739},
++  {"l":2,"t":"Data Structures","s":55,"e":616},
+   {"l":3,"t":"Technology Tier","s":57,"e":68},
+   {"l":3,"t":"Army Roster","s":69,"e":84},
+   {"l":3,"t":"Fielded Unit (Standing Commitment)","s":85,"e":103},
+@@ -23,18 +23,19 @@
+   {"l":3,"t":"Battle Resolution (sequential, state carries forward)","s":405,"e":418},
+   {"l":3,"t":"Battle Report (resolution trace — 2026-11-10)","s":419,"e":432},
+   {"l":3,"t":"Army Tactics","s":433,"e":453},
+-  {"l":3,"t":"Internal Armed Conflict (handed off from Internal Politics — settled 2026-11-01)","s":454,"e":466},
+-  {"l":3,"t":"Show of Force (formerly Troop Training — 2026-11-10)","s":467,"e":481},
+-  {"l":3,"t":"Occupation (canonical — War-triggered, consequences owned elsewhere)","s":482,"e":496},
+-  {"l":3,"t":"Occupation garrison (soft, substitutable — settled 2026-11-02)","s":497,"e":499},
+-  {"l":3,"t":"Occupation and siege readouts (2026-11-10, confirmed — no rule change)","s":500,"e":512},
+-  {"l":3,"t":"Civil-war martial law (settled 2026-11-02)","s":513,"e":515},
+-  {"l":3,"t":"Naval scope (alpha — settled 2026-11-02)","s":516,"e":520},
+-  {"l":3,"t":"Internal armed conflict — sizing and resolution (settled 2026-11-02)","s":521,"e":525},
+-  {"l":3,"t":"War Score (computed ledger, not spendable — revised 2026-11-01)","s":526,"e":545},
+-  {"l":3,"t":"War Exhaustion (derived, per-cell — revised 2026-11-01)","s":546,"e":561},
+-  {"l":3,"t":"Peace Conference (capability assessment, not War Score arithmetic)","s":562,"e":594},
+-  {"l":2,"t":"Rules","s":595,"e":642},
+-  {"l":2,"t":"Cross-references","s":643,"e":654},
+-  {"l":2,"t":"Status","s":655,"e":715}
++  {"l":3,"t":"Battle Plans (2026-12-24)","s":454,"e":475},
++  {"l":3,"t":"Internal Armed Conflict (handed off from Internal Politics — settled 2026-11-01)","s":476,"e":488},
++  {"l":3,"t":"Show of Force (formerly Troop Training — 2026-11-10)","s":489,"e":503},
++  {"l":3,"t":"Occupation (canonical — War-triggered, consequences owned elsewhere)","s":504,"e":518},
++  {"l":3,"t":"Occupation garrison (soft, substitutable — settled 2026-11-02)","s":519,"e":521},
++  {"l":3,"t":"Occupation and siege readouts (2026-11-10, confirmed — no rule change)","s":522,"e":534},
++  {"l":3,"t":"Civil-war martial law (settled 2026-11-02)","s":535,"e":537},
++  {"l":3,"t":"Naval scope (alpha — settled 2026-11-02)","s":538,"e":542},
++  {"l":3,"t":"Internal armed conflict — sizing and resolution (settled 2026-11-02)","s":543,"e":547},
++  {"l":3,"t":"War Score (computed ledger, not spendable — revised 2026-11-01)","s":548,"e":567},
++  {"l":3,"t":"War Exhaustion (derived, per-cell — revised 2026-11-01)","s":568,"e":583},
++  {"l":3,"t":"Peace Conference (capability assessment, not War Score arithmetic)","s":584,"e":616},
++  {"l":2,"t":"Rules","s":617,"e":665},
++  {"l":2,"t":"Cross-references","s":666,"e":677},
++  {"l":2,"t":"Status","s":678,"e":739}
+ ]}
+diff --git a/kb/ui__kb.md b/kb/ui__kb.md
+index 3b851f1..df404e3 100644
+--- a/kb/ui__kb.md
++++ b/kb/ui__kb.md
+@@ -68,6 +68,7 @@ ScopeTree(country, SliceOrder) = nested groups of the actor-cell cube
+   **Size limit (2026-12-23)**: the tree shows only the **50 biggest cells** (by population) of the Country; a group with none of them is left out, and a group shown still reads the totals of all its cells.
+ - **Back / Forward** (2026-11-09): arrows beside the ScopePicker on every screen that can descend to smaller scopes (treemap, Estates, Laws, Regions rendering). They walk the scope history like a browser; breadcrumbs still go up. History is UI-local state.
+ - **Scope highlight on the map**: whatever the global Scope covers is highlighted — a Region scope outlines and brightens its provinces; a Nation / Estate scope shades provinces by that group's presence share; a cell scope highlights its Region. Out-of-scope provinces are dimmed.
++- **Scope by clicking the map (2026-12-24)**: one left click on a province sets the scope to **that province**; a double left click (two clicks on it within 400 ms) sets the scope to the **Region** it belongs to; a **Back to Empire** button, always present beside the ScopePicker, returns to the whole Empire (also Esc). Province scope is a view scope: the province card, the highlight and the province-resolution readouts (goods stock, production, demand) read the province, while Internal Politics readouts and drafts read its Region (a province is never a politics key). On a foreign province the politics filter stays at the Empire.
+ - **Aggregation**: extensive readouts sum; intensive readouts are
+   Weight-weighted unless the readout declares otherwise. Every aggregate tile
+   also shows a **hottest-child marker** (worst child), because cells act and an
+@@ -121,13 +122,14 @@ army marker       circle in the owner's colour + an arrow pointing in the direct
+                   the army moved into during the previous turn
+ ```
+ - A **fortified Region capital** is drawn as the bold circle with a small triangle inside **(proposed)**. Fortress icons on a chokepoint **edge** keep their edge placement (Edge Rendering, unchanged).
++- **A fortress is coloured as its current controller Country (2026-12-24)**: the controller of the fortress's home province (the adjacent province its holder owns, else its first end), which is the occupier while that province is occupied and the owner otherwise. Display only: passage still follows the fortress's holder (War).
+ - **Region capital** is the Region's stored `capital_province` (World Map, 2026-11-10): an administrative setting chosen by the player or AI when the Region is defined or redefined. The UI only draws it; the Region card and the reorganization draft expose the setting. The Country capital keeps its Political-lens marker.
+ - The army arrow is the side the army last advanced through (`route_side`); an army that did not move last turn shows the circle with no arrow **(proposed)**. A stack count badge appears when several armies share a province.
+ - Symbols obey the threshold-gated icon density rule (Rules 15, 22) and are drawn in every lens above that threshold.
+ 
+ ### Army Orders (click-to-move — 2026-11-10)
+ ```
+-left click army → army selected: Army card opens, reachable provinces highlight
++left click army marker → army selected (elsewhere in the hex the click scopes the province): Army card opens, reachable provinces highlight
+ left click target province → a move order is queued to the Orders tray with a route preview
+ ```
+ This replaces the earlier movement control. An adjacent target is a single move; a non-adjacent target is a multi-turn route planned along the edge graph **(proposed)**. The preview shows each edge's `edge_quality`, blocked edges (non-pass Mountain edges, Sea and lake provinces, hard fortresses), the expected progress per turn from `army_speed` and the Supply state along the route. Clicking another province replaces the queued order; clicking empty map or pressing Esc deselects. Army Tactics, stances and the Vanguard/Center/Rearguard depths remain dials on the Army card (War, unchanged).
+@@ -320,6 +322,14 @@ Money: `price_level`, fineness per issuer, Mint draft.
+ - *Military*: Army roster/fielding queue (units marked levy or standing), Mobilization controls, the standing-share dial, Supply, garrison priority (scalar dial per Region, War), Tactics/stance dials, Show of Force readout (formerly the Troop Training commitment), War Score
+   ledger by cell, Exhaustion readout, Peace Conference negotiation — a **stack editor** per side (each proposal marked obligatory or optional; obligatory proposals only accepted/refused, optional ones accepted or refused individually; no size limit) with the negotiation meter and Withdraw, an **Open a Peace Conference** button for each active war, and the **White Peace** display when the table holds no terms (Analysis Widgets).
+ 
++**Military tabs added (2026-12-24)**
++- *Plans*: a form (objective, target, setting) creating a Battle Plan (War); one card per plan and one for armies under manual command; armies are **dragged onto a plan** (a per-army select does the same without a mouse); an army on a manual order is marked. Changes are queued orders, and the cards show the queued state.
++- *Forts*: one row per fortress of the Country (held by it or on its land): border, Region, controller, hard/soft, standing/reduced, upkeep (garrison men under arms), garrison strength and full strength. No build button here.
++
++**Ledger columns (2026-12-24)**
++- *Region ledger*: a **dominant nations** column (Rule 46).
++- *Empire ledger* (Polity): one row per living Country with the Region ledger's figures (population, grievance, compliance, opinion, Wealth, cells) plus Regions, Nations and provinces counts and military strength.
++
+ ### Docked Detail Panel (live from owning module)
+ - **Province card** — terrain, population, habitability, owner, garrison, warehouse, both infrastructure stocks, linked cells; controller and siege/occupation display when contested (above).
+ - **Region card** — administrative Region summary: cells, hottest child, Observation committed, Control received; the Region's capital province (administrative setting); Mobilize Region / Mobilize Empire controls.
+@@ -382,6 +392,17 @@ ledger · Open a Peace Conference / Edit its table / Sign off / Edit Peace Confe
+ 36. **Focus and forts (2026-12-24): one control drops the selection and Scope back to the Empire; a fortress is placed by choosing a border on a six-sided rose; a province card lists its fortresses; "Explore everything" lists every entry (no 4-6 limit).**
+ 37. **Goods are shown as stock, production and demand for the selected province, Region or the Empire (replaces the supply column of Rule 34, 2026-12-24).**
+ 
++38. **One left click on a province scopes that province (2026-12-24)** (Scope).
++39. **A double left click scopes the Region of that province (2026-12-24).**
++40. **A Back to Empire button is always present beside the ScopePicker (2026-12-24).**
++41. **Fortresses are coloured as their current controller Country (2026-12-24).**
++42. **Building a fortress is offered with the other construction actions (Economy › Building), not among the military actions (2026-12-24).**
++43. **The Military workspace has a Forts tab: position, upkeep, garrison amount and strength (2026-12-24).**
++44. **Battle Plans are made in the Military workspace; armies are added by dragging them onto a plan (2026-12-24).**
++45. **The Diplomacy tab shows each Country's absolute Leverage, the mean over all other Countries, never yours over another (2026-12-24).** For Military this is the Country's fielded men less Exhaustion plus Show of Force, the other side's men not subtracted.
++46. **Region ledger only: up to 3 dominant nations per Region. The largest is dominant; each next one is dominant while its share of the Region's population is no more than 10 percentage points below the dominant nation ranked above it (2026-12-24).**
++47. **Polity has an Empire ledger (2026-12-24): the Region ledger's columns per Empire, plus Regions, Nations and provinces counts, Wealth and military strength; no dominant-nations column.**
++
+ ## Cross-references
+ - **World Map** — sole source of terrain/edge/Region/ownership ground truth, administrative Region partition (including each Region's stored capital province) and the grid substrate; both infrastructure stocks are rendered as separate lenses; sea and lake provinces render as water (2026-11-10).
+ - **Internal Politics** — Questions/Estates/Nations/Laws tabs read grievance, compliance, Rights/Duties, scope ladder and Precedence flag, Foreign Standing, Preference vectors, Decision Log live; Rights/Duties edits are Event Drafts. The Veto factors panel reads the stance function and the acceptance inputs (2026-11-10).
+@@ -407,13 +428,14 @@ ledger · Open a Peace Conference / Edit its table / Sign off / Edit Peace Confe
+ - **2026-12-03 — Negotiations card and Peace Conference rows, designer-confirmed (Analysis Widgets rev 3, Workspace Specs rev 3, Rule 29)**: the card's placement is **confirmed** and the Peace Conference rows (class of each term, the Open a Peace Conference button also on the Military tab, explicit Sign off through the gating panel) are **confirmed as proposed**, with the designer's change that a white peace is displayed as **White Peace** with an explanation, never as a lack of terms. **Open**: the card's final layout (a card or a dedicated tab); how a refused sign-off lists the `war` Veto holders beyond the "order refused" message; the exact wording of the White Peace explanation (the text above is a working draft).
+ - **kb gap still open**: the Question slate and debates card, the Emergency Powers card and the Persuade / `proposeAnswer` / Emergency Powers drafts have no UI-kb section of their own (the Administration kb describes the mechanics; the Apparatus workspace line above names Emergency Powers only).
+ - **2026-12-23 — designer input**: the scope tree shows only the Country's 50 biggest cells; the map is zoomable (mouse wheel over it) from a single hex filling the viewport to a bird view, independently of the page.
++- **2026-12-24 — designer input (UI rules 38-47)**: map click scoping, Back to Empire, fortress colours, Forts tab, building moved, absolute Leverage, dominant nations, Empire ledger, Battle Plans (`war__kb.md`). **Open**: right mouse button actions (possible, none assigned).
+ - **Rev:** (tracked = every `###` under Data Structures; `Rules` as one section while it has no `###`; bootstrap 2026-11-14)
+   - Data Structures > Shell (persistent across workspaces) = 1
+   - Data Structures > Workspace (top-level enum, replaces Screen) = 1
+-  - Data Structures > Scope (one syntax, shared with Rights/Duties/Control/Requisition) = 2
++  - Data Structures > Scope (one syntax, shared with Rights/Duties/Control/Requisition) = 3
+   - Data Structures > Lens System (Map workspace — togglable, instant, non-destructive) = 2
+-  - Data Structures > Map Symbols and Army Markers (2026-11-10) = 1
+-  - Data Structures > Army Orders (click-to-move — 2026-11-10) = 1
++  - Data Structures > Map Symbols and Army Markers (2026-11-10) = 2
++  - Data Structures > Army Orders (click-to-move — 2026-11-10) = 2
+   - Data Structures > Occupation and Siege Display (2026-11-10, confirmed) = 1
+   - Data Structures > Battle Report message (2026-11-10) = 1
+   - Data Structures > Mobilization and Standing Army controls (2026-11-10) = 1
+@@ -426,8 +448,8 @@ ledger · Open a Peace Conference / Edit its table / Sign off / Edit Peace Confe
+   - Data Structures > Threshold Meter (fixed-threshold actions) = 1
+   - Data Structures > Event Draft (staged pipeline for events) = 1
+   - Data Structures > Analysis Widgets = 3
+-  - Data Structures > Workspace Specs = 3
++  - Data Structures > Workspace Specs = 4
+   - Data Structures > Docked Detail Panel (live from owning module) = 1
+   - Data Structures > Debug Mode = 1
+   - Data Structures > Actions (UI-level) = 2
+-  - Rules = 7
++  - Rules = 8
+diff --git a/kb/war__kb.md b/kb/war__kb.md
+index de1f11e..6273b33 100644
+--- a/kb/war__kb.md
++++ b/kb/war__kb.md
+@@ -451,6 +451,28 @@ for Speed/depth; Shadow/Screen is pure recon; Blockade commits strength ≥
+ | Blockade | 0.9 | 1 | lets supply pass a soft Fortress at ×3 its garrison |
+ `balanced` is the default (no modifier).
+ 
++### Battle Plans (2026-12-24)
++```
++plan  = { id, owner, objective, target, setting }        // a player's standing instruction; army.plan = id
++objective ∈ defend(Region) | screen_province(province) | screen_plan(another plan)
++          | capture(province) | eliminate(enemy Country or bloc)
++setting   ∈ aggressive | balanced | cautious
++```
++The player adds armies to a plan and AI control moves them. **A manual move order supersedes the plan until the army has completed it**; the army then follows the plan again. Tactics stay the player's dials. A plan issues no war declaration, siege order or mobilization. A split army stays in its parent's plan. Removing an army or deleting a plan halts the army and returns it to Balanced.
++
++**Alpha behaviour (numbers placeholders, chosen 2026-12-24)**: an army attacks when the plan's total strength ≥ ratio × the enemy strength in the target province.
++| Setting | ratio | stance of the plan's Contingents |
++|---|---|---|
++| aggressive | 0.8 | Aggressive |
++| balanced | 1.1 | Balanced |
++| cautious | 1.5 | Cautious |
++- **defend**: attack enemies inside the Region (aggressive also next to it) when the ratio allows, else hold posts spread over the Region's border provinces.
++- **screen_province**: stand between the province and the nearest enemy within 2 steps; attack an enemy beside that post when the ratio allows.
++- **screen_plan**: the same around the first army of the other plan.
++- **capture**: at war with its controller and with the ratio met, march in; else wait on an own neighbouring province; hold it once taken.
++- **eliminate**: march on the nearest army of the target that the ratio allows, else hold.
++Plans run at the start of step 4, before movement, only against Countries the owner is at war with.
++
+ ### Internal Armed Conflict (handed off from Internal Politics — settled 2026-11-01)
+ A faction's armed rung (armed retinue / revolt) resolves here, on the same
+ combat, Supply, Siege and Occupation machinery.
+@@ -635,10 +657,11 @@ Stack(side) = list of Proposals defined by that side; no size limit
+ 40. Split moves whole Contingents into a new army at the same position with the parent's depths, so the two can be merged immediately; Split is a Commitment (2026-11-10).
+ 41. Contingents can be reassigned between detachments of an army only while the two detachments' depths are within tolerance (2026-11-10).
+ 42. Depth tolerance is derived from the troops' relative speed (terrain and obstacles post-alpha); quicker troops have a larger tolerance; Merge uses the lower `army_speed` of the two armies, Reassign the lower speed of the moved Contingent and the receiving detachment (2026-11-11).
+-43. Stance is set automatically per Contingent and is Balanced for now; AI — War will change it for AI armies; tactic is set per detachment (2026-11-11).
++43. Stance is set automatically per Contingent and is Balanced for now (except armies under a Battle Plan, which take the plan's stance); AI — War will change it for AI armies; tactic is set per detachment (2026-11-11).
+ 44. Vanguard, Center and Rearguard are strategic roles (scouting/screening/foraging; fighting and sieges; supply-line protection); the Rearguard intercepts Vanguard raids on supply routes (same `screening_strength` contest as Compel), prevents encirclement and keeps broken main forces in order, and can be scattered and caught away from the main body under the same spread gate as the Vanguard (2026-11-10, revised 2026-11-11).
+ 45. **(proposed)** Reinforcement: while a Contingent's supply path is unbroken, it regains lost strength up to `mustered_count` each turn at the cost of its origin cell's Army pool, staying in the same detachment (2026-11-11).
+ 46. **(2026-12-03, confirmed with changes; 2026-12-04 proposed addition marked)** A Peace Conference on the Negotiation Session: one per active war between two Countries, opened ungated by either party; terms Cede, treaty terms, Demand and Sanction (no Merger; Demand and Sanction confirmed 2026-12-15), each obligatory (default) or optional; a side's satisfaction is its `peace_evaluation` of the obligatory terms on the table; optional terms are accepted one by one by their recipient; the `war` Veto domain gates signing off the deal (not opening, not editing), editing does not sign the editor off, and every edit clears both sign-offs; a conference with no obligatory and no accepted optional term concludes as a White Peace (shown as such in the UI); on conclusion the accepted terms are installed (a Cede whose province no longer belongs to the ceding side is struck), Occupation is removed and the war ends; internal conflicts use the same session with Concession and Secession terms drafted by the Government alone (confirmed by the designer 2026-12-16). **(Proposed 2026-12-04)** a cession is carried out only if the province still belongs to the ceding side, on the one-shot path as well; AI Countries open and propose in a Peace Conference through the player's own acts (`ai_war__kb.md`).
++47. Armies may be placed under a Battle Plan; a manual move order comes first until completed, and the plan sets their Contingents' stance (2026-12-24).
+ 
+ ## Cross-references
+ - **Economics** — Army pool/envelope ground truth; Heavy Industry goods consumed at fielding; Warehousing backs Supply and equipment purchase.
+@@ -700,6 +723,7 @@ Stack(side) = list of Proposals defined by that side; no size limit
+   - Data Structures > Battle Resolution (sequential, state carries forward) = 1
+   - Data Structures > Battle Report (resolution trace — 2026-11-10) = 1
+   - Data Structures > Army Tactics = 3
++  - Data Structures > Battle Plans (2026-12-24) = 1
+   - Data Structures > Internal Armed Conflict (handed off from Internal Politics — settled 2026-11-01) = 1
+   - Data Structures > Show of Force (formerly Troop Training — 2026-11-10) = 1
+   - Data Structures > Occupation (canonical — War-triggered, consequences owned elsewhere) = 2
+@@ -711,4 +735,4 @@ Stack(side) = list of Proposals defined by that side; no size limit
+   - Data Structures > War Score (computed ledger, not spendable — revised 2026-11-01) = 1
+   - Data Structures > War Exhaustion (derived, per-cell — revised 2026-11-01) = 1
+   - Data Structures > Peace Conference (capability assessment, not War Score arithmetic) = 7
+-  - Rules = 6
++  - Rules = 7
+diff --git a/kb/world_map__kb.md b/kb/world_map__kb.md
+index 2ddf84a..b3b6a36 100644
+--- a/kb/world_map__kb.md
++++ b/kb/world_map__kb.md
+@@ -177,7 +177,7 @@ Water provinces (sea and lake) carry population, owner and warehouse fields like
+ 19. Sea Lane edges exist with Sea provinces on the grid and speed up sea travel along the coast (2026-11-25); the size of the speed-up is a naval-movement number.
+ 20. Unowned land is claimed only across a border, paid in Wealth and Builders labour: by the Government, or autonomously by a cell allowed to settle that has a motive (grievance, profit, low standing). The claimed province joins the neighbouring Region as frontier (2026-12-17).
+ 21. `elental` terrain follows the closed per-continent lists and placement rules of `Elental scenario map`; a terrain not listed for a continent never appears on it (2026-12-23).
+-
++22. **Provinces and Regions have their own names (post-alpha, designer 2026-12-24).** A name is authored or generated with the world and is what the UI shows in place of coordinates and Region ids; ids stay the keys. Alpha keeps showing ids. Naming of Regions created or changed by a Reorganization Event is open.
+ 
+ ## Cross-references
+ - **Economics** — reads terrain-favor/forestation for yields, habitability for developability. `trade_infrastructure_level` is a separate Economics-owned stock (see Rule 9) — its definition is settled in Economics (per-province stock, 2026-11-02).
+@@ -218,4 +218,4 @@ Water provinces (sea and lake) carry population, owner and warehouse fields like
+   - Data Structures > Region (administrative region, 2026-11-09) = 1
+   - Data Structures > Megaregion (derived, scale-conditional) = 1
+   - Data Structures > Water provinces and water source (substrate summary) = 1
+-  - Rules = 7
++  - Rules = 8
+-- 
+2.43.0
+
+
+From 97a2278a15826bbf0cb254e79d0e3db90b468360 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 09:33:56 +0000
+Subject: [PATCH 2/4] =?UTF-8?q?ui:=20spec=20=E2=80=94=20rules=2038-47,=20B?=
+ =?UTF-8?q?attle=20Plans?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+---
+ .outline/ui__spec.md.json        |  6 +++---
+ .outline/war__spec.md.json       | 33 ++++++++++++++++----------------
+ .outline/world_map__spec.md.json |  6 +++---
+ spec/ui__spec.md                 | 11 ++++++-----
+ spec/war__spec.md                | 12 +++++++++++-
+ spec/world_map__spec.md          |  4 +++-
+ 6 files changed, 43 insertions(+), 29 deletions(-)
+
+diff --git a/.outline/ui__spec.md.json b/.outline/ui__spec.md.json
+index 698ad43..2a8a79d 100644
+--- a/.outline/ui__spec.md.json
++++ b/.outline/ui__spec.md.json
+@@ -1,5 +1,5 @@
+ {"file":"spec/ui__spec.md","headings":[
+-  {"l":1,"t":"UI — Specification","s":1,"e":255},
++  {"l":1,"t":"UI — Specification","s":1,"e":256},
+   {"l":2,"t":"Data Structures","s":5,"e":184},
+   {"l":3,"t":"Shell (persistent across workspaces)","s":17,"e":30},
+   {"l":3,"t":"Workspace (top-level enum, replaces Screen)","s":31,"e":41},
+@@ -23,6 +23,6 @@
+   {"l":3,"t":"Docked Detail Panel (live from owning module)","s":173,"e":176},
+   {"l":3,"t":"Debug Mode","s":177,"e":180},
+   {"l":3,"t":"Actions (UI-level)","s":181,"e":184},
+-  {"l":2,"t":"Rules","s":185,"e":216},
+-  {"l":2,"t":"Status","s":217,"e":255}
++  {"l":2,"t":"Rules","s":185,"e":217},
++  {"l":2,"t":"Status","s":218,"e":256}
+ ]}
+diff --git a/.outline/war__spec.md.json b/.outline/war__spec.md.json
+index 4d36382..26712b7 100644
+--- a/.outline/war__spec.md.json
++++ b/.outline/war__spec.md.json
+@@ -1,6 +1,6 @@
+ {"file":"spec/war__spec.md","headings":[
+-  {"l":1,"t":"War — Specification","s":1,"e":475},
+-  {"l":2,"t":"Data Structures","s":5,"e":367},
++  {"l":1,"t":"War — Specification","s":1,"e":485},
++  {"l":2,"t":"Data Structures","s":5,"e":374},
+   {"l":3,"t":"Technology Tier","s":17,"e":20},
+   {"l":3,"t":"Army Roster","s":21,"e":25},
+   {"l":3,"t":"Fielded Unit (Standing Commitment)","s":26,"e":42},
+@@ -23,18 +23,19 @@
+   {"l":3,"t":"Battle Resolution (sequential, state carries forward)","s":227,"e":238},
+   {"l":3,"t":"Battle Report (resolution trace — 2026-11-10)","s":239,"e":246},
+   {"l":3,"t":"Army Tactics","s":247,"e":254},
+-  {"l":3,"t":"Internal Armed Conflict (handed off from Internal Politics — settled 2026-11-01)","s":255,"e":262},
+-  {"l":3,"t":"Show of Force (formerly Troop Training — 2026-11-10)","s":263,"e":273},
+-  {"l":3,"t":"Occupation (canonical — War-triggered, consequences owned elsewhere)","s":274,"e":281},
+-  {"l":3,"t":"Occupation garrison (soft, substitutable — settled 2026-11-02)","s":282,"e":290},
+-  {"l":3,"t":"Occupation and siege readouts (2026-11-10, confirmed — no rule change)","s":291,"e":299},
+-  {"l":3,"t":"Civil-war martial law (settled 2026-11-02)","s":300,"e":304},
+-  {"l":3,"t":"Naval scope (alpha — settled 2026-11-02)","s":305,"e":308},
+-  {"l":3,"t":"Internal armed conflict — sizing and resolution (settled 2026-11-02)","s":309,"e":320},
+-  {"l":3,"t":"War Score (computed ledger, not spendable — revised 2026-11-01)","s":321,"e":328},
+-  {"l":3,"t":"War Exhaustion (derived, per-cell — revised 2026-11-01)","s":329,"e":333},
+-  {"l":3,"t":"Peace Conference (capability assessment, not War Score arithmetic)","s":334,"e":367},
+-  {"l":2,"t":"Rules","s":368,"e":427},
+-  {"l":3,"t":"Gap closing (2026-12-13)","s":417,"e":427},
+-  {"l":2,"t":"Status","s":428,"e":475}
++  {"l":3,"t":"Battle Plans (2026-12-24)","s":255,"e":261},
++  {"l":3,"t":"Internal Armed Conflict (handed off from Internal Politics — settled 2026-11-01)","s":262,"e":269},
++  {"l":3,"t":"Show of Force (formerly Troop Training — 2026-11-10)","s":270,"e":280},
++  {"l":3,"t":"Occupation (canonical — War-triggered, consequences owned elsewhere)","s":281,"e":288},
++  {"l":3,"t":"Occupation garrison (soft, substitutable — settled 2026-11-02)","s":289,"e":297},
++  {"l":3,"t":"Occupation and siege readouts (2026-11-10, confirmed — no rule change)","s":298,"e":306},
++  {"l":3,"t":"Civil-war martial law (settled 2026-11-02)","s":307,"e":311},
++  {"l":3,"t":"Naval scope (alpha — settled 2026-11-02)","s":312,"e":315},
++  {"l":3,"t":"Internal armed conflict — sizing and resolution (settled 2026-11-02)","s":316,"e":327},
++  {"l":3,"t":"War Score (computed ledger, not spendable — revised 2026-11-01)","s":328,"e":335},
++  {"l":3,"t":"War Exhaustion (derived, per-cell — revised 2026-11-01)","s":336,"e":340},
++  {"l":3,"t":"Peace Conference (capability assessment, not War Score arithmetic)","s":341,"e":374},
++  {"l":2,"t":"Rules","s":375,"e":436},
++  {"l":3,"t":"Gap closing (2026-12-13)","s":426,"e":436},
++  {"l":2,"t":"Status","s":437,"e":485}
+ ]}
+diff --git a/.outline/world_map__spec.md.json b/.outline/world_map__spec.md.json
+index 828cc65..bf4440d 100644
+--- a/.outline/world_map__spec.md.json
++++ b/.outline/world_map__spec.md.json
+@@ -1,5 +1,5 @@
+ {"file":"spec/world_map__spec.md","headings":[
+-  {"l":1,"t":"World Map — Specification","s":1,"e":247},
++  {"l":1,"t":"World Map — Specification","s":1,"e":249},
+   {"l":2,"t":"Data Structures","s":5,"e":189},
+   {"l":3,"t":"Grid","s":23,"e":32},
+   {"l":3,"t":"Elental scenario map","s":33,"e":36},
+@@ -13,6 +13,6 @@
+   {"l":3,"t":"Region (administrative region, 2026-11-09)","s":146,"e":182},
+   {"l":3,"t":"Megaregion (derived, scale-conditional)","s":183,"e":185},
+   {"l":3,"t":"Water provinces and water source (substrate summary)","s":186,"e":189},
+-  {"l":2,"t":"Rules","s":190,"e":211},
+-  {"l":2,"t":"Status","s":212,"e":247}
++  {"l":2,"t":"Rules","s":190,"e":213},
++  {"l":2,"t":"Status","s":214,"e":249}
+ ]}
+diff --git a/spec/ui__spec.md b/spec/ui__spec.md
+index 65f7dbb..436ee7e 100644
+--- a/spec/ui__spec.md
++++ b/spec/ui__spec.md
+@@ -213,6 +213,7 @@ Code: per-rule notes
+ 32. `proposeAnswer` takes a queued order as the act. `ui/pickers.js`: `pick` replaces text/JSON fields, `TIPS` + `dom.h` give every button a tooltip. Also: occupation hatch, siege ring, capital circle, fortress triangle, army arrow, scope dimming, Why?, flow chain, threshold meter (covert ops), Veto factors and force-through, pending-law outline, spending dial. JSON concessions/treaties of the one-shot peace are no longer offered (use the Peace Conference). Visibility stamps excluded by the designer.
+ 33. Readouts `forces`, `countries`, `balance`; `views/military.js`; workspaces Map, Apparatus, Polity, Economy, Military, Diplomacy (`views/world.js`); `dom.table` paginates by 50. Strength = men x cohesion x supply; coin = upkeep goods at base value x price level; Country 'output' = last output of its provinces; 'working' = free labour of a pool some good of the Region employs (display only, the engine's commitment is unchanged).
+ 34. `economy.lastProduced` (step.js) + `balance` readout: stock, production, demand; `buildFortress` uses a `rose` field and the engine now stores edge ends `a`/`b` (without them a fort on a plain border was not drawn).
++35. kb Rules 38-47: `views/map.js` `pick` (single click: `selected` = province, `filter` = own Region; double click within `DOUBLE_CLICK_MS`: `selected` = Region; army only by its marker); `#back-to-empire` in `renderScopePicker`; `war/forts.js` `fortController` colours `drawEdges`; `buildFortress` under Economy › Building; `views/military.js` Forts tab (`forts` readout); `views/plans.js` Plans tab (`plans` readout, queued orders overlaid, HTML5 drag and drop); `countries` readout = mean Leverage over other Countries (table and Country card); `scope.js` `dominantNations`; `empires` readout = Empire ledger.
+ 
+ ## Status
+ - **Implemented (debug shell)**: five workspaces, global Scope filter with six slice orders and the population treemap with hottest-child marker, twelve lenses over a canvas hex map with armies as circles, table and detail modes, docked province/cell/country/army cards, Orders tray with preview verdicts, Commitments ledger, 20 Event Draft forms with Preview and Queue, Laws matrix with override highlighting, Questions/Estates/Government tables, World workspace (relations graph, treaties, mirror, military), Debug raw view. Tests: `tests/ui.test.js`, `tests/client.test.js` (files checked, names not).
+@@ -231,10 +232,10 @@ Code: per-rule notes
+ - **Sync:** (`<section> = <kb rev> / <code rev>`; `-` = no or insufficient code+tests)
+   - Data Structures > Shell (persistent across workspaces) = 1 / -
+   - Data Structures > Workspace (top-level enum, replaces Screen) = 1 / -
+-  - Data Structures > Scope (one syntax, shared with Rights/Duties/Control/Requisition) = 2 / -
++  - Data Structures > Scope (one syntax, shared with Rights/Duties/Control/Requisition) = 3 / -
+   - Data Structures > Lens System (Map workspace — togglable, instant, non-destructive) = 1 / -
+-  - Data Structures > Map Symbols and Army Markers (2026-11-10) = 1 / -
+-  - Data Structures > Army Orders (click-to-move — 2026-11-10) = 1 / -
++  - Data Structures > Map Symbols and Army Markers (2026-11-10) = 2 / -
++  - Data Structures > Army Orders (click-to-move — 2026-11-10) = 2 / -
+   - Data Structures > Occupation and Siege Display (2026-11-10, confirmed) = 1 / -
+   - Data Structures > Battle Report message (2026-11-10) = 1 / -
+   - Data Structures > Mobilization and Standing Army controls (2026-11-10) = 1 / -
+@@ -247,8 +248,8 @@ Code: per-rule notes
+   - Data Structures > Threshold Meter (fixed-threshold actions) = 1 / -
+   - Data Structures > Event Draft (staged pipeline for events) = 1 / -
+   - Data Structures > Analysis Widgets = 3 / -
+-  - Data Structures > Workspace Specs = 3 / -
++  - Data Structures > Workspace Specs = 4 / -
+   - Data Structures > Docked Detail Panel (live from owning module) = 1 / -
+   - Data Structures > Debug Mode = 1 / -
+   - Data Structures > Actions (UI-level) = 2 / -
+-  - Rules = 3 / -
++  - Rules = 8 / -
+diff --git a/spec/war__spec.md b/spec/war__spec.md
+index a67ff47..cc64f90 100644
+--- a/spec/war__spec.md
++++ b/spec/war__spec.md
+@@ -252,6 +252,13 @@ Code: `actions.js` (`setTactic`), `combat.js` (`tacticMod`), `positions.js` (`ta
+ - **Target**: the kb list Seek Battle, Raid, Forced March, Siege, Garrison/Hold, Shadow/Screen, Blockade; Raid damages enemy production/Warehousing; Forced March trades Supply for speed/depth; Shadow/Screen is recon; Blockade commits strength ≥ `garrison × war.blockade.mult` against a soft target. Class stays dial (free to change). The code's three placeholder tactics are a gap against this target, not a conflict.
+ - `orderMove {armyId, to}` is a dial (validates route with `findPath`).
+ 
++### Battle Plans (2026-12-24)
++Code: `src/modules/war/plans.js`
++- State: `war.plans[id] = {id, owner, objective, target, setting}` (id `bp.<country>.<n>`, chosen by the client), `army.plan`, `army.manual`.
++- Actions (dials, covert): `setBattlePlan {planId, objective, target, setting}` (create or replace), `assignBattlePlan {armyId, planId|null}` (the plan need not exist yet; a missing plan controls nothing), `deleteBattlePlan {planId}`.
++- `orderMove` by a player Country sets `army.manual`; `runBattlePlans` clears it once the path is empty and skips the army until then. A besieging army on a capture target is left in place.
++- `runBattlePlans(ctx)` runs at step 4 before `step4`; it writes `path`/`destination` with the reroute rule of `orderMove` and sets unit stances. Constants: `OBJECTIVES`, `SETTINGS`.
++
+ ### Internal Armed Conflict (handed off from Internal Politics — settled 2026-11-01)
+ Code: `internal.js`, `armedRevolt` cell action, `tests/internal_conflict.test.js`
+ - Bloc: `state.war.blocs[id] = {id, country, need, goal: 'concession'|'independence', cells[], formed, secure, calm, status: active|conceded|suppressed|seceded}`; internal war record `{a: parent, b: blocId, internal: true}` so `atWar`, armies, sieges and peace work unchanged. Membership is the cell flag `flags.rebel = blocId` (survives Region re-derivation).
+@@ -414,6 +421,8 @@ Code: per-rule notes
+ 45. (proposed) Reinforcement while supply is unbroken (code).
+ 46. **(2026-12-03, confirmed with changes; code 2026-12-04, tests written, not run; 2026-12-04 proposed additions marked)** A Peace Conference on the Negotiation Session: one per active war between two Countries, opened ungated by either party; terms Cede, treaty terms, Demand and Sanction (no Merger), each obligatory (default) or optional; satisfaction = `peaceEvaluation` of the obligatory terms; optional terms accepted one by one by their recipient; **the `war` Veto domain gates signing off (`acceptTerms`), not opening or editing; editing signs nobody off and clears both sign-offs; an AI side signs off only when the same gate would not block it**; a conference with no obligatory and no accepted optional term concludes as a White Peace; conclusion installs the accepted terms through `enactPeace` (a Cede whose province no longer belongs to the ceding party is struck), removes Occupation and ends the war; internal conflicts keep the one-shot path (`negotiation.js`, `module.js`). **(Proposed 2026-12-04)** `enactPeace` carries out a cession only if the province still belongs to the ceding side, on the one-shot path too; AI Countries open and propose with `openPeaceConference` / `putTerm` (`ai/aiPeace.js`).
+ 
++Rule 47 (Battle Plans): see Data Structures > Battle Plans.
++
+ ### Gap closing (2026-12-13)
+ - **Garrison labour** (`forts.js` `maintainGarrisons`, before `clashes`): `war.garrisons[p] = {men, from: [[cellKey, pool, n]]}`; commits and releases `cell.labourCommitted`; a province with no record reads as full strength.
+ - **Stances**: `tactics.js` `STANCES` on `unit.stance`; dial `setStance {armyId, detachment, stance}`, valid only for non-player Countries.
+@@ -460,6 +469,7 @@ Code for the kb alpha forms of 2026-12-13; numbers are `war__kb.md`'s, fallbacks
+   - Data Structures > Battle Resolution (sequential, state carries forward) = 1 / 1
+   - Data Structures > Battle Report (resolution trace — 2026-11-10) = 1 / -
+   - Data Structures > Army Tactics = 3 / 3
++  - Data Structures > Battle Plans (2026-12-24) = 1 / 1
+   - Data Structures > Internal Armed Conflict (handed off from Internal Politics — settled 2026-11-01) = 1 / 1
+   - Data Structures > Show of Force (formerly Troop Training — 2026-11-10) = 1 / 1
+   - Data Structures > Occupation (canonical — War-triggered, consequences owned elsewhere) = 2 / 2
+@@ -471,4 +481,4 @@ Code for the kb alpha forms of 2026-12-13; numbers are `war__kb.md`'s, fallbacks
+   - Data Structures > War Score (computed ledger, not spendable — revised 2026-11-01) = 1 / 1
+   - Data Structures > War Exhaustion (derived, per-cell — revised 2026-11-01) = 1 / 1
+   - Data Structures > Peace Conference (capability assessment, not War Score arithmetic) = 7 / 7
+-  - Rules = 6 / -
++  - Rules = 7 / -
+diff --git a/spec/world_map__spec.md b/spec/world_map__spec.md
+index 7a23562..25522bf 100644
+--- a/spec/world_map__spec.md
++++ b/spec/world_map__spec.md
+@@ -209,6 +209,8 @@ Code: per-rule notes
+ 18. `capital_province`: a stored setting (`world.regions[rid].capital`) set by `setRegionCapital` or by the capitals named in a Reorganization; always a province of its Region (an invalid stored value reads as the most-populous fallback); no gameplay effect.
+ 19. **Sea lane edges exist with Sea provinces and speed up sea travel along the coast (kb 2026-11-25); in code only as edge data (validated, drawn); the speed-up and naval movement are targets.**
+ 
++Names (kb Rule 22, post-alpha): not built. Planned shape: an optional `name` on a province and on a Region record; the UI falls back to the id.
++
+ ## Status
+ - **Implemented and tested**: odd-r grid and distance, Mountain-edge rule, Region derivation (contiguity, size, determinism, id stability), split/merge by presence share, natural population growth with density ceiling and presence mirroring (test files: `worldmap.test.js`, `population.test.js`; names of the population tests not re-verified).
+ - **Implemented 2026-11-17, suite green since 2026-11-18**: Region capital (`regionCapitalOf`, derive `regionCapital`, `setRegionCapital`), the Reorganization Event (`applyReorg`, `retargetLaws`, `reorganizeRegions`, queue and application at step 8 through the refactored `rekeyCells`); registered in `src/modules/index.js` (`createRegistry`).
+@@ -243,4 +245,4 @@ Code: per-rule notes
+   - Data Structures > Region (administrative region, 2026-11-09) = 1 / 1
+   - Data Structures > Megaregion (derived, scale-conditional) = 1 / -
+   - Data Structures > Water provinces and water source (substrate summary) = 1 / 1
+-  - Rules = 7 / -
++  - Rules = 8 / -
+-- 
+2.43.0
+
+
+From 6a79bd78647cdd25db8788aaf7cf19bcd1ac8cab Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 09:33:56 +0000
+Subject: [PATCH 3/4] =?UTF-8?q?ui:=20code=20=E2=80=94=20scope=20clicks,=20?=
+ =?UTF-8?q?ledgers,=20forts=20and=20plans=20tabs,=20battle=20plans?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+---
+ package.json                 |  2 +-
+ src/client/readouts.js       | 30 ++++++++++--
+ src/modules/war/actions.js   |  3 ++
+ src/modules/war/formation.js |  2 +-
+ src/modules/war/forts.js     |  4 ++
+ src/modules/war/module.js    |  3 +-
+ src/modules/war/plans.js     | 94 ++++++++++++++++++++++++++++++++++++
+ src/ui/app.js                |  5 +-
+ src/ui/forms.js              |  6 +--
+ src/ui/hexmap.js             |  4 +-
+ src/ui/scope.js              |  6 +++
+ src/ui/style.css             |  1 +
+ src/ui/views/dock.js         |  4 +-
+ src/ui/views/map.js          | 29 +++++++----
+ src/ui/views/military.js     |  7 ++-
+ src/ui/views/plans.js        | 45 +++++++++++++++++
+ src/ui/views/polity.js       |  8 +--
+ src/ui/views/world.js        |  2 +-
+ 18 files changed, 224 insertions(+), 31 deletions(-)
+ create mode 100644 src/modules/war/plans.js
+ create mode 100644 src/ui/views/plans.js
+
+diff --git a/package.json b/package.json
+index 6a2b41d..f12c5e3 100644
+--- a/package.json
++++ b/package.json
+@@ -3,7 +3,7 @@
+   "private": true,
+   "type": "module",
+   "scripts": {
+-    "test": "node --test tests/precompute.test.mjs tests/debt_merge.test.js tests/kernel.test.js tests/kb_audit.test.js tests/worldmap.test.js tests/engine.test.js tests/econ_polity.test.js tests/client.test.js tests/behaviour.test.js tests/war.test.js tests/editor.test.js tests/politics_remaining.test.js tests/internal_conflict.test.js tests/internal_peace.test.js tests/countries_lifecycle.test.js tests/player_loss.test.js tests/observation.test.js tests/admin_investigate.test.js tests/nations_autonomy.test.js tests/naval_epidemic.test.js tests/diplomacy.test.js tests/population.test.js tests/ui.test.js tests/espionage.test.js tests/ai_diplomacy.test.js tests/economics_upkeep.test.js tests/economics_zones.test.js tests/polity_queue.test.js tests/portrait.test.js tests/portrait_outcome.test.js tests/administration.test.js tests/worldmap_reorg.test.js tests/worldmap_migration.test.js tests/worldmap_claim.test.js tests/slate_colonize.test.js tests/debate.test.js tests/queue.test.js tests/handling.test.js tests/decision.test.js tests/worldgen_terrain.test.js tests/worldgen_imagemap.test.js tests/worldmap_sea.test.js tests/worldmap_reverse_fish.test.js tests/alpha_world.test.js tests/alpha_estates.test.js tests/emergency.test.js tests/countries.test.js tests/emergency_ui.test.js tests/merger.test.js tests/economics_gov.test.js tests/merger_debts.test.js tests/forms_gov.test.js tests/negotiation.test.js tests/negotiation_ui.test.js tests/peace_conference.test.js tests/ai_peace.test.js tests/ai_peace_soften.test.js tests/trade_acts.test.js tests/enact_peace.test.js tests/default_debt.test.js tests/default_cb.test.js tests/govcard_debts.test.js tests/nations.test.js tests/nations_profile.test.js tests/war_mage.test.js tests/nations_needs.test.js tests/nations_standing.test.js tests/war_showofforce.test.js tests/war_readouts.test.js tests/ai_answer.test.js tests/war_mobilize.test.js tests/war_reinforce.test.js tests/war_armor.test.js tests/war_retinue.test.js tests/war_templates.test.js tests/war_standing.test.js tests/war_generation.test.js tests/war_formation.test.js tests/war_depths.test.js tests/war_tactics.test.js tests/ai_war.test.js tests/war_supply_report.test.js tests/war_gaps.test.js tests/war_build_fortress.test.js tests/economics_gaps.test.js tests/economics_planning.test.js tests/economics_treasury.test.js tests/economics_ritual.test.js tests/economics_cells.test.js tests/politics_reforms.test.js tests/politics_more.test.js tests/diplomacy_relations.test.js tests/diplomacy_demands.test.js tests/ai_talks.test.js tests/casus_belli.test.js tests/engine_interface.test.js tests/ai_economy.test.js tests/ai_security.test.js tests/ai_relations.test.js tests/economics_alternatives.test.js tests/ai_posture.test.js tests/economics_supply.test.js tests/ai_treasury.test.js tests/ai_policy.test.js tests/ai_formation.test.js tests/mapview.test.js tests/faction_questions.test.js",
++    "test": "node --test tests/precompute.test.mjs tests/battle_plans.test.js tests/debt_merge.test.js tests/kernel.test.js tests/kb_audit.test.js tests/worldmap.test.js tests/engine.test.js tests/econ_polity.test.js tests/client.test.js tests/behaviour.test.js tests/war.test.js tests/editor.test.js tests/politics_remaining.test.js tests/internal_conflict.test.js tests/internal_peace.test.js tests/countries_lifecycle.test.js tests/player_loss.test.js tests/observation.test.js tests/admin_investigate.test.js tests/nations_autonomy.test.js tests/naval_epidemic.test.js tests/diplomacy.test.js tests/population.test.js tests/ui.test.js tests/espionage.test.js tests/ai_diplomacy.test.js tests/economics_upkeep.test.js tests/economics_zones.test.js tests/polity_queue.test.js tests/portrait.test.js tests/portrait_outcome.test.js tests/administration.test.js tests/worldmap_reorg.test.js tests/worldmap_migration.test.js tests/worldmap_claim.test.js tests/slate_colonize.test.js tests/debate.test.js tests/queue.test.js tests/handling.test.js tests/decision.test.js tests/worldgen_terrain.test.js tests/worldgen_imagemap.test.js tests/worldmap_sea.test.js tests/worldmap_reverse_fish.test.js tests/alpha_world.test.js tests/alpha_estates.test.js tests/emergency.test.js tests/countries.test.js tests/emergency_ui.test.js tests/merger.test.js tests/economics_gov.test.js tests/merger_debts.test.js tests/forms_gov.test.js tests/negotiation.test.js tests/negotiation_ui.test.js tests/peace_conference.test.js tests/ai_peace.test.js tests/ai_peace_soften.test.js tests/trade_acts.test.js tests/enact_peace.test.js tests/default_debt.test.js tests/default_cb.test.js tests/govcard_debts.test.js tests/nations.test.js tests/nations_profile.test.js tests/war_mage.test.js tests/nations_needs.test.js tests/nations_standing.test.js tests/war_showofforce.test.js tests/war_readouts.test.js tests/ai_answer.test.js tests/war_mobilize.test.js tests/war_reinforce.test.js tests/war_armor.test.js tests/war_retinue.test.js tests/war_templates.test.js tests/war_standing.test.js tests/war_generation.test.js tests/war_formation.test.js tests/war_depths.test.js tests/war_tactics.test.js tests/ai_war.test.js tests/war_supply_report.test.js tests/war_gaps.test.js tests/war_build_fortress.test.js tests/economics_gaps.test.js tests/economics_planning.test.js tests/economics_treasury.test.js tests/economics_ritual.test.js tests/economics_cells.test.js tests/politics_reforms.test.js tests/politics_more.test.js tests/diplomacy_relations.test.js tests/diplomacy_demands.test.js tests/ai_talks.test.js tests/casus_belli.test.js tests/engine_interface.test.js tests/ai_economy.test.js tests/ai_security.test.js tests/ai_relations.test.js tests/economics_alternatives.test.js tests/ai_posture.test.js tests/economics_supply.test.js tests/ai_treasury.test.js tests/ai_policy.test.js tests/ai_formation.test.js tests/mapview.test.js tests/faction_questions.test.js",
+     "serve": "python3 serve.py",
+     "headless": "node tools/headless.mjs demo 20",
+     "build:data": "node tools/buildRuleset.mjs && node tools/makeDemo.mjs && node tools/makeAlpha.mjs && node tools/makeElental.mjs",
+diff --git a/src/client/readouts.js b/src/client/readouts.js
+index 4e27de5..b077e30 100644
+--- a/src/client/readouts.js
++++ b/src/client/readouts.js
+@@ -4,6 +4,7 @@ import { validate, gate } from '../engine/engine.js'
+ import { needOf } from '../modules/war/logistics.js'
+ import { mobilizationPlan } from '../modules/war/mobilization.js'
+ import { findPath } from '../modules/war/graph.js'
++import { fortController, garrisonStrength, garrisonCapacity, blockadeType } from '../modules/war/forts.js'
+ import { observationAt, opThreshold } from '../modules/diplomacy/covert.js'
+ import { covers } from '../kernel/scope.js'
+ import { parseCellKey } from '../kernel/ids.js'
+@@ -180,11 +181,32 @@ export const readouts = {
+       const would = plan.flatMap(p => p.parts.map(x => ({ pool: x.pool, n: x.n, originCell: x.cell, kind: 'levy' })))
+       return { region, levy: men(levy), potential, mobilized: levy.length > 0, on: use(levy.length ? levy : would) } })
+     return { armies, types, regions, standing: { men: men(standing), cost: use(standing) }, total: { men: men(all), strength: str(all), consumption: use(all) } } },
+-  countries(client, ctx, { country }) {
+-    const W = ctx.state.war
+-    return Object.keys(ctx.state.countries).filter(c => ctx.state.countries[c].dissolved === undefined).map(id => { const L = id === country ? {} : leverage(ctx, country, id)
++  /** Every living Country. Its four Leverages are absolute: the mean over all other Countries (ui__kb, Rule 45), never "yours over them". */
++  countries(client, ctx) {
++    const W = ctx.state.war, ids = Object.keys(ctx.state.countries).filter(c => ctx.state.countries[c].dissolved === undefined)
++    const menOf = id => sum(Object.values(W.armies).filter(a => a.owner === id).flatMap(a => a.units.map(u => W.units[u].n)))
++    return ids.map(id => { const others = ids.filter(o => o !== id), Ls = others.map(o => { const L = leverage(ctx, id, o); return { ...L, military: L.military + menOf(o) } })      // without the other side's men
+       return { id, name: ctx.state.countries[id].name, population: Math.round(sum(cellsOf(ctx, id).map(c => c.population))), strength: Math.round(sum(Object.values(W.armies).filter(a => a.owner === id).flatMap(a => a.units.map(u => W.units[u].n * W.units[u].cohesion * W.units[u].supply)))),
+-        income: Math.round(sum(provincesOf(ctx, id).map(p => ctx.state.economy.lastOutput?.[p] ?? 0))), ...Object.fromEntries(['economic', 'diplomatic', 'military', 'cultural'].map(k => [k, id === country ? null : r2(L[k])])) } }) },
++        income: Math.round(sum(provincesOf(ctx, id).map(p => ctx.state.economy.lastOutput?.[p] ?? 0))), ...Object.fromEntries(['economic', 'diplomatic', 'military', 'cultural'].map(k => [k, Ls.length ? r2(sum(Ls.map(L => L[k])) / Ls.length) : null])) } }) },
++  /** One row per living Country: the Region ledger's figures for a whole Empire, plus its counts, Wealth and military strength (ui__kb, Rule 47). */
++  empires(client, ctx) {
++    const W = ctx.state.war
++    return Object.keys(ctx.state.countries).filter(c => ctx.state.countries[c].dissolved === undefined).map(id => { const cs = cellsOf(ctx, id).filter(c => c.population > 0), pop = sum(cs.map(c => c.population)), avg = f => r2(sum(cs.map(c => f(c) * c.population)) / (pop || 1)), ps = provincesOf(ctx, id)
++      return { id, name: ctx.state.countries[id].name, population: Math.round(pop), grievance: avg(c => Math.max(0, ...Object.values(c.grievance ?? {}))), compliance: avg(c => ctx.derive.polity.compliance(c.key).total), opinion: avg(c => ctx.derive.polity.opinionGov(c.key)),
++        wealth: Math.round(sum(cs.map(c => c.wealth))), cells: cs.length, regions: new Set(ps.map(p => ctx.state.world.regionSnapshot.assignment[p]).filter(Boolean)).size, nations: new Set(cs.map(c => c.nation)).size, provinces: ps.length,
++        strength: Math.round(sum(Object.values(W.armies).filter(a => a.owner === id).flatMap(a => a.units.map(u => W.units[u].n * W.units[u].cohesion * W.units[u].supply)))) } }) },
++  /** The Country's fortresses: held by it or standing on its land. Upkeep = the men its guarded provinces hold under arms; a fortress costs no coin. */
++  forts(client, ctx, { country }) {
++    const P = ctx.state.world.provinces, W = ctx.state.war
++    return Object.values(ctx.state.world.edges).filter(e => e.fortress && e.a && e.b).map(e => ({ e, controller: fortController(e, P, W.occupations) }))
++      .filter(({ e, controller }) => [e.owner, controller, P[e.a]?.owner, P[e.b]?.owner].includes(country)).map(({ e, controller }) => {
++        const guards = [e.a, e.b].filter(p => P[p]?.owner === controller)
++        return { id: `${e.a}|${e.b}`, a: e.a, b: e.b, region: ctx.state.world.regionSnapshot.assignment[guards[0] ?? e.a], holder: e.owner ?? null, controller, type: blockadeType(ctx, e.a, e.b), state: e.reduced ? 'reduced' : 'standing',
++          men: Math.round(sum(guards.map(p => W.garrisons?.[p]?.men ?? 0))), strength: r2(sum(guards.map(p => (W.garrisons?.[p] ? garrisonStrength(ctx, p) : 0)))), capacity: r2(sum(guards.map(p => garrisonCapacity(ctx, p)))) } }) },
++  /** Battle Plans of the Country and the plan each of its armies is in. */
++  plans(client, ctx, { country }) {
++    const W = ctx.state.war
++    return { plans: Object.values(W.plans ?? {}).filter(p => p.owner === country), armies: Object.values(W.armies).filter(a => a.owner === country).map(a => ({ id: a.id, position: a.position, plan: a.plan ?? null, manual: !!a.manual && !!a.path?.length, men: Math.round(sum(a.units.map(u => W.units[u].n))) })) } },
+   /** Stock, production and demand per good in a province, a Region or the Country. Stock is the area's warehouses; raw production is by province, crafted production by Region and demand by trade zone, both shared out by population. */
+   balance(client, ctx, { country, province, region }) {
+     const zs = zones(ctx), E = ctx.state.economy, M = E.lastMarket ?? {}, P = ctx.state.world.provinces, asg = ctx.state.world.regionSnapshot.assignment, lvl = ctx.derive.economics.priceLevel()
+diff --git a/src/modules/war/actions.js b/src/modules/war/actions.js
+index 641facf..1a8417e 100644
+--- a/src/modules/war/actions.js
++++ b/src/modules/war/actions.js
+@@ -10,6 +10,7 @@ import { armorParamOk, registerArmorActions } from './armor.js'
+ import { registerTemplateActions, getTemplate, autoSort } from './templates.js'
+ import { registerFormationActions } from './formation.js'
+ import { registerSiegeActions } from './forts.js'
++import { registerPlanActions } from './plans.js'
+ import { TACTIC_IDS, STANCES } from './tactics.js'
+ import { grantCB, addReputation, closeness } from '../diplomacy/readouts.js'
+ const sum = a => a.reduce((s, x) => s + x, 0)
+@@ -23,6 +24,7 @@ export function registerWarActions(reg) {
+   registerTemplateActions(reg)
+   registerFormationActions(reg)
+   registerSiegeActions(reg)
++  registerPlanActions(reg)
+   reg.register({ id: 'setStance', module: 'war', class: 'dial', gateDomain: () => null, defaultVisibility: 'covert', costs: () => [],          // AI-War only (kb: the player's stances are automatic)
+     validate: (ctx, a) => (!ctx.state.countries[a.actor.country]?.isPlayer && ctx.state.war.armies[a.params?.armyId]?.owner === a.actor.country && STANCES[a.params.stance] && DETACHMENTS.includes(a.params.detachment) ? { ok: true } : { ok: false, reasons: ['bad stance order'] }),
+     apply: (ctx, a) => { const ar = ctx.state.war.armies[a.params.armyId]; if (!ar) return
+@@ -49,6 +51,7 @@ export function registerWarActions(reg) {
+   reg.register({ id: 'orderMove', module: 'war', class: 'dial', gateDomain: () => null, defaultVisibility: 'public', costs: () => [],
+     validate: (ctx, a) => { const ar = myArmy(ctx, a); if (!ar) return { ok: false, reasons: ['not your army'] }; const path = findPath(ctx, ar.position, a.params.to, ar); return path ? { ok: true } : { ok: false, reasons: ['no passable route'] } },
+     apply: (ctx, a) => { const ar = myArmy(ctx, a); if (!ar) return                        // merged away earlier in this resolution
++      if (ctx.state.countries[a.actor.country]?.isPlayer) ar.manual = true              // a manual order comes before the army's Battle Plan
+       const heading = ar.rerouteFrom ?? ar.path?.[0]; ar.destination = a.params.to; ar.path = findPath(ctx, ar.position, a.params.to, ar) ?? []
+       if (heading !== undefined && ar.path[0] !== heading) ar.rerouteFrom = heading; else delete ar.rerouteFrom } })      // a changed next step costs this turn's movement (step.js)
+   reg.register({ id: 'setTactic', module: 'war', class: 'dial', gateDomain: () => null, defaultVisibility: 'public', costs: () => [],
+diff --git a/src/modules/war/formation.js b/src/modules/war/formation.js
+index 7cf1283..0bd868f 100644
+--- a/src/modules/war/formation.js
++++ b/src/modules/war/formation.js
+@@ -45,5 +45,5 @@ export function registerFormationActions(reg) {
+       if (!ids.length || ids.length >= parent.units.length) return
+       const id = ctx.nextId('a')
+       parent.units = parent.units.filter(x => !ids.includes(x)); for (const uid of ids) W.units[uid].army = id
+-      W.armies[id] = { id, owner: parent.owner, units: ids, position: parent.position, prev: parent.prev ?? parent.position, destination: null, path: [], tactic: parent.tactic, ...(parent.tactics ? { tactics: { ...parent.tactics } } : {}), stance: parent.stance, traits: [], entrySide: entrySideOf(parent), routeSide: routeSideOf(parent), depths: { ...depthsOf(ctx, parent) } } } })
++      W.armies[id] = { id, owner: parent.owner, units: ids, ...(parent.plan ? { plan: parent.plan } : {}), position: parent.position, prev: parent.prev ?? parent.position, destination: null, path: [], tactic: parent.tactic, ...(parent.tactics ? { tactics: { ...parent.tactics } } : {}), stance: parent.stance, traits: [], entrySide: entrySideOf(parent), routeSide: routeSideOf(parent), depths: { ...depthsOf(ctx, parent) } } } })
+ }
+diff --git a/src/modules/war/forts.js b/src/modules/war/forts.js
+index f479cab..e7aaacc 100644
+--- a/src/modules/war/forts.js
++++ b/src/modules/war/forts.js
+@@ -9,6 +9,10 @@ export const fortEdge = (ctx, a, b) => { const e = ctx.state.world.edges[edgeKey
+ /** 'hard' blocks movement until reduced; 'soft' only interdicts Supply. */
+ export const blockadeType = (ctx, a, b) => (HARD_EDGES.includes(ctx.state.world.edges[edgeKey(a, b)]?.type) || [a, b].some(p => P(ctx)[p].forestation >= ctx.T('war.forest.block')) ? 'hard' : 'soft')
+ 
++/** Who controls a fortress (display, ui__kb Rule 41): the controller of its home province, the one its `owner` holds, else its first end. */
++export const fortController = (e, provinces, occupations) => { const home = [e.a, e.b].find(p => e.owner && provinces[p]?.owner === e.owner) ?? e.a
++  return occupations[home]?.occupier ?? provinces[home]?.owner ?? e.owner }
++
+ // ---- Garrison: a recurring claim on the Army labour of the province's Region. Losses are not traced to war harm (anonymous), but the dead leave the cells. ----
+ // `war.garrisons[p] = {men, from: [[cellKey, pool, n]]}`. Strength points = men / war.garrison.men. A province with no record yet reads as full (what it can muster).
+ const sum = a => a.reduce((s, x) => s + x, 0)
+diff --git a/src/modules/war/module.js b/src/modules/war/module.js
+index e524704..06edc1d 100644
+--- a/src/modules/war/module.js
++++ b/src/modules/war/module.js
+@@ -4,6 +4,7 @@ import { armyPosition } from './positions.js'
+ import { stepStandingCost, standingBurden } from './standing.js'
+ import { standingPetitions } from './mobilization.js'
+ import { retinueBoost } from './retinue.js'
++import { runBattlePlans } from './plans.js'
+ import { controlState, siegeReadout, occupationReadout, occupationControlCost } from './readouts.js'
+ import { step4, atWar, armyStrength, cellsIn, logScore } from './step.js'
+ import { stance, approves } from '../../kernel/stance.js'
+@@ -50,4 +51,4 @@ const handlers = {
+ export function upkeepBySource(ctx) { const out = []
+   for (const a of Object.values(W(ctx).armies)) for (const id of a.units) { const u = W(ctx).units[id]; for (const [g, q] of Object.entries(ctx.ruleset.pools[u.pool].combat.upkeep)) out.push({ province: a.src ?? a.position, good: g, qty: q * u.n * upkeepMult(ctx, u) }) }
+   return out }
+-export const warModule = { id: 'war', steps: { 4: ctx => { step4(ctx); stepShowOfForce(ctx); stepStandingCost(ctx) } }, handlers, derive: { martialCost: (ctx, c) => martialCost(ctx, c) + occupationControlCost(ctx, c), blocs: ctx => activeBlocs(ctx), upkeepBySource, occupiedShare, exhaustion, countryExhaustion, warScore, peaceEvaluation, atWar: (ctx, a, b) => atWar(ctx, a, b), showOfForce, retinueBoost, armyPosition, standingBurden, standingPetitions, controlState, siegeReadout, occupationReadout, internalSatisfaction, checkInternalTerm, internalPeaceImpact }, services: { enactPeace, enactInternalPeace, dissolveCountry } }
++export const warModule = { id: 'war', steps: { 4: ctx => { runBattlePlans(ctx); step4(ctx); stepShowOfForce(ctx); stepStandingCost(ctx) } }, handlers, derive: { martialCost: (ctx, c) => martialCost(ctx, c) + occupationControlCost(ctx, c), blocs: ctx => activeBlocs(ctx), upkeepBySource, occupiedShare, exhaustion, countryExhaustion, warScore, peaceEvaluation, atWar: (ctx, a, b) => atWar(ctx, a, b), showOfForce, retinueBoost, armyPosition, standingBurden, standingPetitions, controlState, siegeReadout, occupationReadout, internalSatisfaction, checkInternalTerm, internalPeaceImpact }, services: { enactPeace, enactInternalPeace, dissolveCountry } }
+diff --git a/src/modules/war/plans.js b/src/modules/war/plans.js
+new file mode 100644
+index 0000000..8ec26c8
+--- /dev/null
++++ b/src/modules/war/plans.js
+@@ -0,0 +1,94 @@
++// war/plans.js — Battle Plans (kb war__kb.md: Battle Plans; spec war__spec.md). The player assigns armies to a plan and the plan moves them; a manual move order comes first.
++// `war.plans[id] = {id, owner, objective, target, setting}`; membership is `army.plan`. All numbers are placeholders.
++import { findPath, bfsDistance } from './graph.js'
++import { atWar, armyStrength } from './step.js'
++export const OBJECTIVES = ['defend', 'screen_province', 'screen_plan', 'capture', 'eliminate']
++/** ratio: own / enemy strength needed to attack; stance: given to every Contingent the plan controls. */
++export const SETTINGS = { aggressive: { ratio: 0.8, stance: 'aggressive' }, balanced: { ratio: 1.1, stance: 'balanced' }, cautious: { ratio: 1.5, stance: 'cautious' } }
++const W = ctx => ctx.state.war, P = ctx => ctx.state.world.provinces
++const near = (ctx, p) => ctx.derive.worldmap.neighbors(p)
++const ctrl = (ctx, p) => W(ctx).occupations[p]?.occupier ?? P(ctx)[p]?.owner
++const regionOf = (ctx, p) => ctx.state.world.regionSnapshot.assignment[p]
++const ids = list => [...list].sort()
++
++function targetProblem(ctx, me, id, objective, target) {
++  if (objective === 'defend') return ctx.derive.worldmap.regionOwner(target) === me ? null : 'defend needs one of your Regions'
++  if (objective === 'screen_province' || objective === 'capture') return P(ctx)[target] ? null : 'no such province'
++  if (objective === 'screen_plan') return target !== id && String(target).startsWith(`bp.${me}.`) ? null : 'pick another of your plans'
++  return target !== me && (ctx.state.countries[target] || W(ctx).blocs?.[target]) ? null : 'pick an enemy' }
++
++export function registerPlanActions(reg) {
++  const no = reason => ({ ok: false, reasons: [reason] })
++  const own = (ctx, a) => String(a.params?.planId).startsWith(`bp.${a.actor.country}.`)
++  const base = { module: 'war', class: 'dial', gateDomain: () => null, defaultVisibility: 'covert', costs: () => [] }
++  reg.register({ ...base, id: 'setBattlePlan',
++    validate: (ctx, a) => { const { planId, objective, target, setting } = a.params ?? {}
++      if (!own(ctx, a)) return no('not your plan'); if (!OBJECTIVES.includes(objective) || !SETTINGS[setting]) return no('unknown objective or setting')
++      const bad = targetProblem(ctx, a.actor.country, planId, objective, target); return bad ? no(bad) : { ok: true } },
++    apply: (ctx, a) => { const { planId: id, objective, target, setting } = a.params; (W(ctx).plans ??= {})[id] = { id, owner: a.actor.country, objective, target, setting } } })
++  // The plan may be created in the same turn, so it is not required to exist: an army naming a missing plan is simply not controlled.
++  reg.register({ ...base, id: 'assignBattlePlan',
++    validate: (ctx, a) => (W(ctx).armies[a.params?.armyId]?.owner === a.actor.country && (a.params.planId === null || own(ctx, a)) ? { ok: true } : no('not your army or plan')),
++    apply: (ctx, a) => { const ar = W(ctx).armies[a.params.armyId]; if (!ar) return
++      if (ar.plan && !a.params.planId) release(ctx, ar)
++      if (a.params.planId) ar.plan = a.params.planId; else delete ar.plan } })
++  reg.register({ ...base, id: 'deleteBattlePlan',
++    validate: (ctx, a) => (own(ctx, a) ? { ok: true } : no('not your plan')),
++    apply: (ctx, a) => { delete W(ctx).plans?.[a.params.planId]
++      for (const ar of Object.values(W(ctx).armies)) if (ar.plan === a.params.planId) { release(ctx, ar); delete ar.plan } } }) }
++
++const setStance = (ctx, army, stance) => { for (const u of army.units) if (W(ctx).units[u]) W(ctx).units[u].stance = stance }
++/** An army leaving a plan stops where it is (unless it is on a manual order) and returns to Balanced. */
++function release(ctx, ar) { setStance(ctx, ar, 'balanced'); if (!ar.manual) march(ctx, ar, null) }
++/** Same effect as `orderMove`: a changed next step costs this turn's movement. `to` null or the current province = halt. */
++function march(ctx, ar, to) {
++  if (!to || to === ar.position) { ar.path = []; ar.destination = null; delete ar.rerouteFrom; return }
++  if (ar.destination === to && ar.path?.length) return
++  const path = findPath(ctx, ar.position, to, ar); if (!path) return
++  const heading = ar.rerouteFrom ?? ar.path?.[0]; ar.destination = to; ar.path = path
++  if (heading !== undefined && path[0] !== heading) ar.rerouteFrom = heading; else delete ar.rerouteFrom }
++
++const distance = (ctx, from, to) => bfsDistance(ctx, from, p => p === to)?.distance ?? Infinity
++const closest = (ctx, from, list) => [...list].map(p => [distance(ctx, from, p), p]).sort(([a, x], [b, y]) => a - b || x.localeCompare(y))[0]?.[1]
++
++/** Destination per army of one plan. `army` = the plan's armies free to move, `all` = every army of the plan (their strength counts together). */
++function destinations(ctx, plan, free, all, plans) {
++  const me = plan.owner, { ratio } = SETTINGS[plan.setting]
++  const foes = Object.values(W(ctx).armies).filter(o => o.owner !== me && atWar(ctx, me, o.owner)).sort((a, b) => a.id.localeCompare(b.id))
++  const strength = all.reduce((s, a) => s + armyStrength(ctx, a), 0)
++  const at = p => foes.filter(o => o.position === p).reduce((s, o) => s + armyStrength(ctx, o), 0)
++  const canTake = p => strength >= ratio * at(p)
++  const each = f => free.map((ar, i) => [ar, f(ar, i)])
++  /** Stand between `point` and the nearest threat; attack a threat beside that post if the ratio allows. */
++  const screen = (ar, point) => {
++    const ring = ids(near(ctx, point)), threats = foes.filter(o => distance(ctx, point, o.position) <= 2)
++    if (!threats.length) return ring.find(p => ctrl(ctx, p) !== me && P(ctx)[p]) ? point : ar.position === point || ring.includes(ar.position) ? ar.position : point
++    const threat = closest(ctx, point, threats.map(o => o.position)), post = closest(ctx, threat, ring.filter(p => findPath(ctx, ar.position, p, ar))) ?? point
++    return (near(ctx, post).includes(threat) || post === threat) && canTake(threat) ? threat : post }
++
++  if (plan.objective === 'eliminate') {
++    const targets = foes.filter(o => o.owner === plan.target && canTake(o.position)).map(o => o.position)
++    return each(ar => closest(ctx, ar.position, targets) ?? ar.position) }
++  if (plan.objective === 'capture') {
++    const p = plan.target, holder = ctrl(ctx, p), stage = ar => closest(ctx, ar.position, near(ctx, p).filter(n => ctrl(ctx, n) === me)) ?? ar.position
++    if (holder === me) return each(() => p)
++    return each(ar => (holder && atWar(ctx, me, holder) && canTake(p) ? p : stage(ar))) }
++  if (plan.objective === 'defend') {
++    const land = ids(ctx.derive.worldmap.regionProvinces(plan.target)), reach = new Set(land)
++    if (plan.setting === 'aggressive') for (const p of land) for (const n of near(ctx, p)) reach.add(n)
++    const intruders = foes.filter(o => reach.has(o.position) && canTake(o.position)).map(o => o.position)
++    const border = land.filter(p => near(ctx, p).some(n => P(ctx)[n]?.owner && ctrl(ctx, n) !== me)), posts = border.length ? border : land
++    return each((ar, i) => closest(ctx, ar.position, intruders) ?? (posts.length ? posts[Math.floor(i * posts.length / free.length)] : ar.position)) }
++  if (plan.objective === 'screen_province') return each(ar => screen(ar, plan.target))
++  const lead = Object.values(W(ctx).armies).filter(a => a.plan === plan.target && plans[plan.target]).sort((a, b) => a.id.localeCompare(b.id))[0]
++  return each(ar => (lead ? screen(ar, lead.position) : ar.position)) }
++
++/** Start of step 4, before movement: each plan gives its free armies a destination and a stance. A manual move (`army.manual`) holds until it has arrived. */
++export function runBattlePlans(ctx) {
++  for (const ar of Object.values(W(ctx).armies)) if (ar.manual && !ar.path?.length) delete ar.manual
++  const plans = W(ctx).plans ?? {}
++  for (const id of ids(Object.keys(plans))) { const plan = plans[id]
++    const all = Object.values(W(ctx).armies).filter(a => a.plan === id && a.owner === plan.owner).sort((a, b) => a.id.localeCompare(b.id))
++    const free = all.filter(a => !a.manual && !(W(ctx).sieges[a.position]?.besieger === a.owner && plan.objective === 'capture' && a.position === plan.target))
++    for (const ar of all) setStance(ctx, ar, SETTINGS[plan.setting].stance)
++    for (const [ar, to] of destinations(ctx, plan, free, all, plans)) march(ctx, ar, to) } }
+diff --git a/src/ui/app.js b/src/ui/app.js
+index 8922d8f..cb5a4ed 100644
+--- a/src/ui/app.js
++++ b/src/ui/app.js
+@@ -74,10 +74,11 @@ export async function renderAll() {
+ function renderScopePicker(ests) {
+   const f = app.ui.filter, uniq = k => [...new Set(ests.flatMap(e => String(e[k]).split('+')))].sort()
+   const sel = (k, label) => h('label', { class: 'pick' }, label, h('select', { id: `scope-${k}`, onchange: async e => { app.ui.back.push({ ...f }); app.ui.fwd = []; if (e.target.value) f[k] = e.target.value; else delete f[k]; await renderAll() } }, h('option', { value: '' }, 'all'), uniq(k).map(v => h('option', { value: v, selected: f[k] === v }, v))))
+-  const sc = scopeOf(f)
++  const sc = scopeOf(f), one = app.ui.selected?.kind === 'province' ? app.ui.selected.id : null, narrowed = !!app.ui.selected || Object.keys(f).length > 0
+   const step = (from, to) => async () => { if (!from.length) return; to.push({ ...app.ui.filter }); app.ui.filter = from.pop(); await renderAll() }
+   $('scope').replaceChildren(h('button', { title: 'Back', disabled: !app.ui.back.length, onclick: step(app.ui.back, app.ui.fwd) }, '←'), h('button', { title: 'Forward', disabled: !app.ui.fwd.length, onclick: step(app.ui.fwd, app.ui.back) }, '→'), h('span', { class: 'muted' }, 'Scope'), sel('nation', 'Nation'), sel('estate', 'Estate'), sel('region', 'Region'), h('button', { id: 'scope-reset', onclick: clearFocus }, 'Empire'),
+-    h('span', { class: `chip ${sc.error ? 'bad' : ''}`, id: 'scope-label', title: sc.error ?? 'Scope used by drafts' }, sc.error ? '⚠ ' + scopeLabel(f) : scopeLabel(sc.scope)),
++    h('span', { class: `chip ${sc.error ? 'bad' : ''}`, id: 'scope-label', title: sc.error ?? 'Scope used by drafts' }, one ? `Province ${one}${f.region ? ` · ${f.region}` : ''}` : sc.error ? '⚠ ' + scopeLabel(f) : scopeLabel(sc.scope)),
++    h('button', { id: 'back-to-empire', title: 'Back to the whole Empire (Esc)', disabled: !narrowed, onclick: clearFocus }, 'Back to Empire'),
+     h('select', { id: 'slice', title: 'SliceOrder (scope tree)', onchange: async e => { app.ui.sliceOrder = +e.target.value; await renderAll() } }, SLICE_ORDERS.map((o, i) => h('option', { value: i, selected: i === app.ui.sliceOrder }, o.map(x => x[0].toUpperCase()).join('›'))))) }
+ 
+ export function select(kind, id) { app.ui.selected = { kind, id }; return renderDock() }
+diff --git a/src/ui/forms.js b/src/ui/forms.js
+index 3686281..250857d 100644
+--- a/src/ui/forms.js
++++ b/src/ui/forms.js
+@@ -167,7 +167,7 @@ form('resortArmy', 'War', 'Re-sort army by template', o => [ARMY(o), txt('templa
+ form('reassignContingent', 'War', 'Move a Contingent', o => [ARMY(o), sel('unitId', 'Contingent', o.units), sel('to', 'To', ['vanguard', 'center', 'rearguard'])], v => ({ armyId: v.armyId, unitId: v.unitId, to: v.to }))
+ form('mergeArmies', 'War', 'Merge armies', o => [sel('from', 'From', o.armies), sel('into', 'Into', o.armies, o.armies?.[1])], v => ({ from: v.from, into: v.into }))
+ form('splitArmy', 'War', 'Split an army', o => [ARMY(o), { name: 'unitIds', label: 'Contingents that leave', type: 'multi', options: opts(o.units) }], v => ({ armyId: v.armyId, unitIds: v.unitIds ?? [] }))
+-form('buildFortress', 'War', 'Build a fortress', o => [txt('a', 'Your province', o.selectedProvince ?? ''), { name: 'b', label: 'Which border', type: 'rose', default: '' }], v => ({ edge: v.a && v.b ? [v.a, v.b] : [] }))
++form('buildFortress', 'Government', 'Build a fortress', o => [txt('a', 'Your province', o.selectedProvince ?? ''), { name: 'b', label: 'Which border', type: 'rose', default: '' }], v => ({ edge: v.a && v.b ? [v.a, v.b] : [] }))
+ form('foreignPropaganda', 'Diplomacy', 'Foreign propaganda', o => [THEIRS(o), num('labour', 'Espionage labour', 10), sel('tier', 'Tier', ['overt', 'covert'])], (v, o) => ({ target: o.regionOwner?.[v.region], region: v.region, labour: +v.labour, tier: v.tier }))
+ form('covertInfluence', 'Diplomacy', 'Covert influence', o => [THEIRS(o), num('labour', 'Espionage labour', 10), sel('concealment', 'Concealment', ['low', 'medium', 'high']), num('opinion', 'Opinion push (-1 to 1)', -0.5), sel('grievanceNeed', 'Stir a grievance', [opt('', 'none'), 'subsistence', 'fairness', 'security'])],
+   (v, o) => ({ target: o.regionOwner?.[v.region], region: v.region, labour: +v.labour, concealment: v.concealment, opinion: +v.opinion, ...(v.grievanceNeed ? { grievanceNeed: v.grievanceNeed } : {}) }))
+@@ -182,10 +182,10 @@ form('setObservationAllocation', 'Apparatus', 'Observation allocation', () => [n
+ /** Action menu (ui__kb, Rule 30): category > topic > action, at most six on every level. */
+ const T = s => s.split(' ')
+ export const ACTION_MENU = {
+-  Economy: { Taxes: T('setTaxLaw placeRequisition setTariff setSubsidy setPriceBand setPlanningPosture'), Treasury: T('setSpendingDial borrow defaultDebt mint forgiveDebts grantWealth'), Goods: T('governmentBuy governmentSell governmentGrant'), Building: T('constructTradeInfra buildWarehouse claimProvince performRitual'), Labour: T('structuralReform fundIncentive freeColonization liftFreeColonization') },
++  Economy: { Taxes: T('setTaxLaw placeRequisition setTariff setSubsidy setPriceBand setPlanningPosture'), Treasury: T('setSpendingDial borrow defaultDebt mint forgiveDebts grantWealth'), Goods: T('governmentBuy governmentSell governmentGrant'), Building: T('constructTradeInfra buildWarehouse claimProvince performRitual buildFortress'), Labour: T('structuralReform fundIncentive freeColonization liftFreeColonization') },
+   Society: { Law: T('reformRightsDuties setBorderPolicy setMobilityGap declareConvergence'), Nations: T('setTitularNations forceTitularNations setAssimilationPolicy answerAutonomy'), Persuasion: T('persuade setStandingPersuasion propaganda liftPropaganda'), People: T('directResettlement expel'), Regions: T('setRegionCapital reorganizeRegions') },
+   Government: { Debates: T('proposeAnswer extendDebates liftExtendDebates'), Control: T('setControlAllocation setObservationAllocation'), Emergency: T('declareEmergencyPowers liftEmergencyPowers'), Insight: T('investigateCell commissionAudit') },
+-  Military: { Raise: T('mobilize demobilize fieldUnits setStandingShare'), Orders: T('orderMove setTactic setGarrisonPriority assault sally'), Organise: T('mergeArmies splitArmy reassignContingent resortArmy refitArmor'), Forts: T('buildFortress'), War: T('declareWar proposePeace openPeaceConference annexProvince') },
++  Military: { Raise: T('mobilize demobilize fieldUnits setStandingShare'), Orders: T('orderMove setTactic setGarrisonPriority assault sally'), Organise: T('mergeArmies splitArmy reassignContingent resortArmy refitArmor'), War: T('declareWar proposePeace openPeaceConference annexProvince') },
+   Foreign: { Treaties: T('proposeTreaty answerProposal denounceTreaty recognizeBloc'), Talks: T('openNegotiation putTerm removeTerm acceptTerms withdrawNegotiation'), Trade: T('proposeTradeAgreement proposeTariffExemption imposeTariff'), Pressure: T('imposeSanction improveRelations grantFacilitation'), Covert: T('foreignPropaganda covertInfluence counterIntelligence liftCovert') },
+ }
+ export const FORM_GROUPS = ['Government', 'Apparatus', 'War', 'Diplomacy']
+diff --git a/src/ui/hexmap.js b/src/ui/hexmap.js
+index 82ccb00..5b891d0 100644
+--- a/src/ui/hexmap.js
++++ b/src/ui/hexmap.js
+@@ -5,6 +5,6 @@ export function geometry(grid, s = 22) { const w = Math.sqrt(3) * s; return { s,
+ export function hexPath(ctx, cx, cy, s) { ctx.beginPath(); for (let i = 0; i < 6; i++) { const a = Math.PI / 180 * (60 * i - 30); ctx.lineTo(cx + s * Math.cos(a), cy + s * Math.sin(a)) } ctx.closePath() }
+ export function pickHex(canvas, event, grid, hexes) { const r = canvas.getBoundingClientRect(), g = geometry(grid), mx = (event.clientX - r.left) * canvas.width / r.width, my = (event.clientY - r.top) * canvas.height / r.height; let best = null, bd = 1e9
+   for (const h of Object.values(hexes)) { const [cx, cy] = g.ctr(h.x, h.y), d = (cx - mx) ** 2 + (cy - my) ** 2; if (d < bd) { bd = d; best = h } } return best }
+-export function drawEdges(ctx, g, edges, k = 1) { for (const e of edges) { if (!e.a || !e.b) continue; const A = e.a.slice(2).split(',').map(Number), B = e.b.slice(2).split(',').map(Number), [ax, ay] = g.ctr(...A), [bx, by] = g.ctr(...B)
++export function drawEdges(ctx, g, edges, k = 1, fortColor) { for (const e of edges) { if (!e.a || !e.b) continue; const A = e.a.slice(2).split(',').map(Number), B = e.b.slice(2).split(',').map(Number), [ax, ay] = g.ctr(...A), [bx, by] = g.ctr(...B)
+   ctx.strokeStyle = e.type === 'river' ? '#1d5fa8' : e.type === 'sea_lane' ? '#6ec1e4' : '#222'; ctx.lineWidth = 3 * k; ctx.setLineDash((e.type === 'mountain_pass' ? [4, 3] : e.type === 'sea_lane' ? [2, 5] : []).map(d => d * k)); ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); if (e.type) ctx.stroke(); ctx.setLineDash([])
+-  if (e.fortress) { const x = (ax + bx) / 2, y = (ay + by) / 2; ctx.fillStyle = '#000'; ctx.beginPath(); ctx.moveTo(x, y - 10 * k); ctx.lineTo(x + 9 * k, y + 6 * k); ctx.lineTo(x - 9 * k, y + 6 * k); ctx.closePath(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2 * k; ctx.stroke(); ctx.fill() } } }
++  if (e.fortress) { const x = (ax + bx) / 2, y = (ay + by) / 2; ctx.fillStyle = fortColor?.(e) ?? '#000'; ctx.beginPath(); ctx.moveTo(x, y - 10 * k); ctx.lineTo(x + 9 * k, y + 6 * k); ctx.lineTo(x - 9 * k, y + 6 * k); ctx.closePath(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2 * k; ctx.stroke(); ctx.fill() } } }
+diff --git a/src/ui/scope.js b/src/ui/scope.js
+index ec10344..fea4c3f 100644
+--- a/src/ui/scope.js
++++ b/src/ui/scope.js
+@@ -12,3 +12,9 @@ export function scopeOf(f = {}) {
+ export const scopeLabel = s => (!s || s.kind === 'empire' ? 'Empire' : [s.nation, s.estate, s.region].filter(Boolean).join(' · '))
+ export const matchesFilter = (row, f = {}) => (!f.nation || row.nation === f.nation) && (!f.estate || String(row.estate).split('+').includes(f.estate)) && (!f.region || row.region === f.region)
+ export const SLICE_ORDERS = [['nation', 'estate', 'region'], ['estate', 'nation', 'region'], ['region', 'nation', 'estate'], ['nation', 'region', 'estate'], ['estate', 'region', 'nation'], ['region', 'estate', 'nation']]
++// Region ledger only (ui__kb, Rule 46): up to three Nations, each no more than 10 points of share below the one ranked above it.
++export function dominantNations(cells) {
++  const by = {}; for (const c of cells) by[c.nation] = (by[c.nation] ?? 0) + c.population
++  const total = Object.values(by).reduce((s, x) => s + x, 0) || 1, ranked = Object.entries(by).map(([n, p]) => [n, p / total]).filter(([, s]) => s > 0).sort(([a, x], [b, y]) => y - x || a.localeCompare(b))
++  const out = []; for (const r of ranked.slice(0, 3)) { if (out.length && out.at(-1)[1] - r[1] > 0.1 + 1e-9) break; out.push(r) }
++  return out }
+diff --git a/src/ui/style.css b/src/ui/style.css
+index 52bb7b7..66c3762 100644
+--- a/src/ui/style.css
++++ b/src/ui/style.css
+@@ -30,3 +30,4 @@ details.card>summary{cursor:pointer} details.card>summary h3{display:inline} det
+ .flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.flow span{border:1px solid var(--line);border-radius:6px;padding:4px 8px} td.pendOk{outline:3px solid var(--ok)} td.pendNo{outline:3px solid var(--warn)} button.bad{border-color:var(--bad);color:var(--bad)}
+ b.red{color:var(--bad)} b.green{color:var(--ok)}
+ .rose{display:grid;grid-template-columns:repeat(4,44px);gap:4px}.rose button{grid-column:span 2;justify-self:center;width:44px}.rose button:nth-child(3){grid-column:1/span 2;justify-self:start}.rose button:nth-child(4){grid-column:3/span 2;justify-self:end}
++.dropzone { min-height: 2.5em; padding: .4em; border: 1px dashed currentColor; border-radius: 6px; }
+diff --git a/src/ui/views/dock.js b/src/ui/views/dock.js
+index b753219..ccbd504 100644
+--- a/src/ui/views/dock.js
++++ b/src/ui/views/dock.js
+@@ -32,8 +32,8 @@ export async function dockContent(app, sel) {
+       h('h4', null, 'Rights & Duties in force'), h('div', { class: 'chips' }, [...c.rights.map(([id, v]) => h('span', { class: 'chip' }, `${id}${v === true ? '' : '=' + JSON.stringify(v)}`)), ...c.duties.map(([id, v]) => h('span', { class: 'chip duty' }, `${id} ${JSON.stringify(v)}`))]),
+       c.flags && Object.keys(c.flags).length ? h('p', { class: 'muted' }, 'flags: ' + JSON.stringify(c.flags)) : null,
+       h('div', { class: 'row' }, h('button', { onclick: async () => { app.ui.filter = { nation, estate, region }; await renderAll() } }, 'Scope to this cell'), h('button', { onclick: () => { app.ui.filter = { nation, estate, region }; openDraft('reformRightsDuties') } }, 'Reform for this cell'), h('button', { onclick: () => { app.ui.filter = { nation, estate, region }; openDraft('mobilize') } }, 'Mobilize this cell'), h('button', { onclick: () => select('region', region) }, 'Region')), why(c.why), explore(c), rawView(c, dbg)) }
+-  if (sel.kind === 'country') { const p = await app.q('pair', { a: app.me(), b: sel.id }), name = app.pkg.countries.countries[sel.id]?.name ?? sel.id
+-    return card(name, kv({ 'Reputation (you of them)': bar(p.reputation.aOfB, { min: -3, max: 3, signed: true }), 'Reputation (them of you)': bar(p.reputation.bOfA, { min: -3, max: 3, signed: true }), Economic: p.leverage.economic, Diplomatic: p.leverage.diplomatic, Military: p.leverage.military, Cultural: p.leverage.cultural }),
++  if (sel.kind === 'country') { const p = await app.q('pair', { a: app.me(), b: sel.id }), name = app.pkg.countries.countries[sel.id]?.name ?? sel.id, lev = (await app.q('countries')).find(x => x.id === sel.id) ?? {}
++    return card(name, kv({ 'Reputation (you of them)': bar(p.reputation.aOfB, { min: -3, max: 3, signed: true }), 'Reputation (them of you)': bar(p.reputation.bOfA, { min: -3, max: 3, signed: true }), 'Economic (world mean)': lev.economic, 'Diplomatic (world mean)': lev.diplomatic, 'Military (world mean)': lev.military, 'Cultural (world mean)': lev.cultural }),
+       h('h4', null, 'CBs you hold'), p.cbs.aAgainstB.length ? p.cbs.aAgainstB.map(c => h('div', null, badge(c.tier, tierTone(c.tier)), ` ${c.reason} · ${c.class}${c.recognised === false ? ' · not externally recognised' : ''}`)) : h('p', { class: 'muted' }, 'none'),
+       h('h4', null, 'CBs they hold'), p.cbs.bAgainstA.length ? p.cbs.bAgainstA.map(c => h('div', null, badge(c.tier, tierTone(c.tier)), ` ${c.reason} · ${c.class}`)) : h('p', { class: 'muted' }, 'none'),
+       h('h4', null, 'Treaties'), p.treaties.length ? p.treaties.map(t => h('div', null, badge(t.kind), ` ${t.tier ?? ''} ${t.id}`)) : h('p', { class: 'muted' }, 'none'),
+diff --git a/src/ui/views/map.js b/src/ui/views/map.js
+index 5728466..c94a2f0 100644
+--- a/src/ui/views/map.js
++++ b/src/ui/views/map.js
+@@ -4,6 +4,8 @@ import { TERRAIN, SURFACE, geometry as geom, hexPath, drawEdges } from '../hexma
+ import { fit, zoomAt, panBy, toMap, nearestHex } from '../mapview.js'
+ import { select, renderAll } from '../app.js'
+ import { SLICE_ORDERS } from '../scope.js'
++import { fortController } from '../../modules/war/forts.js'
++const DOUBLE_CLICK_MS = 400
+ export const LENSES = { Terrain: 'terrain', Owner: 'owner', Population: 'population', Subsistence: 'subsistence', Unrest: 'unrest', Grievance: 'grievance', Goods: 'goods', Roads: 'roads', Commerce: 'commerce', Claims: 'claims', Military: 'military', Cultural: 'cultural' }
+ const TREE_CELLS = 50                                   // the scope tree shows only the Country's biggest cells
+ export async function render(app) {
+@@ -25,7 +27,8 @@ export async function render(app) {
+       hexPath(ctx, cx, cy, g.s); ctx.fillStyle = colour(hx, id); ctx.fill(); ctx.strokeStyle = sel ? '#fff' : 'rgba(0,0,0,.25)'; ctx.lineWidth = (sel ? 3 : 1) * k; ctx.stroke() }
+     const at = id => g.ctr(...id.slice(2).split(',').map(Number)), f = u.filter
+     for (const hx of hexes) { const id = `p:${hx.x},${hx.y}`, p = map.provinces[id], [cx, cy] = g.ctr(hx.x, hx.y); if (!p || hx.surface !== 'land' || !shown(cx, cy)) continue
+-      if ((f.region && map.regions[id] !== f.region) || (f.nation && p.owner !== app.me())) { hexPath(ctx, cx, cy, g.s); ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.fill() }
++      const one = u.selected?.kind === 'province' ? u.selected.id : null
++      if ((one && one !== id) || (f.region && map.regions[id] !== f.region) || (f.nation && p.owner !== app.me())) { hexPath(ctx, cx, cy, g.s); ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.fill() }
+       const occ = map.occupations[id]?.occupier
+       if (occ && occ !== p.owner) { ctx.save(); hexPath(ctx, cx, cy, g.s); ctx.clip(); ctx.beginPath(); for (let d = -2 * g.s; d < 2 * g.s; d += 7) { ctx.moveTo(cx + d - g.s, cy + g.s); ctx.lineTo(cx + d + g.s, cy - g.s); ctx.moveTo(cx + d - g.s, cy - g.s); ctx.lineTo(cx + d + g.s, cy + g.s) } ctx.strokeStyle = map.countries[occ]?.color ?? '#fff'; ctx.lineWidth = 2 * k; ctx.stroke(); ctx.restore() }
+       if (map.capitals.includes(id)) { ctx.beginPath(); ctx.arc(cx, cy, g.s * .45, 0, 7); ctx.strokeStyle = '#fff'; ctx.lineWidth = 4 * k; ctx.stroke() }
+@@ -33,7 +36,7 @@ export async function render(app) {
+     for (const a of mil.armies.filter(a => a.prev && a.prev !== a.position && a.prev.startsWith?.('p:'))) { const [x, y] = at(a.position), [px, py] = at(a.prev), an = Math.atan2(y - py, x - px); ctx.beginPath(); ctx.moveTo(x + 16 * Math.cos(an), y + 16 * Math.sin(an)); for (const d of [2.6, -2.6]) ctx.lineTo(x + 9 * Math.cos(an) + 6 * Math.cos(an + d), y + 9 * Math.sin(an) + 6 * Math.sin(an + d)); ctx.fillStyle = '#fff'; ctx.fill() }
+     for (const a of mil.armies) { const [x, y] = a.position.slice(2).split(',').map(Number), [cx, cy] = g.ctr(x, y), r = 7 * Math.max(k, Math.min(1, 4 / scale)); ctx.beginPath(); ctx.arc(cx, cy, r, 0, 7); ctx.fillStyle = map.countries[a.owner]?.color ?? '#555'; ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2 * k; ctx.stroke() }
+     drawBorders(ctx, k, shown)
+-    drawEdges(ctx, g, Object.values(map.edges), k)
++    drawEdges(ctx, g, Object.values(map.edges), k, e => map.countries[fortController(e, map.provinces, map.occupations)]?.color)
+     for (const r of routes) { ctx.beginPath(); for (const id of [r.from, ...r.path]) ctx.lineTo(...g.ctr(...id.slice(2).split(',').map(Number))); ctx.strokeStyle = '#fff'; ctx.lineWidth = 3 * k; ctx.setLineDash([6 * k, 4 * k]); ctx.stroke(); ctx.setLineDash([]) } }
+   // Borders (ui__kb, Rule 18): Country and Region in every lens; on the Owner lens Region borders are bold too.
+   const drawBorders = (ctx, k, shown) => {
+@@ -45,16 +48,22 @@ export async function render(app) {
+     const stroke = (sides, width, style) => { ctx.beginPath(); for (const [i, cx, cy] of sides) for (const [j, m] of [[i, 'moveTo'], [i + 1, 'lineTo']]) { const a = Math.PI / 180 * (60 * j - 30); ctx[m](cx + g.s * Math.cos(a), cy + g.s * Math.sin(a)) }
+       ctx.strokeStyle = style; ctx.lineWidth = width * k; ctx.lineCap = 'round'; ctx.stroke() }
+     stroke(inner, lensKey === 'owner' ? 4 : 1.5, '#222'); stroke(outer, lensKey === 'owner' ? 7 : 5, '#000') }
+-  const pick = async (mx, my) => { const best = nearestHex(g, hexes, mx, my), id = best && `p:${best.x},${best.y}`
++  // Scope by clicking (ui__kb, Rules 38-39): one click = the province, a double click = its Region; an army is picked by clicking its marker.
++  const pick = async (mx, my, at) => { const best = nearestHex(g, hexes, mx, my), id = best && `p:${best.x},${best.y}`
+     if (!id || !map.provinces[id]) return
+-    const own = mil.armies.find(a => a.owner === app.me() && a.position === id)
+-    if (u.armed && own?.id !== u.armed) { const r = await app.q('route', { armyId: u.armed, to: id })
+-      if (!r?.path) { document.getElementById('status').textContent = 'no route there'; return }
++    const [cx, cy] = g.ctr(best.x, best.y), own = mil.armies.find(a => a.owner === app.me() && a.position === id), onMarker = own && Math.hypot(mx - cx, my - cy) <= g.s * .5
++    const double = u.click?.id === id && at - u.click.at < DOUBLE_CLICK_MS, region = map.regions[id], status = document.getElementById('status')
++    u.click = double ? null : { id, at }
++    const narrow = () => { const f = region && map.provinces[id].owner === app.me() ? { region } : {}      // the politics filter only holds your own Regions
++      if (f.region !== u.filter.region || u.filter.nation || u.filter.estate) { u.back.push({ ...u.filter }); u.fwd = []; u.filter = f } }
++    if (double) { u.armed = null; status.textContent = ''; narrow(); u.selected = region ? { kind: 'region', id: region } : null; return renderAll() }
++    if (u.armed && own?.id !== u.armed) { u.click = null; const r = await app.q('route', { armyId: u.armed, to: id })
++      if (!r?.path) { status.textContent = 'no route there'; return }
+       for (const o of moves) if (o.params.armyId === u.armed) await app.client.removeOrder(o.id)
+       await app.client.submit({ actor: { kind: 'government', country: app.me() }, type: 'orderMove', params: { armyId: u.armed, to: id } }); u.armed = null
+-      document.getElementById('status').textContent = `move queued: ${r.path.length} step(s)` }
+-    else if (own) { u.armed = own.id; document.getElementById('status').textContent = `${own.id} selected: click a destination (Esc cancels)`; await select('army', own.id); return renderAll() }
+-    await select('province', id); await renderAll() }
++      status.textContent = `move queued: ${r.path.length} step(s)`; return renderAll() }
++    if (onMarker) { u.armed = own.id; status.textContent = `${own.id} selected: click a destination (Esc cancels)`; await select('army', own.id); return renderAll() }
++    u.armed = null; narrow(); await select('province', id); await renderAll() }
+   const legend = h('div', { class: 'legend' }, lens && lens.max > 0 && lensKey !== 'cultural' ? [h('span', null, '0'), h('i', { class: 'grad' }), h('span', null, fmt(lens.max, 1))] : lensKey === 'owner' ? Object.entries(map.countries).map(([id, c]) => h('span', { class: 'chip', style: { borderColor: c.color } }, c.name)) : lensKey === 'cultural' ? [...new Set(Object.values(lens.values).filter(Boolean))].map(n => h('span', { class: 'chip', style: { borderColor: nationColor(n) } }, n)) : null)
+   const modes = tabs(['Map', 'Table', 'Detail'], u.mapMode, async m => { u.mapMode = m; await renderAll() })
+   const provRows = Object.entries(map.provinces).map(([id, p]) => ({ id, owner: p.owner, terrain: p.terrain, population: Math.round(p.population), value: lens ? lens.values[id] : null, region: map.regions[id] }))
+@@ -88,7 +97,7 @@ function mapViewport(u, g, draw, pick) {
+     if (other) { moved += 5; zoom(dist(q) / (dist(p) || 1), (q[0] + other[0]) / 2, (q[1] + other[1]) / 2) }
+     else if (moved >= 5) { const v = size(); set(panBy(fit(u.mapView, g, v), g, v, q[0] - p[0], q[1] - p[1])) } })
+   cv.addEventListener('pointerup', e => { if (!pointers.delete(e.pointerId) || pointers.size || moved >= 5) return
+-    const v = size(); pick(...toMap(fit(u.mapView, g, v), v, ...at(e))) })
++    const v = size(); pick(...toMap(fit(u.mapView, g, v), v, ...at(e)), e.timeStamp) })
+   cv.addEventListener('pointercancel', e => pointers.delete(e.pointerId))
+   new ResizeObserver(() => { if (!box.isConnected) return; if (box.style.height) u.mapHeight = box.offsetHeight; redraw() }).observe(box)
+   const btn = (label, title, fn) => h('button', { title, onclick: fn }, label)
+diff --git a/src/ui/views/military.js b/src/ui/views/military.js
+index 619f1f4..0f44191 100644
+--- a/src/ui/views/military.js
++++ b/src/ui/views/military.js
+@@ -1,16 +1,21 @@
+ // ui/views/military.js — Military workspace (ui__kb, Rule 33): Armies | Strength | Mobilization | Wars. Every number comes from the `forces` readout.
+ import { h, card, tabs, table, fmt, bar, badge } from '../dom.js'
+ import { select, openDraft, renderAll } from '../app.js'
++import { plansTab } from './plans.js'
+ const goods = g => Object.entries(g).map(([k, v]) => `${k} ${fmt(v, 1)}`).join(', ') || '—'
+ const cost = c => `${fmt(c.coin, 1)} coin (${goods(c.goods)})`
+ // current state on the left, bold; red = mobilized, green = demobilized
+ const both = r => h('span', null, h('b', { class: r.mobilized ? 'red' : 'green', title: 'Current state' }, r.mobilized ? `Mobilized: ${cost(r.on)}` : 'Demobilized: 0 coin'), h('span', { class: 'muted', title: 'The other state' }, r.mobilized ? ' | Demobilized: 0 coin' : ` | Mobilized: ${cost(r.on)}`))
+ export async function render(app) {
+   const u = app.ui, tab = u.tab.Military ?? 'Armies', f = await app.q('forces', { country: app.me() }), go = (label, type, preset) => h('button', { onclick: () => openDraft(type, preset) }, label)
+-  const head = h('div', { class: 'row toolbar' }, tabs(['Armies', 'Strength', 'Mobilization', 'Wars'], tab, async t => { u.tab.Military = t; await renderAll() }))
++  const head = h('div', { class: 'row toolbar' }, tabs(['Armies', 'Plans', 'Forts', 'Strength', 'Mobilization', 'Wars'], tab, async t => { u.tab.Military = t; await renderAll() }))
+   const num = (key, label) => ({ key, label, num: true }), open = async r => { await select('army', r.id); await renderAll() }
+   if (tab === 'Armies') return h('div', null, head, card(`Armies (${f.armies.length}) · ${f.total.men} men · strength ${f.total.strength}`, table([{ key: 'id', label: 'army' }, { key: 'position', label: 'at' }, num('men', 'men'), num('strength', 'strength'), num('vanguard', 'vanguard'), num('center', 'center'), num('rearguard', 'rearguard'), { key: 'composition', label: 'composition', render: r => goods(r.composition) }, { key: 'consumption', label: 'consumes per turn', render: r => cost(r.consumption) }, { key: 'supply', label: 'supply', render: r => bar(r.supply) }], f.armies, { onRow: open, empty: 'No armies in the field.' }),
+     h('div', { class: 'row' }, go('Field an army', 'fieldUnits'), go('Order move', 'orderMove'), go('Tactic', 'setTactic'), go('Merge', 'mergeArmies'), go('Split', 'splitArmy'))))
++  if (tab === 'Plans') return h('div', null, head, await plansTab(app))
++  if (tab === 'Forts') { const rows = await app.q('forts', { country: app.me() }), seen = new Map(rows.map(r => [`${r.a}|${r.b}`, r]))
++    return h('div', null, head, card(`Forts (${seen.size}) · ${rows.reduce((s, r) => s + r.men, 0)} garrison men at your forts`, table([{ key: 'id', label: 'border' }, { key: 'region', label: 'Region' }, { key: 'controller', label: 'controlled by' }, { key: 'type', label: 'type' }, { key: 'state', label: 'state' }, num('men', 'upkeep (garrison men)'), num('strength', 'garrison strength'), num('capacity', 'full strength')], rows, { empty: 'No fortresses.' }),
++      h('p', { class: 'muted' }, 'A fortress costs no coin. A garrison is held by a province at war, so two forts of one province share it. Forts are built from Actions › Economy › Building.'))) }
+   if (tab === 'Strength') return h('div', null, head, card('Strength by army type', table([{ key: 'pool', label: 'type' }, num('men', 'men'), num('standing', 'standing'), num('levy', 'levy'), num('strength', 'strength'), { key: 'c', label: 'consumes per turn', render: r => cost(r.consumption) }], f.types, { empty: 'No troops.' })), card('Total resource consumption per turn', h('p', null, cost(f.total.consumption))))
+   if (tab === 'Mobilization') return h('div', null, head, card('Standing army', h('b', { class: 'red' }, `${f.standing.men} men: ${cost(f.standing.cost)}`), h('div', { class: 'row' }, go('Set standing share', 'setStandingShare'))),
+     card('Levies by Region', table([{ key: 'region', label: 'Region' }, num('levy', 'levies in the field'), num('potential', 'can still mobilize'), { key: 'state', label: 'consumption per turn', render: both, sort: r => (r.mobilized ? 1 : 0) }, { key: 'x', label: '', render: r => go(r.mobilized ? 'Demobilize' : 'Mobilize', r.mobilized ? 'demobilize' : 'mobilize') }], f.regions)))
+diff --git a/src/ui/views/plans.js b/src/ui/views/plans.js
+new file mode 100644
+index 0000000..93b464a
+--- /dev/null
++++ b/src/ui/views/plans.js
+@@ -0,0 +1,45 @@
++// ui/views/plans.js — Military › Plans (ui__kb, Rule 44): make a Battle Plan and drag armies onto it. Every change is a queued order; the cards show the queued state.
++import { h, card, badge } from '../dom.js'
++import { renderAll } from '../app.js'
++const OBJECTIVES = { defend: 'Defend a Region', screen_province: 'Screen a province', screen_plan: 'Screen another plan', capture: 'Capture a province', eliminate: 'Eliminate armies of' }
++const SETTINGS = ['aggressive', 'balanced', 'cautious']
++const PLAN_ORDERS = ['setBattlePlan', 'assignBattlePlan', 'deleteBattlePlan']
++
++/** State plans with the queued plan orders applied on top. */
++export function withQueued({ plans, armies }, orders) {
++  const P = new Map(plans.map(p => [p.id, p])), A = new Map(armies.map(a => [a.id, { ...a }]))
++  for (const o of orders.filter(o => PLAN_ORDERS.includes(o.type))) { const q = o.params
++    if (o.type === 'setBattlePlan') P.set(q.planId, { id: q.planId, objective: q.objective, target: q.target, setting: q.setting, queued: true })
++    else if (o.type === 'deleteBattlePlan') { P.delete(q.planId); for (const a of A.values()) if (a.plan === q.planId) a.plan = null }
++    else if (A.has(q.armyId)) A.get(q.armyId).plan = q.planId }
++  return { plans: [...P.values()].sort((a, b) => a.id.localeCompare(b.id)), armies: [...A.values()] } }
++
++export async function plansTab(app) {
++  const me = app.me(), u = app.ui, orders = await app.q('orders'), map = await app.q('map'), world = await app.q('world', { country: me })
++  const { plans, armies } = withQueued(await app.q('plans', { country: me }), orders)
++  const submit = (type, params) => app.client.submit({ actor: { kind: 'government', country: me }, type, params })
++  const drop = async match => { for (const o of orders) if (match(o)) await app.client.removeOrder(o.id) }
++  const assign = async (armyId, planId) => { await drop(o => o.type === 'assignBattlePlan' && o.params.armyId === armyId); await submit('assignBattlePlan', { armyId, planId }); await renderAll() }
++  const remove = async p => { await drop(o => (o.type === 'setBattlePlan' || o.type === 'assignBattlePlan') && o.params.planId === p.id); if (!p.queued) await submit('deleteBattlePlan', { planId: p.id }); await renderAll() }
++  const save = async p => { await drop(o => o.type === 'setBattlePlan' && o.params.planId === p.id); await submit('setBattlePlan', { planId: p.id, objective: p.objective, target: p.target, setting: p.setting }); await renderAll() }
++  const provinces = Object.keys(map.provinces), regions = [...new Set(provinces.filter(p => map.provinces[p].owner === me).map(p => map.regions[p]))].filter(Boolean).sort()
++  const targets = (objective, self) => objective === 'defend' ? regions.map(r => [r, r])
++    : objective === 'screen_plan' ? plans.filter(p => p.id !== self).map(p => [p.id, p.id])
++    : objective === 'eliminate' ? world.others.map(o => [o.id, o.name])
++    : provinces.filter(p => map.provinces[p].terrain !== 'Sea' && (objective === 'screen_province' || map.provinces[p].owner !== me)).sort((a, b) => (a === u.selected?.id ? -1 : b === u.selected?.id ? 1 : a.localeCompare(b))).map(p => [p, `${p} (${map.provinces[p].owner ?? 'unowned'})`])
++  const sel = (options, value, onchange, title) => h('select', { title, onchange: e => onchange(e.target.value) }, options.map(([v, l]) => h('option', { value: v, selected: v === value }, l)))
++  const chip = a => h('span', { class: 'chip', draggable: 'true', title: 'Drag onto a plan', ondragstart: e => e.dataTransfer.setData('text/plain', a.id) }, `${a.id} · ${a.men} men at ${a.position} `, a.manual ? badge('manual order', 'warn') : null,
++    sel([['', 'no plan'], ...plans.map(p => [p.id, p.id])], a.plan ?? '', v => assign(a.id, v || null), 'Move to a plan'))
++  const zone = (planId, ...kids) => h('div', { class: 'col dropzone', ondragover: e => e.preventDefault(), ondrop: e => { e.preventDefault(); const id = e.dataTransfer.getData('text/plain'); if (armies.some(a => a.id === id)) assign(id, planId) } }, kids)
++  const members = planId => armies.filter(a => (a.plan ?? null) === planId).map(chip)
++  const d = u.planDraft ??= { objective: 'defend', setting: 'balanced', target: '' }
++  const options = targets(d.objective, null); if (!options.some(([v]) => v === d.target)) d.target = options[0]?.[0] ?? ''
++  const nextId = () => { let n = 1; while (plans.some(p => p.id === `bp.${me}.${n}`)) n++; return `bp.${me}.${n}` }
++  return [card('New battle plan', h('div', { class: 'row' },
++    sel(Object.entries(OBJECTIVES), d.objective, async v => { d.objective = v; await renderAll() }, 'Objective'),
++    sel(options, d.target, v => { d.target = v }, 'Target'),
++    sel(SETTINGS.map(s => [s, s]), d.setting, v => { d.setting = v }, 'Setting'),
++    h('button', { class: 'primary', disabled: !d.target, onclick: () => save({ ...d, id: nextId() }) }, 'Create plan'))),
++  plans.map(p => card(`${p.id} · ${OBJECTIVES[p.objective]} ${p.target}`, zone(p.id, members(p.id).length ? members(p.id) : h('p', { class: 'muted' }, 'Drag armies here.')),
++    h('div', { class: 'row' }, sel(SETTINGS.map(s => [s, s]), p.setting, v => save({ ...p, setting: v }), 'Setting'), p.queued ? badge('queued', 'muted') : null, h('button', { onclick: () => remove(p) }, 'Delete plan')))),
++  card('Armies under manual command', zone(null, members(null).length ? members(null) : h('p', { class: 'muted' }, 'None.')))] }
+diff --git a/src/ui/views/polity.js b/src/ui/views/polity.js
+index fa30327..a41d070 100644
+--- a/src/ui/views/polity.js
++++ b/src/ui/views/polity.js
+@@ -2,7 +2,7 @@
+ import { h, card, tabs, table, fmt, bar, badge, tierTone, kv, rawView } from '../dom.js'
+ import { nationsTab } from '../extras.js'
+ import { select, openDraft, renderAll } from '../app.js'
+-import { matchesFilter, scopeLabel } from '../scope.js'
++import { matchesFilter, scopeLabel, dominantNations } from '../scope.js'
+ const TABS = ['Ledgers', 'Questions', 'Estates', 'Nations', 'Laws', 'Government']
+ export async function render(app, { ests }) {
+   const u = app.ui, tab = u.tab.Polity ?? 'Ledgers', rows = ests.filter(e => matchesFilter(e, u.filter)), me = app.me()
+@@ -11,11 +11,13 @@ export async function render(app, { ests }) {
+     return h('div', null, head, card(`Questions (${vis.length} in scope${q.routine ? `, ${q.routine} routine` : ''})`, vis.length ? table([{ key: 'tier', label: 'tier', render: r => badge(r.tier, tierTone(r.tier)), sort: r => ['existential', 'structural', 'routine'].indexOf(r.tier) }, { key: 'name', label: 'faction' }, { key: 'cells', label: 'cells', num: true, render: r => r.cells.length, sort: r => r.cells.length }, { key: 'gap', label: 'gap', num: true, render: r => bar(r.gap, { tone: 'bad' }), sort: r => r.gap },
+       { key: 'momentum', label: 'momentum', num: true, render: r => r.momentum ?? '\u2014' }, { key: 'rung', label: 'rung', num: true, render: r => r.rung ?? '\u2014' }, { key: 'stamp', label: 'seen', render: r => (r.stamp === 'stale' ? `stale (turn ${r.asOfTurn})` : r.stamp ?? 'live') }, { key: 'population', label: 'pop', num: true }], vis, { onRow: async r => { await select('question', r.key); await renderAll() }, selected: r => u.selected?.id === r.key, empty: 'No live Questions.' }) : h('p', { class: 'muted' }, 'No live Questions: every cell\'s grievance is below its compliance.'), h('p', { class: 'muted' }, q.note))) }
+   if (tab === 'Nations') return h('div', null, head, await nationsTab(app))
+-  if (tab === 'Ledgers') return h('div', null, head, ['region', 'nation', 'estate'].map(k => { const by = {}; for (const e of rows) (by[e[k]] ??= []).push(e)
++  if (tab === 'Ledgers') { const empires = await app.q('empires'), col = (key, label) => ({ key, label, num: true })
++    const empireCard = card(`Empire ledger (${empires.length})`, table([{ key: 'name', label: 'Empire' }, col('population', 'population'), col('grievance', 'grievance'), col('compliance', 'compliance'), col('opinion', 'opinion'), col('wealth', 'wealth'), col('strength', 'military strength'), col('regions', 'regions'), col('nations', 'nations'), col('provinces', 'provinces'), col('cells', 'cells')], empires, { sortKey: 'population' }))
++    return h('div', null, head, empireCard, ['region', 'nation', 'estate'].map(k => { const by = {}; for (const e of rows) (by[e[k]] ??= []).push(e)
+     const data = Object.entries(by).map(([name, cs]) => { const pop = cs.reduce((s, c) => s + c.population, 0), avg = f => +(cs.reduce((s, c) => s + f(c) * c.population, 0) / (pop || 1)).toFixed(2)
+       return { name, population: pop, grievance: avg(c => Math.max(0, ...Object.values(c.grievance))), compliance: avg(c => c.compliance.total), opinion: avg(c => c.opinion), wealth: cs.reduce((s, c) => s + c.wealth, 0), cells: cs.length } })
+     const n = (key, label) => ({ key, label, num: true })
+-    return card(`${k[0].toUpperCase() + k.slice(1)} ledger (${data.length})`, table([{ key: 'name', label: k }, n('population', 'population'), n('grievance', 'grievance'), n('compliance', 'compliance'), n('opinion', 'opinion'), n('wealth', 'wealth'), n('cells', 'cells')], data, { sortKey: 'population', onRow: async r => { u.filter = { [k]: r.name }; if (k === 'region') await select('region', r.name); await renderAll() } })) }))
++    return card(`${k[0].toUpperCase() + k.slice(1)} ledger (${data.length})`, table([{ key: 'name', label: k }, ...(k === 'region' ? [{ key: 'dominant', label: 'dominant nations', render: r => dominantNations(ests.filter(e => e.region === r.name)).map(([n, sh]) => `${n} ${Math.round(sh * 100)}%`).join(', ') }] : []), n('population', 'population'), n('grievance', 'grievance'), n('compliance', 'compliance'), n('opinion', 'opinion'), n('wealth', 'wealth'), n('cells', 'cells')], data, { sortKey: 'population', onRow: async r => { u.filter = { [k]: r.name }; if (k === 'region') await select('region', r.name); await renderAll() } })) })) }
+   if (tab === 'Estates') return h('div', null, head, card(`Estates · ${scopeLabel(app.scope().scope ?? { kind: 'empire' })} (${rows.length} cells)`, table([{ key: 'nation', label: 'Nation' }, { key: 'estate', label: 'Estate' }, { key: 'region', label: 'Region' }, { key: 'population', label: 'pop', num: true }, { key: 'weight', label: 'Weight', num: true }, { key: 'prestige', label: 'Prestige', num: true },
+     { key: 'opinion', label: 'Opinion', render: r => bar(r.opinion, { min: -1, max: 1, signed: true, tone: r.opinion < 0 ? 'bad' : 'ok' }), sort: r => r.opinion }, { key: 'sub', label: 'Subsistence', render: r => bar(r.satisfaction.subsistence ?? 0, { tone: 'ok' }), sort: r => r.satisfaction.subsistence ?? 0 },
+     { key: 'grv', label: 'Grievance', render: r => bar(Math.max(0, ...Object.values(r.grievance)), { tone: 'bad' }), sort: r => Math.max(0, ...Object.values(r.grievance)) }, { key: 'compl', label: 'Compliance', render: r => bar(r.compliance.total), sort: r => r.compliance.total }, { key: 'rung', label: 'rung', num: true }],
+diff --git a/src/ui/views/world.js b/src/ui/views/world.js
+index d856d4a..72215b2 100644
+--- a/src/ui/views/world.js
++++ b/src/ui/views/world.js
+@@ -40,5 +40,5 @@ export async function render(app) {
+       card('Observed Portrait', h('p', { class: 'muted' }, m.portrait.observed), h('div', { class: 'col' }, Object.entries(m.portrait.amalgam).map(([a, v]) => h('div', { class: 'row' }, h('span', { class: 'lbl' }, a), bar(v, { min: -1, max: 1, signed: true }))))))
+   }
+   const rows = await app.q('countries', { country: me }), n = (key, label) => ({ key, label, num: true })
+-  return h('div', null, head, card(`Countries (${rows.length}) · leverage is yours over them`, table([{ key: 'name', label: 'Country' }, n('population', 'population'), n('strength', 'military strength'), n('income', 'output last turn'), n('economic', 'economic lev.'), n('diplomatic', 'diplomatic lev.'), n('military', 'military lev.'), n('cultural', 'cultural lev.')], rows, { sortKey: 'population', onRow: async r => { if (r.id !== me) { await select('country', r.id); await renderAll() } } })))
++  return h('div', null, head, card(`Countries (${rows.length}) · leverage is each Country’s mean over the world`, table([{ key: 'name', label: 'Country' }, n('population', 'population'), n('strength', 'military strength'), n('income', 'output last turn'), n('economic', 'economic lev.'), n('diplomatic', 'diplomatic lev.'), n('military', 'military lev.'), n('cultural', 'cultural lev.')], rows, { sortKey: 'population', onRow: async r => { if (r.id !== me) { await select('country', r.id); await renderAll() } } })))
+ }
+-- 
+2.43.0
+
+
+From f0e9021e23a3524e115e7b250119958b2fe9565b Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 09:33:56 +0000
+Subject: [PATCH 4/4] ui: tests and changelog
+
+---
+ changelog/2026-12-22.md    |  6 ++++++
+ tests/battle_plans.test.js | 36 ++++++++++++++++++++++++++++++++++++
+ 2 files changed, 42 insertions(+)
+ create mode 100644 tests/battle_plans.test.js
+
+diff --git a/changelog/2026-12-22.md b/changelog/2026-12-22.md
+index e53e84a..8649811 100644
+--- a/changelog/2026-12-22.md
++++ b/changelog/2026-12-22.md
+@@ -1,5 +1,11 @@
+ # Changelog — 2026-12-22 (partition 2026-12-22; newest entry first; closes at 32 kb; the previous partition is changelog/2026-12-19.md)
+ 
++## ui/war: click scoping, ledgers, forts tab, battle plans — 2026-12-24
++
++- Designer: UI rules 38-47 (ui kb) and Battle Plans (war kb); province/Region names are post-alpha, kb only (world map Rule 22).
++- Built: see ui spec note 35 and war spec Battle Plans; `tests/battle_plans.test.js` written.
++- Chosen by Claude, awaiting OK: plan ratios and behaviour; the 10-point reading of dominance; fort controller = home province's controller (display only).
++
+ ## ui/war: forts drawn, border rose, stock-production-demand — 2026-12-24
+ 
+ - Fixed: a fortress on a plain border had no edge ends and did not draw.
+diff --git a/tests/battle_plans.test.js b/tests/battle_plans.test.js
+new file mode 100644
+index 0000000..6ec9763
+--- /dev/null
++++ b/tests/battle_plans.test.js
+@@ -0,0 +1,36 @@
++// Battle Plans (war__kb: Battle Plans) and the Region ledger's dominance rule (ui__kb Rule 46).
++import test from 'node:test'
++import assert from 'node:assert/strict'
++import { makeCtx } from '../src/engine/engine.js'
++import { registerPlanActions, runBattlePlans } from '../src/modules/war/plans.js'
++import { dominantNations } from '../src/ui/scope.js'
++import { ruleset, modules, registry, makeState } from './fixtures.js'
++if (!registry.types.has('setBattlePlan')) registerPlanActions(registry)
++
++function setup() {
++  const base = makeState(), ctx = makeCtx(structuredClone(base), ruleset, { modules, registry, start: base }), s = ctx.state, P = s.world.provinces
++  const from = Object.keys(P).find(p => P[p].owner && ctx.derive.worldmap.neighbors(p).some(n => P[n]?.owner === P[p].owner && P[n].terrain !== 'Sea' && P[n].terrain !== 'Mountain'))
++  const me = P[from].owner, to = ctx.derive.worldmap.neighbors(from).find(n => P[n]?.owner === me && P[n].terrain !== 'Sea' && P[n].terrain !== 'Mountain')
++  s.war ??= {}; for (const k of ['units', 'armies', 'occupations', 'sieges']) s.war[k] ??= {}
++  s.war.units.u1 = { id: 'u1', army: 'a1', pool: 'Shock Infantry', n: 100, cohesion: 1, supply: 1 }
++  s.war.armies.a1 = { id: 'a1', owner: me, units: ['u1'], position: from, path: [], destination: null }
++  const run = (type, params) => { const a = { type, actor: { kind: 'government', country: me }, params }, v = registry.get(type).validate(ctx, a); assert.ok(v.ok, v.reasons?.join()); registry.get(type).apply(ctx, a) }
++  return { ctx, s, me, from, to, run, army: s.war.armies.a1, id: `bp.${me}.1` }
++}
++
++test('a capture plan on an own province marches there and sets the stance; a manual order comes first', () => {
++  const w = setup()
++  w.run('setBattlePlan', { planId: w.id, objective: 'capture', target: w.to, setting: 'cautious' })
++  w.run('assignBattlePlan', { armyId: 'a1', planId: w.id })
++  Object.assign(w.army, { manual: true, path: [w.from], destination: w.from }); runBattlePlans(w.ctx)
++  assert.equal(w.army.destination, w.from, 'the manual order is left alone')
++  w.army.path = []; runBattlePlans(w.ctx)
++  assert.equal(w.army.destination, w.to); assert.equal(w.s.war.units.u1.stance, 'cautious'); assert.equal(w.army.manual, undefined)
++  w.run('deleteBattlePlan', { planId: w.id })
++  assert.equal(w.army.plan, undefined); assert.equal(w.s.war.units.u1.stance, 'balanced'); assert.deepEqual(w.army.path, [])
++})
++
++test('dominant nations: each within 10 points of the one above, at most three', () => {
++  const of = (...p) => dominantNations(p.map((population, i) => ({ nation: `n${i}`, population }))).map(x => x[0])
++  assert.deepEqual(of(40, 31, 22, 7), ['n0', 'n1', 'n2']); assert.deepEqual(of(60, 40), ['n0']); assert.deepEqual(of(25, 25, 25, 25), ['n0', 'n1', 'n2'])
++})
+-- 
+2.43.0
