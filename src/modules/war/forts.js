@@ -83,7 +83,8 @@ export function registerSiegeActions(reg) {
       if (free < ctx.T('war.fort.builders')) return no('not enough free Builders in the Region')
       return (g.ledger ?? 0) >= ctx.T('war.fort.cost') ? { ok: true } : no('not enough in the Ledger') },
     apply: (ctx, a) => { const [x, y] = a.params.edge, e = (ctx.state.world.edges[edgeKey(x, y)] ??= {});
-      e.a ??= x; e.b ??= y                                                 // an ordinary border gets its ends, so it can be listed and drawn ctx.state.admin.governments[a.actor.country].ledger -= ctx.T('war.fort.cost')
+      e.a ??= x; e.b ??= y // ends of a plain border, so it can be drawn
+      ctx.state.admin.governments[a.actor.country].ledger -= ctx.T('war.fort.cost')
       e.fortress = true; e.owner = a.actor.country; delete e.reduced; e.builtTurn = ctx.state.meta.turn } })
   reg.register({ id: 'sally', module: 'war', class: 'event', gateDomain: () => null, defaultVisibility: 'public', costs: () => [],
     validate: (ctx, a) => { const p = a.params?.province, s = W(ctx).sieges[p]
