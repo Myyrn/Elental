@@ -12,11 +12,12 @@ import { TERRAIN, SURFACE, geometry, hexPath, pickHex, drawEdges } from '../../u
 import { ptr } from '../patch.js'
 const $ = id => document.getElementById(id), esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
 const readJson = async url => { const r = await fetch(url); if (!r.ok) throw new Error(`${url}: ${r.status}`); return r.json() }
+const SCENARIOS = ['alpha', 'demo', 'elental']          // folders under scenarios/ (a static host cannot list them)
 const TABS = ['Overview', 'Map', 'Tables', 'Nations & Countries', 'Generators', 'Validation', 'Playtest']
 let store = null, tab = 'Overview', tool = 'select', toolArg = {}, selected = null, edgeA = null, table = 'goods', filter = '', stroke = 0, painting = false, lastHex = null, playReport = null, ruleset0 = null
 
-async function openDocs(docs) { store = new EditorStore(docs); store.subscribe(() => { if (tab !== 'Map' || !painting) render() }); selected = null; edgeA = null; render() }
-async function loadDemo() { const pkg = await readPackage(readJson, 'scenarios/demo'); ruleset0 = await readJson('data/ruleset.json'); await openDocs({ ...pkg, ruleset: ruleset0 }) }
+async function openDocs(docs) { store = new EditorStore(docs); store.subscribe(() => { if (tab !== 'Map' || !painting) render() }); selected = null; edgeA = null; playReport = null; render() }
+async function loadScenario(id) { const pkg = await readPackage(readJson, `scenarios/${id}`); ruleset0 = await readJson('data/ruleset.json'); await openDocs({ ...pkg, ruleset: ruleset0 }) }
 async function boot() {
   ruleset0 = await readJson('data/ruleset.json'); $('tabs').innerHTML = TABS.map(t => `<button data-tab="${t}">${t}</button>`).join('')
   $('tabs').onclick = e => { const t = e.target.dataset.tab; if (t) { tab = t; render() } }
@@ -25,9 +26,13 @@ async function boot() {
   $('export').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([exportBundle(store.snapshot())], { type: 'application/json' })); a.download = store.docs.manifest.id + '.elental.json'; a.click() }
   $('import').onchange = async e => { const f = e.target.files[0]; if (f) await openDocs(importBundle(await f.text())) }
   $('openbtn').onclick = async () => { const n = $('open').value; if (n) await openDocs(await loadPackage(n)) }
-  $('newbtn').onclick = () => openDocs(newPackage(ruleset0)); $('demobtn').onclick = loadDemo
+  $('newbtn').onclick = () => openDocs(newPackage(ruleset0)); $('demobtn').onclick = () => loadScenario('demo')
+  $('scenario').innerHTML = `<option value="">Open scenario…</option>${SCENARIOS.map(n => `<option>${n}</option>`).join('')}`
+  $('scenario').onchange = async e => { const id = e.target.value; e.target.value = ''       // back to the prompt, so the same one can be picked again
+    if (!id || (store?.dirty && !confirm('Discard unsaved changes?'))) return
+    try { await loadScenario(id) } catch (err) { alert(`Cannot open ${id}: ${err.message}`) } }
   $('launch').onclick = async () => { if (store.errors.length && !confirm(`${store.errors.length} validation errors — launch anyway?`)) return; const name = 'editor:' + store.docs.manifest.id; await savePackage(name, store.snapshot()); window.open(`index.html?scenario=idb:${encodeURIComponent(name)}`, '_blank') }
-  await refreshList(); await loadDemo() }
+  await refreshList(); await loadScenario('demo') }
 async function refreshList() { const names = await listPackages(); $('open').innerHTML = names.map(n => `<option>${esc(n)}</option>`).join('') }
 function render() {
   if (!store) return; $('title').textContent = `${store.docs.manifest.name}${store.dirty ? ' •' : ''}`; $('undo').disabled = !store.canUndo; $('redo').disabled = !store.canRedo

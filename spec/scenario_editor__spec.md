@@ -127,6 +127,8 @@ Severity: **error** blocks export/launch; **warn** allows; **info** hints. Each 
 
 ### 5. Editor architecture
 
+**Open scenario** (header dropdown, `src/editor/ui/editorShell.js`): opens a folder under `scenarios/` (its documents, `overrides.json` and the shared ruleset); asks before discarding unsaved changes. The names are a list in the code (`SCENARIOS`), so a new scenario folder is added there.
+
 ```plantuml
 @startuml
 title Editor components
