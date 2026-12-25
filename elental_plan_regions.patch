@@ -1,0 +1,588 @@
+diff --git a/.outline/ui__spec.md.json b/.outline/ui__spec.md.json
+index 73f9b64..2d99aec 100644
+--- a/.outline/ui__spec.md.json
++++ b/.outline/ui__spec.md.json
+@@ -1,5 +1,5 @@
+ {"file":"spec/ui__spec.md","headings":[
+-  {"l":1,"t":"UI — Specification","s":1,"e":263},
++  {"l":1,"t":"UI — Specification","s":1,"e":264},
+   {"l":2,"t":"Data Structures","s":5,"e":184},
+   {"l":3,"t":"Shell (persistent across workspaces)","s":17,"e":30},
+   {"l":3,"t":"Workspace (top-level enum, replaces Screen)","s":31,"e":41},
+@@ -23,7 +23,7 @@
+   {"l":3,"t":"Docked Detail Panel (live from owning module)","s":173,"e":176},
+   {"l":3,"t":"Debug Mode","s":177,"e":180},
+   {"l":3,"t":"Actions (UI-level)","s":181,"e":184},
+-  {"l":2,"t":"Rules","s":185,"e":224},
+-  {"l":3,"t":"UI pass 2026-12-24 (kb rules 50-55)","s":219,"e":224},
+-  {"l":2,"t":"Status","s":225,"e":263}
++  {"l":2,"t":"Rules","s":185,"e":225},
++  {"l":3,"t":"UI pass 2026-12-24 (kb rules 50-55)","s":219,"e":225},
++  {"l":2,"t":"Status","s":226,"e":264}
+ ]}
+diff --git a/.outline/war__kb.md.json b/.outline/war__kb.md.json
+index 122f11f..c08922f 100644
+--- a/.outline/war__kb.md.json
++++ b/.outline/war__kb.md.json
+@@ -1,6 +1,6 @@
+ {"file":"kb/war__kb.md","headings":[
+-  {"l":1,"t":"War — Knowledge Base","s":1,"e":754},
+-  {"l":2,"t":"Data Structures","s":55,"e":628},
++  {"l":1,"t":"War — Knowledge Base","s":1,"e":756},
++  {"l":2,"t":"Data Structures","s":55,"e":630},
+   {"l":3,"t":"Technology Tier","s":57,"e":68},
+   {"l":3,"t":"Army Roster","s":69,"e":84},
+   {"l":3,"t":"Fielded Unit (Standing Commitment)","s":85,"e":103},
+@@ -23,20 +23,20 @@
+   {"l":3,"t":"Battle Resolution (sequential, state carries forward)","s":409,"e":422},
+   {"l":3,"t":"Battle Report (resolution trace — 2026-11-10)","s":423,"e":436},
+   {"l":3,"t":"Army Tactics","s":437,"e":457},
+-  {"l":3,"t":"Battle Plans (2026-12-24)","s":458,"e":481},
+-  {"l":3,"t":"Merge orders (2026-12-24)","s":482,"e":485},
+-  {"l":3,"t":"Internal Armed Conflict (handed off from Internal Politics — settled 2026-11-01)","s":486,"e":498},
+-  {"l":3,"t":"Show of Force (formerly Troop Training — 2026-11-10)","s":499,"e":513},
+-  {"l":3,"t":"Occupation (canonical — War-triggered, consequences owned elsewhere)","s":514,"e":528},
+-  {"l":3,"t":"Occupation garrison (soft, substitutable — settled 2026-11-02)","s":529,"e":531},
+-  {"l":3,"t":"Occupation and siege readouts (2026-11-10, confirmed — no rule change)","s":532,"e":544},
+-  {"l":3,"t":"Civil-war martial law (settled 2026-11-02)","s":545,"e":547},
+-  {"l":3,"t":"Naval scope (alpha — settled 2026-11-02)","s":548,"e":554},
+-  {"l":3,"t":"Internal armed conflict — sizing and resolution (settled 2026-11-02)","s":555,"e":559},
+-  {"l":3,"t":"War Score (computed ledger, not spendable — revised 2026-11-01)","s":560,"e":579},
+-  {"l":3,"t":"War Exhaustion (derived, per-cell — revised 2026-11-01)","s":580,"e":595},
+-  {"l":3,"t":"Peace Conference (capability assessment, not War Score arithmetic)","s":596,"e":628},
+-  {"l":2,"t":"Rules","s":629,"e":679},
+-  {"l":2,"t":"Cross-references","s":680,"e":691},
+-  {"l":2,"t":"Status","s":692,"e":754}
++  {"l":3,"t":"Battle Plans (2026-12-24)","s":458,"e":483},
++  {"l":3,"t":"Merge orders (2026-12-24)","s":484,"e":487},
++  {"l":3,"t":"Internal Armed Conflict (handed off from Internal Politics — settled 2026-11-01)","s":488,"e":500},
++  {"l":3,"t":"Show of Force (formerly Troop Training — 2026-11-10)","s":501,"e":515},
++  {"l":3,"t":"Occupation (canonical — War-triggered, consequences owned elsewhere)","s":516,"e":530},
++  {"l":3,"t":"Occupation garrison (soft, substitutable — settled 2026-11-02)","s":531,"e":533},
++  {"l":3,"t":"Occupation and siege readouts (2026-11-10, confirmed — no rule change)","s":534,"e":546},
++  {"l":3,"t":"Civil-war martial law (settled 2026-11-02)","s":547,"e":549},
++  {"l":3,"t":"Naval scope (alpha — settled 2026-11-02)","s":550,"e":556},
++  {"l":3,"t":"Internal armed conflict — sizing and resolution (settled 2026-11-02)","s":557,"e":561},
++  {"l":3,"t":"War Score (computed ledger, not spendable — revised 2026-11-01)","s":562,"e":581},
++  {"l":3,"t":"War Exhaustion (derived, per-cell — revised 2026-11-01)","s":582,"e":597},
++  {"l":3,"t":"Peace Conference (capability assessment, not War Score arithmetic)","s":598,"e":630},
++  {"l":2,"t":"Rules","s":631,"e":681},
++  {"l":2,"t":"Cross-references","s":682,"e":693},
++  {"l":2,"t":"Status","s":694,"e":756}
+ ]}
+diff --git a/.outline/war__spec.md.json b/.outline/war__spec.md.json
+index 61e4290..3c53226 100644
+--- a/.outline/war__spec.md.json
++++ b/.outline/war__spec.md.json
+@@ -1,5 +1,5 @@
+ {"file":"spec/war__spec.md","headings":[
+-  {"l":1,"t":"War — Specification","s":1,"e":498},
++  {"l":1,"t":"War — Specification","s":1,"e":499},
+   {"l":2,"t":"Data Structures","s":5,"e":383},
+   {"l":3,"t":"Technology Tier","s":17,"e":20},
+   {"l":3,"t":"Army Roster","s":21,"e":25},
+@@ -36,8 +36,8 @@
+   {"l":3,"t":"War Score (computed ledger, not spendable — revised 2026-11-01)","s":337,"e":344},
+   {"l":3,"t":"War Exhaustion (derived, per-cell — revised 2026-11-01)","s":345,"e":349},
+   {"l":3,"t":"Peace Conference (capability assessment, not War Score arithmetic)","s":350,"e":383},
+-  {"l":2,"t":"Rules","s":384,"e":449},
++  {"l":2,"t":"Rules","s":384,"e":450},
+   {"l":3,"t":"Gap closing (2026-12-13)","s":435,"e":445},
+-  {"l":3,"t":"Plan areas and merging (2026-12-24)","s":446,"e":449},
+-  {"l":2,"t":"Status","s":450,"e":498}
++  {"l":3,"t":"Plan areas and merging (2026-12-24)","s":446,"e":450},
++  {"l":2,"t":"Status","s":451,"e":499}
+ ]}
+diff --git a/.outline/world_map__spec.md.json b/.outline/world_map__spec.md.json
+index fe92977..8f1e4fa 100644
+--- a/.outline/world_map__spec.md.json
++++ b/.outline/world_map__spec.md.json
+@@ -1,6 +1,6 @@
+ {"file":"spec/world_map__spec.md","headings":[
+-  {"l":1,"t":"World Map — Specification","s":1,"e":251},
+-  {"l":2,"t":"Data Structures","s":5,"e":189},
++  {"l":1,"t":"World Map — Specification","s":1,"e":253},
++  {"l":2,"t":"Data Structures","s":5,"e":191},
+   {"l":3,"t":"Grid","s":23,"e":32},
+   {"l":3,"t":"Elental scenario map","s":33,"e":36},
+   {"l":3,"t":"Province (hex)","s":37,"e":48},
+@@ -10,9 +10,9 @@
+   {"l":3,"t":"Resource Extraction","s":80,"e":88},
+   {"l":3,"t":"Edges (not hex attributes)","s":89,"e":98},
+   {"l":3,"t":"Population dynamics (settled shape 2026-11-02)","s":99,"e":145},
+-  {"l":3,"t":"Region (administrative region, 2026-11-09)","s":146,"e":182},
+-  {"l":3,"t":"Megaregion (derived, scale-conditional)","s":183,"e":185},
+-  {"l":3,"t":"Water provinces and water source (substrate summary)","s":186,"e":189},
+-  {"l":2,"t":"Rules","s":190,"e":215},
+-  {"l":2,"t":"Status","s":216,"e":251}
++  {"l":3,"t":"Region (administrative region, 2026-11-09)","s":146,"e":184},
++  {"l":3,"t":"Megaregion (derived, scale-conditional)","s":185,"e":187},
++  {"l":3,"t":"Water provinces and water source (substrate summary)","s":188,"e":191},
++  {"l":2,"t":"Rules","s":192,"e":217},
++  {"l":2,"t":"Status","s":218,"e":253}
+ ]}
+diff --git a/changelog/2026-12-22.md b/changelog/2026-12-22.md
+index f0cdc94..98be80a 100644
+--- a/changelog/2026-12-22.md
++++ b/changelog/2026-12-22.md
+@@ -1,5 +1,12 @@
+ # Changelog — 2026-12-22 (partition 2026-12-22; newest entry first; closes at 32 kb; the previous partition is changelog/2026-12-19.md)
+ 
++## war/worldmap/ui: emptying a Region, plan editing, auto-assign, defended countries — 2026-12-25
++
++- Designer: a province transfer may empty its donor Region; a plan's goals are edited in place; Auto-assign spreads manual-command armies over the plans by strength; defend the whole country takes a list of Countries, own preselected.
++- Chosen by Claude, awaiting OK: Auto-assign balances only the armies it moves (the weaker plan wins ties) and includes armies under a merge order; any Country can be ticked for defence; Battle Plans follow a dissolved Region's land.
++- Fixed: `applyReorg.targets` could loop on op chains once Regions can be emptied; a setting change no longer makes an existing plan look newly queued (Delete would have kept it).
++- Tests written, not run (the designer runs them).
++
+ ## ui/war/economics: thirteen UI and play changes — 2026-12-24
+ 
+ - Designer: dials apply at once; plans left / armies right; multi-Region and whole-country plans; plan armies merge to 1-3; merge orders; AI runs your Country on Run N; province transfer by map paint; loan tracking off below 1% of population; Yuku overlords and slaves; map 75% without scope tree; actions in a right-click menu (kb: ui rules 50-55, war, actions, economics, world_map, nations, ai_econ_politics).
+diff --git a/kb/ui__kb.md b/kb/ui__kb.md
+index aebacb5..042d60b 100644
+--- a/kb/ui__kb.md
++++ b/kb/ui__kb.md
+@@ -323,7 +323,7 @@ Money: `price_level`, fineness per issuer, Mint draft.
+   ledger by cell, Exhaustion readout, Peace Conference negotiation — a **stack editor** per side (each proposal marked obligatory or optional; obligatory proposals only accepted/refused, optional ones accepted or refused individually; no size limit) with the negotiation meter and Withdraw, an **Open a Peace Conference** button for each active war, and the **White Peace** display when the table holds no terms (Analysis Widgets).
+ 
+ **Military tabs added (2026-12-24)**
+-- *Plans*: a form (objective, target, setting) creating a Battle Plan (War); one card per plan and one for armies under manual command; armies are **dragged onto a plan** (a per-army select does the same without a mouse); an army on a manual order is marked. Changes are queued orders, and the cards show the queued state.
++- *Plans*: a form (objective, target, setting) creating a Battle Plan (War); one card per plan and one for armies under manual command; armies are **dragged onto a plan** (a per-army select does the same without a mouse); **Auto-assign** shares all armies under manual command among the plans by strength; a card's **Edit goals** changes that plan's objective and targets; an army on a manual order is marked. Changes are queued orders, and the cards show the queued state.
+ - *Forts*: one row per fortress of the Country (held by it or on its land), however many borders it covers: borders, Region, controller, hard/soft, standing/reduced, upkeep (garrison men under arms), garrison strength and full strength. No build button here.
+ 
+ **Ledger columns (2026-12-24)**
+@@ -402,7 +402,7 @@ ledger · Open a Peace Conference / Edit its table / Sign off / Edit Peace Confe
+ 45. **The Diplomacy tab shows each Country's absolute Leverage, the mean over all other Countries, never yours over another (2026-12-24).** For Military this is the Country's fielded men less Exhaustion plus Show of Force, the other side's men not subtracted.
+ 46. **Region ledger only: up to 3 dominant nations per Region. The largest is dominant; each next one is dominant while its share of the Region's population is no more than 10 percentage points below the dominant nation ranked above it (2026-12-24).**
+ 47. **Polity has an Empire ledger (2026-12-24): the Region ledger's columns per Empire, plus Regions, Nations and provinces counts, Wealth and military strength; no dominant-nations column.**
+-48. **Battle Plan objectives offered: defend Regions, defend the whole country, screen another plan, capture a province, capture Regions, capture a whole Country, eliminate armies of chosen Countries in chosen Regions (2026-12-24).**
++48. **Battle Plan objectives offered: defend Regions, defend the whole country (of chosen Countries, own preselected), screen another plan, capture a province, capture Regions, capture a whole Country, eliminate armies of chosen Countries in chosen Regions (2026-12-24).**
+ 49. **A fortress is drawn as a wall along each border it covers, in its holder's colour, dashed where reduced; the build form picks a continuous line of borders, over one or more provinces (2026-12-24, proposed form).**
+ 50. **A dial applies the moment it is set and counts in the calculation from this turn to the next; only other acts wait in the Orders tray (2026-12-24).**
+ 51. **The Plans tab has the plans on the left and the armies to drag on the right (2026-12-24).**
+@@ -457,8 +457,8 @@ ledger · Open a Peace Conference / Edit its table / Sign off / Edit Peace Confe
+   - Data Structures > Threshold Meter (fixed-threshold actions) = 1
+   - Data Structures > Event Draft (staged pipeline for events) = 1
+   - Data Structures > Analysis Widgets = 3
+-  - Data Structures > Workspace Specs = 5
++  - Data Structures > Workspace Specs = 6
+   - Data Structures > Docked Detail Panel (live from owning module) = 1
+   - Data Structures > Debug Mode = 1
+   - Data Structures > Actions (UI-level) = 2
+-  - Rules = 9
++  - Rules = 10
+diff --git a/kb/war__kb.md b/kb/war__kb.md
+index a1e417e..87616bd 100644
+--- a/kb/war__kb.md
++++ b/kb/war__kb.md
+@@ -458,7 +458,7 @@ for Speed/depth; Shadow/Screen is pure recon; Blockade commits strength ≥
+ ### Battle Plans (2026-12-24)
+ ```
+ plan  = { id, owner, objective, target, setting }        // a player's standing instruction; army.plan = id
+-objective ∈ defend(Regions) | defend_country | screen_plan(another plan) | capture_province(province)
++objective ∈ defend(Regions) | defend_country(Countries) | screen_plan(another plan) | capture_province(province)
+           | capture_region(Regions) | capture_country(Country) | eliminate(countries X, Y, …; Regions D, E, …)
+ setting   ∈ aggressive | balanced | cautious
+ ```
+@@ -476,7 +476,9 @@ The player adds armies to a plan and AI control moves them. **A manual move orde
+ - **capture_region**: the same over the Region's provinces not yet held: the armies concentrate on a defended one, spread over undefended ones, and hold the Region once all are taken.
+ - **eliminate**: march on the nearest army of the listed enemies that stands in the listed Regions (no Region listed = anywhere) and that the ratio allows, else hold.
+ Plans run at the start of step 4, before movement, only against Countries the owner is at war with.
+-- **Several Regions, whole countries (2026-12-24)**: defend and capture_region take any number of Regions and treat them as one area; defend_country is every land province the owner holds by law; capture_country is every land province of the chosen Country.
++- **Several Regions, whole countries (2026-12-24)**: defend and capture_region take any number of Regions and treat them as one area; defend_country is every land province the listed Countries hold by law; capture_country is every land province of the chosen Country.
++- **Editing and auto-assign (2026-12-25)**: a plan's objective and targets are changed in place; it keeps its id, setting and armies. One order assigns every army under manual command to the plans shown, splitting their strength as evenly as whole armies allow (strongest first, to the plan that has received least).
++- **Defend the whole country (2026-12-25)** takes a list of Countries to defend, the owner preselected (and the default if none is named): every land province those Countries hold by law; the front is where it borders land controlled by neither them nor the owner.
+ - **Armies of a plan merge (2026-12-24)** until few enough for the task: a plan keeps 1 to 3 armies by front length. Alpha numbers (placeholders): one army per `war.plan.frontPerArmy` = 4 provinces of front, at most `war.plan.maxArmies` = 3. Front = border provinces (defence), wanted provinces already touched (capture), enemy army positions (eliminate), otherwise 1. Surplus armies march to the nearest of the strongest ones and join it.
+ 
+ ### Merge orders (2026-12-24)
+@@ -737,7 +739,7 @@ Stack(side) = list of Proposals defined by that side; no size limit
+   - Data Structures > Battle Resolution (sequential, state carries forward) = 1
+   - Data Structures > Battle Report (resolution trace — 2026-11-10) = 1
+   - Data Structures > Army Tactics = 3
+-  - Data Structures > Battle Plans (2026-12-24) = 2
++  - Data Structures > Battle Plans (2026-12-24) = 3
+   - Data Structures > Merge orders (2026-12-24) = 1
+   - Data Structures > Internal Armed Conflict (handed off from Internal Politics — settled 2026-11-01) = 1
+   - Data Structures > Show of Force (formerly Troop Training — 2026-11-10) = 1
+diff --git a/kb/world_map__kb.md b/kb/world_map__kb.md
+index 7a2a7ca..9530d54 100644
+--- a/kb/world_map__kb.md
++++ b/kb/world_map__kb.md
+@@ -134,7 +134,7 @@ player-attention unit, the level at which laws are set, and the resolution level
+ 
+ **Region capital (2026-11-10)**: each Region has a `capital_province`, a **stored administrative setting** chosen by the **player or the AI** when the Region is defined or redefined (not derived). It is set in the Region's administrative settings and re-set whenever a Reorganization or an ownership split/merge leaves a Region without a valid capital (the new or merged Region needs one chosen; until the choice is made the previous capital stands if it is still in the Region, otherwise the most populous province is the placeholder — **proposed fallback**). The UI draws it as a bold circle (`ui__kb.md`). It carries **no gameplay effect yet**; effects (administrative seat, Control or Coordination, a siege target) are open. The AI's selection rule belongs to AI — Economics / Internal Politics.
+ 
+-**Reorganization Event** (Event Draft): split a Region, merge adjacent Regions, or move provinces between adjacent Regions (contiguity and ownership preserved). Cells' stocks split/sum by population share; effective laws re-resolve; worsening = entitlement loss; gating per Internal Politics (Country-wide Veto/Council consultation). The draft also **names the capital province of every resulting Region**, inside the operation that creates it (confirmed 2026-11-18). Applied once at end of turn with the Region pass.
++**Reorganization Event** (Event Draft): split a Region, merge adjacent Regions, or move provinces between adjacent Regions (contiguity and ownership preserved). **(2026-12-25)** A move may take the donor's last province: the donor Region then ceases to exist, its cells and laws pass to the receiver(s) as in a merge, and Battle Plans naming it follow its land. Cells' stocks split/sum by population share; effective laws re-resolve; worsening = entitlement loss; gating per Internal Politics (Country-wide Veto/Council consultation). The draft also **names the capital province of every resulting Region**, inside the operation that creates it (confirmed 2026-11-18). Applied once at end of turn with the Region pass.
+ 
+ **Region pass timing (settled 2026-11-02, adapted)**: one pass at the **end of each
+ turn, after Diplomacy (step 7)**, applying all splits, sums and queued reorganizations, so mid-turn
+@@ -217,7 +217,7 @@ Water provinces (sea and lake) carry population, owner and warehouse fields like
+   - Data Structures > Resource Extraction = 2
+   - Data Structures > Edges (not hex attributes) = 2
+   - Data Structures > Population dynamics (settled shape 2026-11-02) = 5
+-  - Data Structures > Region (administrative region, 2026-11-09) = 1
++  - Data Structures > Region (administrative region, 2026-11-09) = 2
+   - Data Structures > Megaregion (derived, scale-conditional) = 1
+   - Data Structures > Water provinces and water source (substrate summary) = 1
+   - Rules = 8
+diff --git a/spec/ui__spec.md b/spec/ui__spec.md
+index 8932143..b93f9d9 100644
+--- a/spec/ui__spec.md
++++ b/spec/ui__spec.md
+@@ -218,6 +218,7 @@ Code: per-rule notes
+ 
+ ### UI pass 2026-12-24 (kb rules 50-55)
+ - `EngineClient.submit` applies a `dial` at once (`applyDial`: validate, gate, apply, Decision Log) on a copy of the state; invalid, refused or costed dials stay queued.
++- `ui/views/plans.js` (2026-12-25): `goalForm` serves both New battle plan and a card's Edit goals (`app.ui.planEdit`); `#plan-auto` calls `splitArmies` (`ui/split.js`); `defend_country` ticks `planDraft.defend`.
+ - `ui/contextmenu.js`: `menuFor(own)` filters `ACTION_MENU`; opened by `contextmenu` on the map canvas; also offers merge, province transfer and one-click plans.
+ - Map workspace: `body.mapws` gives the map 75vw. Paint state `app.ui.paint = {to, provinces}`; a drag starting on a painted province erases. Confirm opens the `transferProvinces` draft.
+ - `openMerge(at)`: two drop lists; submits `orderMerge`, `cancelMerge`.
+@@ -255,8 +256,8 @@ Code: per-rule notes
+   - Data Structures > Threshold Meter (fixed-threshold actions) = 1 / -
+   - Data Structures > Event Draft (staged pipeline for events) = 1 / -
+   - Data Structures > Analysis Widgets = 3 / -
+-  - Data Structures > Workspace Specs = 5 / -
++  - Data Structures > Workspace Specs = 6 / -
+   - Data Structures > Docked Detail Panel (live from owning module) = 1 / -
+   - Data Structures > Debug Mode = 1 / -
+   - Data Structures > Actions (UI-level) = 2 / -
+-  - Rules = 9 / -
++  - Rules = 10 / -
+diff --git a/spec/war__spec.md b/spec/war__spec.md
+index 84457bc..07c73de 100644
+--- a/spec/war__spec.md
++++ b/spec/war__spec.md
+@@ -255,7 +255,7 @@ Code: `actions.js` (`setTactic`), `combat.js` (`tacticMod`), `positions.js` (`ta
+ ### Battle Plans (2026-12-24)
+ Code: `src/modules/war/plans.js`
+ - State: `war.plans[id] = {id, owner, objective, target, setting}` (id `bp.<country>.<n>`, chosen by the client), `army.plan`, `army.manual`.
+-- `OBJECTIVES`: `defend` (own Region id), `screen_plan` (plan id), `capture_province` (province id), `capture_region` (Region id), `eliminate` (`{countries: [], regions: []}`; countries non-empty).
++- `OBJECTIVES`: `defend` (own Region id), `defend_country` (`{countries: []}`, non-empty; null = the owner), `screen_plan` (plan id), `capture_province` (province id), `capture_region` (Region id), `eliminate` (`{countries: [], regions: []}`; countries non-empty).
+ - Actions (dials, covert): `setBattlePlan {planId, objective, target, setting}` (create or replace), `assignBattlePlan {armyId, planId|null}` (the plan need not exist yet), `deleteBattlePlan {planId}`.
+ - `orderMove` by a player Country sets `army.manual`; `runBattlePlans` clears it once the path is empty and skips the army until then. A besieging army inside a capture target is left in place.
+ - `runBattlePlans(ctx)` runs at step 4 before `step4`; it writes `path`/`destination` with the reroute rule of `orderMove` and sets unit stances.
+@@ -444,7 +444,8 @@ Code for the kb alpha forms of 2026-12-13; numbers are `war__kb.md`'s, fallbacks
+ - Diplomacy: treaty kind `MilitaryAccess {grantor}`; AI value for the grantor is shared enemies − `treaty.access.burden`, so it rarely grants in peace.
+ 
+ ### Plan areas and merging (2026-12-24)
+-- `war/plans.js`: `target` of `defend` / `capture_region` = `{regions:[...]}` (a single id still accepted); `capture_country` = country id; `defend_country` = null. `frontLength`, `armiesWanted`, `consolidate`.
++- `war/plans.js`: `target` of `defend` / `capture_region` = `{regions:[...]}` (a single id still accepted); `capture_country` = country id; `defend_country` = `{countries:[...]}` or null (`defendedCountries`); `borderOf` treats those Countries and the owner as friendly.
++- UI (`ui/views/plans.js`): **Edit goals** re-sends `setBattlePlan` with the same id; `splitArmies(plans, pool, armies)` drives Auto-assign through `assignBattlePlan` (strength = `men`). `frontLength`, `armiesWanted`, `consolidate`.
+ - `orderMerge {armyIds, at}` / `cancelMerge {armyId}` (dials); `army.merge = {group, at}`. `runMerges` runs before and after movement in step 4; `formation.mergeInto`, `formation.canJoin`.
+ 
+ ## Status
+@@ -482,7 +483,7 @@ Code for the kb alpha forms of 2026-12-13; numbers are `war__kb.md`'s, fallbacks
+   - Data Structures > Battle Resolution (sequential, state carries forward) = 1 / 1
+   - Data Structures > Battle Report (resolution trace — 2026-11-10) = 1 / -
+   - Data Structures > Army Tactics = 3 / 3
+-  - Data Structures > Battle Plans (2026-12-24) = 2 / 2
++  - Data Structures > Battle Plans (2026-12-24) = 3 / 3
+   - Data Structures > Internal Armed Conflict (handed off from Internal Politics — settled 2026-11-01) = 1 / 1
+   - Data Structures > Show of Force (formerly Troop Training — 2026-11-10) = 1 / 1
+   - Data Structures > Occupation (canonical — War-triggered, consequences owned elsewhere) = 2 / 2
+diff --git a/spec/world_map__spec.md b/spec/world_map__spec.md
+index d9e5ed6..764b158 100644
+--- a/spec/world_map__spec.md
++++ b/spec/world_map__spec.md
+@@ -166,11 +166,13 @@ setRegionCapital {region, province}  (class dial, no gate, public): valid iff th
+ ```js
+ ops: [ {kind:'split', region, parts: [{provinces: provId[], capital}, ...≥2]}              // the parts partition the Region exactly, each contiguous, capital ∈ its part; every part gets a new id
+      | {kind:'merge', regions: [a, b], capital}                                           // adjacent (some province of a borders some province of b), same owner; one new id
+-     | {kind:'move',  province, to, fromCapital?, toCapital?} ]                            // province leaves its Region for the adjacent Region `to`; the donor keeps ≥ 1 province and stays contiguous; ids unchanged
++     | {kind:'move',  province, to, fromCapital?, toCapital?} ]                            // province leaves its Region for the adjacent Region `to`; the donor stays contiguous or is emptied (then it is deleted); ids unchanged
+ // every Region touched must belong to the actor's Country; ops apply in order on a copy of the snapshot, later ops may use ids created by earlier ones
+ // a move of the province that is the donor's STORED capital must name `fromCapital` (∈ the donor's remaining provinces); capitals of split/merge results are required, in the op
+ applyReorg(w, country, ops) -> {ok, reasons, assignment, next, owners, capitals, gone, targets}      // pure; targets(oldRegion) = the live Regions that took its place ([self] if it still exists)
+ step8: rekeyCells (stocks split/sum by presence share, Rule 7) → retargetLaws → capitals of results stored, ids that disappeared deleted from world.regions → regionSnapshot replaced
++targets(dead Region) = the final Regions of the provinces it held before the event
++retargetPlans(war.plans, res): step8 re-points Region ids in Battle Plan targets the same way
+ retargetLaws(law, res): for every Right/Duty/Requisition entry whose scope names a Region that no longer exists, the entry is copied to each Region that took its place (scope.region replaced; scope kinds cell, nationRegion, estateRegion, region);
+   entries that collide on the same scope after a merge: Rights/Duties keep the later `declaredTurn`, Requisitions keep the larger `amount` (spec decision)
+ ```
+@@ -211,7 +213,7 @@ Code: per-rule notes
+ 
+ Names (kb Rule 22, post-alpha): not built. Planned shape: an optional `name` on a province and on a Region record; the UI falls back to the id.
+ 
+-- `transferProvinces {provinces, to}`: `reorg.planTransfer` orders `move` ops so each step stays legal (a donor keeps at least one province). `ActionType.gateFilter(ctx, a, cell)` narrows the gate holders (`engine.gate`).
++- `transferProvinces {provinces, to}`: `reorg.planTransfer` orders `move` ops so each step stays legal (a donor may give away its last province and is deleted). `ActionType.gateFilter(ctx, a, cell)` narrows the gate holders (`engine.gate`).
+ 
+ ## Status
+ - **Implemented and tested**: odd-r grid and distance, Mountain-edge rule, Region derivation (contiguity, size, determinism, id stability), split/merge by presence share, natural population growth with density ceiling and presence mirroring (test files: `worldmap.test.js`, `population.test.js`; names of the population tests not re-verified).
+@@ -244,7 +246,7 @@ Names (kb Rule 22, post-alpha): not built. Planned shape: an optional `name` on
+   - Data Structures > Resource Extraction = 2 / 2
+   - Data Structures > Edges (not hex attributes) = 2 / 1
+   - Data Structures > Population dynamics (settled shape 2026-11-02) = 5 / 5
+-  - Data Structures > Region (administrative region, 2026-11-09) = 1 / 1
++  - Data Structures > Region (administrative region, 2026-11-09) = 2 / 2
+   - Data Structures > Megaregion (derived, scale-conditional) = 1 / -
+   - Data Structures > Water provinces and water source (substrate summary) = 1 / 1
+   - Rules = 8 / -
+diff --git a/src/modules/war/plans.js b/src/modules/war/plans.js
+index e9ac73a..b5e32fd 100644
+--- a/src/modules/war/plans.js
++++ b/src/modules/war/plans.js
+@@ -6,6 +6,8 @@ import { mergeInto, canJoin } from './formation.js'
+ export const OBJECTIVES = ['defend', 'defend_country', 'screen_plan', 'capture_province', 'capture_region', 'capture_country', 'eliminate']
+ /** `defend` and `capture_region` take one Region id or `{regions:[...]}`. */
+ export const targetRegions = t => (typeof t === 'string' ? [t] : t?.regions ?? [])
++/** The Countries a `defend_country` plan protects: `{countries:[...]}`; none named = the owner. */
++export const defendedCountries = plan => (plan.target?.countries?.length ? plan.target.countries : [plan.owner])
+ /** ratio: own / enemy strength needed to attack; stance: given to every Contingent the plan controls. */
+ export const SETTINGS = { aggressive: { ratio: 0.8, stance: 'aggressive' }, balanced: { ratio: 1.1, stance: 'balanced' }, cautious: { ratio: 1.5, stance: 'cautious' } }
+ const W = ctx => ctx.state.war, P = ctx => ctx.state.world.provinces
+@@ -17,7 +19,7 @@ const ids = list => [...list].sort()
+ function targetProblem(ctx, me, id, objective, target) {
+   const isRegion = r => ctx.derive.worldmap.regionProvinces(r)?.length > 0, regions = targetRegions(target)
+   if (objective === 'defend') return regions.length && regions.every(r => ctx.derive.worldmap.regionOwner(r) === me) ? null : 'defend needs your own Regions'
+-  if (objective === 'defend_country') return null
++  if (objective === 'defend_country') return target == null || (target.countries?.length && target.countries.every(c => c === me || ctx.state.countries[c])) ? null : 'name the Countries to defend'
+   if (objective === 'screen_plan') return target !== id && String(target).startsWith(`bp.${me}.`) ? null : 'pick another of your plans'
+   if (objective === 'capture_province') return P(ctx)[target] ? null : 'no such province'
+   if (objective === 'capture_region') return regions.length && regions.every(isRegion) ? null : 'no such Region'
+@@ -74,15 +76,17 @@ const closest = (ctx, from, list) => { if (!list.length) return undefined; const
+ const isLand = (ctx, p) => P(ctx)[p] && P(ctx)[p].terrain !== 'Sea'
+ /** The provinces a plan is about. */
+ function area(ctx, plan) {
+-  if (plan.objective === 'defend_country') return ids(Object.keys(P(ctx)).filter(p => P(ctx)[p].owner === plan.owner && isLand(ctx, p)))
++  if (plan.objective === 'defend_country') { const of = new Set(defendedCountries(plan)); return ids(Object.keys(P(ctx)).filter(p => of.has(P(ctx)[p].owner) && isLand(ctx, p))) }
+   if (plan.objective === 'capture_country') return ids(Object.keys(P(ctx)).filter(p => P(ctx)[p].owner === plan.target && isLand(ctx, p)))
+   if (plan.objective === 'capture_province') return [plan.target]
+   return ids([...new Set(targetRegions(plan.target).flatMap(r => ctx.derive.worldmap.regionProvinces(r)))]) }
+-const borderOf = (ctx, me, land) => land.filter(p => near(ctx, p).some(n => P(ctx)[n]?.owner && ctrl(ctx, n) !== me))
++/** Provinces of `land` next to owned land controlled by neither the owner nor a Country the plan defends. */
++const borderOf = (ctx, plan, land) => { const friends = new Set([plan.owner, ...(plan.objective === 'defend_country' ? defendedCountries(plan) : [])])
++  return land.filter(p => near(ctx, p).some(n => P(ctx)[n]?.owner && !friends.has(ctrl(ctx, n)))) }
+ /** Length of the front in provinces: defence = the threatened border; capture = the wanted provinces we already touch. */
+ export function frontLength(ctx, plan) {
+   const me = plan.owner
+-  if (plan.objective === 'defend' || plan.objective === 'defend_country') return borderOf(ctx, me, area(ctx, plan)).length
++  if (plan.objective === 'defend' || plan.objective === 'defend_country') return borderOf(ctx, plan, area(ctx, plan)).length
+   if (plan.objective === 'capture_region' || plan.objective === 'capture_country') return area(ctx, plan).filter(p => ctrl(ctx, p) !== me && near(ctx, p).some(n => ctrl(ctx, n) === me)).length
+   if (plan.objective === 'eliminate') return new Set(Object.values(W(ctx).armies).filter(o => plan.target.countries.includes(o.owner)).map(o => o.position)).size
+   return 1 }
+@@ -134,7 +138,7 @@ function destinations(ctx, plan, free, all, plans) {
+     const land = area(ctx, plan), reach = new Set(land)
+     if (plan.setting === 'aggressive') for (const p of land) for (const n of near(ctx, p)) reach.add(n)
+     const intruders = foes.filter(o => reach.has(o.position) && canTake(o.position)).map(o => o.position)
+-    const border = borderOf(ctx, me, land), posts = border.length ? border : land
++    const border = borderOf(ctx, plan, land), posts = border.length ? border : land
+     return each((ar, i) => closest(ctx, ar.position, intruders) ?? (posts.length ? posts[Math.floor(i * posts.length / free.length)] : home(ar))) }
+   if (plan.objective !== 'screen_plan' || !plans[plan.target]) return each(home)
+   const leads = Object.values(W(ctx).armies).filter(a => a.plan === plan.target).sort((a, b) => a.id.localeCompare(b.id))
+diff --git a/src/modules/worldmap/module.js b/src/modules/worldmap/module.js
+index 8de6870..52f5bd6 100644
+--- a/src/modules/worldmap/module.js
++++ b/src/modules/worldmap/module.js
+@@ -2,7 +2,7 @@
+ import { parseCellKey } from '../../kernel/ids.js'
+ import { neighbors, parseId } from './hex.js'
+ import { deriveRegions, splitCell, mergeCells, provincesOfRegion } from './regions.js'
+-import { applyReorg, retargetLaws, regionCapitalOf } from './reorg.js'
++import { applyReorg, retargetLaws, retargetPlans, regionCapitalOf } from './reorg.js'
+ import { stepPopulation } from './population.js'
+ import { stepEpidemics } from './epidemic.js'
+ import { stepMigration, applyPendingMoves, demoteSettled } from './migration.js'
+@@ -36,6 +36,7 @@ export function step8(ctx) {
+     const res = applyReorg(w, r.country, r.ops); if (!res.ok) continue
+     rekeyCells(ctx, w.regionSnapshot.assignment, res.assignment)
+     const L = ctx.state.polity.law[r.country]; if (L) retargetLaws(L, res)
++    retargetPlans(ctx.state.war?.plans, res)
+     const live = new Set(Object.values(res.assignment)); w.regions ??= {}
+     for (const rid of Object.keys(res.gone)) delete w.regions[rid]
+     for (const [rid, capital] of Object.entries(res.capitals)) if (live.has(rid)) (w.regions[rid] ??= {}).capital = capital
+diff --git a/src/modules/worldmap/reorg.js b/src/modules/worldmap/reorg.js
+index 7da1596..74d82a4 100644
+--- a/src/modules/worldmap/reorg.js
++++ b/src/modules/worldmap/reorg.js
+@@ -16,7 +16,7 @@ export function regionCapitalOf(w, region) {
+ /** Dry-run (and the application step) of a Reorganization Event on a copy of `w.regionSnapshot`. ops, in order (later ops may use ids made by earlier ones):
+  *  {kind:'split', region, parts:[{provinces, capital}, ...>=2]}   the parts partition the Region exactly, each contiguous, capital inside its part; every part gets a new id
+  *  {kind:'merge', regions:[a, b], capital}                         adjacent, same owner; one new id
+- *  {kind:'move', province, to, fromCapital?, toCapital?}           the province leaves its Region for the adjacent Region `to`; the donor keeps >= 1 province and stays contiguous; ids unchanged
++ *  {kind:'move', province, to, fromCapital?, toCapital?}           the province leaves its Region for the adjacent Region `to`; the donor stays contiguous, or is emptied and ceases to exist; ids unchanged
+  *  Every Region touched must belong to `country`. Returns {ok, reasons} or {ok, assignment, next, owners, capitals, gone, targets}; targets(oldRegion) = the live Regions that took its place (each once). */
+ export function applyReorg(w, country, ops) {
+   if (!Array.isArray(ops) || !ops.length) return { ok: false, reasons: ['ops required'] }
+@@ -53,15 +53,17 @@ export function applyReorg(w, country, ops) {
+       if (from === to) { no('the province is already in that Region'); continue }
+       if (!adj(p).some(q => assignment[q] === to)) { no('the province does not border the target Region'); continue }
+       const rest = by[from].filter(q => q !== p)
+-      if (!rest.length || !contiguous(rest, adj)) { no('the donor Region must keep at least one province and stay contiguous'); continue }
+-      if ((capitals[from] ?? w.regions?.[from]?.capital) === p && !op.fromCapital) { no('the capital leaves with this province: name fromCapital'); continue }
++      if (rest.length && !contiguous(rest, adj)) { no('the donor Region must stay contiguous'); continue }
++      if ((capitals[from] ?? w.regions?.[from]?.capital) === p && rest.length && !op.fromCapital) { no('the capital leaves with this province: name fromCapital'); continue }
+       if (op.fromCapital && !rest.includes(op.fromCapital)) { no('fromCapital must stay in the donor Region'); continue }
+       if (op.toCapital && ![...by[to], p].includes(op.toCapital)) { no('toCapital must be in the target Region'); continue }
+       assignment[p] = to; if (op.fromCapital) capitals[from] = op.fromCapital; if (op.toCapital) capitals[to] = op.toCapital
++      if (!rest.length) { gone[from] = [to]; delete owners[from]; delete capitals[from] }
+     } else no(`unknown op kind ${op?.kind}`)
+   }
+   if (reasons.length) return { ok: false, reasons }
+-  const live = new Set(Object.values(assignment)), targets = rid => [...new Set(live.has(rid) ? [rid] : (gone[rid] ?? []).flatMap(targets))]      // a chain split-then-merge reaches the same Region twice: each once
++  // A dead Region's successors are wherever its provinces ended up (op chains may pass land back and forth).
++  const live = new Set(Object.values(assignment)), before = groupBy(snap.assignment), targets = rid => (live.has(rid) ? [rid] : [...new Set((before[rid] ?? []).map(p => assignment[p]))])
+   return { ok: true, reasons: [], assignment, next, owners, capitals, gone, targets }
+ }
+ 
+@@ -76,6 +78,13 @@ export function retargetLaws(L, res) {
+   for (const kind of ['rights', 'duties']) for (const id of Object.keys(L[kind] ?? {})) L[kind][id] = remap(L[kind][id], scopeKey, (n, o) => (n.declaredTurn ?? 0) >= (o.declaredTurn ?? 0))
+   if (L.requisitions) L.requisitions = remap(L.requisitions, e => `${scopeKey(e)}|${e.target?.good}`, (n, o) => n.amount > o.amount) }
+ 
++/** Battle Plan targets naming a Region that disappeared follow its land (all Countries' plans: a capture target may be foreign). */
++export function retargetPlans(plans, res) {
++  const map = r => (res.gone[r] ? res.targets(r) : [r])
++  for (const plan of Object.values(plans ?? {})) { const t = plan.target
++    if (t?.regions?.length) t.regions = [...new Set(t.regions.flatMap(map))]
++    else if ((plan.objective === 'defend' || plan.objective === 'capture_region') && typeof t === 'string' && res.gone[t]) plan.target = { regions: map(t) } } }
++
+ /** "Transfer provinces" as `move` ops, taken in any order in which each step keeps the Regions legal. {ok, ops, donors} or {ok:false, reasons}. */
+ export function planTransfer(w, country, provinces, to) {
+   const assignment = w.regionSnapshot.assignment, left = new Set(provinces ?? []), ops = []
+diff --git a/src/ui/split.js b/src/ui/split.js
+new file mode 100644
+index 0000000..f3d60bb
+--- /dev/null
++++ b/src/ui/split.js
+@@ -0,0 +1,8 @@
++// ui/split.js — Auto-assign of Battle Plans (ui__kb: Plans). Pure, so it is testable without a DOM.
++/** Shares the `pool` armies among the plans by strength: strongest first, each to the plan that has received least (ties: the weaker plan). */
++export function splitArmies(plans, pool, armies) {
++  const load = plans.map(p => ({ id: p.id, got: 0, had: armies.filter(a => a.plan === p.id).reduce((s, a) => s + a.men, 0) }))
++  if (!load.length) return []
++  return [...pool].sort((a, b) => b.men - a.men || a.id.localeCompare(b.id)).map(a => {
++    const to = load.reduce((best, l) => ((l.got - best.got || l.had - best.had) < 0 ? l : best))
++    to.got += a.men; return [a.id, to.id] }) }
+diff --git a/src/ui/views/plans.js b/src/ui/views/plans.js
+index cc0ea61..1bf5d0d 100644
+--- a/src/ui/views/plans.js
++++ b/src/ui/views/plans.js
+@@ -1,6 +1,7 @@
+ // ui/views/plans.js — Military › Plans (ui__kb, Rule 44): make a Battle Plan and drag armies onto it. Every change is a queued order; the cards show the queued state.
+ import { h, card, badge } from '../dom.js'
+ import { renderAll } from '../app.js'
++import { splitArmies } from '../split.js'
+ const OBJECTIVES = { defend: 'Defend Regions', defend_country: 'Defend the whole country', screen_plan: 'Screen another plan', capture_province: 'Capture a province', capture_region: 'Capture Regions', capture_country: 'Capture a whole country', eliminate: 'Eliminate armies' }
+ const MULTI = new Set(['defend', 'capture_region'])                  // these take several Regions
+ const SETTINGS = ['aggressive', 'balanced', 'cautious']
+@@ -10,7 +11,7 @@ const PLAN_ORDERS = ['setBattlePlan', 'assignBattlePlan', 'deleteBattlePlan']
+ export function withQueued({ plans, armies }, orders) {
+   const P = new Map(plans.map(p => [p.id, p])), A = new Map(armies.map(a => [a.id, { ...a }]))
+   for (const o of orders.filter(o => PLAN_ORDERS.includes(o.type))) { const q = o.params
+-    if (o.type === 'setBattlePlan') P.set(q.planId, { id: q.planId, objective: q.objective, target: q.target, setting: q.setting, queued: true })
++    if (o.type === 'setBattlePlan') P.set(q.planId, { id: q.planId, objective: q.objective, target: q.target, setting: q.setting, queued: P.get(q.planId)?.queued ?? !P.has(q.planId) })
+     else if (o.type === 'deleteBattlePlan') { P.delete(q.planId); for (const a of A.values()) if (a.plan === q.planId) a.plan = null }
+     else if (A.has(q.armyId)) A.get(q.armyId).plan = q.planId }
+   return { plans: [...P.values()].sort((a, b) => a.id.localeCompare(b.id)), armies: [...A.values()] } }
+@@ -24,7 +25,7 @@ export async function plansTab(app) {
+   const remove = async p => { await drop(o => (o.type === 'setBattlePlan' || o.type === 'assignBattlePlan') && o.params.planId === p.id); if (!p.queued) await submit('deleteBattlePlan', { planId: p.id }); await renderAll() }
+   const save = async p => { await drop(o => o.type === 'setBattlePlan' && o.params.planId === p.id); await submit('setBattlePlan', { planId: p.id, objective: p.objective, target: p.target, setting: p.setting }); await renderAll() }
+   const provinces = Object.keys(map.provinces), regions = [...new Set(provinces.filter(p => map.provinces[p].owner === me).map(p => map.regions[p]))].filter(Boolean).sort()
+-  const nameOf = id => world.others.find(o => o.id === id)?.name ?? id
++  const nameOf = id => world.others.find(o => o.id === id)?.name ?? app.pkg.countries.countries[id]?.name ?? id
+   const allRegions = [...new Set(Object.values(map.regions))].filter(Boolean).sort()
+   const regionLabel = r => `${r} (${nameOf(map.provinces[Object.keys(map.regions).find(p => map.regions[p] === r)]?.owner) ?? 'unowned'})`
+   const targets = (objective, self) => objective === 'defend' ? regions.map(r => [r, r])
+@@ -32,7 +33,8 @@ export async function plansTab(app) {
+     : objective === 'screen_plan' ? plans.filter(p => p.id !== self).map(p => [p.id, p.id])
+     : objective === 'capture_region' ? allRegions.filter(r => !regions.includes(r)).map(r => [r, regionLabel(r)])
+     : provinces.filter(p => map.provinces[p].terrain !== 'Sea' && map.provinces[p].owner !== me).sort((a, b) => (a === u.selected?.id ? -1 : b === u.selected?.id ? 1 : a.localeCompare(b))).map(p => [p, `${p} (${map.provinces[p].owner ?? 'unowned'})`])
+-  const describe = p => p.objective !== 'eliminate' ? `${OBJECTIVES[p.objective] ?? p.objective}${p.objective === 'defend_country' ? '' : ` ${p.objective === 'capture_country' ? nameOf(p.target) : p.target?.regions?.join(', ') ?? p.target}`}`
++  const describe = p => p.objective === 'defend_country' ? `Defend the whole country: ${(p.target?.countries ?? [me]).map(nameOf).join(', ')}`
++    : p.objective !== 'eliminate' ? `${OBJECTIVES[p.objective] ?? p.objective} ${p.objective === 'capture_country' ? nameOf(p.target) : p.target?.regions?.join(', ') ?? p.target}`
+     : `Eliminate armies of ${p.target.countries.map(nameOf).join(', ')} in ${p.target.regions.length ? p.target.regions.join(', ') : 'any Region'}`
+   const checks = (title, options, picked) => h('fieldset', null, h('legend', null, title), h('span', { class: 'multi' }, options.map(([v, l]) => h('label', null,
+     h('input', { type: 'checkbox', checked: picked.includes(v), onchange: async e => { if (e.target.checked) picked.push(v); else picked.splice(picked.indexOf(v), 1); await renderAll() } }), l))))
+@@ -41,21 +43,35 @@ export async function plansTab(app) {
+     sel([['', 'no plan'], ...plans.map(p => [p.id, p.id])], a.plan ?? '', v => assign(a.id, v || null), 'Move to a plan'))
+   const zone = (planId, ...kids) => h('div', { class: 'col dropzone', ondragover: e => e.preventDefault(), ondrop: e => { e.preventDefault(); const id = e.dataTransfer.getData('text/plain'); if (armies.some(a => a.id === id)) assign(id, planId) } }, kids)
+   const members = planId => armies.filter(a => (a.plan ?? null) === planId).map(chip)
+-  const d = u.planDraft ??= { objective: 'defend', setting: 'balanced', target: '', countries: [], regions: [] }
+-  const hunting = d.objective === 'eliminate', multi = MULTI.has(d.objective), whole = d.objective === 'defend_country', options = hunting || whole ? [] : targets(d.objective, null)
+-  if (!hunting && !multi && !whole && !options.some(([v]) => v === d.target)) d.target = options[0]?.[0] ?? ''
+-  const picked = () => d.regions.filter(r => options.some(([v]) => v === r))
+-  const target = () => (hunting ? { countries: [...d.countries], regions: [...d.regions] } : multi ? { regions: picked() } : whole ? null : d.target)
+-  const ready = hunting ? d.countries.length > 0 : multi ? picked().length > 0 : whole || !!d.target
+-  const nextId = () => { let n = 1; while (plans.some(p => p.id === `bp.${me}.${n}`)) n++; return `bp.${me}.${n}` }
+-  const planList = [card('New battle plan', h('div', { class: 'row' },
+-    sel(Object.entries(OBJECTIVES), d.objective, async v => { d.objective = v; d.target = ''; d.regions = []; await renderAll() }, 'Objective'),
+-    hunting || multi || whole ? null : sel(options, d.target, v => { d.target = v }, 'Target'),
+-    sel(SETTINGS.map(s => [s, s]), d.setting, v => { d.setting = v }, 'Setting'),
+-    h('button', { class: 'primary', id: 'plan-create', disabled: !ready, onclick: () => save({ objective: d.objective, setting: d.setting, target: target(), id: nextId() }) }, 'Create plan')),
++  /** Objective and target controls on a draft `d`, shared by the new-plan card and a plan's "Edit goals". `self` = the edited plan's id. */
++  const goalForm = (d, self, extra, submitButton) => {
++    const hunting = d.objective === 'eliminate', multi = MULTI.has(d.objective), whole = d.objective === 'defend_country', options = hunting || whole ? [] : targets(d.objective, self)
++    if (!hunting && !multi && !whole && !options.some(([v]) => v === d.target)) d.target = options[0]?.[0] ?? ''
++    d.defend ??= [me]
++    const picked = () => d.regions.filter(r => options.some(([v]) => v === r))
++    const target = () => (hunting ? { countries: [...d.countries], regions: [...d.regions] } : multi ? { regions: picked() } : whole ? { countries: [...d.defend] } : d.target)
++    const ready = hunting ? d.countries.length > 0 : multi ? picked().length > 0 : whole ? d.defend.length > 0 : !!d.target
++    return [h('div', { class: 'row' },
++      sel(Object.entries(OBJECTIVES), d.objective, async v => { d.objective = v; d.target = ''; d.regions = []; await renderAll() }, 'Objective'),
++      hunting || multi || whole ? null : sel(options, d.target, v => { d.target = v }, 'Target'),
++      extra, submitButton(ready, target)),
++    whole ? checks('Countries to defend', [[me, `${nameOf(me)} (own)`], ...world.others.map(o => [o.id, o.name])], d.defend) : null,
+     multi ? checks('Regions (tick one or more)', options, d.regions) : null,
+-    hunting ? [checks('Armies of', world.others.map(o => [o.id, o.name]), d.countries), checks('In Regions (none ticked = anywhere)', allRegions.map(r => [r, regionLabel(r)]), d.regions)] : null),
++    hunting ? [checks('Armies of', world.others.map(o => [o.id, o.name]), d.countries), checks('In Regions (none ticked = anywhere)', allRegions.map(r => [r, regionLabel(r)]), d.regions)] : null] }
++  const draftOf = p => ({ id: p.id, objective: p.objective, target: typeof p.target === 'string' ? p.target : '', countries: [...(p.objective === 'eliminate' ? p.target.countries : [])],
++    regions: p.objective === 'defend' || p.objective === 'capture_region' ? [...(p.target?.regions ?? [p.target])] : [...(p.target?.regions ?? [])], defend: [...(p.objective === 'defend_country' ? p.target?.countries ?? [me] : [me])] })
++  const nextId = () => { let n = 1; while (plans.some(p => p.id === `bp.${me}.${n}`)) n++; return `bp.${me}.${n}` }
++  const d = u.planDraft ??= { objective: 'defend', setting: 'balanced', target: '', countries: [], regions: [] }
++  const editor = p => goalForm(u.planEdit, p.id, h('button', { onclick: async () => { u.planEdit = null; await renderAll() } }, 'Cancel'),
++    (ready, target) => h('button', { class: 'primary', id: 'plan-save', disabled: !ready, onclick: () => { const e = u.planEdit; u.planEdit = null; return save({ id: p.id, objective: e.objective, target: target(), setting: p.setting }) } }, 'Save goals'))
++  const planList = [card('New battle plan', goalForm(d, null, sel(SETTINGS.map(s => [s, s]), d.setting, v => { d.setting = v }, 'Setting'),
++    (ready, target) => h('button', { class: 'primary', id: 'plan-create', disabled: !ready, onclick: () => save({ objective: d.objective, setting: d.setting, target: target(), id: nextId() }) }, 'Create plan'))),
+   plans.map(p => card(`${p.id} · ${describe(p)}`, zone(p.id, members(p.id).length ? members(p.id) : h('p', { class: 'muted' }, 'Drag armies here.')),
+-    h('div', { class: 'row' }, sel(SETTINGS.map(s => [s, s]), p.setting, v => save({ ...p, setting: v }), 'Setting'), h('button', { onclick: () => remove(p) }, 'Delete plan'))))]
+-  const pool = card('Armies under manual command', zone(null, members(null).length ? members(null) : h('p', { class: 'muted' }, 'None.')))
++    u.planEdit?.id === p.id ? editor(p) : null,
++    h('div', { class: 'row' }, sel(SETTINGS.map(s => [s, s]), p.setting, v => save({ ...p, setting: v }), 'Setting'),
++      h('button', { 'data-edit-plan': p.id, onclick: async () => { u.planEdit = u.planEdit?.id === p.id ? null : draftOf(p); await renderAll() } }, 'Edit goals'),
++      h('button', { onclick: () => remove(p) }, 'Delete plan'))))]
++  const loose = armies.filter(a => !a.plan)
++  const autoAssign = async () => { for (const [armyId, planId] of splitArmies(plans, loose, armies)) { await drop(o => o.type === 'assignBattlePlan' && o.params.armyId === armyId); await submit('assignBattlePlan', { armyId, planId }) } await renderAll() }
++  const pool = card('Armies under manual command', h('button', { id: 'plan-auto', disabled: !plans.length || !loose.length, title: 'Share these armies among all plans by strength', onclick: autoAssign }, 'Auto-assign'), zone(null, members(null).length ? members(null) : h('p', { class: 'muted' }, 'None.')))
+   return h('div', { class: 'plansplit' }, h('div', { id: 'planlist' }, planList), h('div', { id: 'planarmies' }, pool)) }
+diff --git a/tests/battle_plans.test.js b/tests/battle_plans.test.js
+index ef15f92..c5277b8 100644
+--- a/tests/battle_plans.test.js
++++ b/tests/battle_plans.test.js
+@@ -5,6 +5,7 @@ import { makeCtx } from '../src/engine/engine.js'
+ import { registerPlanActions, runBattlePlans } from '../src/modules/war/plans.js'
+ import { passesFort, isContinuous } from '../src/modules/war/forts.js'
+ import { dominantNations } from '../src/ui/scope.js'
++import { splitArmies } from '../src/ui/split.js'
+ import { ruleset, modules, registry, makeState } from './fixtures.js'
+ if (!registry.types.has('setBattlePlan')) registerPlanActions(registry)
+ 
+@@ -57,3 +58,15 @@ test('borders are continuous when they share a corner', () => {
+   const ring = { A: ['B', 'C'], B: ['A', 'C'], C: ['A', 'B', 'D'], D: ['C'] }, adjacent = (x, y) => ring[x].includes(y)
+   assert.equal(isContinuous([['A', 'B'], ['A', 'C']], adjacent), true); assert.equal(isContinuous([['A', 'B'], ['C', 'D']], adjacent), false)
+ })
++
++test('defend the whole country takes a list of Countries; none named means the owner', () => {
++  const w = setup(), check = target => registry.get('setBattlePlan').validate(w.ctx, { actor: { country: w.me }, params: { planId: w.id, objective: 'defend_country', target, setting: 'balanced' } }).ok
++  assert.equal(check(null), true); assert.equal(check({ countries: [w.me, 'Z'] }), true)
++  assert.equal(check({ countries: [] }), false); assert.equal(check({ countries: ['nobody'] }), false)
++})
++
++test('auto-assign splits loose armies by strength', () => {
++  const armies = [{ id: 'a', men: 100, plan: null }, { id: 'b', men: 60, plan: null }, { id: 'c', men: 50, plan: null }, { id: 'd', men: 10, plan: 'p1' }]
++  assert.deepEqual(splitArmies([{ id: 'p1' }, { id: 'p2' }], armies.slice(0, 3), armies), [['a', 'p2'], ['b', 'p1'], ['c', 'p1']])
++  assert.deepEqual(splitArmies([], armies, armies), [])
++})
+diff --git a/tests/worldmap_reorg.test.js b/tests/worldmap_reorg.test.js
+index 7b64519..eb7681e 100644
+--- a/tests/worldmap_reorg.test.js
++++ b/tests/worldmap_reorg.test.js
+@@ -125,3 +125,9 @@ test('setRegionCapital: stored at once for a province of the actor\'s Region; an
+   const no = resolveTurn(s, ruleset, [order('c2', 'setRegionCapital', { region: 'r1', province: 'p:9,9' }), order('c3', 'setRegionCapital', { region: 'r7', province: 'p:2,0' })], { modules, registry })
+   assert.equal(no.report.rejected.length, 2); assert.equal(no.state.world.regions, undefined)
+ })
++
++test('move: the last province may leave; the donor Region ceases to exist and its targets are the receiver', () => {
++  const r = applyReorg(world({ rB: { capital: B[0] } }), 'A', [...B.slice().reverse().map(province => ({ kind: 'move', province, to: 'rA' }))])
++  assert.equal(r.ok, true, r.reasons.join()); assert.ok(B.every(p => r.assignment[p] === 'rA'))
++  assert.deepEqual(r.gone.rB, ['rA']); assert.equal(r.owners.rB, undefined); assert.deepEqual(r.targets('rB'), ['rA'])
++})
