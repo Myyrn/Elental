@@ -1,0 +1,27 @@
+diff --git a/changelog/2026-12-22.md b/changelog/2026-12-22.md
+index f0cdc94..bd97027 100644
+--- a/changelog/2026-12-22.md
++++ b/changelog/2026-12-22.md
+@@ -1,5 +1,22 @@
+ # Changelog — 2026-12-22 (partition 2026-12-22; newest entry first; closes at 32 kb; the previous partition is changelog/2026-12-19.md)
+ 
++## war/worldmap/ui: emptying a Region, plan editing, auto-assign, defended countries — 2026-12-25
++
++- Designer: a province transfer may empty its donor Region; a plan's goals are edited in place; Auto-assign spreads manual-command armies over the plans by strength; defend the whole country takes a list of Countries, own preselected.
++- Chosen by Claude, awaiting OK: Auto-assign balances only the armies it moves (the weaker plan wins ties) and includes armies under a merge order; any Country can be ticked for defence; Battle Plans follow a dissolved Region's land.
++- Fixed: `applyReorg.targets` could loop on op chains once Regions can be emptied; a setting change no longer makes an existing plan look newly queued (Delete would have kept it).
++- Tests written, not run (the designer runs them).
++
++## engine/ui: faster turns, streamed Run N — 2026-12-25
++
++- Designer: optimize single-turn calculation and Run N without changing gameplay.
++- Speed (same results): repeated lookups removed (pool profit, zone populations, fairness sums, AI planning lookups, goods per pool, neighbours), cheaper cache keys and state copy.
++- Run N: turns stream from the worker, the page repaints after each and has a Stop button; on 4+ cores the run is computed ahead while the player is idle (up to 10 turns).
++- Measured on `elental` (Node, one core): plain turn 1.8 -> 1.5 s, autopilot turn 2.4 -> 2.0 s; state hashes of elental, demo and alpha runs match the previous code. Browser: Run 5 8.8 s cold, 0.4 s when computed ahead.
++- Not done: moving economy data to numeric ids and flat arrays (stage 2).
++- Chosen by Claude, awaiting OK: the 4-core condition, the 1.5 s idle delay, the 10-turn cap, orders locked during a run.
++- Autotests not run (the designer runs them); two tests added to `tests/precompute.test.mjs`.
++
+ ## ui/war/economics: thirteen UI and play changes — 2026-12-24
+ 
+ - Designer: dials apply at once; plans left / armies right; multi-Region and whole-country plans; plan armies merge to 1-3; merge orders; AI runs your Country on Run N; province transfer by map paint; loan tracking off below 1% of population; Yuku overlords and slaves; map 75% without scope tree; actions in a right-click menu (kb: ui rules 50-55, war, actions, economics, world_map, nations, ai_econ_politics).
