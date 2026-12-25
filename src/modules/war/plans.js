@@ -6,6 +6,8 @@ import { mergeInto, canJoin } from './formation.js'
 export const OBJECTIVES = ['defend', 'defend_country', 'screen_plan', 'capture_province', 'capture_region', 'capture_country', 'eliminate']
 /** `defend` and `capture_region` take one Region id or `{regions:[...]}`. */
 export const targetRegions = t => (typeof t === 'string' ? [t] : t?.regions ?? [])
+/** The Countries a `defend_country` plan protects: `{countries:[...]}`; none named = the owner. */
+export const defendedCountries = plan => (plan.target?.countries?.length ? plan.target.countries : [plan.owner])
 /** ratio: own / enemy strength needed to attack; stance: given to every Contingent the plan controls. */
 export const SETTINGS = { aggressive: { ratio: 0.8, stance: 'aggressive' }, balanced: { ratio: 1.1, stance: 'balanced' }, cautious: { ratio: 1.5, stance: 'cautious' } }
 const W = ctx => ctx.state.war, P = ctx => ctx.state.world.provinces
@@ -17,7 +19,7 @@ const ids = list => [...list].sort()
 function targetProblem(ctx, me, id, objective, target) {
   const isRegion = r => ctx.derive.worldmap.regionProvinces(r)?.length > 0, regions = targetRegions(target)
   if (objective === 'defend') return regions.length && regions.every(r => ctx.derive.worldmap.regionOwner(r) === me) ? null : 'defend needs your own Regions'
-  if (objective === 'defend_country') return null
+  if (objective === 'defend_country') return target == null || (target.countries?.length && target.countries.every(c => c === me || ctx.state.countries[c])) ? null : 'name the Countries to defend'
   if (objective === 'screen_plan') return target !== id && String(target).startsWith(`bp.${me}.`) ? null : 'pick another of your plans'
   if (objective === 'capture_province') return P(ctx)[target] ? null : 'no such province'
   if (objective === 'capture_region') return regions.length && regions.every(isRegion) ? null : 'no such Region'
@@ -74,15 +76,17 @@ const closest = (ctx, from, list) => { if (!list.length) return undefined; const
 const isLand = (ctx, p) => P(ctx)[p] && P(ctx)[p].terrain !== 'Sea'
 /** The provinces a plan is about. */
 function area(ctx, plan) {
-  if (plan.objective === 'defend_country') return ids(Object.keys(P(ctx)).filter(p => P(ctx)[p].owner === plan.owner && isLand(ctx, p)))
+  if (plan.objective === 'defend_country') { const of = new Set(defendedCountries(plan)); return ids(Object.keys(P(ctx)).filter(p => of.has(P(ctx)[p].owner) && isLand(ctx, p))) }
   if (plan.objective === 'capture_country') return ids(Object.keys(P(ctx)).filter(p => P(ctx)[p].owner === plan.target && isLand(ctx, p)))
   if (plan.objective === 'capture_province') return [plan.target]
   return ids([...new Set(targetRegions(plan.target).flatMap(r => ctx.derive.worldmap.regionProvinces(r)))]) }
-const borderOf = (ctx, me, land) => land.filter(p => near(ctx, p).some(n => P(ctx)[n]?.owner && ctrl(ctx, n) !== me))
+/** Provinces of `land` next to owned land controlled by neither the owner nor a Country the plan defends. */
+const borderOf = (ctx, plan, land) => { const friends = new Set([plan.owner, ...(plan.objective === 'defend_country' ? defendedCountries(plan) : [])])
+  return land.filter(p => near(ctx, p).some(n => P(ctx)[n]?.owner && !friends.has(ctrl(ctx, n)))) }
 /** Length of the front in provinces: defence = the threatened border; capture = the wanted provinces we already touch. */
 export function frontLength(ctx, plan) {
   const me = plan.owner
-  if (plan.objective === 'defend' || plan.objective === 'defend_country') return borderOf(ctx, me, area(ctx, plan)).length
+  if (plan.objective === 'defend' || plan.objective === 'defend_country') return borderOf(ctx, plan, area(ctx, plan)).length
   if (plan.objective === 'capture_region' || plan.objective === 'capture_country') return area(ctx, plan).filter(p => ctrl(ctx, p) !== me && near(ctx, p).some(n => ctrl(ctx, n) === me)).length
   if (plan.objective === 'eliminate') return new Set(Object.values(W(ctx).armies).filter(o => plan.target.countries.includes(o.owner)).map(o => o.position)).size
   return 1 }
@@ -134,7 +138,7 @@ function destinations(ctx, plan, free, all, plans) {
     const land = area(ctx, plan), reach = new Set(land)
     if (plan.setting === 'aggressive') for (const p of land) for (const n of near(ctx, p)) reach.add(n)
     const intruders = foes.filter(o => reach.has(o.position) && canTake(o.position)).map(o => o.position)
-    const border = borderOf(ctx, me, land), posts = border.length ? border : land
+    const border = borderOf(ctx, plan, land), posts = border.length ? border : land
     return each((ar, i) => closest(ctx, ar.position, intruders) ?? (posts.length ? posts[Math.floor(i * posts.length / free.length)] : home(ar))) }
   if (plan.objective !== 'screen_plan' || !plans[plan.target]) return each(home)
   const leads = Object.values(W(ctx).armies).filter(a => a.plan === plan.target).sort((a, b) => a.id.localeCompare(b.id))

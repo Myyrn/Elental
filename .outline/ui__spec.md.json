@@ -1,5 +1,5 @@
 {"file":"spec/ui__spec.md","headings":[
-  {"l":1,"t":"UI — Specification","s":1,"e":263},
+  {"l":1,"t":"UI — Specification","s":1,"e":264},
   {"l":2,"t":"Data Structures","s":5,"e":184},
   {"l":3,"t":"Shell (persistent across workspaces)","s":17,"e":30},
   {"l":3,"t":"Workspace (top-level enum, replaces Screen)","s":31,"e":41},
@@ -23,7 +23,7 @@
   {"l":3,"t":"Docked Detail Panel (live from owning module)","s":173,"e":176},
   {"l":3,"t":"Debug Mode","s":177,"e":180},
   {"l":3,"t":"Actions (UI-level)","s":181,"e":184},
-  {"l":2,"t":"Rules","s":185,"e":224},
-  {"l":3,"t":"UI pass 2026-12-24 (kb rules 50-55)","s":219,"e":224},
-  {"l":2,"t":"Status","s":225,"e":263}
+  {"l":2,"t":"Rules","s":185,"e":225},
+  {"l":3,"t":"UI pass 2026-12-24 (kb rules 50-55)","s":219,"e":225},
+  {"l":2,"t":"Status","s":226,"e":264}
 ]}

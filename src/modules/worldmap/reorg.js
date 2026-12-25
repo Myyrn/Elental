@@ -16,7 +16,7 @@ export function regionCapitalOf(w, region) {
 /** Dry-run (and the application step) of a Reorganization Event on a copy of `w.regionSnapshot`. ops, in order (later ops may use ids made by earlier ones):
  *  {kind:'split', region, parts:[{provinces, capital}, ...>=2]}   the parts partition the Region exactly, each contiguous, capital inside its part; every part gets a new id
  *  {kind:'merge', regions:[a, b], capital}                         adjacent, same owner; one new id
- *  {kind:'move', province, to, fromCapital?, toCapital?}           the province leaves its Region for the adjacent Region `to`; the donor keeps >= 1 province and stays contiguous; ids unchanged
+ *  {kind:'move', province, to, fromCapital?, toCapital?}           the province leaves its Region for the adjacent Region `to`; the donor stays contiguous, or is emptied and ceases to exist; ids unchanged
  *  Every Region touched must belong to `country`. Returns {ok, reasons} or {ok, assignment, next, owners, capitals, gone, targets}; targets(oldRegion) = the live Regions that took its place (each once). */
 export function applyReorg(w, country, ops) {
   if (!Array.isArray(ops) || !ops.length) return { ok: false, reasons: ['ops required'] }
@@ -53,15 +53,17 @@ export function applyReorg(w, country, ops) {
       if (from === to) { no('the province is already in that Region'); continue }
       if (!adj(p).some(q => assignment[q] === to)) { no('the province does not border the target Region'); continue }
       const rest = by[from].filter(q => q !== p)
-      if (!rest.length || !contiguous(rest, adj)) { no('the donor Region must keep at least one province and stay contiguous'); continue }
-      if ((capitals[from] ?? w.regions?.[from]?.capital) === p && !op.fromCapital) { no('the capital leaves with this province: name fromCapital'); continue }
+      if (rest.length && !contiguous(rest, adj)) { no('the donor Region must stay contiguous'); continue }
+      if ((capitals[from] ?? w.regions?.[from]?.capital) === p && rest.length && !op.fromCapital) { no('the capital leaves with this province: name fromCapital'); continue }
       if (op.fromCapital && !rest.includes(op.fromCapital)) { no('fromCapital must stay in the donor Region'); continue }
       if (op.toCapital && ![...by[to], p].includes(op.toCapital)) { no('toCapital must be in the target Region'); continue }
       assignment[p] = to; if (op.fromCapital) capitals[from] = op.fromCapital; if (op.toCapital) capitals[to] = op.toCapital
+      if (!rest.length) { gone[from] = [to]; delete owners[from]; delete capitals[from] }
     } else no(`unknown op kind ${op?.kind}`)
   }
   if (reasons.length) return { ok: false, reasons }
-  const live = new Set(Object.values(assignment)), targets = rid => [...new Set(live.has(rid) ? [rid] : (gone[rid] ?? []).flatMap(targets))]      // a chain split-then-merge reaches the same Region twice: each once
+  // A dead Region's successors are wherever its provinces ended up (op chains may pass land back and forth).
+  const live = new Set(Object.values(assignment)), before = groupBy(snap.assignment), targets = rid => (live.has(rid) ? [rid] : [...new Set((before[rid] ?? []).map(p => assignment[p]))])
   return { ok: true, reasons: [], assignment, next, owners, capitals, gone, targets }
 }
 
@@ -75,6 +77,13 @@ export function retargetLaws(L, res) {
     return [...out.values()] }
   for (const kind of ['rights', 'duties']) for (const id of Object.keys(L[kind] ?? {})) L[kind][id] = remap(L[kind][id], scopeKey, (n, o) => (n.declaredTurn ?? 0) >= (o.declaredTurn ?? 0))
   if (L.requisitions) L.requisitions = remap(L.requisitions, e => `${scopeKey(e)}|${e.target?.good}`, (n, o) => n.amount > o.amount) }
+
+/** Battle Plan targets naming a Region that disappeared follow its land (all Countries' plans: a capture target may be foreign). */
+export function retargetPlans(plans, res) {
+  const map = r => (res.gone[r] ? res.targets(r) : [r])
+  for (const plan of Object.values(plans ?? {})) { const t = plan.target
+    if (t?.regions?.length) t.regions = [...new Set(t.regions.flatMap(map))]
+    else if ((plan.objective === 'defend' || plan.objective === 'capture_region') && typeof t === 'string' && res.gone[t]) plan.target = { regions: map(t) } } }
 
 /** "Transfer provinces" as `move` ops, taken in any order in which each step keeps the Regions legal. {ok, ops, donors} or {ok:false, reasons}. */
 export function planTransfer(w, country, provinces, to) {

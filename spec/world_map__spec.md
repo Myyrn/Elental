@@ -166,11 +166,13 @@ setRegionCapital {region, province}  (class dial, no gate, public): valid iff th
 ```js
 ops: [ {kind:'split', region, parts: [{provinces: provId[], capital}, ...≥2]}              // the parts partition the Region exactly, each contiguous, capital ∈ its part; every part gets a new id
      | {kind:'merge', regions: [a, b], capital}                                           // adjacent (some province of a borders some province of b), same owner; one new id
-     | {kind:'move',  province, to, fromCapital?, toCapital?} ]                            // province leaves its Region for the adjacent Region `to`; the donor keeps ≥ 1 province and stays contiguous; ids unchanged
+     | {kind:'move',  province, to, fromCapital?, toCapital?} ]                            // province leaves its Region for the adjacent Region `to`; the donor stays contiguous or is emptied (then it is deleted); ids unchanged
 // every Region touched must belong to the actor's Country; ops apply in order on a copy of the snapshot, later ops may use ids created by earlier ones
 // a move of the province that is the donor's STORED capital must name `fromCapital` (∈ the donor's remaining provinces); capitals of split/merge results are required, in the op
 applyReorg(w, country, ops) -> {ok, reasons, assignment, next, owners, capitals, gone, targets}      // pure; targets(oldRegion) = the live Regions that took its place ([self] if it still exists)
 step8: rekeyCells (stocks split/sum by presence share, Rule 7) → retargetLaws → capitals of results stored, ids that disappeared deleted from world.regions → regionSnapshot replaced
+targets(dead Region) = the final Regions of the provinces it held before the event
+retargetPlans(war.plans, res): step8 re-points Region ids in Battle Plan targets the same way
 retargetLaws(law, res): for every Right/Duty/Requisition entry whose scope names a Region that no longer exists, the entry is copied to each Region that took its place (scope.region replaced; scope kinds cell, nationRegion, estateRegion, region);
   entries that collide on the same scope after a merge: Rights/Duties keep the later `declaredTurn`, Requisitions keep the larger `amount` (spec decision)
 ```
@@ -211,7 +213,7 @@ Code: per-rule notes
 
 Names (kb Rule 22, post-alpha): not built. Planned shape: an optional `name` on a province and on a Region record; the UI falls back to the id.
 
-- `transferProvinces {provinces, to}`: `reorg.planTransfer` orders `move` ops so each step stays legal (a donor keeps at least one province). `ActionType.gateFilter(ctx, a, cell)` narrows the gate holders (`engine.gate`).
+- `transferProvinces {provinces, to}`: `reorg.planTransfer` orders `move` ops so each step stays legal (a donor may give away its last province and is deleted). `ActionType.gateFilter(ctx, a, cell)` narrows the gate holders (`engine.gate`).
 
 ## Status
 - **Implemented and tested**: odd-r grid and distance, Mountain-edge rule, Region derivation (contiguity, size, determinism, id stability), split/merge by presence share, natural population growth with density ceiling and presence mirroring (test files: `worldmap.test.js`, `population.test.js`; names of the population tests not re-verified).
@@ -244,7 +246,7 @@ Names (kb Rule 22, post-alpha): not built. Planned shape: an optional `name` on 
   - Data Structures > Resource Extraction = 2 / 2
   - Data Structures > Edges (not hex attributes) = 2 / 1
   - Data Structures > Population dynamics (settled shape 2026-11-02) = 5 / 5
-  - Data Structures > Region (administrative region, 2026-11-09) = 1 / 1
+  - Data Structures > Region (administrative region, 2026-11-09) = 2 / 2
   - Data Structures > Megaregion (derived, scale-conditional) = 1 / -
   - Data Structures > Water provinces and water source (substrate summary) = 1 / 1
   - Rules = 8 / -

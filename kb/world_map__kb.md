@@ -134,7 +134,7 @@ player-attention unit, the level at which laws are set, and the resolution level
 
 **Region capital (2026-11-10)**: each Region has a `capital_province`, a **stored administrative setting** chosen by the **player or the AI** when the Region is defined or redefined (not derived). It is set in the Region's administrative settings and re-set whenever a Reorganization or an ownership split/merge leaves a Region without a valid capital (the new or merged Region needs one chosen; until the choice is made the previous capital stands if it is still in the Region, otherwise the most populous province is the placeholder — **proposed fallback**). The UI draws it as a bold circle (`ui__kb.md`). It carries **no gameplay effect yet**; effects (administrative seat, Control or Coordination, a siege target) are open. The AI's selection rule belongs to AI — Economics / Internal Politics.
 
-**Reorganization Event** (Event Draft): split a Region, merge adjacent Regions, or move provinces between adjacent Regions (contiguity and ownership preserved). Cells' stocks split/sum by population share; effective laws re-resolve; worsening = entitlement loss; gating per Internal Politics (Country-wide Veto/Council consultation). The draft also **names the capital province of every resulting Region**, inside the operation that creates it (confirmed 2026-11-18). Applied once at end of turn with the Region pass.
+**Reorganization Event** (Event Draft): split a Region, merge adjacent Regions, or move provinces between adjacent Regions (contiguity and ownership preserved). **(2026-12-25)** A move may take the donor's last province: the donor Region then ceases to exist, its cells and laws pass to the receiver(s) as in a merge, and Battle Plans naming it follow its land. Cells' stocks split/sum by population share; effective laws re-resolve; worsening = entitlement loss; gating per Internal Politics (Country-wide Veto/Council consultation). The draft also **names the capital province of every resulting Region**, inside the operation that creates it (confirmed 2026-11-18). Applied once at end of turn with the Region pass.
 
 **Region pass timing (settled 2026-11-02, adapted)**: one pass at the **end of each
 turn, after Diplomacy (step 7)**, applying all splits, sums and queued reorganizations, so mid-turn
@@ -217,7 +217,7 @@ Water provinces (sea and lake) carry population, owner and warehouse fields like
   - Data Structures > Resource Extraction = 2
   - Data Structures > Edges (not hex attributes) = 2
   - Data Structures > Population dynamics (settled shape 2026-11-02) = 5
-  - Data Structures > Region (administrative region, 2026-11-09) = 1
+  - Data Structures > Region (administrative region, 2026-11-09) = 2
   - Data Structures > Megaregion (derived, scale-conditional) = 1
   - Data Structures > Water provinces and water source (substrate summary) = 1
   - Rules = 8

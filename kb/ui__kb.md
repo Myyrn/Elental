@@ -324,7 +324,7 @@ Money: `price_level`, fineness per issuer, Mint draft.
   ledger by cell, Exhaustion readout, Peace Conference negotiation — a **stack editor** per side (each proposal marked obligatory or optional; obligatory proposals only accepted/refused, optional ones accepted or refused individually; no size limit) with the negotiation meter and Withdraw, an **Open a Peace Conference** button for each active war, and the **White Peace** display when the table holds no terms (Analysis Widgets).
 
 **Military tabs added (2026-12-24)**
-- *Plans*: a form (objective, target, setting) creating a Battle Plan (War); one card per plan and one for armies under manual command; armies are **dragged onto a plan** (a per-army select does the same without a mouse); an army on a manual order is marked. Changes are queued orders, and the cards show the queued state.
+- *Plans*: a form (objective, target, setting) creating a Battle Plan (War); one card per plan and one for armies under manual command; armies are **dragged onto a plan** (a per-army select does the same without a mouse); **Auto-assign** shares all armies under manual command among the plans by strength; a card's **Edit goals** changes that plan's objective and targets; an army on a manual order is marked. Changes are queued orders, and the cards show the queued state.
 - *Forts*: one row per fortress of the Country (held by it or on its land), however many borders it covers: borders, Region, controller, hard/soft, standing/reduced, upkeep (garrison men under arms), garrison strength and full strength. No build button here.
 
 **Ledger columns (2026-12-24)**
@@ -403,7 +403,7 @@ ledger · Open a Peace Conference / Edit its table / Sign off / Edit Peace Confe
 45. **The Diplomacy tab shows each Country's absolute Leverage, the mean over all other Countries, never yours over another (2026-12-24).** For Military this is the Country's fielded men less Exhaustion plus Show of Force, the other side's men not subtracted.
 46. **Region ledger only: up to 3 dominant nations per Region. The largest is dominant; each next one is dominant while its share of the Region's population is no more than 10 percentage points below the dominant nation ranked above it (2026-12-24).**
 47. **Polity has an Empire ledger (2026-12-24): the Region ledger's columns per Empire, plus Regions, Nations and provinces counts, Wealth and military strength; no dominant-nations column.**
-48. **Battle Plan objectives offered: defend Regions, defend the whole country, screen another plan, capture a province, capture Regions, capture a whole Country, eliminate armies of chosen Countries in chosen Regions (2026-12-24).**
+48. **Battle Plan objectives offered: defend Regions, defend the whole country (of chosen Countries, own preselected), screen another plan, capture a province, capture Regions, capture a whole Country, eliminate armies of chosen Countries in chosen Regions (2026-12-24).**
 49. **A fortress is drawn as a wall along each border it covers, in its holder's colour, dashed where reduced; the build form picks a continuous line of borders, over one or more provinces (2026-12-24, proposed form).**
 50. **A dial applies the moment it is set and counts in the calculation from this turn to the next; only other acts wait in the Orders tray (2026-12-24).**
 51. **The Plans tab has the plans on the left and the armies to drag on the right (2026-12-24).**
@@ -458,8 +458,8 @@ ledger · Open a Peace Conference / Edit its table / Sign off / Edit Peace Confe
   - Data Structures > Threshold Meter (fixed-threshold actions) = 1
   - Data Structures > Event Draft (staged pipeline for events) = 1
   - Data Structures > Analysis Widgets = 3
-  - Data Structures > Workspace Specs = 5
+  - Data Structures > Workspace Specs = 6
   - Data Structures > Docked Detail Panel (live from owning module) = 1
   - Data Structures > Debug Mode = 1
   - Data Structures > Actions (UI-level) = 2
-  - Rules = 9
+  - Rules = 10

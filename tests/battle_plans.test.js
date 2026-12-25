@@ -5,6 +5,7 @@ import { makeCtx } from '../src/engine/engine.js'
 import { registerPlanActions, runBattlePlans } from '../src/modules/war/plans.js'
 import { passesFort, isContinuous } from '../src/modules/war/forts.js'
 import { dominantNations } from '../src/ui/scope.js'
+import { splitArmies } from '../src/ui/split.js'
 import { ruleset, modules, registry, makeState } from './fixtures.js'
 if (!registry.types.has('setBattlePlan')) registerPlanActions(registry)
 
@@ -56,4 +57,16 @@ test('an occupied fortress passes the occupier and not its builder', () => {
 test('borders are continuous when they share a corner', () => {
   const ring = { A: ['B', 'C'], B: ['A', 'C'], C: ['A', 'B', 'D'], D: ['C'] }, adjacent = (x, y) => ring[x].includes(y)
   assert.equal(isContinuous([['A', 'B'], ['A', 'C']], adjacent), true); assert.equal(isContinuous([['A', 'B'], ['C', 'D']], adjacent), false)
+})
+
+test('defend the whole country takes a list of Countries; none named means the owner', () => {
+  const w = setup(), check = target => registry.get('setBattlePlan').validate(w.ctx, { actor: { country: w.me }, params: { planId: w.id, objective: 'defend_country', target, setting: 'balanced' } }).ok
+  assert.equal(check(null), true); assert.equal(check({ countries: [w.me, 'Z'] }), true)
+  assert.equal(check({ countries: [] }), false); assert.equal(check({ countries: ['nobody'] }), false)
+})
+
+test('auto-assign splits loose armies by strength', () => {
+  const armies = [{ id: 'a', men: 100, plan: null }, { id: 'b', men: 60, plan: null }, { id: 'c', men: 50, plan: null }, { id: 'd', men: 10, plan: 'p1' }]
+  assert.deepEqual(splitArmies([{ id: 'p1' }, { id: 'p2' }], armies.slice(0, 3), armies), [['a', 'p2'], ['b', 'p1'], ['c', 'p1']])
+  assert.deepEqual(splitArmies([], armies, armies), [])
 })

@@ -1,5 +1,5 @@
 {"file":"spec/war__spec.md","headings":[
-  {"l":1,"t":"War — Specification","s":1,"e":498},
+  {"l":1,"t":"War — Specification","s":1,"e":499},
   {"l":2,"t":"Data Structures","s":5,"e":383},
   {"l":3,"t":"Technology Tier","s":17,"e":20},
   {"l":3,"t":"Army Roster","s":21,"e":25},
@@ -36,8 +36,8 @@
   {"l":3,"t":"War Score (computed ledger, not spendable — revised 2026-11-01)","s":337,"e":344},
   {"l":3,"t":"War Exhaustion (derived, per-cell — revised 2026-11-01)","s":345,"e":349},
   {"l":3,"t":"Peace Conference (capability assessment, not War Score arithmetic)","s":350,"e":383},
-  {"l":2,"t":"Rules","s":384,"e":449},
+  {"l":2,"t":"Rules","s":384,"e":450},
   {"l":3,"t":"Gap closing (2026-12-13)","s":435,"e":445},
-  {"l":3,"t":"Plan areas and merging (2026-12-24)","s":446,"e":449},
-  {"l":2,"t":"Status","s":450,"e":498}
+  {"l":3,"t":"Plan areas and merging (2026-12-24)","s":446,"e":450},
+  {"l":2,"t":"Status","s":451,"e":499}
 ]}

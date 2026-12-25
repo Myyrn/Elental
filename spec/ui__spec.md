@@ -218,6 +218,7 @@ Code: per-rule notes
 
 ### UI pass 2026-12-24 (kb rules 50-55)
 - `EngineClient.submit` applies a `dial` at once (`applyDial`: validate, gate, apply, Decision Log) on a copy of the state; invalid, refused or costed dials stay queued.
+- `ui/views/plans.js` (2026-12-25): `goalForm` serves both New battle plan and a card's Edit goals (`app.ui.planEdit`); `#plan-auto` calls `splitArmies` (`ui/split.js`); `defend_country` ticks `planDraft.defend`.
 - `ui/contextmenu.js`: `menuFor(own)` filters `ACTION_MENU`; opened by `contextmenu` on the map canvas; also offers merge, province transfer and one-click plans.
 - Map workspace: `body.mapws` gives the map 75vw. Paint state `app.ui.paint = {to, provinces}`; a drag starting on a painted province erases. Confirm opens the `transferProvinces` draft.
 - `openMerge(at)`: two drop lists; submits `orderMerge`, `cancelMerge`.
@@ -255,8 +256,8 @@ Code: per-rule notes
   - Data Structures > Threshold Meter (fixed-threshold actions) = 1 / -
   - Data Structures > Event Draft (staged pipeline for events) = 1 / -
   - Data Structures > Analysis Widgets = 3 / -
-  - Data Structures > Workspace Specs = 5 / -
+  - Data Structures > Workspace Specs = 6 / -
   - Data Structures > Docked Detail Panel (live from owning module) = 1 / -
   - Data Structures > Debug Mode = 1 / -
   - Data Structures > Actions (UI-level) = 2 / -
-  - Rules = 9 / -
+  - Rules = 10 / -

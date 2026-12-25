@@ -255,7 +255,7 @@ Code: `actions.js` (`setTactic`), `combat.js` (`tacticMod`), `positions.js` (`ta
 ### Battle Plans (2026-12-24)
 Code: `src/modules/war/plans.js`
 - State: `war.plans[id] = {id, owner, objective, target, setting}` (id `bp.<country>.<n>`, chosen by the client), `army.plan`, `army.manual`.
-- `OBJECTIVES`: `defend` (own Region id), `screen_plan` (plan id), `capture_province` (province id), `capture_region` (Region id), `eliminate` (`{countries: [], regions: []}`; countries non-empty).
+- `OBJECTIVES`: `defend` (own Region id), `defend_country` (`{countries: []}`, non-empty; null = the owner), `screen_plan` (plan id), `capture_province` (province id), `capture_region` (Region id), `eliminate` (`{countries: [], regions: []}`; countries non-empty).
 - Actions (dials, covert): `setBattlePlan {planId, objective, target, setting}` (create or replace), `assignBattlePlan {armyId, planId|null}` (the plan need not exist yet), `deleteBattlePlan {planId}`.
 - `orderMove` by a player Country sets `army.manual`; `runBattlePlans` clears it once the path is empty and skips the army until then. A besieging army inside a capture target is left in place.
 - `runBattlePlans(ctx)` runs at step 4 before `step4`; it writes `path`/`destination` with the reroute rule of `orderMove` and sets unit stances.
@@ -444,7 +444,8 @@ Code for the kb alpha forms of 2026-12-13; numbers are `war__kb.md`'s, fallbacks
 - Diplomacy: treaty kind `MilitaryAccess {grantor}`; AI value for the grantor is shared enemies − `treaty.access.burden`, so it rarely grants in peace.
 
 ### Plan areas and merging (2026-12-24)
-- `war/plans.js`: `target` of `defend` / `capture_region` = `{regions:[...]}` (a single id still accepted); `capture_country` = country id; `defend_country` = null. `frontLength`, `armiesWanted`, `consolidate`.
+- `war/plans.js`: `target` of `defend` / `capture_region` = `{regions:[...]}` (a single id still accepted); `capture_country` = country id; `defend_country` = `{countries:[...]}` or null (`defendedCountries`); `borderOf` treats those Countries and the owner as friendly.
+- UI (`ui/views/plans.js`): **Edit goals** re-sends `setBattlePlan` with the same id; `splitArmies(plans, pool, armies)` drives Auto-assign through `assignBattlePlan` (strength = `men`). `frontLength`, `armiesWanted`, `consolidate`.
 - `orderMerge {armyIds, at}` / `cancelMerge {armyId}` (dials); `army.merge = {group, at}`. `runMerges` runs before and after movement in step 4; `formation.mergeInto`, `formation.canJoin`.
 
 ## Status
@@ -482,7 +483,7 @@ Code for the kb alpha forms of 2026-12-13; numbers are `war__kb.md`'s, fallbacks
   - Data Structures > Battle Resolution (sequential, state carries forward) = 1 / 1
   - Data Structures > Battle Report (resolution trace — 2026-11-10) = 1 / -
   - Data Structures > Army Tactics = 3 / 3
-  - Data Structures > Battle Plans (2026-12-24) = 2 / 2
+  - Data Structures > Battle Plans (2026-12-24) = 3 / 3
   - Data Structures > Internal Armed Conflict (handed off from Internal Politics — settled 2026-11-01) = 1 / 1
   - Data Structures > Show of Force (formerly Troop Training — 2026-11-10) = 1 / 1
   - Data Structures > Occupation (canonical — War-triggered, consequences owned elsewhere) = 2 / 2

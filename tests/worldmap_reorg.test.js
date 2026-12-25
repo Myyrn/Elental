@@ -125,3 +125,9 @@ test('setRegionCapital: stored at once for a province of the actor\'s Region; an
   const no = resolveTurn(s, ruleset, [order('c2', 'setRegionCapital', { region: 'r1', province: 'p:9,9' }), order('c3', 'setRegionCapital', { region: 'r7', province: 'p:2,0' })], { modules, registry })
   assert.equal(no.report.rejected.length, 2); assert.equal(no.state.world.regions, undefined)
 })
+
+test('move: the last province may leave; the donor Region ceases to exist and its targets are the receiver', () => {
+  const r = applyReorg(world({ rB: { capital: B[0] } }), 'A', [...B.slice().reverse().map(province => ({ kind: 'move', province, to: 'rA' }))])
+  assert.equal(r.ok, true, r.reasons.join()); assert.ok(B.every(p => r.assignment[p] === 'rA'))
+  assert.deepEqual(r.gone.rB, ['rA']); assert.equal(r.owners.rB, undefined); assert.deepEqual(r.targets('rB'), ['rA'])
+})

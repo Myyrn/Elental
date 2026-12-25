@@ -2,7 +2,7 @@
 import { parseCellKey } from '../../kernel/ids.js'
 import { neighbors, neighborIds, parseId } from './hex.js'
 import { deriveRegions, splitCell, mergeCells, provincesOfRegion } from './regions.js'
-import { applyReorg, retargetLaws, regionCapitalOf } from './reorg.js'
+import { applyReorg, retargetLaws, retargetPlans, regionCapitalOf } from './reorg.js'
 import { stepPopulation } from './population.js'
 import { stepEpidemics } from './epidemic.js'
 import { stepMigration, applyPendingMoves, demoteSettled } from './migration.js'
@@ -36,6 +36,7 @@ export function step8(ctx) {
     const res = applyReorg(w, r.country, r.ops); if (!res.ok) continue
     rekeyCells(ctx, w.regionSnapshot.assignment, res.assignment)
     const L = ctx.state.polity.law[r.country]; if (L) retargetLaws(L, res)
+    retargetPlans(ctx.state.war?.plans, res)
     const live = new Set(Object.values(res.assignment)); w.regions ??= {}
     for (const rid of Object.keys(res.gone)) delete w.regions[rid]
     for (const [rid, capital] of Object.entries(res.capitals)) if (live.has(rid)) (w.regions[rid] ??= {}).capital = capital
