@@ -1,0 +1,816 @@
+From 9fd959b4e3a4b3d629a38ad3960e7ef5eb896398 Mon Sep 17 00:00:00 2001
+From: Claude <claude@anthropic.com>
+Date: Fri, 25 Dec 2026 08:50:40 +0000
+Subject: [PATCH 1/6] =?UTF-8?q?ui:=20kb=20=E2=80=94=20screen=20during=20a?=
+ =?UTF-8?q?=20run=20of=20turns,=20Stop?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+---
+ .outline/ui__kb.md.json | 54 ++++++++++++++++++++---------------------
+ kb/ui__kb.md            |  1 +
+ 2 files changed, 28 insertions(+), 27 deletions(-)
+
+diff --git a/.outline/ui__kb.md.json b/.outline/ui__kb.md.json
+index 1c2065d..90ab2fb 100644
+--- a/.outline/ui__kb.md.json
++++ b/.outline/ui__kb.md.json
+@@ -1,29 +1,29 @@
+ {"file":"kb/ui__kb.md","headings":[
+-  {"l":1,"t":"UI — Knowledge Base","s":1,"e":465},
+-  {"l":2,"t":"Data Structures","s":17,"e":354},
+-  {"l":3,"t":"Shell (persistent across workspaces)","s":19,"e":42},
+-  {"l":3,"t":"Workspace (top-level enum, replaces Screen)","s":43,"e":55},
+-  {"l":3,"t":"Scope (one syntax, shared with Rights/Duties/Control/Requisition)","s":56,"e":82},
+-  {"l":3,"t":"Lens System (Map workspace — togglable, instant, non-destructive)","s":83,"e":114},
+-  {"l":3,"t":"Map Symbols and Army Markers (2026-11-10)","s":115,"e":129},
+-  {"l":3,"t":"Army Orders (click-to-move — 2026-11-10)","s":130,"e":136},
+-  {"l":3,"t":"Occupation and Siege Display (2026-11-10, confirmed)","s":137,"e":143},
+-  {"l":3,"t":"Battle Report message (2026-11-10)","s":144,"e":150},
+-  {"l":3,"t":"Mobilization and Standing Army controls (2026-11-10)","s":151,"e":155},
+-  {"l":3,"t":"Veto Factors Panel (2026-11-10)","s":156,"e":158},
+-  {"l":3,"t":"Grid (rendering)","s":159,"e":165},
+-  {"l":3,"t":"Edge Rendering (structural, identical across lenses)","s":166,"e":170},
+-  {"l":3,"t":"Habitability Visual States / Resource Iconography","s":171,"e":175},
+-  {"l":3,"t":"Visibility Stamp (on every political, covert or foreign readout)","s":176,"e":185},
+-  {"l":3,"t":"Allocation Dial (the generic dial widget — settled 2026-11-03)","s":186,"e":229},
+-  {"l":3,"t":"Threshold Meter (fixed-threshold actions)","s":230,"e":239},
+-  {"l":3,"t":"Event Draft (staged pipeline for events)","s":240,"e":253},
+-  {"l":3,"t":"Analysis Widgets","s":254,"e":275},
+-  {"l":3,"t":"Workspace Specs","s":276,"e":332},
+-  {"l":3,"t":"Docked Detail Panel (live from owning module)","s":333,"e":339},
+-  {"l":3,"t":"Debug Mode","s":340,"e":347},
+-  {"l":3,"t":"Actions (UI-level)","s":348,"e":354},
+-  {"l":2,"t":"Rules","s":355,"e":414},
+-  {"l":2,"t":"Cross-references","s":415,"e":425},
+-  {"l":2,"t":"Status","s":426,"e":465}
++  {"l":1,"t":"UI — Knowledge Base","s":1,"e":466},
++  {"l":2,"t":"Data Structures","s":17,"e":355},
++  {"l":3,"t":"Shell (persistent across workspaces)","s":19,"e":43},
++  {"l":3,"t":"Workspace (top-level enum, replaces Screen)","s":44,"e":56},
++  {"l":3,"t":"Scope (one syntax, shared with Rights/Duties/Control/Requisition)","s":57,"e":83},
++  {"l":3,"t":"Lens System (Map workspace — togglable, instant, non-destructive)","s":84,"e":115},
++  {"l":3,"t":"Map Symbols and Army Markers (2026-11-10)","s":116,"e":130},
++  {"l":3,"t":"Army Orders (click-to-move — 2026-11-10)","s":131,"e":137},
++  {"l":3,"t":"Occupation and Siege Display (2026-11-10, confirmed)","s":138,"e":144},
++  {"l":3,"t":"Battle Report message (2026-11-10)","s":145,"e":151},
++  {"l":3,"t":"Mobilization and Standing Army controls (2026-11-10)","s":152,"e":156},
++  {"l":3,"t":"Veto Factors Panel (2026-11-10)","s":157,"e":159},
++  {"l":3,"t":"Grid (rendering)","s":160,"e":166},
++  {"l":3,"t":"Edge Rendering (structural, identical across lenses)","s":167,"e":171},
++  {"l":3,"t":"Habitability Visual States / Resource Iconography","s":172,"e":176},
++  {"l":3,"t":"Visibility Stamp (on every political, covert or foreign readout)","s":177,"e":186},
++  {"l":3,"t":"Allocation Dial (the generic dial widget — settled 2026-11-03)","s":187,"e":230},
++  {"l":3,"t":"Threshold Meter (fixed-threshold actions)","s":231,"e":240},
++  {"l":3,"t":"Event Draft (staged pipeline for events)","s":241,"e":254},
++  {"l":3,"t":"Analysis Widgets","s":255,"e":276},
++  {"l":3,"t":"Workspace Specs","s":277,"e":333},
++  {"l":3,"t":"Docked Detail Panel (live from owning module)","s":334,"e":340},
++  {"l":3,"t":"Debug Mode","s":341,"e":348},
++  {"l":3,"t":"Actions (UI-level)","s":349,"e":355},
++  {"l":2,"t":"Rules","s":356,"e":415},
++  {"l":2,"t":"Cross-references","s":416,"e":426},
++  {"l":2,"t":"Status","s":427,"e":466}
+ ]}
+diff --git a/kb/ui__kb.md b/kb/ui__kb.md
+index aebacb5..35be834 100644
+--- a/kb/ui__kb.md
++++ b/kb/ui__kb.md
+@@ -31,6 +31,7 @@ TopBar = { turn/phase, pool meters (Control, Coordination, Observation: produced
+ - **MessageFeed** (2026-11-09; replaces the blocking Turn Report popup) is a dockable, **non-modal** panel; controls are never blocked. **Every event is its own message** with a kind tag: random event / shock, order executed (the player's own orders), order rejected or refused (with holders), Question considered (a lasting multi-turn consideration is one message updated each turn), entitlement loss, war/treaty events (a battle is one **Battle Report** message, below), Decision Log entries visible to the player. Messages follow the fixed pipeline order within a turn (shocks → gating → Economics → War → Internal Politics → Administration → Diplomacy → Region pass) and link to their source (province, cell, order).
+ - **Attention badges** (2026-11-09): a red badge with a count on each workspace tab (and sub-tab) for **new issues requiring the player's attention** — e.g. a new Question on Polity → `Polity (1)`; unmet upkeep on Apparatus; Ledger shortfall on Economy; an incoming proposal or war declaration on World. A badge counts items not yet opened; opening the item (or its message) clears it. Read markers are UI-local state; the badge count is derived from live readouts and the feed — nothing is stored in the engine.
+ - **RunTurns** (2026-11-09): the multi-turn button has a **slider 1–100** (default 5). Running stops early at the first turn that produces a message requiring attention (new existential Question, war declared on you, refused order) and says so. **(proposed early-stop)**
++- **While turns run** (2026-12-25): the screen shows each turn as it is done, with the turn count. The player can look around and switch views, but cannot give orders. A **Stop** button ends the run at the last turn shown.
+ - **End Turn Preflight**: pressing End Turn first shows advisory warnings from
+   `preview` (Actions); they never block. Warnings: **projected Ledger shortfall**
+   ("planned spending exceeds the balance by X — these entries are truncated, Y%
+-- 
+2.43.0
+
+
+From ab1d070922d30c7b3530c3c88cc80ab9cfdb6d44 Mon Sep 17 00:00:00 2001
+From: Claude <claude@anthropic.com>
+Date: Fri, 25 Dec 2026 08:50:40 +0000
+Subject: [PATCH 2/6] =?UTF-8?q?engine:=20spec=20=E2=80=94=20streamed=20run?=
+ =?UTF-8?q?s,=20compute=20ahead,=20lookup=20caches?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+---
+ .outline/kernel_engine__spec.md.json | 12 ++++++------
+ spec/kernel_engine__spec.md          |  6 +++++-
+ spec/ui__spec.md                     |  2 +-
+ 3 files changed, 12 insertions(+), 8 deletions(-)
+
+diff --git a/.outline/kernel_engine__spec.md.json b/.outline/kernel_engine__spec.md.json
+index b9fec49..028922b 100644
+--- a/.outline/kernel_engine__spec.md.json
++++ b/.outline/kernel_engine__spec.md.json
+@@ -1,6 +1,6 @@
+ {"file":"spec/kernel_engine__spec.md","headings":[
+-  {"l":1,"t":"Kernel & Engine — Specification","s":1,"e":150},
+-  {"l":2,"t":"Data Structures","s":5,"e":130},
++  {"l":1,"t":"Kernel & Engine — Specification","s":1,"e":154},
++  {"l":2,"t":"Data Structures","s":5,"e":134},
+   {"l":3,"t":"1. Keys and Scope (`kernel/ids.js`, `kernel/scope.js`)","s":7,"e":37},
+   {"l":3,"t":"2. ModifierStack (`kernel/modifiers.js`) — the one shape behind Prestige, Opinion, Preference, Sympathy, Portrait, Cell Preference, entitlement-loss, Reputational Leverage","s":38,"e":51},
+   {"l":3,"t":"3. AllocationDial — moved to `actions__spec.md` (Allocation Dial).","s":52,"e":53},
+@@ -9,8 +9,8 @@
+   {"l":3,"t":"6. Stance skeleton (`kernel/stance.js`) — the shared \"skin/skeleton\" mechanic","s":66,"e":74},
+   {"l":3,"t":"7. GameState root","s":75,"e":104},
+   {"l":3,"t":"8–12. Action system, Gating, Decision Log, Scheduler, Engine API and turn pipeline — moved to `actions__spec.md`.","s":105,"e":106},
+-  {"l":3,"t":"13. EngineClient protocol (`client/engineClient.js`)","s":107,"e":130},
+-  {"l":2,"t":"Rules","s":131,"e":138},
+-  {"l":2,"t":"Cross-references","s":139,"e":144},
+-  {"l":2,"t":"Status","s":145,"e":150}
++  {"l":3,"t":"13. EngineClient protocol (`client/engineClient.js`)","s":107,"e":134},
++  {"l":2,"t":"Rules","s":135,"e":142},
++  {"l":2,"t":"Cross-references","s":143,"e":148},
++  {"l":2,"t":"Status","s":149,"e":154}
+ ]}
+diff --git a/spec/kernel_engine__spec.md b/spec/kernel_engine__spec.md
+index 4561e1f..af40d0c 100644
+--- a/spec/kernel_engine__spec.md
++++ b/spec/kernel_engine__spec.md
+@@ -123,9 +123,13 @@ class EngineClient {                                  // identical API for Worke
+ ```
+ Code today (`src/client/engineClient.js`): `init(pkg, baseRuleset)`, `submit(order)`, `setOrders`, `getOrders`, `clearOrders()`, `removeOrder(id)`, `preview(orders?, viewer?)`, `preflight(viewer?)`, `listActions(actor?)`, `endTurn()`, `runTurns(n)`, `query(name, args)` (plain JSON, no `stamp`), `save()`, `load(snapshot | JSON text)`, `rawObject('a.b.c')`. Preview and listing: `actions__spec.md` Determinism and preview. Missing: the stamp.
+ 
+-**Background turns (2026-12-22, spec decision).** `enablePrecompute(spawn)` (the UI passes a module Worker running `client/turnWorker.js`) resolves turns off the page's thread and ahead of End Turn: `client/precompute.js` runs one job per queued-order list, 400 ms after the last change, keeps the AI plan of the turn across jobs (AI orders depend only on the start-of-turn state), and hands the finished `{state, report}` to `endTurn` when the orders are unchanged. `client/turnJob.js` is the job used by both threads, so results are identical; without a Worker, or if it fails, `endTurn` resolves on the page. Every state change (`init`, `load`, `endTurn`, `switchPlayer`, `observe`) invalidates the job; changing orders or state while a turn is resolving throws (the UI is inert meanwhile). `preview`, `preflight` and queries still run on the page. A query never copies the state by itself: those that need a ctx share `viewCtx()`, one read-only copy per state version.
++**Background turns (2026-12-22, spec decision).** `enablePrecompute(spawn)` (the UI passes a module Worker running `client/turnWorker.js`) resolves turns off the page's thread and ahead of End Turn: `client/precompute.js` runs one job per queued-order list, 400 ms after the last change, keeps the AI plan of the turn across jobs (AI orders depend only on the start-of-turn state), and hands the finished `{state, report}` to `endTurn` when the orders are unchanged. `client/turnJob.js` is the job used by both threads, so results are identical; without a Worker, or if it fails, `endTurn` resolves on the page. Every state change (`init`, `load`, `endTurn`, `switchPlayer`, `observe`) invalidates the job; changing orders or state while a turn is resolving throws (the UI is inert during a single turn and locks orders during a run). `preview`, `preflight` and queries still run on the page. A query never copies the state by itself: those that need a ctx share `viewCtx()`, one read-only copy per state version.
++
++**Runs of turns (2026-12-25, no change of results).** `runTurns(n, {onTurn})` streams: a worker resolves the turns one after another (`turnJob.runTurns`) and posts each as `{state, report, summary}`; `client/turnStream.js` buffers them and the client applies them one at a time. `onTurn(report, turn)` returning true, or `stop()`, ends the run and terminates the worker, so turns computed beyond that point are discarded. The client yields to the event loop after each turn. Without a worker, or if it fails, the remaining turns resolve on the page.
++**Compute ahead.** `setRunAhead(n, delay)` (off by default; `n` capped at 10) starts such a stream 1.5 s after the last change, in a second worker, so a following `runTurns` with the same queued orders takes the finished turns. A change of orders or state discards it. The UI turns it on only with 4 or more cores.
+ 
+ **Lookup caches (2026-12-22, no change of results).** Derive memo: one table per derive, cleared by `ctx.bump()`. Region -> provinces index (`worldmap/regions.js` `provincesOfRegion`): per epoch; code editing `regionSnapshot.assignment` in place must call `dropRegionIndex(ctx)`. Steady passes (`economics/derive.js` `steady` / `openSteady`: the economy step, AI diplomacy planning) cache hubs, cell zones, cells by Region, zone edges and Nation shares — only for code that changes no cells, provinces, owners or presence. Extraction also caches labour per (province, pool) and the scarcity signal per (zone, good). `zones(ctx)` lives with the gravity cache and is reused while no province changes owner. `polity/transfer.js` `withDebtIndex` indexes debts during migration and queued moves; inside it only `splitObligations` may add or re-address records.
++**Added 2026-12-25 (no change of results).** Pool profit per (Region, zone) for the loops of market re-focus and Teaching (`economics/adapt.js` `withProfitCache`: no stocks, subsidies, owners or land may change inside). Population per trade zone in one pass. `polity.fairnessTotals(country)` and `economics.poolScarcity(pool)` are derives. AI planning runs inside `steady`. Raw goods per pool and grid neighbour ids are listed once. The state is copied with `kernel/clone.js` `cloneState` (plain objects and arrays only; a shared object comes out as two copies, so none may be edited in place).
+ Save (`client/saveGames.js`): `{format: 'elental.save', version: 1, turn, ruleset, state, orders, seq, history}`, plain JSON; another format or version is refused. `saveSlots(backend)` gives `save/load/remove/list` by name over `idbBackend()` (IndexedDB, not exercised by tests) or `memoryBackend()`.
+ 
+ ## Rules
+diff --git a/spec/ui__spec.md b/spec/ui__spec.md
+index 8932143..40a50ed 100644
+--- a/spec/ui__spec.md
++++ b/spec/ui__spec.md
+@@ -22,7 +22,7 @@ OrdersTray: orders = client.orders; each row = actor + describeOrder + preview v
+ CommitmentsLedger: readout `commitments(country)` → armies + standing commitments from state.commitments; only a propaganda commitment has a release button
+ Turn report: modal `sheet` (executed, rejected + reasons, refused by Veto, entitlement-loss count) with Close; shown only if something happened
+ ```
+-- **(code-led)** pool meters, Ledger/net flow, alert counts, Message Feed (non-modal, one message per event), attention badges, the 1–100 RunTurns slider with early stop and the End Turn Preflight are **not in code**; the multi-turn button is fixed at 5, `run(n)` calls `client.endTurn()` n times and shows the last report. The report modal is the pre-2026-11-09 Turn Report.
++- **(code-led)** pool meters, Ledger/net flow, alert counts, Message Feed (non-modal, one message per event), attention badges, and the End Turn Preflight were listed as **not in code** (partly stale: see below); (2026-12-25) the slider is in code; `run(n)` with n > 1 calls `client.runTurns`, repaints after every turn, offers Stop, locks orders and the Country selector, and stops at the first urgent message. The report modal is the pre-2026-11-09 Turn Report.
+ - **(code-led, 2026-11-21)** the Commitments ledger reads `state.commitments`, so the Government's `extendDebates`, `freeColonization` and (2026-11-28) `declareEmergencyPowers` commitments appear as rows; only a propaganda commitment has a release button (the debate extension is lifted from the slate card's form `liftExtendDebates`, the free colonization from `liftFreeColonization`, the Emergency Powers from the Apparatus card's Lift button, which opens `liftEmergencyPowers`; `app.js`'s `LIFT` table maps propaganda, freeColonization and extendDebates to their lift forms, re-read 2026-12-08).
+ - **(target, spec decisions)**: `messages(country)` readout built from `TurnReport` plus Decision Log entries visible to the player (kind tag, pipeline order, link to source); `badges(country)` readout (counts of unopened items, read markers UI-local); `preflight(orders)` readout = engine `preview` over queued orders (see `actions__spec.md`); slider with `runTurns` stopping at the first message that requires attention.
+ - **(spec decision, 2026-12-04)** a sign-off of a Peace Conference that the `war` Veto holders refuse is reported through the existing Turn Report ("refused by Veto", with the holders) — the same path as any refused draft; the Negotiations card does not list the refusing holders (kb Status: open).
+-- 
+2.43.0
+
+
+From 954c8ac5df841230d80778cb9e43c4d4ee912795 Mon Sep 17 00:00:00 2001
+From: Claude <claude@anthropic.com>
+Date: Fri, 25 Dec 2026 08:50:40 +0000
+Subject: [PATCH 3/6] engine: faster turns, same results
+
+---
+ src/engine/engine.js              |  3 ++-
+ src/kernel/clone.js               |  8 ++++++++
+ src/kernel/derive.js              |  3 ++-
+ src/modules/ai/aiWelfare.js       |  2 +-
+ src/modules/economics/adapt.js    | 15 +++++++++++----
+ src/modules/economics/derive.js   | 12 +++++++++---
+ src/modules/economics/step.js     | 14 +++++++++-----
+ src/modules/economics/teaching.js |  4 ++--
+ src/modules/polity/derive.js      | 13 ++++++++-----
+ src/modules/worldmap/hex.js       |  6 ++++++
+ src/modules/worldmap/module.js    |  5 ++---
+ 11 files changed, 60 insertions(+), 25 deletions(-)
+ create mode 100644 src/kernel/clone.js
+
+diff --git a/src/engine/engine.js b/src/engine/engine.js
+index b0125f8..e2340c7 100644
+--- a/src/engine/engine.js
++++ b/src/engine/engine.js
+@@ -1,4 +1,5 @@
+ // engine/engine.js — pure turn resolution. No DOM, no Date, no Math.random.
++import { cloneState } from '../kernel/clone.js'
+ import { makeRng } from '../kernel/rng.js'
+ import { makeMemo } from '../kernel/derive.js'
+ import { ClaimLedger } from '../kernel/claims.js'
+@@ -79,7 +80,7 @@ function step2(ctx, planned) {
+ }
+ 
+ export function resolveTurn(state0, ruleset, orders, {modules, registry, viewer, aiOrders = () => [], dryRun = false}) {
+-  const state = structuredClone(state0)
++  const state = cloneState(state0)
+   const ctx = makeCtx(state, ruleset, {modules, registry, start: state0, viewer})
+   ctx.report = new TurnReport(); ctx.dryRun = dryRun
+   const answers = state.admin?.answers ?? []; if (state.admin) state.admin.answers = []           // answers adopted by the holders of an assembly last turn (administration/decision.js) run as ordinary Government actions now
+diff --git a/src/kernel/clone.js b/src/kernel/clone.js
+new file mode 100644
+index 0000000..5a305b6
+--- /dev/null
++++ b/src/kernel/clone.js
+@@ -0,0 +1,8 @@
++// kernel/clone.js — deep copy of the game state: plain objects, arrays and primitives only (what a save file holds). About 2.5x faster than structuredClone.
++// Objects shared between two places (modifier decay specs, Decision Log actors) come out as separate copies; nothing edits them in place.
++export function cloneState(o) {
++  if (o === null || typeof o !== 'object') return o
++  if (Array.isArray(o)) { const out = new Array(o.length); for (let i = 0; i < o.length; i++) out[i] = cloneState(o[i]); return out }
++  const out = {}
++  for (const k in o) out[k] = cloneState(o[k])
++  return out }
+diff --git a/src/kernel/derive.js b/src/kernel/derive.js
+index 1693d90..c63a5be 100644
+--- a/src/kernel/derive.js
++++ b/src/kernel/derive.js
+@@ -1,4 +1,5 @@
+ // kernel/derive.js — per-epoch memo for derived readouts. bump() at every step boundary.
++const isString = a => typeof a === 'string'
+ export function makeMemo() {
+   let cache = new Map()
+   return {
+@@ -6,7 +7,7 @@ export function makeMemo() {
+     // one table per derive; a single string argument (nearly every call) is its own key, so no key text is built
+     fn(name, f) { return (...args) => {
+       let t = cache.get(name); if (!t) cache.set(name, t = { one: new Map(), many: new Map() })
+-      const single = args.length === 1 && typeof args[0] === 'string', m = single ? t.one : t.many, k = single ? args[0] : JSON.stringify(args)
++      const single = args.length === 1 && typeof args[0] === 'string', m = single ? t.one : t.many, k = single ? args[0] : args.length > 1 && args.every(isString) ? args.join('\u0001') : JSON.stringify(args)
+       let v = m.get(k); if (v === undefined && !m.has(k)) m.set(k, v = f(...args)); return v } },
+   }
+ }
+diff --git a/src/modules/ai/aiWelfare.js b/src/modules/ai/aiWelfare.js
+index 33cd410..64c3596 100644
+--- a/src/modules/ai/aiWelfare.js
++++ b/src/modules/ai/aiWelfare.js
+@@ -25,7 +25,7 @@ export function aiWelfareOrders(ctx) {
+     for (const region of regions) {
+       const province = Object.keys(P).filter(p => P[p].owner === country && asg[p] === region).sort(byId)[0]
+       const zone = province && ctx.derive.economics.zoneOf(province)
+-      const stockOf = f => Object.keys(P).filter(p => ctx.derive.economics.zoneOf(p) === zone).reduce((s, p) => s + (ctx.state.economy.warehouses[p]?.stock?.[f] ?? 0), 0)
++      const stockOf = f => (ctx.derive.economics.zones()[zone] ?? []).reduce((s, p) => s + (ctx.state.economy.warehouses[p]?.stock?.[f] ?? 0), 0)
+       const money = budget * hungry[region] / total; let supplied = false
+       for (const item of items) {
+         const need = hungry[region] * item.perCapita, stored = item.any.find(f => left[f] >= 1), qty = stored ? Math.min(left[stored], need) : 0
+diff --git a/src/modules/economics/adapt.js b/src/modules/economics/adapt.js
+index 1bebac8..00e175c 100644
+--- a/src/modules/economics/adapt.js
++++ b/src/modules/economics/adapt.js
+@@ -17,9 +17,16 @@ const stockAt = (ctx, z, g) => sum((ctx.scratch.zs[z] ?? []).map(p => ctx.state.
+  *  (null before production has set the signal). Extraction: yield x value of the best good (as in `derive.extract`); processing: value added of the best recipe per run's labour, live only with demand and inputs. */
+ export function poolProfit(ctx, key, live = true) {
+   const sc = ctx.scratch; if (!sc?.signal || !sc.zs) return null
+-  const goods = ctx.ruleset.goods, z = D.cellZone(ctx, key), out = {}, owner = ctx.derive.worldmap.regionOwner(parseCellKey(key).region), sub = g => (live ? subsidyOf(ctx, owner, g) : 0)      // a Country's production subsidy counts as profit
++  const z = D.cellZone(ctx, key), region = parseCellKey(key).region, cache = ctx._profit
++  if (!cache) return profitOf(ctx, region, z, live)
++  const k = `${region}|${z}|${live}`; let v = cache.get(k); if (v === undefined) cache.set(k, v = profitOf(ctx, region, z, live))
++  return v }
++/** Holds pool profits per (Region, zone, live) while `fn` runs: cells of one Region in one zone share them. ONLY for loops that move no stocks, subsidies, owners or land. */
++export function withProfitCache(ctx, fn) { ctx._profit = new Map(); try { return fn() } finally { ctx._profit = null } }
++function profitOf(ctx, region, z, live) {
++  const sc = ctx.scratch, goods = ctx.ruleset.goods, out = {}, owner = ctx.derive.worldmap.regionOwner(region), sub = g => (live ? subsidyOf(ctx, owner, g) : 0)      // a Country's production subsidy counts as profit
+   const put = (pool, v) => { out[pool] = Math.max(out[pool] ?? 0, v) }
+-  for (const p of ctx.derive.worldmap.regionProvinces(parseCellKey(key).region)) { const prov = ctx.state.world.provinces[p]; if (prov.habitability === 'Wasteland') continue
++  for (const p of ctx.derive.worldmap.regionProvinces(region)) { const prov = ctx.state.world.provinces[p]; if (prov.habitability === 'Wasteland') continue
+     for (const [g, d] of Object.entries(goods)) { if (d.tier !== 'raw') continue
+       const y = D.resourceYield(ctx, prov, g) * (prov.resourceOverrides?.[g] ?? 1); if (y > 0) put(d.extractPool, ctx.T('prod.k') * y * (d.baseValue * (live ? sc.signal(p, g) : 1) + sub(g))) } }
+   for (const [g, d] of Object.entries(goods)) { if (!d.recipe) continue
+@@ -68,10 +75,10 @@ export function refocus(ctx) {
+   ctx.scratch.refocus = {}
+   const o = { rate: adaptKey(ctx, 'refocus.rate'), cap: adaptKey(ctx, 'refocus.cap'), reach: adaptKey(ctx, 'refocus.reach'), eff: adaptKey(ctx, 'refocus.efficiency') }
+   if (!(o.rate > 0)) return
+-  for (const [key, c] of Object.entries(ctx.state.polity.cells)) {
++  withProfitCache(ctx, () => { for (const [key, c] of Object.entries(ctx.state.polity.cells)) {
+     const raw = poolPressure(ctx, key); if (!raw) return
+     const free = Object.fromEntries(Object.keys(raw).map(p => [p, Math.max(0, (c.labour[p] ?? 0) - (c.labourCommitted?.[p] ?? 0))])), pi = planned(ctx, key, raw, free)
+-    const d = refocusDelta(free, pi, o); if (Object.keys(d).length) ctx.scratch.refocus[key] = d } }
++    const d = refocusDelta(free, pi, o); if (Object.keys(d).length) ctx.scratch.refocus[key] = d } }) }
+ 
+ /** Pure core of the market tilt: each producing pool of the profile target is scaled by 1 + bound x clamp(profit / mean - 1, -1, 1), then rescaled so the producing pools keep their total. */
+ export function tilt(base, pi, bound) {
+diff --git a/src/modules/economics/derive.js b/src/modules/economics/derive.js
+index acfa3bf..81371cb 100644
+--- a/src/modules/economics/derive.js
++++ b/src/modules/economics/derive.js
+@@ -31,11 +31,17 @@ export function resourceYield(ctx, prov, good) {
+   if (good === 'Timber') return ctx.T('yield.timberPerForest') * prov.forestation
+   const t = ctx.ruleset.terrain[prov.terrain], favored = !(t?.coastalOnly ?? []).includes(good) || prov.waterSource === 'coastal'      // Arctic Fish: the favor counts only on the coast (kb World Map Resource Extraction)
+   return ctx.T('yield.baseline') + (favored ? t?.favor?.[good] ?? 0 : 0) }
++const byPool = new WeakMap()
++/** The raw goods a pool extracts, listed once per goods table. */
++function poolGoods(goods, pool) {
++  let m = byPool.get(goods); if (!m) byPool.set(goods, m = new Map())
++  let l = m.get(pool); if (!l) m.set(pool, l = Object.keys(goods).filter(g => goods[g].tier === 'raw' && goods[g].extractPool === pool))
++  return l }
+ export function extract(ctx, p, good) {                           // pool labour is SPLIT across the goods that pool can extract here: labour follows value (yield x base value)^theta
+   const prov = ctx.state.world.provinces[p]; if (prov.habitability === 'Wasteland') return 0           // Wasteland yields nothing
+   const pool = ctx.ruleset.goods[good].extractPool, y = g => resourceYield(ctx, prov, g) * (prov.resourceOverrides?.[g] ?? 1)
+   const weight = g => (y(g) * ctx.ruleset.goods[g].baseValue * (ctx.scratch?.signal?.(p, g) ?? 1)) ** ctx.T('prod.theta')   // labour follows LIVE value (base x scarcity), derived this turn
+-  const rivals = Object.keys(ctx.ruleset.goods).filter(g => ctx.ruleset.goods[g].tier === 'raw' && ctx.ruleset.goods[g].extractPool === pool && y(g) > 0)
++  const rivals = poolGoods(ctx.ruleset.goods, pool).filter(g => y(g) > 0)
+   const tw = sum(rivals.map(weight)); if (!tw) return 0
+   const L = labourAt(ctx, p, pool) * weight(good) / tw
+   return ctx.T('prod.k') * y(good) * L ** ctx.T('prod.alpha') }
+@@ -125,6 +131,6 @@ function militaryRelief(ctx, key, c) {
+ export const poolScarcity = (ctx, pool) => { const cells = Object.values(ctx.state.polity.cells), tot = sum(cells.map(c => sum(Object.values(c.labour)))) || 1
+   const mine = sum(cells.map(c => c.labour[pool] ?? 0)) || 1; return (tot / mine) ** ctx.T('contrib.beta') }
+ export const contribution = (ctx, key) => { const c = ctx.state.polity.cells[key]; const main = Object.entries(c.labour).sort((a, b) => b[1] - a[1])[0]?.[0]
+-  return (c.salesValueBase ?? 0) * (main ? poolScarcity(ctx, main) : 1) + (c.reliefDelivered ?? 0) + ctx.T('teach.value') * (c.flow?.teaching ?? 0) + militaryRelief(ctx, key, c) }   // retraining counts as a FLOW (Economics §5)
++  return (c.salesValueBase ?? 0) * (main ? ctx.derive.economics.poolScarcity(main) : 1) + (c.reliefDelivered ?? 0) + ctx.T('teach.value') * (c.flow?.teaching ?? 0) + militaryRelief(ctx, key, c) }   // retraining counts as a FLOW (Economics §5)
+ 
+-export const economicsDerive = { produceCCO, produceCCOByRegion, contribution, warQuestionShare, poolLabour, labourAt, extract, zoneOf, zones, cellZone, priceLevel }
++export const economicsDerive = { poolScarcity, produceCCO, produceCCOByRegion, contribution, warQuestionShare, poolLabour, labourAt, extract, zoneOf, zones, cellZone, priceLevel }
+diff --git a/src/modules/economics/step.js b/src/modules/economics/step.js
+index 309aed6..a77d41e 100644
+--- a/src/modules/economics/step.js
++++ b/src/modules/economics/step.js
+@@ -19,15 +19,18 @@ const countryOfCell = (ctx, k) => W(ctx).regionOwner(parseCellKey(k).region)
+ 
+ // ---- warehouses (province-level stock, zone-pooled markets)
+ const wh = (ctx, p) => (ctx.state.economy.warehouses[p] ??= { capacity: null, stock: {} })      // capacity null = unlimited (JSON-safe)
+-const zoneStock = (ctx, zs, z, g) => sum(zs[z].map(p => wh(ctx, p).stock[g] ?? 0))
++const zoneStock = (ctx, zs, z, g) => { let s = 0; for (const p of zs[z]) s += wh(ctx, p).stock[g] ?? 0; return s }
++/** Population per trade zone, in one pass over the cells. */
++const zonePopulations = ctx => { const out = {}; for (const [k, c] of Object.entries(cells(ctx))) { const z = D.cellZone(ctx, k); out[z] = (out[z] ?? 0) + c.population } return out }
+ function zoneTake(ctx, zs, z, g, q) {                                  // draw pro rata from the zone's warehouses
+   const tot = zoneStock(ctx, zs, z, g); if (tot <= 0 || q <= 0) return 0; const take = Math.min(q, tot)
+   for (const p of zs[z]) { const s = wh(ctx, p).stock; s[g] = (s[g] ?? 0) - take * (s[g] ?? 0) / tot }
+   return take }
++const stored = stock => { let s = 0; for (const g in stock) s += stock[g]; return s }
+ function zoneAdd(ctx, zs, z, g, q) {                                   // into the zone's warehouses by headroom, first province first; what fits nowhere stays there and spoils (spoilage)
+   const ps = zs[z], put = (p, n) => { wh(ctx, p).stock[g] = (wh(ctx, p).stock[g] ?? 0) + n }
+   let left = q
+-  for (const p of ps) { const room = Math.max(0, capacityOf(ctx, p) - sum(Object.values(wh(ctx, p).stock))), n = Math.min(left, room); if (n > 0) { put(p, n); left -= n } if (left <= 0) break }
++  for (const p of ps) { const room = Math.max(0, capacityOf(ctx, p) - stored(wh(ctx, p).stock)), n = Math.min(left, room); if (n > 0) { put(p, n); left -= n } if (left <= 0) break }
+   if (left > 0) put(ps[0], left)
+   return q }
+ 
+@@ -40,9 +43,9 @@ function production(ctx) {
+   ritualDemand(ctx)
+   // derived demand: final consumption, propagated backward through recipes (net of stock); drives value added and caps runs
+   const goodsDef = ctx.ruleset.goods, tiersDown = ['transport', 'heavy', 'light', 'semi']
+-  const need = {}, demand = {}                                                    // need[z][g] = net units still to be produced this turn
++  const pops = zonePopulations(ctx), need = {}, demand = {}                                                    // need[z][g] = net units still to be produced this turn
+   for (const z of Object.keys(zs)) { const Dm = {}
+-    const pop = sum(Object.keys(cells(ctx)).filter(k => D.cellZone(ctx, k) === z).map(k => cells(ctx)[k].population))
++    const pop = pops[z] ?? 0
+     for (const tier of ['subsistence', 'comfort', 'luxury']) for (const item of ctx.ruleset.consumption[tier] ?? []) for (const [g, q] of spreadDemand(ctx, zs, z, item, item.perCapita * pop)) Dm[g] = (Dm[g] ?? 0) + q
+     for (const [g, q] of Object.entries(ctx.scratch.mil[z] ?? {})) Dm[g] = (Dm[g] ?? 0) + q
+     need[z] = {}; demand[z] = Dm
+@@ -138,7 +141,8 @@ function pricePass(ctx) {
+   const zs = ctx.scratch.zs, goods = Object.keys(ctx.ruleset.goods), S = {}, Dm = {}
+   for (const z of Object.keys(zs)) { S[z] = {}; Dm[z] = {}; for (const g of goods) { S[z][g] = zoneStock(ctx, zs, z, g); Dm[z][g] = 0 } }
+   ctx.scratch.sales = {}                                               // cell -> goods put on the market (for sales value)
+-  for (const z of Object.keys(zs)) { const pop = sum(Object.keys(cells(ctx)).filter(k => D.cellZone(ctx, k) === z).map(k => cells(ctx)[k].population))
++  const pops = zonePopulations(ctx)
++  for (const z of Object.keys(zs)) { const pop = pops[z] ?? 0
+     for (const tier of ['subsistence', 'comfort', 'luxury']) for (const item of ctx.ruleset.consumption[tier] ?? []) for (const [g, q] of spreadDemand(ctx, zs, z, item, item.perCapita * pop)) Dm[z][g] += q }
+   for (const [z, m] of Object.entries(ctx.scratch.mil ?? {})) for (const [g, q] of Object.entries(m)) if (Dm[z]) Dm[z][g] = (Dm[z][g] ?? 0) + q
+   const lvl = ctx.derive.economics.priceLevel()
+diff --git a/src/modules/economics/teaching.js b/src/modules/economics/teaching.js
+index f480c28..b2bf945 100644
+--- a/src/modules/economics/teaching.js
++++ b/src/modules/economics/teaching.js
+@@ -2,7 +2,7 @@
+ // (a target only). Slow, target-pool-specific, no direct conversion. The Nation's pool affinity biases conversion INTO a pool. Permanent loss: a pool with zero labour
+ // country-wide cannot be trained back unless teachers are imported (LaborMigrationBan gates). Directed Teaching (education propaganda) is not available for retraining.
+ import { countryOfKey } from '../polity/cellstate.js'
+-import { adaptKey, tiltedTarget } from './adapt.js'
++import { adaptKey, tiltedTarget, withProfitCache } from './adapt.js'
+ /** Profile weights are shares of the cell's headcount (as seeded by the Estate's labourShare); normalisation is open in the kb. */
+ export const targetLabour = c => Object.fromEntries(Object.entries(c.laborProfile ?? {}).map(([p, w]) => [p, w * c.population]))
+ export function extinctPools(ctx, country) {
+@@ -37,5 +37,5 @@ export function teachCell(ctx, key, extinct = extinctPools(ctx, countryOfKey(ctx
+ /** Economics step 3 (after the cascade). */
+ export function stepTeaching(ctx) {
+   const ext = new Map(); let total = 0
+-  for (const key of Object.keys(ctx.state.polity.cells).sort()) { const country = countryOfKey(ctx, key); if (!ext.has(country)) ext.set(country, extinctPools(ctx, country)); total += teachCell(ctx, key, ext.get(country)) }
++  withProfitCache(ctx, () => { for (const key of Object.keys(ctx.state.polity.cells).sort()) { const country = countryOfKey(ctx, key); if (!ext.has(country)) ext.set(country, extinctPools(ctx, country)); total += teachCell(ctx, key, ext.get(country)) } })
+   return total }
+diff --git a/src/modules/polity/derive.js b/src/modules/polity/derive.js
+index 84828d8..21c58a4 100644
+--- a/src/modules/polity/derive.js
++++ b/src/modules/polity/derive.js
+@@ -38,10 +38,13 @@ export const prestige = (ctx, key) => { const c = cell(ctx, key), R = ctx.rulese
+   return p + (c.prestigeMods ? stackValue({ baseline: 0, mods: c.prestigeMods }) : 0) }
+ export const weight = (ctx, key) => cell(ctx, key).population * Math.max(ctx.T('eps.prestige'), ctx.derive.polity.prestige(key))
+ export function fairnessGap(ctx, key) {                            // >0: under-rewarded relative to standing
+-  const keys = Object.keys(ctx.state.polity.cells).filter(k => countryOf(ctx, k) === countryOf(ctx, key))
+-  const contribs = keys.map(k => ctx.derive.economics.contribution(k)), tc = sum(contribs) || 1
+-  const weights = keys.map(k => ctx.derive.polity.weight(k)), tw = sum(weights) || 1
+-  const i = keys.indexOf(key); return contribs[i] / tc - weights[i] / tw }
++  const t = ctx.derive.polity.fairnessTotals(countryOf(ctx, key)), i = t.index.get(key)
++  return t.contribs[i] / t.tc - t.weights[i] / t.tw }
++/** Per Country, once per derive epoch: every cell's contribution and Weight with their sums. */
++export function fairnessTotals(ctx, country) {
++  const keys = Object.keys(ctx.state.polity.cells).filter(k => countryOf(ctx, k) === country)
++  const contribs = keys.map(k => ctx.derive.economics.contribution(k)), weights = keys.map(k => ctx.derive.polity.weight(k))
++  return { index: new Map(keys.map((k, i) => [k, i])), contribs, weights, tc: sum(contribs) || 1, tw: sum(weights) || 1 } }
+ /** Opinion-toward-Government = performance + opinion.align x alignment (portrait.js: -distance(effective_pref, observed_portrait) <= 0) + the modifier stack. */
+ export const opinionGov = (ctx, key) => { const c = cell(ctx, key), sat = c.satisfaction ? (c.satisfaction.subsistence + c.satisfaction.comfort + c.satisfaction.luxury) / 3 : 1
+   return ctx.T('opinion.perf') * (sat - ctx.T('opinion.satNeutral')) + ctx.T('opinion.align') * ctx.derive.polity.alignment(key) + sum((c.opinionGovMods ?? []).map(m => m.value)) }
+@@ -72,4 +75,4 @@ export function factionQuestions(ctx) {
+       tier: members.reduce((t, m) => (TIER_RANK[m.tier] < TIER_RANK[t] ? m.tier : t), 'routine'), name: factionName(need, cells) } }) }
+ export const cellLabel = k => k.split('|').join(' ')
+ export const factionName = (need, cells) => `${need.replaceAll('_', ' ')}: ${cells.slice(0, 3).map(cellLabel).join(', ')}${cells.length > 3 ? ` +${cells.length - 3} more` : ''}`
+-export const politySvc = { factionQuestions, duty, councilDomains, right, marketAccess, canLend, awareness, prestige, weight, fairnessGap, opinionGov, compliance, questions, pressure }
++export const politySvc = { factionQuestions, duty, councilDomains, right, marketAccess, canLend, awareness, prestige, weight, fairnessGap, fairnessTotals, opinionGov, compliance, questions, pressure }
+diff --git a/src/modules/worldmap/hex.js b/src/modules/worldmap/hex.js
+index de058fd..381a0c7 100644
+--- a/src/modules/worldmap/hex.js
++++ b/src/modules/worldmap/hex.js
+@@ -23,3 +23,9 @@ export function edgePassable(aProv, bProv, edges, terrainOf) {
+   if (terrainOf(aProv) === 'Mountain' && terrainOf(bProv) === 'Mountain') return edges[edgeKey(aProv, bProv)]?.type === 'mountain_pass'
+   return true
+ }
++const nbrIds = new Map()
++/** The grid neighbours of a province id as ids: pure, so built once per (grid, id). Callers filter the result, never edit it. */
++export function neighborIds(id, w, h) {
++  const key = `${w},${h},${id}`; let out = nbrIds.get(key)
++  if (!out) { const { x, y } = parseId(id); nbrIds.set(key, out = neighbors(x, y, w, h).map(n => `p:${n.x},${n.y}`)) }
++  return out }
+diff --git a/src/modules/worldmap/module.js b/src/modules/worldmap/module.js
+index 8de6870..1be6acb 100644
+--- a/src/modules/worldmap/module.js
++++ b/src/modules/worldmap/module.js
+@@ -1,6 +1,6 @@
+ // worldmap/module.js — read services other modules use through ctx.derive.worldmap.*; step 8: growth, migration and queued moves, then the one end-of-turn Region pass.
+ import { parseCellKey } from '../../kernel/ids.js'
+-import { neighbors, parseId } from './hex.js'
++import { neighbors, neighborIds, parseId } from './hex.js'
+ import { deriveRegions, splitCell, mergeCells, provincesOfRegion } from './regions.js'
+ import { applyReorg, retargetLaws, regionCapitalOf } from './reorg.js'
+ import { stepPopulation } from './population.js'
+@@ -58,6 +58,5 @@ export const worldmapModule = { id: 'worldmap', steps: { 1: stepEpidemics, 8: st
+     const tot = sum(ps.map(q => ctx.derive.worldmap.presence(q, nation)))
+     return tot ? ctx.derive.worldmap.presence(p, nation) / tot : (ps.includes(p) ? 1 / ps.length : 0)
+   },
+-  neighbors: (ctx, p) => { const { x, y } = parseId(p), g = ctx.state.world.grid
+-    return neighbors(x, y, g.w, g.h).map(n => `p:${n.x},${n.y}`).filter(q => ctx.state.world.provinces[q]) },
++  neighbors: (ctx, p) => { const g = ctx.state.world.grid; return neighborIds(p, g.w, g.h).filter(q => ctx.state.world.provinces[q]) },
+ } }
+-- 
+2.43.0
+
+
+From 329c030736056b3af9665f83032131eb060fa746 Mon Sep 17 00:00:00 2001
+From: Claude <claude@anthropic.com>
+Date: Fri, 25 Dec 2026 08:50:40 +0000
+Subject: [PATCH 4/6] ui: Run N streams from the worker, Stop, compute ahead
+
+---
+ src/client/engineClient.js | 72 +++++++++++++++++++++++++++-----------
+ src/client/turnJob.js      | 28 ++++++++++++---
+ src/client/turnStream.js   | 21 +++++++++++
+ src/ui/app.js              | 25 ++++++++++---
+ 4 files changed, 116 insertions(+), 30 deletions(-)
+ create mode 100644 src/client/turnStream.js
+
+diff --git a/src/client/engineClient.js b/src/client/engineClient.js
+index 25ac149..cbb7782 100644
+--- a/src/client/engineClient.js
++++ b/src/client/engineClient.js
+@@ -6,69 +6,99 @@ import { createModules, createRegistry } from '../modules/index.js'
+ import { buildState } from '../data/loaders/buildState.js'
+ import { effectiveRuleset } from '../data/loaders/readPackage.js'
+ import * as D from '../modules/economics/derive.js'
+-import { runTurn } from './turnJob.js'
++import { cloneState } from '../kernel/clone.js'
++import { TurnStream } from './turnStream.js'
++import { runTurn, summarize } from './turnJob.js'
+ import { Precompute } from './precompute.js'
+ import { readouts } from './readouts.js'
+ import { adminReadouts } from './readoutsAdmin.js'
+ import { diplomacyReadouts } from './readoutsDiplomacy.js'
+ import { playerStatus, switchPlayer, observeOnly } from '../modules/countries/lifecycle.js'
+-const sum = a => a.reduce((s, x) => s + x, 0), READOUTS = { ...readouts, ...adminReadouts, ...diplomacyReadouts }
++const AHEAD_DELAY = 1500, AHEAD_MAX = 10, READOUTS = { ...readouts, ...adminReadouts, ...diplomacyReadouts }
+ export class EngineClient {
+-  constructor() { this.modules = createModules(); this.registry = createRegistry(); this.orders = []; this.history = []; this.background = null; this.resolving = false }
+-  async init(pkg, baseRuleset) { this.background?.invalidate(); this.version = 0; this.ruleset = effectiveRuleset(baseRuleset, pkg.overrides); this.state = buildState(pkg, this.ruleset); this.seq = 0; this.orders = []; this.history = []; this._view = null; this.prepare(); return this.snapshotMeta() }
++  constructor() { this.modules = createModules(); this.registry = createRegistry(); this.orders = []; this.history = []; this.background = null; this.resolving = false; this.spawn = null; this.ahead = null; this.aheadTurns = 0; this.aheadTimer = null; this.halt = null }
++  async init(pkg, baseRuleset) { this.stale(); this.version = 0; this.ruleset = effectiveRuleset(baseRuleset, pkg.overrides); this.state = buildState(pkg, this.ruleset); this.seq = 0; this.orders = []; this.history = []; this._view = null; this.prepare(); return this.snapshotMeta() }
+   /** Compute turns in a background worker: ahead of End Turn, and without freezing the page. `spawn()` returns a module Worker running client/turnWorker.js.
+    *  Without it (Node, tests) turns resolve on this thread, with the same result. */
+-  enablePrecompute(spawn, options) { this.background = new Precompute(spawn, options); this.prepare() }
++  enablePrecompute(spawn, options) { this.spawn = spawn; this.background = new Precompute(spawn, options); this.prepare() }
++  /** Also compute a run of `n` turns ahead while the player is idle (a second worker); 0 or 1 = off. Needs `enablePrecompute`. */
++  setRunAhead(n, delay = AHEAD_DELAY) { this.aheadTurns = n > 1 ? Math.min(n, AHEAD_MAX) : 0; this.aheadDelay = delay; this.prepare() }
++  /** The state has changed (or is about to): every prepared result is void. */
++  stale() { this.background?.invalidate(); this.dropAhead() }
++  dropAhead() { clearTimeout(this.aheadTimer); this.ahead?.close(); this.ahead = null }
++  scheduleAhead() { clearTimeout(this.aheadTimer)
++    const key = JSON.stringify(this.orders)
++    if (this.ahead && (this.ahead.key !== key || this.ahead.turns !== this.aheadTurns)) this.dropAhead()
++    if (!this.spawn || this.background?.broken || !this.aheadTurns || this.ahead) return
++    this.aheadTimer = setTimeout(() => { this.ahead = this.stream(this.aheadTurns, this.background?.ai) }, this.aheadDelay) }
++  stream(turns, ai) { return new TurnStream(this.spawn, JSON.stringify(this.orders), { state: this.state, ruleset: this.ruleset, orders: this.orders, autopilot: true, turns, ...(ai ? { ai } : {}) }) }
+   turnRequest(autopilot = false) { return { state: this.state, ruleset: this.ruleset, orders: this.orders, ...(autopilot ? { autopilot } : {}) } }
+-  prepare() { if (this.state && !this.resolving) this.background?.schedule(() => this.turnRequest()) }
++  prepare() { if (this.state && !this.resolving) { this.background?.schedule(() => this.turnRequest()); this.scheduleAhead() } }
+   /** Orders and the state may not change while a turn is being resolved. */
+   guard() { if (this.resolving) throw new Error('the turn is being resolved') }
+   snapshotMeta() { return { turn: this.state.meta.turn, player: this.state.player } }
+   /** A cached read-only ctx: one clone per state version (init / end of turn), so many UI queries in a render share derive memoisation. */
+   viewCtx() { if (!this._view || this._viewTurn !== this.version) { this._view = this.ctx(); this._viewTurn = this.version } return this._view }
+-  ctx() { return makeCtx(structuredClone(this.state), this.ruleset, { modules: this.modules, registry: this.registry, start: this.state }) }
++  ctx() { return makeCtx(cloneState(this.state), this.ruleset, { modules: this.modules, registry: this.registry, start: this.state }) }
+   orderFrom(order) { return { id: `o${this.state.meta.turn}.${this.seq++}`, ...order } }
+   /** A dial takes effect the moment it is set; every other act waits in the queue for End Turn. Returns the queue length. */
+   async submit(order) { this.guard(); const a = this.orderFrom(order); if (!this.applyDial(a)) this.orders.push(a); this.prepare(); return this.orders.length }
+   /** false = not a dial, invalid, or gated and refused: it stays in the queue, so the turn report names the reason. */
+   applyDial(a) {
+     const t = this.registry.get(a.type); if (t.class !== 'dial') return false
+-    const state = structuredClone(this.state), ctx = makeCtx(state, this.ruleset, { modules: this.modules, registry: this.registry, start: this.state })
++    const state = cloneState(this.state), ctx = makeCtx(state, this.ruleset, { modules: this.modules, registry: this.registry, start: this.state })
+     if (!validate(ctx, a).ok || gate(ctx, a).blocked || (t.costs?.(ctx, a) ?? []).length) return false
+     const loads = typeof t.axisShift === 'function' ? t.axisShift(ctx, a) : t.axisLoads
+     for (const m of ctx.modules) m.onAct?.(ctx, a, t)
+     t.apply(ctx, a); writeLog(ctx, a, t, loads)
+-    this.state = state; this.version = (this.version ?? 0) + 1; this._view = null; this.background?.invalidate(); return true }
++    this.state = state; this.version = (this.version ?? 0) + 1; this._view = null; this.stale(); return true }
+   async setOrders(orders) { this.guard(); this.orders = orders.map(o => this.orderFrom(o)); this.prepare(); return this.orders.length }
+   async getOrders() { return structuredClone(this.orders) }
+   async clearOrders() { this.guard(); this.orders = []; this.prepare() }
+   async removeOrder(id) { this.guard(); this.orders = this.orders.filter(o => o.id !== id); this.prepare() }
+   async endTurn({ autopilot = false } = {}) { this.guard(); this.resolving = true
+-    try { const r = await this.resolve(autopilot); this.background?.invalidate(); this.state = r.state; this.orders = []
++    try { const r = await this.resolve(autopilot); this.stale(); this.state = r.state; this.orders = []
+       this.version++; this.history.push(this.summary()); return { report: r.report, turn: this.state.meta.turn } }
+     finally { this.resolving = false; this.prepare() } }
+   /** The prepared background result when there is one; otherwise, or if the worker fails, the turn is resolved here. */
+   async resolve(autopilot) {
+     if (this.background) { try { return await this.background.run(this.turnRequest(autopilot)) } catch (e) { console.warn('background turn failed, resolving on the page', e); this.background.invalidate() } }
+     return runTurn(this.turnRequest(autopilot), { modules: this.modules, registry: this.registry }) }
+-  /** Several turns in a row: the player's Country is run by the AI meanwhile (`autopilot`). */
+-  async runTurns(n) { for (let i = 0; i < n; i++) await this.endTurn({ autopilot: true }); return this.snapshotMeta() }
++  /** Several turns in a row: the player's Country is run by the AI meanwhile (`autopilot`). In a browser a worker resolves them one after another and hands each over,
++   *  starting from what was computed ahead. `onTurn(report, turn)` is awaited after each turn; returning true ends the run there, and so does `stop()`. */
++  async runTurns(n, { onTurn } = {}) {
++    this.guard(); this.resolving = true
++    let stream = null, taken = 0, stopped = false, broken = !this.spawn || this.background?.broken
++    const ai = this.background?.ai
++    if (this.ahead?.key === JSON.stringify(this.orders)) { stream = this.ahead; this.ahead = null }
++    this.halt = () => { stopped = true; stream?.close() }
++    try {
++      this.background?.invalidate(); this.dropAhead()
++      for (let i = 0; i < n && !stopped; i++) {
++        let r = null
++        if (!broken) { try {
++          if (!stream || taken >= stream.turns) { stream?.close(); stream = this.stream(n - i, i === 0 ? ai : undefined); taken = 0 }
++          r = await stream.turn(taken++) } catch (e) { console.warn('background turns failed, resolving on the page', e); broken = true } }
++        if (stopped) break
++        if (!r) { const t = runTurn(this.turnRequest(true), { modules: this.modules, registry: this.registry }); r = { state: t.state, report: t.report } }
++        this.state = r.state; this.orders = []; this.version++; this.history.push(r.summary ?? this.summary())
++        if (await onTurn?.(r.report, this.state.meta.turn) === true) break
++        await new Promise(resolve => setTimeout(resolve)) }      // turns computed ahead arrive at once: let the page paint and take a Stop
++    } finally { stream?.close(); this.halt = null; this.resolving = false; this.prepare() }
++    return this.snapshotMeta() }
++  /** Ends a running `runTurns` at the last turn handed over; the turn being computed is discarded. */
++  stop() { this.halt?.() }
+   /** Dry run of the queued (or given) orders for one Country, the player's by default. Nothing is changed. */
+   async preview(orders = this.orders, viewer = this.state.player) { return preview(this.state, this.ruleset, orders, viewer, { modules: this.modules, registry: this.registry }) }
+   async preflight(viewer = this.state.player) { return preflight(this.state, this.ruleset, this.orders, viewer, { modules: this.modules, registry: this.registry }) }
+   async listActions(actor = { kind: 'government', country: this.state.player }) { return listActions(this.viewCtx(), actor) }
+   /** A plain-JSON snapshot; storage is the caller's (client/saveGames.js). */
+-  async switchPlayer(country) { this.guard(); const r = switchPlayer(this.state, country); if (r.ok) { this.orders = []; this.version++; this._view = null; this.background?.invalidate(); this.prepare() } return r }
+-  async observe() { this.guard(); const r = observeOnly(this.state); this.orders = []; this.version++; this._view = null; this.background?.invalidate(); this.prepare(); return r }
++  async switchPlayer(country) { this.guard(); const r = switchPlayer(this.state, country); if (r.ok) { this.orders = []; this.version++; this._view = null; this.stale(); this.prepare() } return r }
++  async observe() { this.guard(); const r = observeOnly(this.state); this.orders = []; this.version++; this._view = null; this.stale(); this.prepare(); return r }
+   async save() { return makeSnapshot(this) }
+-  async load(snapshot) { this.guard(); this.background?.invalidate(); Object.assign(this, readSnapshot(snapshot)); this.version = (this.version ?? 0) + 1; this._view = null; this.prepare(); return this.snapshotMeta() }
++  async load(snapshot) { this.guard(); this.stale(); Object.assign(this, readSnapshot(snapshot)); this.version = (this.version ?? 0) + 1; this._view = null; this.prepare(); return this.snapshotMeta() }
+   async rawObject(path = '') { return structuredClone(path.split('.').filter(Boolean).reduce((o, k) => o?.[k], this.state)) }
+-  /** Only reads, so the state is not copied. */
+-  summary() { const ctx = makeCtx(this.state, this.ruleset, { modules: this.modules, registry: this.registry, start: this.state }), out = { turn: this.state.meta.turn, countries: {} }
+-    for (const cid of Object.keys(this.state.countries)) { const cs = Object.values(this.state.polity.cells).filter(c => ctx.derive.worldmap.regionOwner(c.region) === cid), pop = sum(cs.map(c => c.population)) || 1
+-      out.countries[cid] = { population: pop, ledger: this.state.admin.governments[cid].ledger, subsistence: sum(cs.map(c => c.satisfaction.subsistence * c.population)) / pop,
+-        grievance: sum(cs.map(c => (c.grievance.subsistence ?? 0) * c.population)) / pop, questions: ctx.derive.polity.factionQuestions().filter(q => q.country === cid).length } }
+-    return out }
++  summary() { return summarize(this.state, this.ruleset, { modules: this.modules, registry: this.registry }) }
+   async query(name, args = {}) {      // no query copies the state by itself: the ones needing a ctx share the read-only one of this state version
+     if (name === 'cells') { const ctx = this.viewCtx(); return Object.values(this.state.polity.cells).filter(c => !args.country || ctx.derive.worldmap.regionOwner(c.region) === args.country).map(c => ({ key: c.key, population: Math.round(c.population), wealth: Math.round(c.wealth),
+       freeShock: Math.floor((c.labour['Shock Infantry'] ?? 0) - (c.labourCommitted['Shock Infantry'] ?? 0)), satisfaction: c.satisfaction, grievance: c.grievance, compliance: ctx.derive.polity.compliance(c.key), rung: Math.max(0, ...Object.entries(this.state.polity.rung).filter(([k]) => k.startsWith(c.key + '|')).map(([, v]) => v)) })) }
+diff --git a/src/client/turnJob.js b/src/client/turnJob.js
+index 5710ad5..30234d1 100644
+--- a/src/client/turnJob.js
++++ b/src/client/turnJob.js
+@@ -2,16 +2,36 @@
+ import { resolveTurn, makeCtx } from '../engine/engine.js'
+ import { createModules, createRegistry } from '../modules/index.js'
+ import { aiOrders, autopilotOrders } from '../modules/ai/index.js'
++import { steady } from '../modules/economics/derive.js'
++import { cloneState } from '../kernel/clone.js'
+ 
++/** Planning changes no cells, provinces, owners or presence, so the economy lookups (hubs, zones, cells by Region) hold while it runs. */
++const planned = (ctx, plan) => steady(ctx, () => plan(ctx))
+ export const makeDeps = () => ({ modules: createModules(), registry: createRegistry() })
+ /** AI orders depend only on the start-of-turn state (never on the player's queue), so they can be computed once and reused. */
+-export const planAi = (state, ruleset, { modules, registry }) => aiOrders(makeCtx(structuredClone(state), ruleset, { modules, registry, start: state }))
++export const planAi = (state, ruleset, { modules, registry }) => planned(makeCtx(cloneState(state), ruleset, { modules, registry, start: state }), aiOrders)
+ /** Resolve the turn. `ai` = orders already planned for this same state; `onAi` receives a fresh plan before resolution touches it. */
+ export function runTurn({ state, ruleset, orders, ai, autopilot }, deps, onAi) {
+   const r = resolveTurn(state, ruleset, orders, { ...deps, aiOrders: () => { const others = () => { if (ai) return ai; const plan = planAi(state, ruleset, deps); onAi?.(plan); return plan }
+-    return autopilot ? [...others(), ...autopilotOrders(makeCtx(structuredClone(state), ruleset, { ...deps, start: state }), orders)] : others() } })
++    return autopilot ? [...others(), ...planned(makeCtx(cloneState(state), ruleset, { ...deps, start: state }), ctx => autopilotOrders(ctx, orders))] : others() } })
+   return { state: r.state, report: r.report } }
+-/** The worker's message handler: `{id, job}` in; `{id, ai}` (early, when newly planned) and then `{id, result}` or `{id, error}` out. */
++const sum = a => a.reduce((s, x) => s + x, 0)
++/** Per-Country figures of one state, kept in the history. Only reads, so the state is not copied. */
++export function summarize(state, ruleset, { modules, registry }) {
++  const ctx = makeCtx(state, ruleset, { modules, registry, start: state }), out = { turn: state.meta.turn, countries: {} }
++  for (const cid of Object.keys(state.countries)) { const cs = Object.values(state.polity.cells).filter(c => ctx.derive.worldmap.regionOwner(c.region) === cid), pop = sum(cs.map(c => c.population)) || 1
++    out.countries[cid] = { population: pop, ledger: state.admin.governments[cid].ledger, subsistence: sum(cs.map(c => c.satisfaction.subsistence * c.population)) / pop,
++      grievance: sum(cs.map(c => (c.grievance.subsistence ?? 0) * c.population)) / pop, questions: ctx.derive.polity.factionQuestions().filter(q => q.country === cid).length } }
++  return out }
++/** `job.turns` turns in a row, each passed to `onTurn` as soon as it is done. The queued orders act in the first turn only. */
++export function runTurns(job, deps, onTurn) {
++  let { state, orders, ai } = job
++  for (let i = 0; i < job.turns; i++) {
++    const r = runTurn({ ...job, state, orders, ai }, deps)
++    state = r.state; orders = []; ai = undefined
++    onTurn({ state, report: r.report, summary: summarize(state, job.ruleset, deps) }) } }
++/** The worker's message handler: `{id, job}` in. One turn: `{id, ai}` (early, when newly planned) and then `{id, result}`. A job with `turns`: one `{id, turn}` per turn.
++ *  `{id, error}` on failure. */
+ export function handleJob({ id, job }, post, deps) {
+-  try { post({ id, result: runTurn(job, deps, ai => post({ id, ai })) }) }
++  try { if (job.turns) runTurns(job, deps, turn => post({ id, turn })); else post({ id, result: runTurn(job, deps, ai => post({ id, ai })) }) }
+   catch (e) { post({ id, error: String(e?.stack ?? e) }) } }
+diff --git a/src/client/turnStream.js b/src/client/turnStream.js
+new file mode 100644
+index 0000000..54e42a5
+--- /dev/null
++++ b/src/client/turnStream.js
+@@ -0,0 +1,21 @@
++// client/turnStream.js — several turns in a row in a worker of their own (client/turnWorker.js), handed over one by one. The worker runs on
++// ahead of the caller; `close()` terminates it and discards what was not taken. No DOM.
++export class TurnStream {
++  constructor(spawn, key, job) {
++    Object.assign(this, { key, turns: job.turns, results: [], error: null, wake: null, worker: null })
++    try {
++      const w = this.worker = spawn()
++      w.onmessage = ({ data }) => { if (data.turn) this.results.push(data.turn); else if (data.error) this.error = new Error(data.error); else return; this.notify() }
++      w.onerror = e => { this.error = new Error(e?.message ?? 'background worker failed'); this.notify() }
++      w.postMessage({ id: 1, job })
++    } catch (error) { this.error = error } }
++  notify() { const w = this.wake; this.wake = null; w?.() }
++  /** Turn `i` (0-based) as {state, report, summary}; null if the stream is closed first. */
++  async turn(i) {
++    for (;;) {
++      if (this.closed) return null
++      if (i < this.results.length) { const r = this.results[i]; this.results[i] = null; return r }
++      if (this.error) throw this.error
++      await new Promise(resolve => { this.wake = resolve }) } }
++  close() { this.closed = true; this.worker?.terminate(); this.worker = null; this.results = []; this.notify() }
++}
+diff --git a/src/ui/app.js b/src/ui/app.js
+index c8ba74b..b328406 100644
+--- a/src/ui/app.js
++++ b/src/ui/app.js
+@@ -34,6 +34,7 @@ export async function boot(root = document) {
+   else { pkg = await readPackage(readJson, `scenarios/${scn}`); ruleset = await readJson('data/ruleset.json') }
+   await app.client.init(pkg, ruleset); app.ui.country = pkg.scenario.playerCountry; app.pkg = pkg; app.rules = await app.q('rules')
+   if (typeof Worker === 'function') app.client.enablePrecompute(() => new Worker(new URL('../client/turnWorker.js', import.meta.url), { type: 'module' }))
++  runAhead()
+   window.elental = app                                  // handle for tests and the console (read-only use)
+   $('scn').textContent = pkg.manifest.name; buildTop(); await renderAll(); return app }
+ 
+@@ -43,7 +44,8 @@ function buildTop() {
+   $('country').onchange = async () => { app.ui.country = $('country').value; app.ui.filter = {}; app.ui.selected = null; await renderAll() }
+   $('end').onclick = () => X.preflightSheet(app, () => run(1))
+   const label = () => `Run ${app.ui.runN}`, r5 = $('run5'); r5.textContent = label(); r5.onclick = () => run(app.ui.runN)
+-  r5.before(h('input', { type: 'range', id: 'runN', min: 1, max: 100, value: app.ui.runN, oninput: e => { app.ui.runN = +e.target.value; r5.textContent = label() } }))
++  r5.before(h('input', { type: 'range', id: 'runN', min: 1, max: 100, value: app.ui.runN, oninput: e => { app.ui.runN = +e.target.value; r5.textContent = label() }, onchange: runAhead }))
++  window.addEventListener('unhandledrejection', e => { if (!/being resolved/.test(e.reason?.message)) return; e.preventDefault(); $('status').textContent = 'orders are locked while turns are resolving' })
+   document.addEventListener('keydown', async e => { if (e.key !== 'Escape') return; closeContextMenu(); if (app.ui.paint) { app.ui.paint = null; return renderAll() } if (!$('draft').firstChild) await clearFocus() })
+   $('debug').onchange = async e => { app.ui.debug = e.target.checked; await renderAll() }
+   $('workspaces').replaceChildren(...Object.keys(WORKSPACES).map(n => h('button', { class: 'ws', id: `ws-${n}`, onclick: async () => { app.ui.workspace = n; X.read(app, n); await renderAll() } }, n)))
+@@ -52,10 +54,23 @@ function buildTop() {
+ 
+ export async function run(n) {
+   if (app.client.resolving) return
+-  $('status').textContent = 'resolving…'; document.body.inert = true; let rep      // no orders or clicks while the turn is resolved
+-  try { for (let i = 0; i < n; i++) { const r = await app.client.endTurn({ autopilot: n > 1 }); rep = r.report; if (X.collect(app, rep, r.turn)) break } } finally { document.body.inert = false }
++  $('status').textContent = 'resolving…'; let rep
++  if (n > 1) rep = await runMany(n)
++  else { document.body.inert = true                                                // no orders or clicks while the turn is resolved
++    try { const r = await app.client.endTurn(); rep = r.report; X.collect(app, rep, r.turn) } finally { document.body.inert = false } }
+   app.ui.report = rep; $('status').textContent = ''; app.ui.armed = null; app.ui.feedOpen ||= app.ui.feed.some(m => m.unread && m.urgent); await renderAll() }
+ 
++/** Run N: the page stays usable (look, pan, switch views; orders are locked), shows each turn as it arrives and can be stopped. */
++async function runMany(n) {
++  const stop = h('button', { id: 'run-stop', onclick: () => app.client.stop() }, 'Stop'), locked = ['run5', 'runN', 'end', 'country'].map($); let rep, done = 0
++  const progress = () => { $('status').textContent = `resolving turn ${done + 1} of ${n}…` }
++  locked.forEach(e => { e.disabled = true }); $('status').after(stop); progress()
++  try { await app.client.runTurns(n, { onTurn: async (report, turn) => { rep = report; done++
++    if (X.collect(app, report, turn)) return true
++    if (done < n) { progress(); await renderAll({ quiet: true }) } } }) } finally { stop.remove(); locked.forEach(e => { e.disabled = false }) }
++  return rep }
++const runAhead = () => { if ((navigator.hardwareConcurrency ?? 0) >= 4) app.client.setRunAhead(app.ui.runN) }      // the second worker needs a core to spare
++
+ // Battle Report (ui__kb): one message per battle, a row per round; the matchup is shown as a label and a colour, never colour alone
+ function battleCard(b) {
+   const { province, turn, sides } = b.battle, n = x => Math.round(x), mark = m => (m === 'good_counter' ? badge('proper tactic', 'ok') : m === 'bad_counter' ? badge('bad counter', 'bad') : 'neutral')
+@@ -63,13 +78,13 @@ function battleCard(b) {
+     h('p', null, `Casualties: ${sides.A} ${n(b.total_casualties_A)}, ${sides.B} ${n(b.total_casualties_B)}`),
+     h('ul', null, b.rounds.map(r => h('li', null, `${r.step} (${r.actions}): ${sides.A} ${r.stance_A}, ${n(r.casualties_A)} lost, `, mark(r.matchup_A), `; ${sides.B} ${r.stance_B}, ${n(r.casualties_B)} lost, `, mark(r.matchup_B))))) }
+ 
+-export async function renderAll() {
++export async function renderAll({ quiet = false } = {}) {
+   closeContextMenu(); document.body.classList.toggle('mapws', app.ui.workspace === 'Map')
+   const u = app.ui, ests = await app.q('estates', { country: u.country }), turn = app.client.snapshotMeta().turn
+   $('turn').textContent = turn
+   for (const n of Object.keys(WORKSPACES)) { const b = $(`ws-${n}`), c = X.badgeCount(app, n); if (b) { b.classList.toggle('on', n === u.workspace); b.replaceChildren(n, c ? h('span', { class: 'dot' }, c) : '') } }
+   renderScopePicker(ests)
+-  const main = $('main'); main.replaceChildren(h('div', { class: 'muted pad' }, 'loading…'))
++  const main = $('main'); if (!quiet) main.replaceChildren(h('div', { class: 'muted pad' }, 'loading…'))
+   try { main.replaceChildren(await WORKSPACES[u.workspace].render(app, { ests })) } catch (e) { main.replaceChildren(h('pre', { class: 'err' }, `view error: ${e.stack ?? e}`)); console.error(e) }
+   await renderDock(); await renderTray() }
+ 
+-- 
+2.43.0
+
+
+From 1df2012d47ac0441c832278a0787f981fec663bd Mon Sep 17 00:00:00 2001
+From: Claude <claude@anthropic.com>
+Date: Fri, 25 Dec 2026 08:50:40 +0000
+Subject: [PATCH 5/6] engine: tests for streamed runs
+
+---
+ tests/precompute.test.mjs | 19 +++++++++++++++++++
+ 1 file changed, 19 insertions(+)
+
+diff --git a/tests/precompute.test.mjs b/tests/precompute.test.mjs
+index e74cc34..dc65fcc 100644
+--- a/tests/precompute.test.mjs
++++ b/tests/precompute.test.mjs
+@@ -39,3 +39,22 @@ test('a broken worker falls back to the page', async () => {
+   try { await c.endTurn() } finally { console.warn = warn }
+   assert.equal(c.state.meta.turn, (await fresh()).state.meta.turn + 1)
+ })
++
++test('a streamed run equals turns resolved on the page, computed ahead or not', async () => {
++  const a = await fresh(), b = await fresh(), log = newLog()
++  b.enablePrecompute(fakeWorker(log), { delay: 0 })
++  await a.submit(order(a)); await b.submit(order(b))
++  b.setRunAhead(2, 0); await new Promise(r => setTimeout(r, 50))
++  await a.runTurns(4); await b.runTurns(4)
++  assert.deepEqual(b.state, a.state); assert.deepEqual(b.history, a.history)
++  b.setRunAhead(0); b.stale()
++})
++test('a run stops where onTurn says so, or on stop()', async () => {
++  const a = await fresh(), b = await fresh(), c = await fresh(), log = newLog(); let n = 0, m = 0
++  await a.runTurns(2)
++  b.enablePrecompute(fakeWorker(log), { delay: 0 }); c.enablePrecompute(fakeWorker(log), { delay: 0 })
++  await b.runTurns(6, { onTurn: () => ++n === 2 })
++  await c.runTurns(6, { onTurn: () => { if (++m === 2) c.stop() } })
++  assert.deepEqual(b.state, a.state); assert.deepEqual(c.state, a.state)
++  b.stale(); c.stale()
++})
+-- 
+2.43.0
+
+
+From 607698adafaa6d545ab114ed3691a909c09221a2 Mon Sep 17 00:00:00 2001
+From: Claude <claude@anthropic.com>
+Date: Fri, 25 Dec 2026 08:50:40 +0000
+Subject: [PATCH 6/6] engine: changelog 2026-12-25
+
+---
+ changelog/2026-12-22.md | 10 ++++++++++
+ index.md                |  2 +-
+ 2 files changed, 11 insertions(+), 1 deletion(-)
+
+diff --git a/changelog/2026-12-22.md b/changelog/2026-12-22.md
+index f0cdc94..37e039f 100644
+--- a/changelog/2026-12-22.md
++++ b/changelog/2026-12-22.md
+@@ -1,5 +1,15 @@
+ # Changelog — 2026-12-22 (partition 2026-12-22; newest entry first; closes at 32 kb; the previous partition is changelog/2026-12-19.md)
+ 
++## engine/ui: faster turns, streamed Run N — 2026-12-25
++
++- Designer: optimize single-turn calculation and Run N without changing gameplay.
++- Speed (same results): repeated lookups removed (pool profit, zone populations, fairness sums, AI planning lookups, goods per pool, neighbours), cheaper cache keys and state copy.
++- Run N: turns stream from the worker, the page repaints after each and has a Stop button; on 4+ cores the run is computed ahead while the player is idle (up to 10 turns).
++- Measured on `elental` (Node, one core): plain turn 1.8 -> 1.5 s, autopilot turn 2.4 -> 2.0 s; state hashes of elental, demo and alpha runs match the previous code. Browser: Run 5 8.8 s cold, 0.4 s when computed ahead.
++- Not done: moving economy data to numeric ids and flat arrays (stage 2).
++- Chosen by Claude, awaiting OK: the 4-core condition, the 1.5 s idle delay, the 10-turn cap, orders locked during a run.
++- Autotests not run (the designer runs them); two tests added to `tests/precompute.test.mjs`.
++
+ ## ui/war/economics: thirteen UI and play changes — 2026-12-24
+ 
+ - Designer: dials apply at once; plans left / armies right; multi-Region and whole-country plans; plan armies merge to 1-3; merge orders; AI runs your Country on Run N; province transfer by map paint; loan tracking off below 1% of population; Yuku overlords and slaves; map 75% without scope tree; actions in a right-click menu (kb: ui rules 50-55, war, actions, economics, world_map, nations, ai_econ_politics).
+diff --git a/index.md b/index.md
+index 5e46fe6..2650134 100644
+--- a/index.md
++++ b/index.md
+@@ -1,6 +1,6 @@
+ # Elental — Project Index / Manifest
+ 
+-Last updated: 2026-12-22
++Last updated: 2026-12-25
+ 
+ This file lives in the repo root (`index.md`, authoritative). It is the map of what
+ exists, what's settled, and **how to reach exactly the chapter needed without
+-- 
+2.43.0
