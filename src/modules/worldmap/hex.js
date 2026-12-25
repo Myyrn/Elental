@@ -23,3 +23,9 @@ export function edgePassable(aProv, bProv, edges, terrainOf) {
   if (terrainOf(aProv) === 'Mountain' && terrainOf(bProv) === 'Mountain') return edges[edgeKey(aProv, bProv)]?.type === 'mountain_pass'
   return true
 }
+const nbrIds = new Map()
+/** The grid neighbours of a province id as ids: pure, so built once per (grid, id). Callers filter the result, never edit it. */
+export function neighborIds(id, w, h) {
+  const key = `${w},${h},${id}`; let out = nbrIds.get(key)
+  if (!out) { const { x, y } = parseId(id); nbrIds.set(key, out = neighbors(x, y, w, h).map(n => `p:${n.x},${n.y}`)) }
+  return out }

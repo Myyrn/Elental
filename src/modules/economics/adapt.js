@@ -17,9 +17,16 @@ const stockAt = (ctx, z, g) => sum((ctx.scratch.zs[z] ?? []).map(p => ctx.state.
  *  (null before production has set the signal). Extraction: yield x value of the best good (as in `derive.extract`); processing: value added of the best recipe per run's labour, live only with demand and inputs. */
 export function poolProfit(ctx, key, live = true) {
   const sc = ctx.scratch; if (!sc?.signal || !sc.zs) return null
-  const goods = ctx.ruleset.goods, z = D.cellZone(ctx, key), out = {}, owner = ctx.derive.worldmap.regionOwner(parseCellKey(key).region), sub = g => (live ? subsidyOf(ctx, owner, g) : 0)      // a Country's production subsidy counts as profit
+  const z = D.cellZone(ctx, key), region = parseCellKey(key).region, cache = ctx._profit
+  if (!cache) return profitOf(ctx, region, z, live)
+  const k = `${region}|${z}|${live}`; let v = cache.get(k); if (v === undefined) cache.set(k, v = profitOf(ctx, region, z, live))
+  return v }
+/** Holds pool profits per (Region, zone, live) while `fn` runs: cells of one Region in one zone share them. ONLY for loops that move no stocks, subsidies, owners or land. */
+export function withProfitCache(ctx, fn) { ctx._profit = new Map(); try { return fn() } finally { ctx._profit = null } }
+function profitOf(ctx, region, z, live) {
+  const sc = ctx.scratch, goods = ctx.ruleset.goods, out = {}, owner = ctx.derive.worldmap.regionOwner(region), sub = g => (live ? subsidyOf(ctx, owner, g) : 0)      // a Country's production subsidy counts as profit
   const put = (pool, v) => { out[pool] = Math.max(out[pool] ?? 0, v) }
-  for (const p of ctx.derive.worldmap.regionProvinces(parseCellKey(key).region)) { const prov = ctx.state.world.provinces[p]; if (prov.habitability === 'Wasteland') continue
+  for (const p of ctx.derive.worldmap.regionProvinces(region)) { const prov = ctx.state.world.provinces[p]; if (prov.habitability === 'Wasteland') continue
     for (const [g, d] of Object.entries(goods)) { if (d.tier !== 'raw') continue
       const y = D.resourceYield(ctx, prov, g) * (prov.resourceOverrides?.[g] ?? 1); if (y > 0) put(d.extractPool, ctx.T('prod.k') * y * (d.baseValue * (live ? sc.signal(p, g) : 1) + sub(g))) } }
   for (const [g, d] of Object.entries(goods)) { if (!d.recipe) continue
@@ -68,10 +75,10 @@ export function refocus(ctx) {
   ctx.scratch.refocus = {}
   const o = { rate: adaptKey(ctx, 'refocus.rate'), cap: adaptKey(ctx, 'refocus.cap'), reach: adaptKey(ctx, 'refocus.reach'), eff: adaptKey(ctx, 'refocus.efficiency') }
   if (!(o.rate > 0)) return
-  for (const [key, c] of Object.entries(ctx.state.polity.cells)) {
+  withProfitCache(ctx, () => { for (const [key, c] of Object.entries(ctx.state.polity.cells)) {
     const raw = poolPressure(ctx, key); if (!raw) return
     const free = Object.fromEntries(Object.keys(raw).map(p => [p, Math.max(0, (c.labour[p] ?? 0) - (c.labourCommitted?.[p] ?? 0))])), pi = planned(ctx, key, raw, free)
-    const d = refocusDelta(free, pi, o); if (Object.keys(d).length) ctx.scratch.refocus[key] = d } }
+    const d = refocusDelta(free, pi, o); if (Object.keys(d).length) ctx.scratch.refocus[key] = d } }) }
 
 /** Pure core of the market tilt: each producing pool of the profile target is scaled by 1 + bound x clamp(profit / mean - 1, -1, 1), then rescaled so the producing pools keep their total. */
 export function tilt(base, pi, bound) {

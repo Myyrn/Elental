@@ -34,6 +34,7 @@ export async function boot(root = document) {
   else { pkg = await readPackage(readJson, `scenarios/${scn}`); ruleset = await readJson('data/ruleset.json') }
   await app.client.init(pkg, ruleset); app.ui.country = pkg.scenario.playerCountry; app.pkg = pkg; app.rules = await app.q('rules')
   if (typeof Worker === 'function') app.client.enablePrecompute(() => new Worker(new URL('../client/turnWorker.js', import.meta.url), { type: 'module' }))
+  runAhead()
   window.elental = app                                  // handle for tests and the console (read-only use)
   $('scn').textContent = pkg.manifest.name; buildTop(); await renderAll(); return app }
 
@@ -43,7 +44,8 @@ function buildTop() {
   $('country').onchange = async () => { app.ui.country = $('country').value; app.ui.filter = {}; app.ui.selected = null; await renderAll() }
   $('end').onclick = () => X.preflightSheet(app, () => run(1))
   const label = () => `Run ${app.ui.runN}`, r5 = $('run5'); r5.textContent = label(); r5.onclick = () => run(app.ui.runN)
-  r5.before(h('input', { type: 'range', id: 'runN', min: 1, max: 100, value: app.ui.runN, oninput: e => { app.ui.runN = +e.target.value; r5.textContent = label() } }))
+  r5.before(h('input', { type: 'range', id: 'runN', min: 1, max: 100, value: app.ui.runN, oninput: e => { app.ui.runN = +e.target.value; r5.textContent = label() }, onchange: runAhead }))
+  window.addEventListener('unhandledrejection', e => { if (!/being resolved/.test(e.reason?.message)) return; e.preventDefault(); $('status').textContent = 'orders are locked while turns are resolving' })
   document.addEventListener('keydown', async e => { if (e.key !== 'Escape') return; closeContextMenu(); if (app.ui.paint) { app.ui.paint = null; return renderAll() } if (!$('draft').firstChild) await clearFocus() })
   $('debug').onchange = async e => { app.ui.debug = e.target.checked; await renderAll() }
   $('workspaces').replaceChildren(...Object.keys(WORKSPACES).map(n => h('button', { class: 'ws', id: `ws-${n}`, onclick: async () => { app.ui.workspace = n; X.read(app, n); await renderAll() } }, n)))
@@ -52,9 +54,22 @@ function buildTop() {
 
 export async function run(n) {
   if (app.client.resolving) return
-  $('status').textContent = 'resolving…'; document.body.inert = true; let rep      // no orders or clicks while the turn is resolved
-  try { for (let i = 0; i < n; i++) { const r = await app.client.endTurn({ autopilot: n > 1 }); rep = r.report; if (X.collect(app, rep, r.turn)) break } } finally { document.body.inert = false }
+  $('status').textContent = 'resolving…'; let rep
+  if (n > 1) rep = await runMany(n)
+  else { document.body.inert = true                                                // no orders or clicks while the turn is resolved
+    try { const r = await app.client.endTurn(); rep = r.report; X.collect(app, rep, r.turn) } finally { document.body.inert = false } }
   app.ui.report = rep; $('status').textContent = ''; app.ui.armed = null; app.ui.feedOpen ||= app.ui.feed.some(m => m.unread && m.urgent); await renderAll() }
+
+/** Run N: the page stays usable (look, pan, switch views; orders are locked), shows each turn as it arrives and can be stopped. */
+async function runMany(n) {
+  const stop = h('button', { id: 'run-stop', onclick: () => app.client.stop() }, 'Stop'), locked = ['run5', 'runN', 'end', 'country'].map($); let rep, done = 0
+  const progress = () => { $('status').textContent = `resolving turn ${done + 1} of ${n}…` }
+  locked.forEach(e => { e.disabled = true }); $('status').after(stop); progress()
+  try { await app.client.runTurns(n, { onTurn: async (report, turn) => { rep = report; done++
+    if (X.collect(app, report, turn)) return true
+    if (done < n) { progress(); await renderAll({ quiet: true }) } } }) } finally { stop.remove(); locked.forEach(e => { e.disabled = false }) }
+  return rep }
+const runAhead = () => { if ((navigator.hardwareConcurrency ?? 0) >= 4) app.client.setRunAhead(app.ui.runN) }      // the second worker needs a core to spare
 
 // Battle Report (ui__kb): one message per battle, a row per round; the matchup is shown as a label and a colour, never colour alone
 function battleCard(b) {
@@ -63,13 +78,13 @@ function battleCard(b) {
     h('p', null, `Casualties: ${sides.A} ${n(b.total_casualties_A)}, ${sides.B} ${n(b.total_casualties_B)}`),
     h('ul', null, b.rounds.map(r => h('li', null, `${r.step} (${r.actions}): ${sides.A} ${r.stance_A}, ${n(r.casualties_A)} lost, `, mark(r.matchup_A), `; ${sides.B} ${r.stance_B}, ${n(r.casualties_B)} lost, `, mark(r.matchup_B))))) }
 
-export async function renderAll() {
+export async function renderAll({ quiet = false } = {}) {
   closeContextMenu(); document.body.classList.toggle('mapws', app.ui.workspace === 'Map')
   const u = app.ui, ests = await app.q('estates', { country: u.country }), turn = app.client.snapshotMeta().turn
   $('turn').textContent = turn
   for (const n of Object.keys(WORKSPACES)) { const b = $(`ws-${n}`), c = X.badgeCount(app, n); if (b) { b.classList.toggle('on', n === u.workspace); b.replaceChildren(n, c ? h('span', { class: 'dot' }, c) : '') } }
   renderScopePicker(ests)
-  const main = $('main'); main.replaceChildren(h('div', { class: 'muted pad' }, 'loading…'))
+  const main = $('main'); if (!quiet) main.replaceChildren(h('div', { class: 'muted pad' }, 'loading…'))
   try { main.replaceChildren(await WORKSPACES[u.workspace].render(app, { ests })) } catch (e) { main.replaceChildren(h('pre', { class: 'err' }, `view error: ${e.stack ?? e}`)); console.error(e) }
   await renderDock(); await renderTray() }
 

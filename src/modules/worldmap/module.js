@@ -1,6 +1,6 @@
 // worldmap/module.js — read services other modules use through ctx.derive.worldmap.*; step 8: growth, migration and queued moves, then the one end-of-turn Region pass.
 import { parseCellKey } from '../../kernel/ids.js'
-import { neighbors, parseId } from './hex.js'
+import { neighbors, neighborIds, parseId } from './hex.js'
 import { deriveRegions, splitCell, mergeCells, provincesOfRegion } from './regions.js'
 import { applyReorg, retargetLaws, regionCapitalOf } from './reorg.js'
 import { stepPopulation } from './population.js'
@@ -58,6 +58,5 @@ export const worldmapModule = { id: 'worldmap', steps: { 1: stepEpidemics, 8: st
     const tot = sum(ps.map(q => ctx.derive.worldmap.presence(q, nation)))
     return tot ? ctx.derive.worldmap.presence(p, nation) / tot : (ps.includes(p) ? 1 / ps.length : 0)
   },
-  neighbors: (ctx, p) => { const { x, y } = parseId(p), g = ctx.state.world.grid
-    return neighbors(x, y, g.w, g.h).map(n => `p:${n.x},${n.y}`).filter(q => ctx.state.world.provinces[q]) },
+  neighbors: (ctx, p) => { const g = ctx.state.world.grid; return neighborIds(p, g.w, g.h).filter(q => ctx.state.world.provinces[q]) },
 } }

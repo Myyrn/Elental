@@ -25,7 +25,7 @@ export function aiWelfareOrders(ctx) {
     for (const region of regions) {
       const province = Object.keys(P).filter(p => P[p].owner === country && asg[p] === region).sort(byId)[0]
       const zone = province && ctx.derive.economics.zoneOf(province)
-      const stockOf = f => Object.keys(P).filter(p => ctx.derive.economics.zoneOf(p) === zone).reduce((s, p) => s + (ctx.state.economy.warehouses[p]?.stock?.[f] ?? 0), 0)
+      const stockOf = f => (ctx.derive.economics.zones()[zone] ?? []).reduce((s, p) => s + (ctx.state.economy.warehouses[p]?.stock?.[f] ?? 0), 0)
       const money = budget * hungry[region] / total; let supplied = false
       for (const item of items) {
         const need = hungry[region] * item.perCapita, stored = item.any.find(f => left[f] >= 1), qty = stored ? Math.min(left[stored], need) : 0

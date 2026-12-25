@@ -1,4 +1,5 @@
 // engine/engine.js — pure turn resolution. No DOM, no Date, no Math.random.
+import { cloneState } from '../kernel/clone.js'
 import { makeRng } from '../kernel/rng.js'
 import { makeMemo } from '../kernel/derive.js'
 import { ClaimLedger } from '../kernel/claims.js'
@@ -79,7 +80,7 @@ function step2(ctx, planned) {
 }
 
 export function resolveTurn(state0, ruleset, orders, {modules, registry, viewer, aiOrders = () => [], dryRun = false}) {
-  const state = structuredClone(state0)
+  const state = cloneState(state0)
   const ctx = makeCtx(state, ruleset, {modules, registry, start: state0, viewer})
   ctx.report = new TurnReport(); ctx.dryRun = dryRun
   const answers = state.admin?.answers ?? []; if (state.admin) state.admin.answers = []           // answers adopted by the holders of an assembly last turn (administration/decision.js) run as ordinary Government actions now

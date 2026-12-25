@@ -38,10 +38,13 @@ export const prestige = (ctx, key) => { const c = cell(ctx, key), R = ctx.rulese
   return p + (c.prestigeMods ? stackValue({ baseline: 0, mods: c.prestigeMods }) : 0) }
 export const weight = (ctx, key) => cell(ctx, key).population * Math.max(ctx.T('eps.prestige'), ctx.derive.polity.prestige(key))
 export function fairnessGap(ctx, key) {                            // >0: under-rewarded relative to standing
-  const keys = Object.keys(ctx.state.polity.cells).filter(k => countryOf(ctx, k) === countryOf(ctx, key))
-  const contribs = keys.map(k => ctx.derive.economics.contribution(k)), tc = sum(contribs) || 1
-  const weights = keys.map(k => ctx.derive.polity.weight(k)), tw = sum(weights) || 1
-  const i = keys.indexOf(key); return contribs[i] / tc - weights[i] / tw }
+  const t = ctx.derive.polity.fairnessTotals(countryOf(ctx, key)), i = t.index.get(key)
+  return t.contribs[i] / t.tc - t.weights[i] / t.tw }
+/** Per Country, once per derive epoch: every cell's contribution and Weight with their sums. */
+export function fairnessTotals(ctx, country) {
+  const keys = Object.keys(ctx.state.polity.cells).filter(k => countryOf(ctx, k) === country)
+  const contribs = keys.map(k => ctx.derive.economics.contribution(k)), weights = keys.map(k => ctx.derive.polity.weight(k))
+  return { index: new Map(keys.map((k, i) => [k, i])), contribs, weights, tc: sum(contribs) || 1, tw: sum(weights) || 1 } }
 /** Opinion-toward-Government = performance + opinion.align x alignment (portrait.js: -distance(effective_pref, observed_portrait) <= 0) + the modifier stack. */
 export const opinionGov = (ctx, key) => { const c = cell(ctx, key), sat = c.satisfaction ? (c.satisfaction.subsistence + c.satisfaction.comfort + c.satisfaction.luxury) / 3 : 1
   return ctx.T('opinion.perf') * (sat - ctx.T('opinion.satNeutral')) + ctx.T('opinion.align') * ctx.derive.polity.alignment(key) + sum((c.opinionGovMods ?? []).map(m => m.value)) }
@@ -72,4 +75,4 @@ export function factionQuestions(ctx) {
       tier: members.reduce((t, m) => (TIER_RANK[m.tier] < TIER_RANK[t] ? m.tier : t), 'routine'), name: factionName(need, cells) } }) }
 export const cellLabel = k => k.split('|').join(' ')
 export const factionName = (need, cells) => `${need.replaceAll('_', ' ')}: ${cells.slice(0, 3).map(cellLabel).join(', ')}${cells.length > 3 ? ` +${cells.length - 3} more` : ''}`
-export const politySvc = { factionQuestions, duty, councilDomains, right, marketAccess, canLend, awareness, prestige, weight, fairnessGap, opinionGov, compliance, questions, pressure }
+export const politySvc = { factionQuestions, duty, councilDomains, right, marketAccess, canLend, awareness, prestige, weight, fairnessGap, fairnessTotals, opinionGov, compliance, questions, pressure }

@@ -31,11 +31,17 @@ export function resourceYield(ctx, prov, good) {
   if (good === 'Timber') return ctx.T('yield.timberPerForest') * prov.forestation
   const t = ctx.ruleset.terrain[prov.terrain], favored = !(t?.coastalOnly ?? []).includes(good) || prov.waterSource === 'coastal'      // Arctic Fish: the favor counts only on the coast (kb World Map Resource Extraction)
   return ctx.T('yield.baseline') + (favored ? t?.favor?.[good] ?? 0 : 0) }
+const byPool = new WeakMap()
+/** The raw goods a pool extracts, listed once per goods table. */
+function poolGoods(goods, pool) {
+  let m = byPool.get(goods); if (!m) byPool.set(goods, m = new Map())
+  let l = m.get(pool); if (!l) m.set(pool, l = Object.keys(goods).filter(g => goods[g].tier === 'raw' && goods[g].extractPool === pool))
+  return l }
 export function extract(ctx, p, good) {                           // pool labour is SPLIT across the goods that pool can extract here: labour follows value (yield x base value)^theta
   const prov = ctx.state.world.provinces[p]; if (prov.habitability === 'Wasteland') return 0           // Wasteland yields nothing
   const pool = ctx.ruleset.goods[good].extractPool, y = g => resourceYield(ctx, prov, g) * (prov.resourceOverrides?.[g] ?? 1)
   const weight = g => (y(g) * ctx.ruleset.goods[g].baseValue * (ctx.scratch?.signal?.(p, g) ?? 1)) ** ctx.T('prod.theta')   // labour follows LIVE value (base x scarcity), derived this turn
-  const rivals = Object.keys(ctx.ruleset.goods).filter(g => ctx.ruleset.goods[g].tier === 'raw' && ctx.ruleset.goods[g].extractPool === pool && y(g) > 0)
+  const rivals = poolGoods(ctx.ruleset.goods, pool).filter(g => y(g) > 0)
   const tw = sum(rivals.map(weight)); if (!tw) return 0
   const L = labourAt(ctx, p, pool) * weight(good) / tw
   return ctx.T('prod.k') * y(good) * L ** ctx.T('prod.alpha') }
@@ -125,6 +131,6 @@ function militaryRelief(ctx, key, c) {
 export const poolScarcity = (ctx, pool) => { const cells = Object.values(ctx.state.polity.cells), tot = sum(cells.map(c => sum(Object.values(c.labour)))) || 1
   const mine = sum(cells.map(c => c.labour[pool] ?? 0)) || 1; return (tot / mine) ** ctx.T('contrib.beta') }
 export const contribution = (ctx, key) => { const c = ctx.state.polity.cells[key]; const main = Object.entries(c.labour).sort((a, b) => b[1] - a[1])[0]?.[0]
-  return (c.salesValueBase ?? 0) * (main ? poolScarcity(ctx, main) : 1) + (c.reliefDelivered ?? 0) + ctx.T('teach.value') * (c.flow?.teaching ?? 0) + militaryRelief(ctx, key, c) }   // retraining counts as a FLOW (Economics §5)
+  return (c.salesValueBase ?? 0) * (main ? ctx.derive.economics.poolScarcity(main) : 1) + (c.reliefDelivered ?? 0) + ctx.T('teach.value') * (c.flow?.teaching ?? 0) + militaryRelief(ctx, key, c) }   // retraining counts as a FLOW (Economics §5)
 
-export const economicsDerive = { produceCCO, produceCCOByRegion, contribution, warQuestionShare, poolLabour, labourAt, extract, zoneOf, zones, cellZone, priceLevel }
+export const economicsDerive = { poolScarcity, produceCCO, produceCCOByRegion, contribution, warQuestionShare, poolLabour, labourAt, extract, zoneOf, zones, cellZone, priceLevel }

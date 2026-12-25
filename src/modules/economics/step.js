@@ -19,15 +19,18 @@ const countryOfCell = (ctx, k) => W(ctx).regionOwner(parseCellKey(k).region)
 
 // ---- warehouses (province-level stock, zone-pooled markets)
 const wh = (ctx, p) => (ctx.state.economy.warehouses[p] ??= { capacity: null, stock: {} })      // capacity null = unlimited (JSON-safe)
-const zoneStock = (ctx, zs, z, g) => sum(zs[z].map(p => wh(ctx, p).stock[g] ?? 0))
+const zoneStock = (ctx, zs, z, g) => { let s = 0; for (const p of zs[z]) s += wh(ctx, p).stock[g] ?? 0; return s }
+/** Population per trade zone, in one pass over the cells. */
+const zonePopulations = ctx => { const out = {}; for (const [k, c] of Object.entries(cells(ctx))) { const z = D.cellZone(ctx, k); out[z] = (out[z] ?? 0) + c.population } return out }
 function zoneTake(ctx, zs, z, g, q) {                                  // draw pro rata from the zone's warehouses
   const tot = zoneStock(ctx, zs, z, g); if (tot <= 0 || q <= 0) return 0; const take = Math.min(q, tot)
   for (const p of zs[z]) { const s = wh(ctx, p).stock; s[g] = (s[g] ?? 0) - take * (s[g] ?? 0) / tot }
   return take }
+const stored = stock => { let s = 0; for (const g in stock) s += stock[g]; return s }
 function zoneAdd(ctx, zs, z, g, q) {                                   // into the zone's warehouses by headroom, first province first; what fits nowhere stays there and spoils (spoilage)
   const ps = zs[z], put = (p, n) => { wh(ctx, p).stock[g] = (wh(ctx, p).stock[g] ?? 0) + n }
   let left = q
-  for (const p of ps) { const room = Math.max(0, capacityOf(ctx, p) - sum(Object.values(wh(ctx, p).stock))), n = Math.min(left, room); if (n > 0) { put(p, n); left -= n } if (left <= 0) break }
+  for (const p of ps) { const room = Math.max(0, capacityOf(ctx, p) - stored(wh(ctx, p).stock)), n = Math.min(left, room); if (n > 0) { put(p, n); left -= n } if (left <= 0) break }
   if (left > 0) put(ps[0], left)
   return q }
 
@@ -40,9 +43,9 @@ function production(ctx) {
   ritualDemand(ctx)
   // derived demand: final consumption, propagated backward through recipes (net of stock); drives value added and caps runs
   const goodsDef = ctx.ruleset.goods, tiersDown = ['transport', 'heavy', 'light', 'semi']
-  const need = {}, demand = {}                                                    // need[z][g] = net units still to be produced this turn
+  const pops = zonePopulations(ctx), need = {}, demand = {}                                                    // need[z][g] = net units still to be produced this turn
   for (const z of Object.keys(zs)) { const Dm = {}
-    const pop = sum(Object.keys(cells(ctx)).filter(k => D.cellZone(ctx, k) === z).map(k => cells(ctx)[k].population))
+    const pop = pops[z] ?? 0
     for (const tier of ['subsistence', 'comfort', 'luxury']) for (const item of ctx.ruleset.consumption[tier] ?? []) for (const [g, q] of spreadDemand(ctx, zs, z, item, item.perCapita * pop)) Dm[g] = (Dm[g] ?? 0) + q
     for (const [g, q] of Object.entries(ctx.scratch.mil[z] ?? {})) Dm[g] = (Dm[g] ?? 0) + q
     need[z] = {}; demand[z] = Dm
@@ -138,7 +141,8 @@ function pricePass(ctx) {
   const zs = ctx.scratch.zs, goods = Object.keys(ctx.ruleset.goods), S = {}, Dm = {}
   for (const z of Object.keys(zs)) { S[z] = {}; Dm[z] = {}; for (const g of goods) { S[z][g] = zoneStock(ctx, zs, z, g); Dm[z][g] = 0 } }
   ctx.scratch.sales = {}                                               // cell -> goods put on the market (for sales value)
-  for (const z of Object.keys(zs)) { const pop = sum(Object.keys(cells(ctx)).filter(k => D.cellZone(ctx, k) === z).map(k => cells(ctx)[k].population))
+  const pops = zonePopulations(ctx)
+  for (const z of Object.keys(zs)) { const pop = pops[z] ?? 0
     for (const tier of ['subsistence', 'comfort', 'luxury']) for (const item of ctx.ruleset.consumption[tier] ?? []) for (const [g, q] of spreadDemand(ctx, zs, z, item, item.perCapita * pop)) Dm[z][g] += q }
   for (const [z, m] of Object.entries(ctx.scratch.mil ?? {})) for (const [g, q] of Object.entries(m)) if (Dm[z]) Dm[z][g] = (Dm[z][g] ?? 0) + q
   const lvl = ctx.derive.economics.priceLevel()
