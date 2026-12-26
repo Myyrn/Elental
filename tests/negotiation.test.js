@@ -102,3 +102,10 @@ test('after a withdrawal a new session starts from scratch; a closed session acc
   for (let i = 0; i < 25; i++) { const k = open(ctx); act(ctx, 'withdrawNegotiation', 'A', { id: k.id }) }
   resolveNegotiations(ctx); assert.ok(N(ctx).filter(x => x.state !== 'open').length <= 20, 'the last 20 closed sessions are kept')
 })
+
+test('step 7: a player side below its walk-out threshold stays at the table', () => {
+  const ctx = mk(), n = open(ctx, 'B', 'A'); hooks.stronger = () => null; ctx.state.countries.B.isPlayer = true
+  act(ctx, 'putTerm', 'A', { id: n.id, term: { kind: 'Dependency', overlord: 'A', axes: Array(6).fill({ axis: 'MilitaryCap' }) } })
+  resolveNegotiations(ctx)
+  assert.equal(n.state, 'open')
+})

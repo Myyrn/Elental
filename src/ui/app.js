@@ -35,16 +35,17 @@ export async function boot(root = document) {
   await app.client.init(pkg, ruleset); app.ui.country = pkg.scenario.playerCountry; app.pkg = pkg; app.rules = await app.q('rules')
   if (typeof Worker === 'function') app.client.enablePrecompute(() => new Worker(new URL('../client/turnWorker.js', import.meta.url), { type: 'module' }))
   runAhead()
+  await X.diploNews(app, 0)
   window.elental = app                                  // handle for tests and the console (read-only use)
   $('scn').textContent = pkg.manifest.name; buildTop(); await renderAll(); return app }
 
 function buildTop() {
   const cs = Object.entries(app.pkg.countries.countries)
   $('country').replaceChildren(...cs.map(([id, c]) => h('option', { value: id, selected: id === app.ui.country }, c.name)))
-  $('country').onchange = async () => { app.ui.country = $('country').value; app.ui.filter = {}; app.ui.selected = null; await renderAll() }
+  $('country').onchange = async () => { app.ui.country = $('country').value; app.ui.filter = {}; app.ui.selected = null; await X.diploNews(app, 0); await renderAll() }
   $('end').onclick = () => X.preflightSheet(app, () => run(1))
-  const label = () => `Run ${app.ui.runN}`, r5 = $('run5'); r5.textContent = label(); r5.onclick = () => run(app.ui.runN)
-  r5.before(h('input', { type: 'range', id: 'runN', min: 1, max: 100, value: app.ui.runN, oninput: e => { app.ui.runN = +e.target.value; r5.textContent = label() }, onchange: runAhead }))
+  const label = () => `Run ${app.ui.runN === Infinity ? '∞' : app.ui.runN}`, r5 = $('run5'); r5.textContent = label(); r5.onclick = () => run(app.ui.runN)
+  r5.before(h('input', { type: 'range', id: 'runN', min: 1, max: 101, value: Math.min(app.ui.runN, 101), oninput: e => { app.ui.runN = +e.target.value > 100 ? Infinity : +e.target.value; r5.textContent = label() }, onchange: runAhead }))
   window.addEventListener('unhandledrejection', e => { if (!/being resolved/.test(e.reason?.message)) return; e.preventDefault(); $('status').textContent = 'orders are locked while turns are resolving' })
   document.addEventListener('keydown', async e => { if (e.key !== 'Escape') return; closeContextMenu(); if (app.ui.paint) { app.ui.paint = null; return renderAll() } if (!$('draft').firstChild) await clearFocus() })
   $('debug').onchange = async e => { app.ui.debug = e.target.checked; await renderAll() }
@@ -57,16 +58,17 @@ export async function run(n) {
   $('status').textContent = 'resolving…'; let rep
   if (n > 1) rep = await runMany(n)
   else { document.body.inert = true                                                // no orders or clicks while the turn is resolved
-    try { const r = await app.client.endTurn(); rep = r.report; X.collect(app, rep, r.turn) } finally { document.body.inert = false } }
+    try { const r = await app.client.endTurn(); rep = r.report; X.collect(app, rep, r.turn); await X.diploNews(app, r.turn) } finally { document.body.inert = false } }
   app.ui.report = rep; $('status').textContent = ''; app.ui.armed = null; app.ui.feedOpen ||= app.ui.feed.some(m => m.unread && m.urgent); await renderAll() }
 
 /** Run N: the page stays usable (look, pan, switch views; orders are locked), shows each turn as it arrives and can be stopped. */
 async function runMany(n) {
   const stop = h('button', { id: 'run-stop', onclick: () => app.client.stop() }, 'Stop'), locked = ['run5', 'runN', 'end', 'country'].map($); let rep, done = 0
-  const progress = () => { $('status').textContent = `resolving turn ${done + 1} of ${n}…` }
+  const progress = () => { $('status').textContent = `resolving turn ${done + 1} of ${n === Infinity ? '∞' : n}…` }
   locked.forEach(e => { e.disabled = true }); $('status').after(stop); progress()
   try { await app.client.runTurns(n, { onTurn: async (report, turn) => { rep = report; done++
-    if (X.collect(app, report, turn)) return true
+    const urgent = X.collect(app, report, turn)
+    if (await X.diploNews(app, turn) || urgent) return true
     if (done < n) { progress(); await renderAll({ quiet: true }) } } }) } finally { stop.remove(); locked.forEach(e => { e.disabled = false }) }
   return rep }
 const runAhead = () => { if ((navigator.hardwareConcurrency ?? 0) >= 4) app.client.setRunAhead(app.ui.runN) }      // the second worker needs a core to spare

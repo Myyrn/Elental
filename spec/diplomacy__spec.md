@@ -122,7 +122,7 @@ vetoedByWar(ctx, n, country, terms) = false when ctx has no registry or no polit
 hooks = { stronger: strongerParty, vetoed: vetoedByWar }          // exported, so a test can stand in for the Leverage readout and the Veto gate
 step7 → resolveNegotiations: for each open session, in id order:
   a party no longer a Country, or merged away → closed 'withdrawn', closedBy null, reason 'a party no longer exists (merged)';  a peace session whose war is missing, ended or inactive → closed 'withdrawn', closedBy null, reason 'the war has ended', mark 0
-  sat = {a, b}; a side with sat < walkout withdraws (`a` first when both are low) → withdraw(ctx, n, thatSide, 'walkout')
+  sat = {a, b}; a side that is not `isPlayer` with sat < walkout withdraws (`a` first when both are low; a player side never does, kb rev 10) → withdraw(ctx, n, thatSide, 'walkout')
   peace: aiOptIn FIRST — for every optional term whose recipient is an AI Government, optIn[term] = approves(peaceEvaluation(recipient, proposer, obligatory + that term))
   an AI side (not `isPlayer`) with canSign (treaty: a non-empty table; peace: always) and sat ≥ T('stance.approve') sets accepted[side] = true — in a peace session ONLY IF hooks.vetoed(ctx, n, country, ids of the optional terms of the other side it accepted) is false (the war Veto holders of its Government would not refuse the deal it would sign); otherwise no sign-off this turn
   accepted.a && accepted.b && canSign → conclude (treaty) or concludePeace (peace)
@@ -156,6 +156,8 @@ draftOptions (app.js) adds negotiations (open sessions, peace ones labelled), ne
 Treaties tab → card "Negotiations (n open)": per session the table (your terms with ✕; Cede and optional terms marked, accepted optional terms ticked; a peace session with `whitePeace` shows the badge White Peace and its explanation, never "empty"), both sign-offs, the other side's satisfaction as a bar with its walk-out threshold, or for a closed session the result / who withdrew / the mark;
   buttons put term, accept (treaty session) or sign off (peace session), withdraw; "Open a negotiation", "Open a Peace Conference" (also on the Military tab)
 ```
+
+- **(target, kb rev 10)**: participants per side; term weight = satisfaction(with) − satisfaction(without); `leverageFactors(a, b)` (top five per category); AI one-shot proposals to the player become sessions (`ai_diplomacy__kb.md` Rule 13).
 
 ### Axis Bundle (shared substrate — Sanctions/Dependency/Alliance)
 Code: `readouts.js` (`axisGrants`, `grantsOver`), `treaties.js` (axis hooks), `border.js` (`ownerTradeFactor`, `borderOpenness`), `ruleset.axes`
@@ -327,11 +329,11 @@ Code: per-rule notes
   - Data Structures > Government-to-Government standing (settled 2026-11-03) = 1 / 1
   - Data Structures > Leverage (general) = 1 / -
   - Data Structures > Leverage Categories (readouts settled 2026-11-02; weights by AI-Diplomacy from the Portrait, settled 2026-11-03) = 3 / 3
-  - Data Structures > Negotiation Session (2026-11-10) = 9 / 9
+  - Data Structures > Negotiation Session (2026-11-10) = 10 / 9
   - Data Structures > Axis Bundle (shared substrate — Sanctions/Dependency/Alliance) = 2 / 2
   - Data Structures > Sanction / Dependency / Alliance = 3 / 3
   - Data Structures > Cooperation / Facilitation Grant = 1 / 1
   - Data Structures > Diplomacy/Espionage Action Threshold (settled 2026-11-02) = 1 / 1
   - Data Structures > Action Catalogue (2026-11-10) = 3 / -
   - Data Structures > Covert Faction Influence & Foreign Propaganda (settled shape 2026-11-01) = 1 / 1
-  - Rules = 11 / 11
+  - Rules = 12 / 11

@@ -152,7 +152,7 @@ export function resolveNegotiations(ctx) {
     const sides = isInternal(n) ? [n.a] : [n.a, n.b]                                                  // a rebel bloc ends with its war (checked below)
     if (!sides.every(c => isCountry(ctx, c) && !ctx.state.countries[c].mergedInto)) { n.state = 'withdrawn'; n.closedBy = null; n.closed = turn; n.reason = 'a party no longer exists'; n.mark = 0; continue }
     if (isPeace(n)) { const w = warOf(ctx, n); if (!w || w.ended || !w.active) { n.state = 'withdrawn'; n.closedBy = null; n.closed = turn; n.reason = 'the war has ended'; n.mark = 0; continue } }
-    const sat = { a: satisfaction(ctx, n, n.a), b: satisfaction(ctx, n, n.b) }, low = ['a', 'b'].find(s => sat[s] < n.walkout[s])
+    const sat = { a: satisfaction(ctx, n, n.a), b: satisfaction(ctx, n, n.b) }, low = ['a', 'b'].find(s => !ctx.state.countries[n[s]]?.isPlayer && sat[s] < n.walkout[s])          // a player side never walks out by itself
     if (low) { withdraw(ctx, n, n[low], 'walkout'); continue }
     if (isPeace(n) && !isInternal(n)) aiOptIn(ctx, n)
     for (const s of ['a', 'b']) { const c = n[s]; if (ctx.state.countries[c]?.isPlayer || !canSign(n) || sat[s] < ctx.T('stance.approve')) continue

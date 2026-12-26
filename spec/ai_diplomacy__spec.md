@@ -108,4 +108,4 @@ Turn procedure (per non-player Country; the player is read as an ordinary B): `s
   - Data Structures > Leverage weights (decision-time) = 1 / 1
   - Data Structures > Contested Asset (derived readout) = 2 / 2
   - Data Structures > Action Score = 1 / 1
-  - Rules = 4 / -
+  - Rules = 5 / -

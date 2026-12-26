@@ -143,6 +143,11 @@ Code: `ui/dom.js` (`bar`, `radar`, `table`, `badge`, `kv`, `rawView`; not read),
 - **The negotiation meter (2026-12-01, `src/ui/views/world.js`; kb Analysis Widgets rev 3: placement confirmed 2026-12-03)**: in a session row of the Negotiations card, `n.meter` (the other side's satisfaction, its walk-out threshold, `stamp`) draws a signed bar over [−3, 3] (`bar(satisfaction, {min: -3, max: 3, signed: true})`) and the text "walks out below <threshold> · <stamp>". No threshold marker is drawn on the bar (the number is printed instead). **Since 2026-12-03 the same meter serves the Peace Conference rows** (the session readout's `meter` is the same shape: the other side's `peace_evaluation` of the obligatory terms and its walk-out threshold).
 - **The White Peace display (2026-12-03, `world.js`, written and re-read 2026-12-04; kb Analysis Widgets rev 3, Rule 29)**: for a row with `n.kind === 'peace' && n.whitePeace` the table cell shows a badge **White Peace** and the explanation constant `WHITE_PEACE` ("Both sides end the war with no terms: no province changes owner, no treaty is made, and every occupation ends so that occupied provinces return to the control of their owners."; also its tooltip); with terms on the table (only optional ones, none accepted) the badge is followed by "unless an optional term is accepted." for an open session; an empty table of a peace session is never printed as "empty" (a treaty session's empty table still reads `empty`). `whitePeace` is the readout's derived flag (`diplomacy/negotiation.js` `negotiationReadout`); the view computes nothing. The wording is a working draft (kb Status: open).
 
+### Negotiation Screen (2026-12-25)
+Code: none yet (target).
+- `ui/views/negotiation.js`, a modal reading one query `negotiationScreen {id}`: sides with participants, terms with weight and plain-language text, Leverage factors, direct effects. The next-turn effects come from a dry run of the turn with and without the draft, run in the worker.
+- The draft is the session's orders in the Orders queue; Discard removes them.
+
 ### Workspace Specs
 Code: `ui/views/{polity,apparatus,economy,world}.js`
 - **Polity — Questions**: all live Questions of the Country, sorted existential > structural > routine then gap; columns tier, need, cell, gap bar, momentum, rung, population; routine count; the blocs (`factions`, first 40, raw JSON) card. The `note` says the slate/attention line is **not modelled** (no Threshold Meter, no above/below line); **since 2026-11-21 the slate, the debates and the assembly queue are shown in the Apparatus workspace instead (below)**. **Estates**: scope-filtered flat table (not a matrix) with Opinion, Subsistence, Grievance (max), Compliance bars and rung; row click opens the cell card. **Laws**: matrix rows = every ruleset Right and Duty, columns = **Empire, each Estate, each Nation** (`laws` readout; no Cell, Regional-Estate or Region columns, no tech gate), each cell = effective value or `mixed`, highlighted when set at exactly that scope; clicking a cell sets the filter and opens a prefilled `reformRightsDuties` draft; a card shows Convergence candidates and Mobility gaps with the `setMobilityGap`/`declareConvergence` drafts. **No** pending-law lighting, predefined value controls (ruleset-declared choices) or `narrative`. **Government**: Ledger, upkeep unmet, Control supply and bonus, martial-law cost, Coordination and Observation supply (effective, from `slate`), tax-law table with a tax draft, amalgam bars, requisitions. No Emergency Powers (see the Apparatus card), no debt table (the `govCard` readout carries `debts` since 2026-12-08, the view does not show them) or observed Portrait.
@@ -183,6 +188,7 @@ Code: `ui/app.js` and the views above
 - In code: set Scope (filters, slice order), toggle lens and parameter, switch Map/Table/Detail, click province/row/node → docked card, open and queue drafts, remove/clear orders, Commitments ledger (release for propaganda), End Turn, Run 5, Debug toggle; **Persuade / Extend debate / Lift from the slate card (2026-11-21/22); Declare / Replace / Lift from the Emergency Powers card (2026-11-29); open / put term / remove term / accept / withdraw from the Negotiations card (2026-12-01); since 2026-12-03 also Open a Peace Conference (Negotiations card and Military tab), and Sign off (the same `acceptTerms` draft, labelled for a peace session); since 2026-12-07 the `defaultDebt` draft from the Draft menu (a creditor select since 2026-12-08)**. **Not in code**: Scope Back/Forward, army-then-province click, Mobilize, standing-share dial, group/aggregate dial editing, a dedicated Peace Conference stack editor (the card's table is it), Run N slider, Message Feed, bar breakdown, View Raw per element (only per card), proposing an answer from the slate card (the form is in the Draft menu) and voting on it.
 
 ## Rules
+2026-12-25 (kb rules 56-59): `ui/app.js` slider position 101 = `Infinity`; `ui/extras.js` `diploNews` (seen keys per player Country; urgent, so it stops a run); `client/readouts.js` `strengthOf`. Rules 56 and the Diplomacy lens are targets.
 Code: per-rule notes
 1. Scope is global: the filter is read by Polity tables, Laws, Estates, drafts and `scopeTree`; the Map lens ignores it (no highlight).
 2. Slice order is reorderable (six permutations); aggregation: extensive sums, intensive by max grievance for heat (not Weight-weighted); hottest child marked.
@@ -238,10 +244,10 @@ Code: per-rule notes
 - **Corrections to other specs found here**: `actions__spec.md` says `preview`, `listActions` are not in code — the client `preview` and `catalog` readouts exist (the engine-level pure `preview` and Preflight do not); its rows for the six negotiation actions were added 2026-12-04 and its `defaultDebt` rows 2026-12-07. `economics__spec.md`/`countries__spec.md` list `opinion`, `satisfaction` and the observed Portrait as not in code in the UI: no readout shows them (the `opinion` derive exists since 2026-11-29, `countries__spec.md`).
 - **Open (kb/UI)**: wireframes, icon set, palette, stipple technique, density thresholds, treemap default measures, table column sets per lens, End Turn behaviour with an empty tray, green/orange semantics, tech-gate hiding vs greying, `narrative` content; the Negotiations card as a card or a tab; the White Peace wording; how a refused sign-off lists the `war` Veto holders.
 - **Sync:** (`<section> = <kb rev> / <code rev>`; `-` = no or insufficient code+tests)
-  - Data Structures > Shell (persistent across workspaces) = 1 / -
+  - Data Structures > Shell (persistent across workspaces) = 2 / -
   - Data Structures > Workspace (top-level enum, replaces Screen) = 1 / -
   - Data Structures > Scope (one syntax, shared with Rights/Duties/Control/Requisition) = 3 / -
-  - Data Structures > Lens System (Map workspace — togglable, instant, non-destructive) = 1 / -
+  - Data Structures > Lens System (Map workspace — togglable, instant, non-destructive) = 3 / -
   - Data Structures > Map Symbols and Army Markers (2026-11-10) = 3 / -
   - Data Structures > Army Orders (click-to-move — 2026-11-10) = 2 / -
   - Data Structures > Occupation and Siege Display (2026-11-10, confirmed) = 1 / -
@@ -256,8 +262,9 @@ Code: per-rule notes
   - Data Structures > Threshold Meter (fixed-threshold actions) = 1 / -
   - Data Structures > Event Draft (staged pipeline for events) = 1 / -
   - Data Structures > Analysis Widgets = 3 / -
-  - Data Structures > Workspace Specs = 6 / -
+  - Data Structures > Negotiation Screen (2026-12-25) = 1 / -
+  - Data Structures > Workspace Specs = 7 / -
   - Data Structures > Docked Detail Panel (live from owning module) = 1 / -
   - Data Structures > Debug Mode = 1 / -
-  - Data Structures > Actions (UI-level) = 2 / -
-  - Rules = 10 / -
+  - Data Structures > Actions (UI-level) = 3 / -
+  - Rules = 11 / -

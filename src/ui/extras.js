@@ -15,6 +15,19 @@ export function collect(app, rep, turn) {
   if (rep.entitlementLosses?.length) add('entitlement', 'Polity', `${rep.entitlementLosses.length} entitlement loss(es)`)
   app.ui.feed.length = Math.min(app.ui.feed.length, 200)
   return app.ui.feed.some(m => m.turn === turn && m.urgent) }
+/** Diplomacy news for the player: a session or term from the other side, an incoming proposal, a war declared on it. Each is reported once; the first look at a Country only records what is there. */
+export async function diploNews(app, turn) {
+  const me = app.me(), [ng, tr, mil] = await Promise.all([app.q('negotiations', { country: me }), app.q('treaties', { country: me }), app.q('military', { country: me })]), news = []
+  for (const n of ng.filter(x => x.state === 'open')) { const other = n.a === me ? n.b : n.a, peace = n.kind === 'peace' ? 'Peace Conference' : 'Negotiation'
+    if (n.a !== me) news.push([`ng:${n.id}`, 'Diplomacy', `${peace} opened by ${other}`])
+    for (const t of n.terms.filter(t => t.by !== me)) news.push([`term:${n.id}:${t.id}`, 'Diplomacy', `${peace} with ${other}: new terms on the table`]) }
+  for (const p of tr.proposals.filter(p => p.incoming)) news.push([`pr:${p.id}`, 'Diplomacy', `Proposal from ${p.from}`])
+  for (const w of mil.wars.filter(w => w.b === me && !w.internal)) news.push([`war:${w.id}`, 'Military', `${w.a} declared war on you`])
+  const first = app.ui.seen?.country !== me; if (first) app.ui.seen = { country: me, keys: new Set() }
+  const fresh = news.filter(([key]) => !app.ui.seen.keys.has(key)); for (const [key] of fresh) app.ui.seen.keys.add(key)
+  if (first) return false
+  for (const [, ws, text] of new Map(fresh.map(f => [f[2], f])).values()) app.ui.feed.unshift({ turn, kind: 'diplomacy', ws, text, urgent: true, unread: true })
+  return fresh.length > 0 }
 export const badgeCount = (app, ws) => app.ui.feed.filter(m => m.unread && m.ws === ws).length
 export const read = (app, ws) => app.ui.feed.forEach(m => { if (m.ws === ws) m.unread = false })
 export const feedList = (app, battleCard) => app.ui.feed.length ? table([{ key: 'turn', label: 'turn' }, { key: 'kind', label: 'kind', render: m => badge(m.kind, m.urgent ? 'warn' : 'muted') },

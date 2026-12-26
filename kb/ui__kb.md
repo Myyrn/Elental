@@ -21,7 +21,8 @@ open. The **Allocation Dial** semantics are confirmed (2026-11-03) and written i
 Shell = { TopBar, ScopePicker, OrdersTray, CommitmentsLedger, MessageFeed, DockedDetailPanel }
 TopBar = { turn/phase, pool meters (Control, Coordination, Observation: produced vs committed),
            Ledger balance + net flow, alert counts (live Questions; unobserved-state notice),
-           End Turn, RunTurns (slider 1–100, default 5) }
+           End Turn, RunTurns (slider 1–100 then ∞, default 5) }
+// ∞ is the position after 100: turns run until Stop. Any multi-turn run stops on an urgent message, diplomacy news and a war declared on the player included.
 ```
 - **ScopePicker** is global: every workspace reads the current Scope.
 - **OrdersTray** collects this turn's queued dial changes, commitments and
@@ -157,6 +158,8 @@ Each battle is **one Message Feed message** rendered from War's `BattleReport` (
 ### Veto Factors Panel (2026-11-10)
 Part of the Event Draft **gating panel**. For each covering Veto/Council holder it lists, next to the stance estimate (self-interest × Preference alignment), the **factors that could keep it from using the Veto in this vote**: the acceptance factors (crisis severity, its own exposure, burden share, visible alternatives), concessions or benefits the Government could add (compensation, a Right granted, which offset an entitlement loss), its Opinion-toward-Government and the Control cost and entitlement loss it would face if the act is forced through; the factors pushing the other way are listed too. Each factor links to its source (Why? entry or stock); factors the player cannot observe show `unknown` under the visibility stamp, never a guess.
 
+**Diplomacy lens (2026-12-25)**: native resolution Country. Fill = that Country's opinion (Foreign Standing) of the player. Diagonal stripes = ties with the player: cooperation and alliance (green), sanction or embargo (red), dependency (orange; the direction is named in the tooltip and legend); several ties alternate their colours. The occupation cross-hatch stays distinct.
+
 ### Grid (rendering)
 Pointy-top, odd-r offset hex, 25×20 at alpha; **every hex is a province** (Sea and lake hexes included, 2026-11-09/10 — 500 provinces), sourced from
 World Map's 157×114 @16px/cell raw terrain grid by majority-vote/centroid
@@ -274,6 +277,16 @@ Decision Log visibility (public / covert).
   - **Peace Conference rows (2026-12-03, confirmed)**: a Peace Conference is a row of the same card, also reachable from the Military tab through **Open a Peace Conference** (offered for any active war between two Countries; opening is not gated). Each term shows its **class** (obligatory or optional) and whose it is; the player's own terms are removable. **Sign off** is an explicit button (editing the table signs nobody off and clears both sign-offs, shown as such), and it goes through the gating panel because the `war` Veto gates it: a refused sign-off shows the holders that refused (a message of kind "order refused"). A recipient chooses which optional terms to accept when signing off (none ticked = all). The meter shows the other side's satisfaction (its `peace_evaluation` of the obligatory terms) and walk-out threshold as for any session.
   - **White Peace (2026-12-03, designer)**: when the table holds no obligatory term and no accepted optional term, the row is headed **White Peace** instead of an empty list, with the explanation: *"Both sides end the war with no terms: no province changes owner, no treaty is made, and every occupation ends so that occupied provinces return to the control of their owners."* It can be signed off like any other table. A table that holds only optional terms reads **White Peace unless an optional term is accepted**. The label is drawn from War's derived `white_peace` readout; the UI never shows this case as a lack of terms and never explains the shared session mechanic (Rule 13).
 
+### Negotiation Screen (2026-12-25)
+A modal screen for one Negotiation Session, opened from the Negotiations card, a message or the Country card. The Peace Conference uses the same screen (plus optional-term choices, White Peace and the `war` Veto on sign-off).
+- **Sides**: the two sides, each with its participants around it (`diplomacy__kb.md`, Negotiation Session).
+- **Table ledger**: every term, who put it, obligatory or optional, its status (on the table, in your draft, signed, optional accepted) and its weight.
+- **Leverage**: the four categories, never summed; each expands to its five strongest factors.
+- **Cession** (Peace Conference only): select provinces on the screen's map or in a list, or **Cede all**; only provinces of the two parties are listed. A multi-selection is one expandable ledger row.
+- **Terms in plain language**: each kind and axis is written as what it does to whom ("Force them to recognise your culture and language as official"), never as a kind-and-axis code.
+- **Direct effects**: beside a term, what it changes for both sides: trade capacity, tariffs and Leverage at once; production and income from a simulated turn, filled in after and labelled "next turn". A term with no computable effect states what it forbids or permits.
+- **Draft**: **Save draft** (also on leaving) keeps the changes as queued orders, applied when the next turn is calculated; **Discard draft** removes them.
+
 ### Workspace Specs
 **Polity**
 - *Questions*: all live Questions sorted by severity with an **attention line**
@@ -323,6 +336,10 @@ Money: `price_level`, fineness per issuer, Mint draft.
 - *Military*: Army roster/fielding queue (units marked levy or standing), Mobilization controls, the standing-share dial, Supply, garrison priority (scalar dial per Region, War), Tactics/stance dials, Show of Force readout (formerly the Troop Training commitment), War Score
   ledger by cell, Exhaustion readout, Peace Conference negotiation — a **stack editor** per side (each proposal marked obligatory or optional; obligatory proposals only accepted/refused, optional ones accepted or refused individually; no size limit) with the negotiation meter and Withdraw, an **Open a Peace Conference** button for each active war, and the **White Peace** display when the table holds no terms (Analysis Widgets).
 
+**Military strength in the Country and Empire ledgers (2026-12-25)**: headcount of the standing army + levies in the field + levies that can still be mobilized, so mobilizing does not change it by itself. Military Leverage and AI judgements keep fielded men.
+
+**Diplomacy badge (2026-12-25)**: a message and tab badge for a session opened by the other side, a term the other side adds, or an incoming proposal; once each, never again for an unchanged table.
+
 **Military tabs added (2026-12-24)**
 - *Plans*: a form (objective, target, setting) creating a Battle Plan (War); one card per plan and one for armies under manual command; armies are **dragged onto a plan** (a per-army select does the same without a mouse); **Auto-assign** shares all armies under manual command among the plans by strength; a card's **Edit goals** changes that plan's objective and targets; an army on a manual order is marked. Changes are queued orders, and the cards show the queued state.
 - *Forts*: one row per fortress of the Country (held by it or on its land), however many borders it covers: borders, Region, controller, hard/soft, standing/reduced, upkeep (garrison men under arms), garrison strength and full strength. No build button here.
@@ -351,7 +368,7 @@ Set Scope / SliceOrder · Scope Back / Forward · Toggle Lens (domain, metric, p
 (map/regions/table/detail) · Click province/Region/army/cell/Country → Docked Detail
 Panel · Select army → click target province (queue move order) · Mobilize / Demobilize (cell, Region, Empire) · Edit standing-share dial · Edit Allocation Dial (add per-cell/aggregate/group entry; floor, priority, surplus ratios, cap, sink; reserve floor on the spending dial) ·
 Open/stage Event Draft · Queue to Orders tray · Release/renew in Commitments
-ledger · Open a Peace Conference / Edit its table / Sign off / Edit Peace Conference stack / Withdraw from negotiation · End Turn · Run N turns (slider 1–100) · Open Message Feed / message (incl. Battle Report) · Expand a bar's breakdown · Toggle Debug Mode · View Raw.
+ledger · Open a Peace Conference / Edit its table / Sign off / Edit Peace Conference stack / Withdraw from negotiation · End Turn · Run N turns (slider 1–100, ∞) · Open the Negotiation screen · Save draft / Discard draft · Open Message Feed / message (incl. Battle Report) · Expand a bar's breakdown · Toggle Debug Mode · View Raw.
 
 ## Rules
 1. Every workspace obeys the global Scope; Scope uses the shared filter syntax.
@@ -411,7 +428,10 @@ ledger · Open a Peace Conference / Edit its table / Sign off / Edit Peace Confe
 53. **There is no Actions button: actions are a context menu on right click on the map (2026-12-24).** Your own province offers every group except Foreign; a foreign one offers Foreign and Military. Military actions are the same on both, except the diplomatic ones (declare war, propose peace, Peace Conference), which show on foreign land only.
 54. **Merge order: pick the meeting province and drag armies into the merge list (2026-12-24).**
 55. **Provinces are moved between Regions by painting them on the map (2026-12-24)**; the veto verdict shows before the order is queued.
-
+56. **The Negotiation Session and the Peace Conference have their own modal screen; leaving it keeps a draft that the next turn applies (2026-12-25).**
+57. **Diplomacy news raises a badge only for something new (2026-12-25).**
+58. **Ledger military strength = standing + levied + still mobilizable men (2026-12-25).**
+59. **The run slider ends in ∞ after 100 (2026-12-25).**
 
 ## Cross-references
 - **World Map** — sole source of terrain/edge/Region/ownership ground truth, administrative Region partition (including each Region's stored capital province) and the grid substrate; both infrastructure stocks are rendered as separate lenses; sea and lake provinces render as water (2026-11-10).
@@ -440,10 +460,10 @@ ledger · Open a Peace Conference / Edit its table / Sign off / Edit Peace Confe
 - **2026-12-23 — designer input**: the scope tree shows only the Country's 50 biggest cells; the map is zoomable (mouse wheel over it) from a single hex filling the viewport to a bird view, independently of the page.
 - **2026-12-24 — designer input (UI rules 38-47)**: map click scoping, Back to Empire, fortress colours, Forts tab, building moved, absolute Leverage, dominant nations, Empire ledger, Battle Plans (`war__kb.md`). **Open**: right mouse button actions (possible, none assigned).
 - **Rev:** (tracked = every `###` under Data Structures; `Rules` as one section while it has no `###`; bootstrap 2026-11-14)
-  - Data Structures > Shell (persistent across workspaces) = 1
+  - Data Structures > Shell (persistent across workspaces) = 2
   - Data Structures > Workspace (top-level enum, replaces Screen) = 1
   - Data Structures > Scope (one syntax, shared with Rights/Duties/Control/Requisition) = 3
-  - Data Structures > Lens System (Map workspace — togglable, instant, non-destructive) = 2
+  - Data Structures > Lens System (Map workspace — togglable, instant, non-destructive) = 3
   - Data Structures > Map Symbols and Army Markers (2026-11-10) = 3
   - Data Structures > Army Orders (click-to-move — 2026-11-10) = 2
   - Data Structures > Occupation and Siege Display (2026-11-10, confirmed) = 1
@@ -458,8 +478,9 @@ ledger · Open a Peace Conference / Edit its table / Sign off / Edit Peace Confe
   - Data Structures > Threshold Meter (fixed-threshold actions) = 1
   - Data Structures > Event Draft (staged pipeline for events) = 1
   - Data Structures > Analysis Widgets = 3
-  - Data Structures > Workspace Specs = 6
+  - Data Structures > Negotiation Screen (2026-12-25) = 1
+  - Data Structures > Workspace Specs = 7
   - Data Structures > Docked Detail Panel (live from owning module) = 1
   - Data Structures > Debug Mode = 1
-  - Data Structures > Actions (UI-level) = 2
-  - Rules = 10
+  - Data Structures > Actions (UI-level) = 3
+  - Rules = 11

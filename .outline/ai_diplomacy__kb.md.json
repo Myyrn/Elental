@@ -1,5 +1,5 @@
 {"file":"kb/ai_diplomacy__kb.md","headings":[
-  {"l":1,"t":"AI — Diplomacy — Knowledge Base","s":1,"e":90},
+  {"l":1,"t":"AI — Diplomacy — Knowledge Base","s":1,"e":91},
   {"l":2,"t":"Data Structures","s":5,"e":53},
   {"l":3,"t":"Principles","s":7,"e":11},
   {"l":3,"t":"Posture(A → B) (derived)","s":12,"e":22},
@@ -7,7 +7,7 @@
   {"l":3,"t":"Leverage weights (decision-time)","s":33,"e":35},
   {"l":3,"t":"Contested Asset (derived readout)","s":36,"e":46},
   {"l":3,"t":"Action Score","s":47,"e":53},
-  {"l":2,"t":"Rules","s":54,"e":68},
-  {"l":2,"t":"Cross-references","s":69,"e":75},
-  {"l":2,"t":"Status","s":76,"e":90}
+  {"l":2,"t":"Rules","s":54,"e":69},
+  {"l":2,"t":"Cross-references","s":70,"e":76},
+  {"l":2,"t":"Status","s":77,"e":91}
 ]}

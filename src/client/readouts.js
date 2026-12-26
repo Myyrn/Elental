@@ -15,6 +15,8 @@ import { activeCBs, reputation, leverage, greatPowerBacked, treatyTier, power } 
 import { convergenceCandidates } from '../modules/polity/convergence.js'
 import { amalgam } from '../modules/polity/propaganda.js'
 import { governmentTypes } from '../engine/preview.js'
+// Men under arms (standing and levied) plus the levy that can still be raised, so mobilizing alone does not move it (ui__kb, Rule 58).
+const strengthOf = (ctx, id) => Math.round(sum(Object.values(ctx.state.war.armies).filter(a => a.owner === id).flatMap(a => a.units.map(u => ctx.state.war.units[u].n))) + sum(mobilizationPlan(ctx, id, { kind: 'empire' }).map(p => p.men)))
 const sum = a => a.reduce((s, x) => s + x, 0), r2 = x => Math.round(x * 100) / 100
 const owner = (ctx, c) => ctx.derive.worldmap.regionOwner(c.region)
 const cellsOf = (ctx, country) => Object.values(ctx.state.polity.cells).filter(c => !country || owner(ctx, c) === country).sort((a, b) => (a.key < b.key ? -1 : 1))
@@ -186,7 +188,7 @@ export const readouts = {
     const W = ctx.state.war, ids = Object.keys(ctx.state.countries).filter(c => ctx.state.countries[c].dissolved === undefined)
     const menOf = id => sum(Object.values(W.armies).filter(a => a.owner === id).flatMap(a => a.units.map(u => W.units[u].n)))
     return ids.map(id => { const others = ids.filter(o => o !== id), Ls = others.map(o => { const L = leverage(ctx, id, o); return { ...L, military: L.military + menOf(o) } })      // without the other side's men
-      return { id, name: ctx.state.countries[id].name, population: Math.round(sum(cellsOf(ctx, id).map(c => c.population))), strength: Math.round(sum(Object.values(W.armies).filter(a => a.owner === id).flatMap(a => a.units.map(u => W.units[u].n * W.units[u].cohesion * W.units[u].supply)))),
+      return { id, name: ctx.state.countries[id].name, population: Math.round(sum(cellsOf(ctx, id).map(c => c.population))), strength: strengthOf(ctx, id),
         income: Math.round(sum(provincesOf(ctx, id).map(p => ctx.state.economy.lastOutput?.[p] ?? 0))), ...Object.fromEntries(['economic', 'diplomatic', 'military', 'cultural'].map(k => [k, Ls.length ? r2(sum(Ls.map(L => L[k])) / Ls.length) : null])) } }) },
   /** One row per living Country: the Region ledger's figures for a whole Empire, plus its counts, Wealth and military strength (ui__kb, Rule 47). */
   empires(client, ctx) {
@@ -194,7 +196,7 @@ export const readouts = {
     return Object.keys(ctx.state.countries).filter(c => ctx.state.countries[c].dissolved === undefined).map(id => { const cs = cellsOf(ctx, id).filter(c => c.population > 0), pop = sum(cs.map(c => c.population)), avg = f => r2(sum(cs.map(c => f(c) * c.population)) / (pop || 1)), ps = provincesOf(ctx, id)
       return { id, name: ctx.state.countries[id].name, population: Math.round(pop), grievance: avg(c => Math.max(0, ...Object.values(c.grievance ?? {}))), compliance: avg(c => ctx.derive.polity.compliance(c.key).total), opinion: avg(c => ctx.derive.polity.opinionGov(c.key)),
         wealth: Math.round(sum(cs.map(c => c.wealth))), cells: cs.length, regions: new Set(ps.map(p => ctx.state.world.regionSnapshot.assignment[p]).filter(Boolean)).size, nations: new Set(cs.map(c => c.nation)).size, provinces: ps.length,
-        strength: Math.round(sum(Object.values(W.armies).filter(a => a.owner === id).flatMap(a => a.units.map(u => W.units[u].n * W.units[u].cohesion * W.units[u].supply)))) } }) },
+        strength: strengthOf(ctx, id) } }) },
   /** The Country's fortresses: held by it or standing on its land. Upkeep = the men its guarded provinces hold under arms; a fortress costs no coin. */
   forts(client, ctx, { country }) {
     const P = ctx.state.world.provinces, W = ctx.state.war
