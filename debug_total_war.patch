@@ -1,0 +1,159 @@
+diff --git a/.outline/ui__spec.md.json b/.outline/ui__spec.md.json
+index 5dd9630..ee2c285 100644
+--- a/.outline/ui__spec.md.json
++++ b/.outline/ui__spec.md.json
+@@ -1,6 +1,6 @@
+ {"file":"spec/ui__spec.md","headings":[
+-  {"l":1,"t":"UI — Specification","s":1,"e":273},
+-  {"l":2,"t":"Data Structures","s":5,"e":191},
++  {"l":1,"t":"UI — Specification","s":1,"e":275},
++  {"l":2,"t":"Data Structures","s":5,"e":193},
+   {"l":3,"t":"Shell (persistent across workspaces)","s":17,"e":30},
+   {"l":3,"t":"Workspace (top-level enum, replaces Screen)","s":31,"e":41},
+   {"l":3,"t":"Scope (one syntax, shared with Rights/Duties/Control/Requisition)","s":42,"e":54},
+@@ -22,9 +22,9 @@
+   {"l":3,"t":"Negotiation Screen (2026-12-25)","s":146,"e":152},
+   {"l":3,"t":"Workspace Specs","s":153,"e":179},
+   {"l":3,"t":"Docked Detail Panel (live from owning module)","s":180,"e":183},
+-  {"l":3,"t":"Debug Mode","s":184,"e":187},
+-  {"l":3,"t":"Actions (UI-level)","s":188,"e":191},
+-  {"l":2,"t":"Rules","s":192,"e":233},
+-  {"l":3,"t":"UI pass 2026-12-24 (kb rules 50-55)","s":227,"e":233},
+-  {"l":2,"t":"Status","s":234,"e":273}
++  {"l":3,"t":"Debug Mode","s":184,"e":189},
++  {"l":3,"t":"Actions (UI-level)","s":190,"e":193},
++  {"l":2,"t":"Rules","s":194,"e":235},
++  {"l":3,"t":"UI pass 2026-12-24 (kb rules 50-55)","s":229,"e":235},
++  {"l":2,"t":"Status","s":236,"e":275}
+ ]}
+diff --git a/changelog/2026-12-22.md b/changelog/2026-12-22.md
+index b542317..4d105ef 100644
+--- a/changelog/2026-12-22.md
++++ b/changelog/2026-12-22.md
+@@ -1,5 +1,10 @@
+ # Changelog — 2026-12-22 (partition 2026-12-22; newest entry first; closes at 32 kb; the previous partition is changelog/2026-12-19.md)
+ 
++## ui: debug button to break treaties and declare war — 2026-12-26
++
++- Debug only: checkboxes in World > Countries and `EngineClient.debugDeclareWar`; overrides Vetoes and validation, no penalties. No rules change.
++- Test `tests/debug_war.test.js` (run alone); the suite not run.
++
+ ## war/ai: war turns no longer take minutes — 2026-12-26
+ 
+ - Cause: AI-War ran one route search per army per objective, and every step of a search scanned all map edges for sea lanes.
+diff --git a/package.json b/package.json
+index c123bf9..97bc18b 100644
+--- a/package.json
++++ b/package.json
+@@ -3,7 +3,7 @@
+   "private": true,
+   "type": "module",
+   "scripts": {
+-    "test": "node --test tests/precompute.test.mjs tests/battle_plans.test.js tests/debt_merge.test.js tests/kernel.test.js tests/kb_audit.test.js tests/worldmap.test.js tests/engine.test.js tests/econ_polity.test.js tests/client.test.js tests/behaviour.test.js tests/war.test.js tests/editor.test.js tests/politics_remaining.test.js tests/internal_conflict.test.js tests/internal_peace.test.js tests/countries_lifecycle.test.js tests/player_loss.test.js tests/observation.test.js tests/admin_investigate.test.js tests/nations_autonomy.test.js tests/naval_epidemic.test.js tests/diplomacy.test.js tests/population.test.js tests/ui.test.js tests/espionage.test.js tests/ai_diplomacy.test.js tests/economics_upkeep.test.js tests/economics_zones.test.js tests/polity_queue.test.js tests/portrait.test.js tests/portrait_outcome.test.js tests/administration.test.js tests/worldmap_reorg.test.js tests/worldmap_migration.test.js tests/worldmap_claim.test.js tests/slate_colonize.test.js tests/debate.test.js tests/queue.test.js tests/handling.test.js tests/decision.test.js tests/worldgen_terrain.test.js tests/worldgen_imagemap.test.js tests/worldmap_sea.test.js tests/worldmap_reverse_fish.test.js tests/alpha_world.test.js tests/alpha_estates.test.js tests/emergency.test.js tests/countries.test.js tests/emergency_ui.test.js tests/merger.test.js tests/economics_gov.test.js tests/merger_debts.test.js tests/forms_gov.test.js tests/negotiation.test.js tests/negotiation_ui.test.js tests/peace_conference.test.js tests/ai_peace.test.js tests/ai_peace_soften.test.js tests/trade_acts.test.js tests/enact_peace.test.js tests/default_debt.test.js tests/default_cb.test.js tests/govcard_debts.test.js tests/nations.test.js tests/nations_profile.test.js tests/war_mage.test.js tests/nations_needs.test.js tests/nations_standing.test.js tests/war_showofforce.test.js tests/war_readouts.test.js tests/ai_answer.test.js tests/war_mobilize.test.js tests/war_reinforce.test.js tests/war_armor.test.js tests/war_retinue.test.js tests/war_templates.test.js tests/war_standing.test.js tests/war_generation.test.js tests/war_formation.test.js tests/war_depths.test.js tests/war_tactics.test.js tests/ai_war.test.js tests/war_supply_report.test.js tests/war_gaps.test.js tests/war_paths.test.js tests/war_build_fortress.test.js tests/economics_gaps.test.js tests/economics_planning.test.js tests/economics_treasury.test.js tests/economics_ritual.test.js tests/economics_cells.test.js tests/politics_reforms.test.js tests/politics_more.test.js tests/diplomacy_relations.test.js tests/diplomacy_demands.test.js tests/ai_talks.test.js tests/casus_belli.test.js tests/engine_interface.test.js tests/ai_economy.test.js tests/ai_security.test.js tests/ai_relations.test.js tests/economics_alternatives.test.js tests/ai_posture.test.js tests/economics_supply.test.js tests/ai_treasury.test.js tests/ai_policy.test.js tests/ai_formation.test.js tests/mapview.test.js tests/faction_questions.test.js",
++    "test": "node --test tests/precompute.test.mjs tests/battle_plans.test.js tests/debt_merge.test.js tests/kernel.test.js tests/kb_audit.test.js tests/worldmap.test.js tests/engine.test.js tests/econ_polity.test.js tests/client.test.js tests/behaviour.test.js tests/war.test.js tests/editor.test.js tests/politics_remaining.test.js tests/internal_conflict.test.js tests/internal_peace.test.js tests/countries_lifecycle.test.js tests/player_loss.test.js tests/observation.test.js tests/admin_investigate.test.js tests/nations_autonomy.test.js tests/naval_epidemic.test.js tests/diplomacy.test.js tests/population.test.js tests/ui.test.js tests/espionage.test.js tests/ai_diplomacy.test.js tests/economics_upkeep.test.js tests/economics_zones.test.js tests/polity_queue.test.js tests/portrait.test.js tests/portrait_outcome.test.js tests/administration.test.js tests/worldmap_reorg.test.js tests/worldmap_migration.test.js tests/worldmap_claim.test.js tests/slate_colonize.test.js tests/debate.test.js tests/queue.test.js tests/handling.test.js tests/decision.test.js tests/worldgen_terrain.test.js tests/worldgen_imagemap.test.js tests/worldmap_sea.test.js tests/worldmap_reverse_fish.test.js tests/alpha_world.test.js tests/alpha_estates.test.js tests/emergency.test.js tests/countries.test.js tests/emergency_ui.test.js tests/merger.test.js tests/economics_gov.test.js tests/merger_debts.test.js tests/forms_gov.test.js tests/negotiation.test.js tests/negotiation_ui.test.js tests/peace_conference.test.js tests/ai_peace.test.js tests/ai_peace_soften.test.js tests/trade_acts.test.js tests/enact_peace.test.js tests/default_debt.test.js tests/default_cb.test.js tests/govcard_debts.test.js tests/nations.test.js tests/nations_profile.test.js tests/war_mage.test.js tests/nations_needs.test.js tests/nations_standing.test.js tests/war_showofforce.test.js tests/war_readouts.test.js tests/ai_answer.test.js tests/war_mobilize.test.js tests/war_reinforce.test.js tests/war_armor.test.js tests/war_retinue.test.js tests/war_templates.test.js tests/war_standing.test.js tests/war_generation.test.js tests/war_formation.test.js tests/war_depths.test.js tests/war_tactics.test.js tests/ai_war.test.js tests/war_supply_report.test.js tests/war_gaps.test.js tests/war_paths.test.js tests/debug_war.test.js tests/war_build_fortress.test.js tests/economics_gaps.test.js tests/economics_planning.test.js tests/economics_treasury.test.js tests/economics_ritual.test.js tests/economics_cells.test.js tests/politics_reforms.test.js tests/politics_more.test.js tests/diplomacy_relations.test.js tests/diplomacy_demands.test.js tests/ai_talks.test.js tests/casus_belli.test.js tests/engine_interface.test.js tests/ai_economy.test.js tests/ai_security.test.js tests/ai_relations.test.js tests/economics_alternatives.test.js tests/ai_posture.test.js tests/economics_supply.test.js tests/ai_treasury.test.js tests/ai_policy.test.js tests/ai_formation.test.js tests/mapview.test.js tests/faction_questions.test.js",
+     "serve": "python3 serve.py",
+     "headless": "node tools/headless.mjs demo 20",
+     "build:data": "node tools/buildRuleset.mjs && node tools/makeDemo.mjs && node tools/makeAlpha.mjs && node tools/makeElental.mjs",
+diff --git a/spec/ui__spec.md b/spec/ui__spec.md
+index 298499d..950ddea 100644
+--- a/spec/ui__spec.md
++++ b/spec/ui__spec.md
+@@ -183,6 +183,8 @@ Code: `ui/views/dock.js` (`dockContent`), readouts `provinceCard`, `cellCard`, `
+ 
+ ### Debug Mode
+ Code: `ui/app.js` (`app.ui.debug`, `#debug` checkbox), `ui/dom.js` (`rawView(obj, debug)`; not read), `ui/debugShell.js` (a separate debug shell; not read)
++
++**Debug war (2026-12-26)**: with Debug ticked, World > Countries has a checkbox per other Country and the button `#debug-war`. `EngineClient.debugDeclareWar(targets)` (`client/debugWar.js`) takes effect at once: it ends the active treaties that forbid that war (Confederation, non-aggression Alliance) with no breach, CB or reputation mark, then applies `declareWar` with no goals, past validation, Veto gates and costs. Sanctions and other treaties stay. Hostilities start on the normal schedule.
+ - A global checkbox toggles a raw JSON view in cards (`rawView`), which shows the exact readout object that rendered the card (no copy). **(code-led)** free-text value entry exists in every Laws/reform draft regardless of Debug Mode (kb: Debug-only).
+ 
+ ### Actions (UI-level)
+diff --git a/src/client/debugWar.js b/src/client/debugWar.js
+new file mode 100644
+index 0000000..fa5b918
+--- /dev/null
++++ b/src/client/debugWar.js
+@@ -0,0 +1,18 @@
++// client/debugWar.js — DEBUG ONLY: the player declares war at once, past validation, Veto gates, costs and penalties. Never used by the AI or by turn resolution.
++import { NON_AGGRESSION, partiesOf } from '../modules/diplomacy/common.js'
++
++const forbidsWar = t => t.status === 'active' && (t.kind === 'Confederation' || (t.kind === 'Alliance' && NON_AGGRESSION.includes(t.tier)))
++
++/** Ends the treaties that forbid each war (no breach, no CB, no reputation mark) and declares it. Skips yourself, unknown Countries and current enemies. */
++export function debugDeclareWar(ctx, targets) {
++  const me = ctx.state.player, out = { declared: [], ended: [] }
++  if (!ctx.state.countries[me]) return out
++  const declare = ctx.registry.get('declareWar')
++  for (const target of targets) {
++    if (target === me || !ctx.state.countries[target] || ctx.state.countries[target].dissolved !== undefined) continue
++    if (ctx.state.war.wars.some(w => !w.ended && [w.a, w.b].includes(me) && [w.a, w.b].includes(target))) continue
++    for (const t of ctx.state.diplomacy.treaties) if (forbidsWar(t) && partiesOf(t).includes(me) && partiesOf(t).includes(target)) { t.status = 'ended'; out.ended.push(t.id) }
++    ctx.bump()
++    declare.apply(ctx, { actor: { kind: 'government', country: me }, type: 'declareWar', params: { target, goals: [] } })
++    out.declared.push(target) }
++  return out }
+diff --git a/src/client/engineClient.js b/src/client/engineClient.js
+index cbb7782..465eacd 100644
+--- a/src/client/engineClient.js
++++ b/src/client/engineClient.js
+@@ -7,6 +7,7 @@ import { buildState } from '../data/loaders/buildState.js'
+ import { effectiveRuleset } from '../data/loaders/readPackage.js'
+ import * as D from '../modules/economics/derive.js'
+ import { cloneState } from '../kernel/clone.js'
++import { debugDeclareWar } from './debugWar.js'
+ import { TurnStream } from './turnStream.js'
+ import { runTurn, summarize } from './turnJob.js'
+ import { Precompute } from './precompute.js'
+@@ -52,6 +53,12 @@ export class EngineClient {
+     for (const m of ctx.modules) m.onAct?.(ctx, a, t)
+     t.apply(ctx, a); writeLog(ctx, a, t, loads)
+     this.state = state; this.version = (this.version ?? 0) + 1; this._view = null; this.stale(); return true }
++  /** DEBUG ONLY (client/debugWar.js): takes effect at once, outside the order queue. */
++  async debugDeclareWar(targets) { this.guard()
++    const state = cloneState(this.state), ctx = makeCtx(state, this.ruleset, { modules: this.modules, registry: this.registry, start: this.state })
++    const out = debugDeclareWar(ctx, targets)
++    if (out.declared.length) { this.state = state; this.version = (this.version ?? 0) + 1; this._view = null; this.stale(); this.prepare() }
++    return out }
+   async setOrders(orders) { this.guard(); this.orders = orders.map(o => this.orderFrom(o)); this.prepare(); return this.orders.length }
+   async getOrders() { return structuredClone(this.orders) }
+   async clearOrders() { this.guard(); this.orders = []; this.prepare() }
+diff --git a/src/ui/views/world.js b/src/ui/views/world.js
+index 001fc8e..ed3b4c4 100644
+--- a/src/ui/views/world.js
++++ b/src/ui/views/world.js
+@@ -41,5 +41,9 @@ export async function render(app) {
+       card('Observed Portrait', h('p', { class: 'muted' }, m.portrait.observed), h('div', { class: 'col' }, Object.entries(m.portrait.amalgam).map(([a, v]) => h('div', { class: 'row' }, h('span', { class: 'lbl' }, a), bar(v, { min: -1, max: 1, signed: true }))))))
+   }
+   const rows = await app.q('countries', { country: me }), n = (key, label) => ({ key, label, num: true })
+-  return h('div', null, head, card(`Countries (${rows.length}) · leverage is each Country’s mean over the world`, table([{ key: 'name', label: 'Country' }, n('population', 'population'), n('strength', 'military strength'), n('income', 'output last turn'), n('economic', 'economic lev.'), n('diplomatic', 'diplomatic lev.'), n('military', 'military lev.'), n('cultural', 'cultural lev.')], rows, { sortKey: 'population', onRow: async r => { if (r.id !== me) { await select('country', r.id); await renderAll() } } })))
++  // DEBUG ONLY: tick Countries, then one button ends what forbids the war and declares it
++  const marked = (u.debugWar ??= new Set())
++  const pick = u.debug ? [{ key: 'pick', label: 'war?', render: r => (r.id === me ? '' : h('input', { type: 'checkbox', 'data-war': r.id, checked: marked.has(r.id), onclick: e => e.stopPropagation(), onchange: e => (e.target.checked ? marked.add(r.id) : marked.delete(r.id)) })) }] : []
++  const war = u.debug ? h('div', { class: 'row' }, h('button', { id: 'debug-war', class: 'bad', onclick: async () => { await app.client.debugDeclareWar([...marked]); marked.clear(); await renderAll() } }, 'Debug: break treaties and declare war')) : null
++  return h('div', null, head, card(`Countries (${rows.length}) · leverage is each Country’s mean over the world`, table([...pick, { key: 'name', label: 'Country' }, n('population', 'population'), n('strength', 'military strength'), n('income', 'output last turn'), n('economic', 'economic lev.'), n('diplomatic', 'diplomatic lev.'), n('military', 'military lev.'), n('cultural', 'cultural lev.')], rows, { sortKey: 'population', onRow: async r => { if (r.id !== me) { await select('country', r.id); await renderAll() } } }), war))
+ }
+diff --git a/tests/debug_war.test.js b/tests/debug_war.test.js
+new file mode 100644
+index 0000000..4599f6d
+--- /dev/null
++++ b/tests/debug_war.test.js
+@@ -0,0 +1,20 @@
++import test from 'node:test'
++import assert from 'node:assert/strict'
++import { readFileSync } from 'node:fs'
++import { readPackage } from '../src/data/loaders/readPackage.js'
++import { EngineClient } from '../src/client/engineClient.js'
++
++const readJson = async path => JSON.parse(readFileSync(new URL('../' + path, import.meta.url)))
++
++test('debug war ends only what forbids it, then declares', async () => {
++  const c = new EngineClient(); await c.init(await readPackage(readJson, 'scenarios/demo'), await readJson('data/ruleset.json'))
++  const me = c.state.player, foe = Object.keys(c.state.countries).find(x => x !== me)
++  const add = t => c.state.diplomacy.treaties.push({ status: 'active', since: 0, axes: [], ...t })
++  add({ id: 'pact', kind: 'Alliance', tier: 'Defensive', parties: [me, foe] })
++  add({ id: 'embargo', kind: 'Sanction', imposers: [me], target: foe })
++  assert.deepEqual(await c.debugDeclareWar([foe, me, 'nobody']), { declared: [foe], ended: ['pact'] })
++  const status = id => c.state.diplomacy.treaties.find(t => t.id === id).status
++  assert.equal(status('pact'), 'ended'); assert.equal(status('embargo'), 'active')
++  await c.endTurn(); await c.endTurn()
++  assert.ok(c.state.war.wars.some(w => w.a === me && w.b === foe && w.active), 'hostilities began')
++  assert.deepEqual((await c.debugDeclareWar([foe])).declared, [], 'no second war') })
