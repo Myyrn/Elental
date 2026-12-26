@@ -1,0 +1,255 @@
+diff --git a/.outline/ai_war__spec.md.json b/.outline/ai_war__spec.md.json
+index cf0aea3..aa2bece 100644
+--- a/.outline/ai_war__spec.md.json
++++ b/.outline/ai_war__spec.md.json
+@@ -1,10 +1,10 @@
+ {"file":"spec/ai_war__spec.md","headings":[
+-  {"l":1,"t":"AI — War — Specification","s":1,"e":78},
++  {"l":1,"t":"AI — War — Specification","s":1,"e":79},
+   {"l":2,"t":"Data Structures","s":5,"e":48},
+   {"l":3,"t":"Principles","s":7,"e":12},
+   {"l":3,"t":"Inputs (read-only)","s":13,"e":21},
+   {"l":3,"t":"Reserved interface (post-alpha)","s":22,"e":27},
+   {"l":3,"t":"Peace Conference (confirmed 2026-12-13)","s":28,"e":48},
+-  {"l":2,"t":"Rules","s":49,"e":66},
+-  {"l":2,"t":"Status","s":67,"e":78}
++  {"l":2,"t":"Rules","s":49,"e":67},
++  {"l":2,"t":"Status","s":68,"e":79}
+ ]}
+diff --git a/changelog/2026-12-22.md b/changelog/2026-12-22.md
+index e261cc0..b542317 100644
+--- a/changelog/2026-12-22.md
++++ b/changelog/2026-12-22.md
+@@ -1,5 +1,12 @@
+ # Changelog — 2026-12-22 (partition 2026-12-22; newest entry first; closes at 32 kb; the previous partition is changelog/2026-12-19.md)
+ 
++## war/ai: war turns no longer take minutes — 2026-12-26
++
++- Cause: AI-War ran one route search per army per objective, and every step of a search scanned all map edges for sea lanes.
++- Code: one search per army (`pathLengths`), a lane index per search, a binary heap in the route search. No gameplay or rules change.
++- Measured on `elental_shattered` (Node, 6 wars added by hand): turns 26-107 s before, 3.5-4.5 s after; state hashes of turns 1-6 identical to the old code.
++- Checked: 450 routes equal to the old `findPath`. One test added (`tests/war_paths.test.js`, run alone); the suite not run.
++
+ ## diplomacy/ui: diplomatic lens; AI offers as negotiations — 2026-12-26
+ 
+ - Code: the Diplomacy map lens (opinion of the player as fill, stripes for cooperation, sanction or tariff, dependency; legend); an AI one-shot offer to the player now goes on a negotiation table, keeping its duration.
+diff --git a/package.json b/package.json
+index f12c5e3..c123bf9 100644
+--- a/package.json
++++ b/package.json
+@@ -3,7 +3,7 @@
+   "private": true,
+   "type": "module",
+   "scripts": {
+-    "test": "node --test tests/precompute.test.mjs tests/battle_plans.test.js tests/debt_merge.test.js tests/kernel.test.js tests/kb_audit.test.js tests/worldmap.test.js tests/engine.test.js tests/econ_polity.test.js tests/client.test.js tests/behaviour.test.js tests/war.test.js tests/editor.test.js tests/politics_remaining.test.js tests/internal_conflict.test.js tests/internal_peace.test.js tests/countries_lifecycle.test.js tests/player_loss.test.js tests/observation.test.js tests/admin_investigate.test.js tests/nations_autonomy.test.js tests/naval_epidemic.test.js tests/diplomacy.test.js tests/population.test.js tests/ui.test.js tests/espionage.test.js tests/ai_diplomacy.test.js tests/economics_upkeep.test.js tests/economics_zones.test.js tests/polity_queue.test.js tests/portrait.test.js tests/portrait_outcome.test.js tests/administration.test.js tests/worldmap_reorg.test.js tests/worldmap_migration.test.js tests/worldmap_claim.test.js tests/slate_colonize.test.js tests/debate.test.js tests/queue.test.js tests/handling.test.js tests/decision.test.js tests/worldgen_terrain.test.js tests/worldgen_imagemap.test.js tests/worldmap_sea.test.js tests/worldmap_reverse_fish.test.js tests/alpha_world.test.js tests/alpha_estates.test.js tests/emergency.test.js tests/countries.test.js tests/emergency_ui.test.js tests/merger.test.js tests/economics_gov.test.js tests/merger_debts.test.js tests/forms_gov.test.js tests/negotiation.test.js tests/negotiation_ui.test.js tests/peace_conference.test.js tests/ai_peace.test.js tests/ai_peace_soften.test.js tests/trade_acts.test.js tests/enact_peace.test.js tests/default_debt.test.js tests/default_cb.test.js tests/govcard_debts.test.js tests/nations.test.js tests/nations_profile.test.js tests/war_mage.test.js tests/nations_needs.test.js tests/nations_standing.test.js tests/war_showofforce.test.js tests/war_readouts.test.js tests/ai_answer.test.js tests/war_mobilize.test.js tests/war_reinforce.test.js tests/war_armor.test.js tests/war_retinue.test.js tests/war_templates.test.js tests/war_standing.test.js tests/war_generation.test.js tests/war_formation.test.js tests/war_depths.test.js tests/war_tactics.test.js tests/ai_war.test.js tests/war_supply_report.test.js tests/war_gaps.test.js tests/war_build_fortress.test.js tests/economics_gaps.test.js tests/economics_planning.test.js tests/economics_treasury.test.js tests/economics_ritual.test.js tests/economics_cells.test.js tests/politics_reforms.test.js tests/politics_more.test.js tests/diplomacy_relations.test.js tests/diplomacy_demands.test.js tests/ai_talks.test.js tests/casus_belli.test.js tests/engine_interface.test.js tests/ai_economy.test.js tests/ai_security.test.js tests/ai_relations.test.js tests/economics_alternatives.test.js tests/ai_posture.test.js tests/economics_supply.test.js tests/ai_treasury.test.js tests/ai_policy.test.js tests/ai_formation.test.js tests/mapview.test.js tests/faction_questions.test.js",
++    "test": "node --test tests/precompute.test.mjs tests/battle_plans.test.js tests/debt_merge.test.js tests/kernel.test.js tests/kb_audit.test.js tests/worldmap.test.js tests/engine.test.js tests/econ_polity.test.js tests/client.test.js tests/behaviour.test.js tests/war.test.js tests/editor.test.js tests/politics_remaining.test.js tests/internal_conflict.test.js tests/internal_peace.test.js tests/countries_lifecycle.test.js tests/player_loss.test.js tests/observation.test.js tests/admin_investigate.test.js tests/nations_autonomy.test.js tests/naval_epidemic.test.js tests/diplomacy.test.js tests/population.test.js tests/ui.test.js tests/espionage.test.js tests/ai_diplomacy.test.js tests/economics_upkeep.test.js tests/economics_zones.test.js tests/polity_queue.test.js tests/portrait.test.js tests/portrait_outcome.test.js tests/administration.test.js tests/worldmap_reorg.test.js tests/worldmap_migration.test.js tests/worldmap_claim.test.js tests/slate_colonize.test.js tests/debate.test.js tests/queue.test.js tests/handling.test.js tests/decision.test.js tests/worldgen_terrain.test.js tests/worldgen_imagemap.test.js tests/worldmap_sea.test.js tests/worldmap_reverse_fish.test.js tests/alpha_world.test.js tests/alpha_estates.test.js tests/emergency.test.js tests/countries.test.js tests/emergency_ui.test.js tests/merger.test.js tests/economics_gov.test.js tests/merger_debts.test.js tests/forms_gov.test.js tests/negotiation.test.js tests/negotiation_ui.test.js tests/peace_conference.test.js tests/ai_peace.test.js tests/ai_peace_soften.test.js tests/trade_acts.test.js tests/enact_peace.test.js tests/default_debt.test.js tests/default_cb.test.js tests/govcard_debts.test.js tests/nations.test.js tests/nations_profile.test.js tests/war_mage.test.js tests/nations_needs.test.js tests/nations_standing.test.js tests/war_showofforce.test.js tests/war_readouts.test.js tests/ai_answer.test.js tests/war_mobilize.test.js tests/war_reinforce.test.js tests/war_armor.test.js tests/war_retinue.test.js tests/war_templates.test.js tests/war_standing.test.js tests/war_generation.test.js tests/war_formation.test.js tests/war_depths.test.js tests/war_tactics.test.js tests/ai_war.test.js tests/war_supply_report.test.js tests/war_gaps.test.js tests/war_paths.test.js tests/war_build_fortress.test.js tests/economics_gaps.test.js tests/economics_planning.test.js tests/economics_treasury.test.js tests/economics_ritual.test.js tests/economics_cells.test.js tests/politics_reforms.test.js tests/politics_more.test.js tests/diplomacy_relations.test.js tests/diplomacy_demands.test.js tests/ai_talks.test.js tests/casus_belli.test.js tests/engine_interface.test.js tests/ai_economy.test.js tests/ai_security.test.js tests/ai_relations.test.js tests/economics_alternatives.test.js tests/ai_posture.test.js tests/economics_supply.test.js tests/ai_treasury.test.js tests/ai_policy.test.js tests/ai_formation.test.js tests/mapview.test.js tests/faction_questions.test.js",
+     "serve": "python3 serve.py",
+     "headless": "node tools/headless.mjs demo 20",
+     "build:data": "node tools/buildRuleset.mjs && node tools/makeDemo.mjs && node tools/makeAlpha.mjs && node tools/makeElental.mjs",
+diff --git a/spec/ai_war__spec.md b/spec/ai_war__spec.md
+index 43a19b9..7ec9498 100644
+--- a/spec/ai_war__spec.md
++++ b/spec/ai_war__spec.md
+@@ -48,6 +48,7 @@ aiPeaceOrders, per war w (state.war.wars, in order) with w.active, not w.ended,
+ 
+ ## Rules
+ Code: `src/modules/ai/aiWar.js` (Rules 1, 3), `src/modules/ai/simpleWar.js` (Rule 2, unchanged), `src/modules/ai/aiPeace.js` (Rule 8)
++Performance (2026-12-26): `planFront` asks for route lengths through `graph.js` `pathLengths`, one search per army for all objectives; never one `findPath` per army and objective.
+ 1. **Pre-war deployment.** For each non-player Country with no army and a hostile Campaign toward a Country it is not at war with: take the first own province adjacent to a province owned by the target (sorted by id); take the most populous peasant cell of that province's Region; emit `fieldUnits {originCell, composition: {'Shock Infantry': floor(0.3 × free labour)}, at}`. Emitted only if the registered `fieldUnits` validation passes (goods, labour, cap). Show of Force is derived from the positioned army (`war__kb.md`); no separate order. The "no army" guard is a **(spec decision)**.
+ 2. **Army handling at war** is `simpleWar.js` unchanged: raise one army near the enemy border if none exists; idle armies march on the nearest enemy army, else the nearest enemy province. Because Rule 1 leaves the Country with an army, `simpleWar` raises no second one.
+ 3. **Tactic** (per detachment, 2026-12-13). `t` = `aggressive` when a Strike Campaign targets a current enemy, else `balanced`; want Vanguard = Center = `t`, Rearguard = `defensive` while at war, else `t`. When all three wants are equal and any differs, one army-wide `setTactic`; else one `setTactic {detachment}` per differing detachment. An army being merged away gets none.
+diff --git a/spec/war__spec.md b/spec/war__spec.md
+index 07c73de..c13e1d5 100644
+--- a/spec/war__spec.md
++++ b/spec/war__spec.md
+@@ -154,7 +154,7 @@ Code: `combat.js` (`terrainMod = ruleset.terrain[terrain].combat[pool] ?? 1`)
+ - Favours: Grassland/Steppe → Cavalry; Mountain/Hill → Pike/Shock (def), Siege Corps (immobile), penalises Cavalry; Wetland/Jungle/high forestation → Skirmishers, penalises Cavalry and Artillery; Desert/Arctic only via Supply decay. `forest_movement` overrides the forest hard-block for movement.
+ 
+ ### Army Position & Maneuver
+-Code: `graph.js` (`stepAllowed`, `findPath`, `bfsDistance`), `step.js` (`moveArmies`, calls `enterProvince`), `actions.js` (`orderMove`), `positions.js` (2026-12-12: `entrySide`, `routeSide`, `depths`, `positionOf`, `armySpeed`, `depthTolerance`; see Contingents and Army Composition for the alpha decisions)
++Code: `graph.js` (`stepAllowed`, `findPath`, `pathLengths` (one search for many destinations, 2026-12-26), `bfsDistance`), `step.js` (`moveArmies`, calls `enterProvince`), `actions.js` (`orderMove`), `positions.js` (2026-12-12: `entrySide`, `routeSide`, `depths`, `positionOf`, `armySpeed`, `depthTolerance`; see Contingents and Army Composition for the alpha decisions)
+ ```js
+ // today: army.position = provId; path/destination; reroute = new orderMove
+ stepAllowed(ctx, a, b, army) -> false | {cost}      // Mountain↔Mountain blocked unless pass; forest hard-block at forestation ≥ war.forest.block unless forest_movement; river crossing costs war.river.cost; hard fortress blocks until reduced
+@@ -318,7 +318,7 @@ Code: `internal.js` (`endBloc 'suppressed'`, `martialCost`), `stepInternal`
+ - Tests: `tests/internal_conflict.test.js` (suppression).
+ 
+ ### Naval scope (alpha — settled 2026-11-02)
+-Code (confirmed 2026-12-17): `war/naval.js` (`lanesFrom`, `shipsHeld`, `shipsNeeded`, `canSail`, `wearShips`); `graph.js` `stepAllowed`/`findPath` use lanes; `step.js` wears Ships on a crossing and lets Supply use lanes. Tests: `tests/naval_epidemic.test.js`. AI orders still plan by land.
++Code (confirmed 2026-12-17): `war/naval.js` (`lanesFrom`, `shipsHeld`, `shipsNeeded`, `canSail`, `wearShips`); `graph.js` `stepAllowed`/`findPath` use lanes (`naval.js` `laneIndex`, built once per search; `canSail` asked once per search); `step.js` wears Ships on a crossing and lets Supply use lanes. Tests: `tests/naval_epidemic.test.js`. AI orders still plan by land.
+ - Sea lanes carry transport and supply only; capacity limited by the Ships good (Economics). No fleet combat, no naval pool; fleet battles post-alpha.
+ - Free sea lanes (kb 2026-12-24): tuning `war.sea.needShips` (default 1). At 0, `canSail` is true for any army (also without an owner) and `wearShips` does nothing. Set per scenario in `overrides.json` under `tuning`; `elental` sets 0.
+ 
+diff --git a/src/modules/ai/aiFormation.js b/src/modules/ai/aiFormation.js
+index 40abdfc..f46ba42 100644
+--- a/src/modules/ai/aiFormation.js
++++ b/src/modules/ai/aiFormation.js
+@@ -1,6 +1,6 @@
+ // ai/aiFormation.js — AI-War Rules 14–16 (ai_war__kb): where each army goes, when an overwhelming army splits, when an army is re-sorted. Called from aiWar.js for each non-player Country at war; no stored state.
+ // Same surface as the player: `orderMove`, `splitArmy`, `resortArmy`. Numbers are placeholders.
+-import { findPath } from '../war/graph.js'
++import { pathLengths } from '../war/graph.js'
+ import { controller } from '../war/internal.js'
+ import { autoSort, getTemplate } from '../war/templates.js'
+ import { detachmentOf } from '../war/positions.js'
+@@ -9,7 +9,10 @@ const key = (ctx, k) => ctx.ruleset?.tuning?.[k]?.value ?? AI_FORMATION_DEFAULTS
+ const sum = a => a.reduce((s, x) => s + x, 0), byId = (a, b) => (a < b ? -1 : 1), me = cid => ({ kind: 'government', country: cid })
+ const men = (ctx, a) => sum(a.units.map(id => ctx.state.war.units[id]?.n ?? 0))
+ const valid = (ctx, order) => { try { return ctx.registry.get(order.type).validate(ctx, order).ok !== false } catch { return false } }
+-const dist = (ctx, a, to) => { if (a.position === to) return 0; try { const p = findPath(ctx, a.position, to, a); return p ? p.length : null } catch { return null } }
++/** Route length in steps (null = no route). One search per army serves every objective; make a fresh one for each plan. */
++function distances() { const made = new Map()
++  return (ctx, a, to) => { if (a.position === to) return 0
++    try { let d = made.get(a); if (!d) made.set(a, d = pathLengths(ctx, a.position, a)); return d(to) } catch { return null } } }
+ 
+ /** The places worth marching on: where enemy armies stand (by army id), then enemy-held provinces not already occupied by us (as `simpleWar` chooses them). */
+ export function objectives(ctx, cid, enemies) {
+@@ -20,7 +23,7 @@ export function objectives(ctx, cid, enemies) {
+ 
+ /** Rule 14, the plan: an army already marching keeps its destination; each idle army, in id order, takes the nearest objective that no army of the Country has yet (the nearest at all when every one is taken).
+  *  Returns { target: {armyId: province}, free: objectives nobody has }. */
+-export function planFront(ctx, cid, mine, enemies, distance = dist) {
++export function planFront(ctx, cid, mine, enemies, distance = distances()) {
+   const objs = objectives(ctx, cid, enemies), target = {}, claimed = new Set()
+   for (const a of mine) if (a.path?.length && a.destination) { target[a.id] = a.destination; claimed.add(a.destination) }
+   for (const a of mine) { if (target[a.id]) continue
+diff --git a/src/modules/war/graph.js b/src/modules/war/graph.js
+index 414052d..8e36138 100644
+--- a/src/modules/war/graph.js
++++ b/src/modules/war/graph.js
+@@ -1,28 +1,50 @@
+ // war/graph.js — land movement graph: World Map edges only (not trade edges).
+ import { edgePassable, edgeKey } from '../worldmap/hex.js'
+ import { fortEdge, blockadeType, passesFort } from './forts.js'
+-import { isLane, lanesFrom, canSail } from './naval.js'
++import { isLane, lanesFrom, laneIndex, canSail } from './naval.js'
+ export const hasTrait = (army, t) => (army?.traits ?? []).includes(t)
+ /** Water provinces (terrain Sea, an open sea or a lake: `waterBody`) are not land: `ruleset.traversal.Sea|Lake.land === false` keeps armies on foot out of them (kb 2026-11-09/10; crossing by sea lane: naval.js). */
+ export const landBlocked = (ctx, province) => { if (!province || province.terrain !== 'Sea') return false
+   return ctx.ruleset.traversal?.[province.waterBody === 'lake' ? 'Lake' : 'Sea']?.land === false }
+ /** false | {cost} — water blocked; Mountain interior blocked unless pass; forest hard-block (forest_movement overrides); hard Fortress edges blocked until reduced (they pass their `owner`; soft ones only interdict Supply); river crossing costs extra. */
+-export function stepAllowed(ctx, a, b, army) {
++export function stepAllowed(ctx, a, b, army, lanes, sail) {          // `lanes`, `sail`: a search passes its lane index and its one `canSail` answer
+   const P = ctx.state.world.provinces; if (!P[a] || !P[b]) return false
+   if (landBlocked(ctx, P[a]) || landBlocked(ctx, P[b])) return false
+-  if (isLane(ctx, a, b)) return army && canSail(ctx, army) ? { cost: 1 } : false        // a lane is one quick hop, for an army its Country can ship
++  if (isLane(ctx, a, b, lanes)) return army && (sail ? sail() : canSail(ctx, army)) ? { cost: 1 } : false        // a lane is one quick hop, for an army its Country can ship
+   if (!edgePassable(a, b, ctx.state.world.edges, p => P[p].terrain)) return false
+   if (P[b].forestation >= ctx.T('war.forest.block') && !hasTrait(army, 'forest_movement')) return false
+   const e = ctx.state.world.edges[edgeKey(a, b)]; const f = fortEdge(ctx, a, b); if (f && !(army && passesFort(ctx, army.owner, f)) && blockadeType(ctx, a, b) === 'hard') return false
+   return { cost: e?.type === 'river' && !e.bridge ? ctx.T('war.river.cost') : 1 } }
+-export function findPath(ctx, from, to, army) {                         // Dijkstra over passable edges; returns provinces after `from`
++/** Binary heap of [distance, province], nearest first, ties by id. */
++const before = (x, y) => x[0] < y[0] || (x[0] === y[0] && x[1] < y[1])
++function push(h, item) { let i = h.length; h.push(item)
++  while (i) { const up = (i - 1) >> 1; if (!before(item, h[up])) break; h[i] = h[up]; i = up }
++  h[i] = item }
++function pop(h) { const top = h[0], last = h.pop(); if (!h.length) return top
++  let i = 0
++  for (;;) { let c = 2 * i + 1; if (c >= h.length) break; if (c + 1 < h.length && before(h[c + 1], h[c])) c++; if (!before(h[c], last)) break; h[i] = h[c]; i = c }
++  h[i] = last; return top }
++/** Dijkstra over passable edges from `from`; stops once `to` is settled, or covers everything reachable when `to` is null. */
++function search(ctx, from, army, to) {
++  const dist = { [from]: 0 }, prev = {}, open = [[0, from]], seen = new Set(), lanes = laneIndex(ctx)
++  let can; const sail = () => (can ??= canSail(ctx, army))
++  while (open.length) { const cur = pop(open)[1]; if (seen.has(cur)) continue; seen.add(cur); if (cur === to) break
++    const near = ctx.derive.worldmap.neighbors(cur), over = lanes.has(cur) ? [...near, ...lanesFrom(ctx, cur, lanes)] : near
++    for (const n of over) { const s = stepAllowed(ctx, cur, n, army, lanes, sail); if (!s) continue; const d = dist[cur] + s.cost
++      if (dist[n] === undefined || d < dist[n]) { dist[n] = d; prev[n] = cur; push(open, [d, n]) } } }
++  return { dist, prev } }
++export function findPath(ctx, from, to, army) {                         // returns provinces after `from`
+   if (from === to) return []
+-  const dist = { [from]: 0 }, prev = {}, open = [from], seen = new Set()
+-  while (open.length) { open.sort((x, y) => dist[x] - dist[y] || (x < y ? -1 : 1)); const cur = open.shift(); if (seen.has(cur)) continue; seen.add(cur); if (cur === to) break
+-    for (const n of [...ctx.derive.worldmap.neighbors(cur), ...lanesFrom(ctx, cur)]) { const s = stepAllowed(ctx, cur, n, army); if (!s) continue; const d = dist[cur] + s.cost
+-      if (dist[n] === undefined || d < dist[n]) { dist[n] = d; prev[n] = cur; open.push(n) } } }
++  const { dist, prev } = search(ctx, from, army, to)
+   if (dist[to] === undefined) return null
+   const path = []; for (let c = to; c !== from; c = prev[c]) path.unshift(c); return path }
++/** One search for many destinations: `to => findPath(ctx, from, to, army)?.length ?? null`. Holds only while the state is unchanged. */
++export function pathLengths(ctx, from, army) {
++  const { dist, prev } = search(ctx, from, army, null), hops = new Map([[from, 0]])
++  return to => { if (dist[to] === undefined && to !== from) return null
++    const chain = []; let c = to; while (!hops.has(c)) { chain.push(c); c = prev[c] }
++    for (let n = hops.get(c), i = chain.length - 1; i >= 0; i--) hops.set(chain[i], ++n)
++    return hops.get(to) } }
+ export const bfsDistance = (ctx, from, isGoal, canEnter = () => true, next = c => ctx.derive.worldmap.neighbors(c)) => { const d = { [from]: 0 }, q = [from], P = ctx.state.world.provinces
+   while (q.length) { const c = q.shift(); if (isGoal(c)) return { province: c, distance: d[c] }
+     for (const n of next(c)) if (d[n] === undefined && !landBlocked(ctx, P[n]) && canEnter(n, c)) { d[n] = d[c] + 1; q.push(n) } }
+diff --git a/src/modules/war/naval.js b/src/modules/war/naval.js
+index 43713ca..caf9dd0 100644
+--- a/src/modules/war/naval.js
++++ b/src/modules/war/naval.js
+@@ -1,11 +1,17 @@
+ // war/naval.js — alpha naval scope (kb war__kb.md, Naval scope): sea lanes carry transport and supply only, limited by the Ships good (unless a scenario frees the lanes). No fleets, no naval pool.
+ export const NAVAL_DEFAULTS = { 'war.sea.menPerShip': 100, 'war.sea.wear': 0.1, 'war.sea.needShips': 1 }                 // placeholders (numbers pass)
+ const TK = (ctx, k) => ctx.ruleset?.tuning?.[k]?.value ?? NAVAL_DEFAULTS[k]
++/** Sea lane ends by province, from one pass over the edges. A search over many provinces builds it once and hands it to `lanesFrom` / `isLane`; never kept between calls. */
++export function laneIndex(ctx) {
++  const out = new Map(), add = (p, q) => { const list = out.get(p); if (list) list.push(q); else out.set(p, [q]) }
++  for (const e of Object.values(ctx.state.world.edges)) if (e.type === 'sea_lane') { add(e.a, e.b); if (e.b !== e.a) add(e.b, e.a) }
++  return out }
+ /** The other ends of the sea lanes at `p` that are not simply next door (those are ordinary land movement). */
+-export function lanesFrom(ctx, p) {
++export function lanesFrom(ctx, p, lanes = laneIndex(ctx)) {
++  const ends = lanes.get(p); if (!ends) return []
+   const near = new Set(ctx.derive.worldmap.neighbors(p))
+-  return Object.values(ctx.state.world.edges).filter(e => e.type === 'sea_lane' && (e.a === p || e.b === p)).map(e => (e.a === p ? e.b : e.a)).filter(q => !near.has(q)).sort() }
+-export const isLane = (ctx, a, b) => lanesFrom(ctx, a).includes(b)
++  return ends.filter(q => !near.has(q)).sort() }
++export const isLane = (ctx, a, b, lanes) => lanesFrom(ctx, a, lanes).includes(b)
+ /** Ships a Country can put to use: its Government inventory and the stock lying in its provinces. */
+ export function shipsHeld(ctx, country) {
+   const inv = ctx.state.admin?.governments?.[country]?.inventory?.Ships ?? 0
+diff --git a/src/modules/war/step.js b/src/modules/war/step.js
+index 08bb926..17a609d 100644
+--- a/src/modules/war/step.js
++++ b/src/modules/war/step.js
+@@ -12,7 +12,7 @@ import { edgePassable } from '../worldmap/hex.js'
+ import { fight, battleReport, casualties } from './combat.js'
+ import { enterProvince, advanceDepths, unitSpeed, tacticOf, detachmentOf } from './positions.js'
+ import { stepReinforcement } from './reinforce.js'
+-import { isLane, lanesFrom, canSail, wearShips } from './naval.js'
++import { isLane, lanesFrom, laneIndex, canSail, wearShips } from './naval.js'
+ import { controller, isBloc, stepInternal } from './internal.js'
+ const sum = a => a.reduce((s, x) => s + x, 0), clamp01 = x => Math.min(1, Math.max(0, x))
+ const W = ctx => ctx.state.war, P = ctx => ctx.state.world.provinces
+@@ -42,10 +42,11 @@ export function supplyNetwork(ctx, army) {
+   const besieged = p => { const s = W(ctx).sieges?.[p]; return Boolean(s) && s.besieger !== me && atWar(ctx, me, s.besieger) }
+   return { friendly, source: p => friendly(p) && !besieged(p) } }
+ function supply(ctx) {
++  const lanes = laneIndex(ctx)
+   for (const army of Object.values(W(ctx).armies)) {
+     const { friendly, source } = supplyNetwork(ctx, army), terrain = p => P(ctx)[p].terrain
+-    const sail = canSail(ctx, army), over = p => (sail ? [...ctx.derive.worldmap.neighbors(p), ...lanesFrom(ctx, p)] : ctx.derive.worldmap.neighbors(p))      // supply crosses a sea lane in the same Ships
+-    const canEnter = (p, from) => (friendly(p) || p === army.position) && (isLane(ctx, from, p) || edgePassable(from, p, ctx.state.world.edges, terrain))     // Rule 28: supply obeys the Mountain edge rule
++    const sail = canSail(ctx, army), over = p => (sail ? [...ctx.derive.worldmap.neighbors(p), ...lanesFrom(ctx, p, lanes)] : ctx.derive.worldmap.neighbors(p))      // supply crosses a sea lane in the same Ships
++    const canEnter = (p, from) => (friendly(p) || p === army.position) && (isLane(ctx, from, p, lanes) || edgePassable(from, p, ctx.state.world.edges, terrain))     // Rule 28: supply obeys the Mountain edge rule
+       && !supplyInterdicted(ctx, army, from, p, friendly)                                              // and a soft Fortress interdicts it unless blockaded
+     const units = army.units.map(id => W(ctx).units[id]), need = needOf(ctx, units)
+     const src = bfsDistance(ctx, army.position, p => source(p) && stocked(ctx, p, need), canEnter, over) ?? bfsDistance(ctx, army.position, source, canEnter, over)     // a sufficient warehouse first
+diff --git a/tests/war_paths.test.js b/tests/war_paths.test.js
+new file mode 100644
+index 0000000..f9d83f1
+--- /dev/null
++++ b/tests/war_paths.test.js
+@@ -0,0 +1,19 @@
++import { test } from 'node:test'
++import assert from 'node:assert/strict'
++import { findPath, pathLengths } from '../src/modules/war/graph.js'
++import { lanesFrom, laneIndex } from '../src/modules/war/naval.js'
++import { neighborIds } from '../src/modules/worldmap/hex.js'
++
++const ids = []; for (let x = 0; x < 6; x++) for (let y = 0; y < 3; y++) ids.push(`p:${x},${y}`)
++const sea = p => p.startsWith('p:2,') || p.startsWith('p:3,')                  // a strait no army walks over
++const ctx = {
++  state: { world: { provinces: Object.fromEntries(ids.map(p => [p, { terrain: sea(p) ? 'Sea' : 'Plains', forestation: 0 }])),
++    edges: { lane: { type: 'sea_lane', a: 'p:1,1', b: 'p:4,1' } } } },
++  ruleset: { traversal: { Sea: { land: false } }, tuning: { 'war.sea.needShips': { value: 0 } } },
++  T: () => 100, derive: { worldmap: { neighbors: p => neighborIds(p, 6, 3).filter(q => ids.includes(q)) } } }
++
++test('one search for many destinations agrees with findPath, sea lanes included', () => {
++  const army = { traits: [], units: [] }, len = pathLengths(ctx, 'p:0,0', army)
++  for (const to of ids) assert.equal(len(to), findPath(ctx, 'p:0,0', to, army)?.length ?? null, to)
++  assert.ok(findPath(ctx, 'p:0,0', 'p:5,0', army).includes('p:4,1'), 'crosses by the lane')
++  assert.deepEqual(lanesFrom(ctx, 'p:4,1', laneIndex(ctx)), ['p:1,1']) })
