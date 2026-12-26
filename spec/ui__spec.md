@@ -144,9 +144,11 @@ Code: `ui/dom.js` (`bar`, `radar`, `table`, `badge`, `kv`, `rawView`; not read),
 - **The White Peace display (2026-12-03, `world.js`, written and re-read 2026-12-04; kb Analysis Widgets rev 3, Rule 29)**: for a row with `n.kind === 'peace' && n.whitePeace` the table cell shows a badge **White Peace** and the explanation constant `WHITE_PEACE` ("Both sides end the war with no terms: no province changes owner, no treaty is made, and every occupation ends so that occupied provinces return to the control of their owners."; also its tooltip); with terms on the table (only optional ones, none accepted) the badge is followed by "unless an optional term is accepted." for an open session; an empty table of a peace session is never printed as "empty" (a treaty session's empty table still reads `empty`). `whitePeace` is the readout's derived flag (`diplomacy/negotiation.js` `negotiationReadout`); the view computes nothing. The wording is a working draft (kb Status: open).
 
 ### Negotiation Screen (2026-12-25)
-Code: none yet (target).
-- `ui/views/negotiation.js`, a modal reading one query `negotiationScreen {id}`: sides with participants, terms with weight and plain-language text, Leverage factors, direct effects. The next-turn effects come from a dry run of the turn with and without the draft, run in the worker.
+Code: `ui/views/negotiation.js` (`openNegotiationScreen`, `termText`), `client/negotiationScreen.js` (`negotiationScreen`, `negotiationOutlook`); opened by **open** on the Negotiations card. Written 2026-12-26; checked by hand in a headless DOM, no suite tests.
 - The draft is the session's orders in the Orders queue; Discard removes them.
+- Instant effects: the drafted terms are installed on a copy of the state (border openness and the four Leverage categories, both sides).
+- Next turn: two turns are simulated (with and without the table) on the page, on a button press; production, treasury, subsistence.
+- **Gaps**: the simulation is not in the worker; internal-war terms are still added by the `putTerm` form; no opening from a message or the Country card.
 
 ### Workspace Specs
 Code: `ui/views/{polity,apparatus,economy,world}.js`

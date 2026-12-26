@@ -157,7 +157,8 @@ Treaties tab → card "Negotiations (n open)": per session the table (your terms
   buttons put term, accept (treaty session) or sign off (peace session), withdraw; "Open a negotiation", "Open a Peace Conference" (also on the Military tab)
 ```
 
-- **(target, kb rev 10)**: participants per side; term weight = satisfaction(with) − satisfaction(without); `leverageFactors(a, b)` (top five per category); AI one-shot proposals to the player become sessions (`ai_diplomacy__kb.md` Rule 13).
+- Participants, term weight (satisfaction with − without) and the top five Leverage factors: `client/negotiationScreen.js`; `negotiation.js` exports `enact` for it.
+- **(target, kb rev 10)**: AI one-shot proposals to the player become sessions (`ai_diplomacy__kb.md` Rule 13).
 
 ### Axis Bundle (shared substrate — Sanctions/Dependency/Alliance)
 Code: `readouts.js` (`axisGrants`, `grantsOver`), `treaties.js` (axis hooks), `border.js` (`ownerTradeFactor`, `borderOpenness`), `ruleset.axes`

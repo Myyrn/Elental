@@ -109,7 +109,7 @@ export function withdraw(ctx, n, by, reason) {
   n.state = 'withdrawn'; n.closedBy = by; n.closed = turn; n.reason = reason; n.mark = 0
   if (!isInternal(n) && hooks.stronger(ctx, n.a, n.b) === by) { n.mark = negKey(ctx, 'neg.withdrawMark'); addReputation(ctx, other, by, -n.mark, 'withdrawal') } }      // the other side's belief about the withdrawer falls; it decays with the stack
 
-function enact(ctx, p) {
+export function enact(ctx, p) {
   if (p.kind === 'Merger') return executeMerger(ctx, { senior: p.senior, lesser: lesserOf(p) })
   const spec = { kind: p.kind, tier: p.tier, axes: p.axes, cooperation: p.cooperation, from: p.from, to: p.to, guarantor: p.guarantor, overlord: p.overlord, subject: p.subject, against: p.against }
   if (p.kind === 'Sanction') Object.assign(spec, { imposers: [p.from], target: p.to })

@@ -21,7 +21,7 @@ export function aiRelationsOrders(ctx) {
     // a treaty with a Country we now fight is denounced; an embargo goes on every enemy
     for (const t of active.filter(t => ['Alliance', 'Cooperation'].includes(t.kind) && t.parties.includes(country) && t.parties.some(p => foes.has(p)))) add(order('denounceTreaty', { id: t.id }, `denounce.${t.id}`))
     for (const enemy of [...foes].filter(alive).sort(byId)) if (!active.some(t => t.kind === 'Sanction' && t.target === enemy && t.imposers.includes(country)))
-      add(order('imposeSanction', { target: enemy, axes: [{ axis: 'TradeAccess', terms: { embargo: true } }] }, `sanction.${enemy}`))
+      add(order('imposeSanction', { target: enemy, axes: [{ axis: 'TradeAccess', terms: { embargo: enemy } }] }, `sanction.${enemy}`))
 
     // operations against an ally are withdrawn
     for (const c of ctx.state.commitments.filter(c => c.type === 'covert' && c.actor.country === country && allies.has(c.params.target))) add(order('liftCovert', { id: c.id }, `lift.${c.id}`))

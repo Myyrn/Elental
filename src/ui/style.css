@@ -37,3 +37,11 @@ body.mapws #body{grid-template-columns:75vw minmax(0,1fr)} body.mapws #mapview{h
 .plansplit{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:10px;align-items:start} #planarmies{position:sticky;top:0} @media(max-width:800px){.plansplit{grid-template-columns:1fr}}
 #ctxmenu{position:fixed;z-index:30;width:270px;max-height:90vh;overflow:auto;background:var(--panel);border:1px solid var(--accent);border-radius:6px;padding:8px;box-shadow:0 6px 30px rgba(0,0,0,.35)}
 #ctxmenu button{display:block;width:100%;text-align:left;margin:2px 0} #ctxmenu summary{cursor:pointer;padding:3px 2px;font-weight:600} .ctxsub{padding-left:10px}
+#modal .sheet.neg{top:3vh;width:min(1100px,96vw);max-height:90vh}
+.neg-sides{display:flex;gap:12px;justify-content:space-between}.neg-side{flex:1;text-align:center}
+.neg-main{display:inline-block;border:2px solid var(--accent);border-radius:999px;padding:8px 20px;font-weight:600}
+.neg-body{display:grid;grid-template-columns:3fr 2fr;gap:10px}@media (max-width:800px){.neg-body{grid-template-columns:1fr}}
+.neg-term{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;padding:3px 0;border-bottom:1px solid rgba(128,128,128,.25)}
+.neg-actions{display:flex;flex-wrap:wrap;gap:6px}
+.neg-cede{display:grid;grid-template-columns:minmax(120px,1fr) 2fr;gap:8px}.neg-list{display:flex;flex-direction:column;max-height:260px;overflow:auto}.neg-map{width:100%;max-height:300px;object-fit:contain}
+.neg-foot{position:sticky;bottom:-12px;background:var(--panel);padding:8px 0;flex-wrap:wrap}
