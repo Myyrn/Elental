@@ -66,6 +66,7 @@ The Decision Log is read as evidence (what has already been tried, what worked, 
 11. **Fog.** Alpha reads exact data; once fog-of-war exists the AI reads estimates (post-alpha).
 12. **Treaty talks (confirmed 2026-12-15)**: an AI Country opens a Negotiation Session and, a turn later, offers one term: Defensive Pact, Benevolent Neutrality or trade Cooperation, the first it would sign itself (and, between AI Countries, the other would sign). Not with a Country it is at war with or shares a CB with. One talk of its own at a time; 4 turns' rest with a partner after a closed one.
 13. **(2026-12-25, designer)** Where an AI Country would send a one-shot treaty proposal to the **player**, it opens a Negotiation Session and puts that term (or puts it in the pair's open session), so every offer reaches the player on one screen. Between AI Countries the one-shot proposal stays.
+14. **(2026-12-26, chosen by Claude, awaiting OK)** An AI Country's treaty talk with the player that the player has neither signed nor added to lapses after 6 turns, without a withdrawal mark.
 
 ## Cross-references
 - **Diplomacy** — Action Catalogue, Leverage readouts, CB tiers and persistence, false flags (a self-targeted false flag is post-alpha), Negotiation Session, `diplomacy__kb.md`.
@@ -87,4 +88,4 @@ The Decision Log is read as evidence (what has already been tried, what worked, 
   - Data Structures > Leverage weights (decision-time) = 1
   - Data Structures > Contested Asset (derived readout) = 2
   - Data Structures > Action Score = 1
-  - Rules = 5
+  - Rules = 6

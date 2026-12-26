@@ -158,7 +158,7 @@ Treaties tab → card "Negotiations (n open)": per session the table (your terms
 ```
 
 - Participants, term weight (satisfaction with − without) and the top five Leverage factors: `client/negotiationScreen.js`; `negotiation.js` exports `enact` for it.
-- **(target, kb rev 10)**: AI one-shot proposals to the player become sessions (`ai_diplomacy__kb.md` Rule 13).
+- AI offers (`negotiation.js` `offerToPlayer`, called by `proposeTreaty`'s apply) and the lapse (`neg.offerPatience`, default 6): written 2026-12-26.
 
 ### Axis Bundle (shared substrate — Sanctions/Dependency/Alliance)
 Code: `readouts.js` (`axisGrants`, `grantsOver`), `treaties.js` (axis hooks), `border.js` (`ownerTradeFactor`, `borderOpenness`), `ruleset.axes`
@@ -330,7 +330,7 @@ Code: per-rule notes
   - Data Structures > Government-to-Government standing (settled 2026-11-03) = 1 / 1
   - Data Structures > Leverage (general) = 1 / -
   - Data Structures > Leverage Categories (readouts settled 2026-11-02; weights by AI-Diplomacy from the Portrait, settled 2026-11-03) = 3 / 3
-  - Data Structures > Negotiation Session (2026-11-10) = 10 / 9
+  - Data Structures > Negotiation Session (2026-11-10) = 10 / 10
   - Data Structures > Axis Bundle (shared substrate — Sanctions/Dependency/Alliance) = 2 / 2
   - Data Structures > Sanction / Dependency / Alliance = 3 / 3
   - Data Structures > Cooperation / Facilitation Grant = 1 / 1

@@ -23,6 +23,7 @@ export function termText(spec, by, other, names) {
   const deal = spec.kind === 'Cooperation' && spec.axes?.find(g => g.axis === 'TradeAccess')?.terms
   if (deal?.access) return `Trade agreement: ${both} open their markets to each other`
   if (deal?.exemption) return `${both} waive ${deal.exemption}% of the tariffs on each other's goods`
+  if (spec.kind === 'MilitaryAccess') return `${N(spec.grantor)} lets the army of ${N(spec.grantor === by ? other : by)} cross its land`
   if (spec.kind === 'Cooperation') return `${both} cooperate in ${(spec.cooperation ?? []).join(', ').toLowerCase() || 'trade'}`
   if (spec.kind === 'Alliance') { if (spec.tier === 'Guarantee') return `${N(spec.guarantor)} guarantees the safety of ${N(spec.guarantor === by ? other : by)}`; return `${both} agree on ${TIER[spec.tier]}${spec.against ? ` against ${N(spec.against)}` : ''}` }
   if (spec.kind === 'Dependency') { const S = spec.overlord === by ? other : by; return `${N(S)} becomes a dependency of ${N(spec.overlord)}${also(S, spec.overlord)}` }
@@ -52,7 +53,7 @@ async function draw() {
     h('div', { class: 'chips' }, s.participants.map(p => h('span', { class: 'chip' }, N(p)))), open ? h('div', { class: 'muted' }, `satisfaction ${d.satisfaction[s.id]}`, s.id === me ? '' : `, walks out below ${d.walkout}`) : null)))
 
   const status = t => (t.order ? badge('your draft', 'warn') : peace && t.spec.class === 'optional' ? badge(t.optedIn ? 'optional, accepted' : 'optional, not accepted', t.optedIn ? 'good' : 'muted') : badge('on the table'))
-  const line = t => h('div', { class: 'neg-term' }, h('span', null, termText(t.spec, t.by, t.by === me ? d.them : me, N)), h('span', { class: 'muted' }, `put by ${t.by === me ? 'you' : N(t.by)}`), peace ? badge(t.spec.class ?? 'obligatory') : null, status(t),
+  const line = t => h('div', { class: 'neg-term' }, h('span', null, termText(t.spec, t.by, t.by === me ? d.them : me, N), t.spec.duration ? ` (for ${t.spec.duration} turns)` : ''), h('span', { class: 'muted' }, `put by ${t.by === me ? 'you' : N(t.by)}`), peace ? badge(t.spec.class ?? 'obligatory') : null, status(t),
     t.weight ? h('span', { class: 'muted', title: 'how much this term moves each side\'s satisfaction' }, `weight: you ${signed(t.weight[me])}, them ${signed(t.weight[d.them])}`) : null,
     peace && open && t.by !== me && t.spec.class === 'optional' ? h('label', null, h('input', { type: 'checkbox', checked: ui.optIn.has(t.id), onchange: e => { e.target.checked ? ui.optIn.add(t.id) : ui.optIn.delete(t.id) } }), ' I accept') : null,
     open && t.by === me ? button('✕', async () => { if (t.order) await unqueue([t.order]); else { await queue('removeTerm', { termId: t.id }); await changed() } }, { title: 'take off the table' }) : null)

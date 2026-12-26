@@ -7,6 +7,7 @@ import { findPath } from '../modules/war/graph.js'
 import { fortController, garrisonStrength, garrisonCapacity, blockadeType } from '../modules/war/forts.js'
 import { observationAt, opThreshold } from '../modules/diplomacy/covert.js'
 import { covers } from '../kernel/scope.js'
+import { opinion } from '../modules/countries/standing.js'
 import { parseCellKey } from '../kernel/ids.js'
 import { scopeCtx } from '../modules/administration/module.js'
 import { effectivePref } from '../modules/polity/cellstate.js'
@@ -15,6 +16,20 @@ import { activeCBs, reputation, leverage, greatPowerBacked, treatyTier, power } 
 import { convergenceCandidates } from '../modules/polity/convergence.js'
 import { amalgam } from '../modules/polity/propaganda.js'
 import { governmentTypes } from '../engine/preview.js'
+/** Diplomacy lens (ui__kb, Lens System): each other Country's opinion of `me`, and the ties between them. */
+function diplomacyLens(ctx, me) {
+  const D = ctx.state.diplomacy, others = Object.keys(ctx.state.countries).filter(c => c !== me), active = D.treaties.filter(t => t.status === 'active')
+  const countries = Object.fromEntries(others.map(c => { const ties = new Map()
+    for (const t of active) { const has = x => t.parties?.includes(x)
+      if (t.kind === 'Sanction') { if ((t.imposers?.includes(me) && t.target === c) || (t.imposers?.includes(c) && t.target === me)) ties.set('sanction', t.target === c ? 'you sanction them' : 'they sanction you') }
+      else if (!has(me) || !has(c)) continue
+      else if (t.kind === 'Dependency') { if ([t.subject, t.overlord].includes(me) && [t.subject, t.overlord].includes(c)) ties.set('dependency', t.overlord === me ? 'they depend on you' : 'you depend on them') }
+      else if (['Alliance', 'Cooperation', 'Confederation', 'MilitaryAccess'].includes(t.kind)) ties.set('cooperation', 'cooperation') }
+    for (const x of D.tariffActs ?? []) if ((x.until == null || x.until > ctx.state.meta.turn) && ((x.imposer === me && x.target === c) || (x.imposer === c && x.target === me))) ties.set('sanction', x.imposer === me ? 'you tax their goods' : 'they tax your goods')
+    return [c, { opinion: r2(opinion(ctx, c, me)), ties: [...ties.keys()], notes: [...ties.values()] }] }))
+  const values = Object.fromEntries(Object.entries(ctx.state.world.provinces).map(([id, p]) => [id, countries[p.owner]?.opinion ?? null]))
+  return { lens: 'diplomacy', param: null, values, countries, max: Math.max(1, ...Object.values(countries).map(c => Math.abs(c.opinion))) } }
+
 // Men under arms (standing and levied) plus the levy that can still be raised, so mobilizing alone does not move it (ui__kb, Rule 58).
 const strengthOf = (ctx, id) => Math.round(sum(Object.values(ctx.state.war.armies).filter(a => a.owner === id).flatMap(a => a.units.map(u => ctx.state.war.units[u].n))) + sum(mobilizationPlan(ctx, id, { kind: 'empire' }).map(p => p.men)))
 const sum = a => a.reduce((s, x) => s + x, 0), r2 = x => Math.round(x * 100) / 100
@@ -127,6 +142,7 @@ export const readouts = {
       labour: Object.fromEntries(Object.entries(c.labour).map(([p, v]) => [p, Math.round(v)]).filter(([, v]) => v > 0)), flags: c.flags ?? {}, questions: ctx.derive.polity.factionQuestions().filter(q => q.cells.includes(key)).map(q => ({ key: q.key, name: q.name })), seen: ctx.derive.administration.cellSeen(country, key), investigateCost: Math.round(ctx.derive.administration.cellThreshold(key)), escalation: Object.entries(ctx.state.polity.rung ?? {}).filter(([k]) => k.startsWith(key + '|') && Number(k.split('|')[3] !== undefined) && ctx.state.polity.rung[k] > 0).map(([k, v]) => { const need = k.split('|')[3], o = ctx.derive.administration?.observedEscalation?.(country, { cell: key, need, key: `${key}|${need}` }); return { need, rung: o ? o.rung : v, stamp: o?.stamp ?? 'live' } }).filter(e => e.rung !== 0), hasLaw: !!law } },
   /** Lens data per land province at its native resolution (cells are Region-resolution: spread over the Region's provinces, never smoothed). */
   lens(client, ctx, { lens, param, country }) {
+    if (lens === 'diplomacy') return diplomacyLens(ctx, country)
     const P = ctx.state.world.provinces, W = ctx.state.economy.warehouses, asg = ctx.state.world.regionSnapshot.assignment, byRegion = {}
     for (const c of Object.values(ctx.state.polity.cells)) (byRegion[c.region] ??= []).push(c)
     const wavg = (p, f) => { const cs = byRegion[asg[p]] ?? [], pop = sum(cs.map(c => c.population)) || 1; return sum(cs.map(c => f(c) * c.population)) / pop }

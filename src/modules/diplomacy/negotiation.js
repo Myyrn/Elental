@@ -34,7 +34,7 @@ export const classOf = t => t.spec.class ?? 'obligatory'
 /** The Proposal view of a term: what `treatyValue`, `ratify` and `executeMerger` read (a Cede term keeps its own `recipient`). */
 export const asProposal = (n, t) => ({ id: t.id, ...t.spec, axes: t.spec.axes ?? [], from: t.by, to: otherOf(n, t.by), subject: t.spec.overlord ? (t.spec.overlord === t.by ? otherOf(n, t.by) : t.by) : undefined, turn: t.turn })
 const pickSpec = (s, by, peace) => { const o = { kind: s?.kind, axes: s?.axes ?? [] }; if (s?.entry !== undefined) o.entry = structuredClone(s.entry)
-  if (s?.kind === 'Concession' || s?.kind === 'Secession') { o.class = s.class ?? 'obligatory'; return o }; for (const k of ['tier', 'cooperation', 'guarantor', 'overlord', 'senior', 'against']) if (s?.[k] !== undefined) o[k] = s[k]
+  if (s?.kind === 'Concession' || s?.kind === 'Secession') { o.class = s.class ?? 'obligatory'; return o }; for (const k of ['tier', 'cooperation', 'guarantor', 'overlord', 'senior', 'against', 'grantor', 'duration']) if (s?.[k] !== undefined) o[k] = s[k]
   if (o.kind === 'Alliance' && o.tier === 'Guarantee') o.guarantor ??= by
   if (peace) { o.class = s?.class ?? 'obligatory'; if (o.kind === 'Cede') { o.province = s.province; o.recipient = s.recipient } }; return o }
 const termKey = x => JSON.stringify([x.kind, x.tier, x.axes ?? [], x.cooperation, x.guarantor, x.overlord, x.senior, x.province, x.recipient, x.against, x.entry && [x.entry.kind, x.entry.id, x.entry.scope ?? null]])   // a missing `axes` is an empty list (the stored spec is normalised)
@@ -111,7 +111,7 @@ export function withdraw(ctx, n, by, reason) {
 
 export function enact(ctx, p) {
   if (p.kind === 'Merger') return executeMerger(ctx, { senior: p.senior, lesser: lesserOf(p) })
-  const spec = { kind: p.kind, tier: p.tier, axes: p.axes, cooperation: p.cooperation, from: p.from, to: p.to, guarantor: p.guarantor, overlord: p.overlord, subject: p.subject, against: p.against }
+  const spec = { kind: p.kind, tier: p.tier, axes: p.axes, cooperation: p.cooperation, from: p.from, to: p.to, guarantor: p.guarantor, overlord: p.overlord, subject: p.subject, against: p.against, grantor: p.grantor, duration: p.duration }
   if (p.kind === 'Sanction') Object.assign(spec, { imposers: [p.from], target: p.to })
   if (p.kind === 'Alliance' && p.tier === 'Guarantee') spec.parties = [p.guarantor, p.guarantor === p.from ? p.to : p.from]
   return installTreaty(ctx, spec) }
@@ -144,6 +144,23 @@ function aiOptIn(ctx, n) {
     if (ctx.state.countries[r].isPlayer) continue
     n.optIn[t.id] = approves(ctx.derive.war.peaceEvaluation(r, t.by, peaceTerms(n, [...obligatory(n), t])), ctx) } }
 
+/** An AI Country's one-shot offer to the player, put on the pair's treaty table instead (ai_diplomacy kb, Rule 13). False when the table cannot take it: it then stays a proposal. */
+export function offerToPlayer(ctx, from, params) {
+  const to = params.to, turn = ctx.state.meta.turn
+  if (!isCountry(ctx, to) || !ctx.state.countries[to].isPlayer || ctx.state.countries[from]?.isPlayer || params.amend) return false
+  let n = Object.values(NEG(ctx)).find(x => x.state === 'open' && !isPeace(x) && [x.a, x.b].includes(from) && [x.a, x.b].includes(to))
+  const table = n ?? { kind: 'treaty', a: from, b: to, terms: { a: [], b: [] } }, spec = pickSpec(params, from, false)
+  if (tableOf(table).some(t => sameTerm(t.spec, spec))) return true
+  if (!checkTerm(ctx, table, from, spec).ok) return false
+  if (!n) { const id = ctx.nextId('ng'), walk = ctx.T('stance.approve') - negKey(ctx, 'neg.walkoutGap')
+    n = NEG(ctx)[id] = { id, ...table, state: 'open', opened: turn, accepted: { a: false, b: false }, walkout: { a: walk, b: walk } } }
+  const side = sideOf(n, from); n.terms[side].push({ id: ctx.nextId('nt'), by: from, spec, turn }); n.accepted = { a: false, b: false }; n.accepted[side] = true
+  ctx.bump(); return true }
+
+/** An AI's own talk with a player who has neither signed nor added anything lapses, without a mark, so that it does not hold the AI's one talk for ever. */
+const lapsed = (ctx, n) => !isPeace(n) && !ctx.state.countries[n.a]?.isPlayer && ctx.state.countries[n.b]?.isPlayer && !n.accepted.b && !n.terms.b.length && n.terms.a.length > 0
+  && ctx.state.meta.turn - Math.max(...n.terms.a.map(t => t.turn ?? n.opened)) >= (ctx.ruleset?.tuning?.['neg.offerPatience']?.value ?? 6)
+
 /** Step 7, before the proposals: walk-outs, AI sign-off, conclusion. Closed sessions: the last KEEP_CLOSED stay.
  *  In a Peace Conference an AI side signs off only when its satisfaction approves AND the `war` Veto holders of its Government would not refuse the deal it would sign (the optional terms it accepted included). */
 export function resolveNegotiations(ctx) {
@@ -152,6 +169,7 @@ export function resolveNegotiations(ctx) {
     const sides = isInternal(n) ? [n.a] : [n.a, n.b]                                                  // a rebel bloc ends with its war (checked below)
     if (!sides.every(c => isCountry(ctx, c) && !ctx.state.countries[c].mergedInto)) { n.state = 'withdrawn'; n.closedBy = null; n.closed = turn; n.reason = 'a party no longer exists'; n.mark = 0; continue }
     if (isPeace(n)) { const w = warOf(ctx, n); if (!w || w.ended || !w.active) { n.state = 'withdrawn'; n.closedBy = null; n.closed = turn; n.reason = 'the war has ended'; n.mark = 0; continue } }
+    if (lapsed(ctx, n)) { n.state = 'withdrawn'; n.closedBy = n.a; n.closed = turn; n.reason = 'the offer lapsed'; n.mark = 0; continue }
     const sat = { a: satisfaction(ctx, n, n.a), b: satisfaction(ctx, n, n.b) }, low = ['a', 'b'].find(s => !ctx.state.countries[n[s]]?.isPlayer && sat[s] < n.walkout[s])          // a player side never walks out by itself
     if (low) { withdraw(ctx, n, n[low], 'walkout'); continue }
     if (isPeace(n) && !isInternal(n)) aiOptIn(ctx, n)

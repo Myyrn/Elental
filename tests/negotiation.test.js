@@ -2,7 +2,7 @@
 // Stand-ins: `hooks.stronger` replaces the Leverage readout; `ctx.module('polity').gateHolders` and `ctx.derive.polity.gateHolders` return no Veto holders (whichever way `ratify` reaches polity).
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { registerNegotiationActions, resolveNegotiations, satisfaction, checkTerm, negotiationReadout, negotiationsOf, hooks, NEG_DEFAULTS } from '../src/modules/diplomacy/negotiation.js'
+import { registerNegotiationActions, resolveNegotiations, satisfaction, checkTerm, negotiationReadout, negotiationsOf, hooks, NEG_DEFAULTS, offerToPlayer } from '../src/modules/diplomacy/negotiation.js'
 
 const TUNE = { 'stance.approve': 0.5, 'treaty.coop': 1, 'treaty.rep': 0.1, 'treaty.bn': 1, 'treaty.pact': 2, 'treaty.pactBurden': 1, 'treaty.axisBurden': 0.5, 'treaty.depBenefit': 0 }
 let ids = 0
@@ -108,4 +108,14 @@ test('step 7: a player side below its walk-out threshold stays at the table', ()
   act(ctx, 'putTerm', 'A', { id: n.id, term: { kind: 'Dependency', overlord: 'A', axes: Array(6).fill({ axis: 'MilitaryCap' }) } })
   resolveNegotiations(ctx)
   assert.equal(n.state, 'open')
+})
+
+test('an AI offer to the player goes on the pair\'s table, signed by the AI; unanswered it lapses without a mark', () => {
+  const ctx = mk(); hooks.stronger = () => null
+  assert.equal(offerToPlayer(ctx, 'B', { to: 'A', kind: 'Cooperation', cooperation: ['Trade'] }), true)
+  const n = N(ctx)[0]; assert.deepEqual([n.a, n.b, n.terms.a.length, n.accepted.a, n.accepted.b], ['B', 'A', 1, true, false])
+  assert.equal(offerToPlayer(ctx, 'B', { to: 'A', kind: 'Cooperation', cooperation: ['Trade'] }), true); assert.equal(n.terms.a.length, 1, 'no duplicate')
+  assert.equal(offerToPlayer(ctx, 'B', { to: 'C', kind: 'Cooperation' }), false, 'between AI Countries the one-shot proposal stays')
+  ctx.state.meta.turn += 6; resolveNegotiations(ctx)
+  assert.deepEqual([n.state, n.reason, n.mark], ['withdrawn', 'the offer lapsed', 0])
 })
