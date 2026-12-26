@@ -154,7 +154,7 @@ Code: `combat.js` (`terrainMod = ruleset.terrain[terrain].combat[pool] ?? 1`)
 - Favours: Grassland/Steppe → Cavalry; Mountain/Hill → Pike/Shock (def), Siege Corps (immobile), penalises Cavalry; Wetland/Jungle/high forestation → Skirmishers, penalises Cavalry and Artillery; Desert/Arctic only via Supply decay. `forest_movement` overrides the forest hard-block for movement.
 
 ### Army Position & Maneuver
-Code: `graph.js` (`stepAllowed`, `findPath`, `bfsDistance`), `step.js` (`moveArmies`, calls `enterProvince`), `actions.js` (`orderMove`), `positions.js` (2026-12-12: `entrySide`, `routeSide`, `depths`, `positionOf`, `armySpeed`, `depthTolerance`; see Contingents and Army Composition for the alpha decisions)
+Code: `graph.js` (`stepAllowed`, `findPath`, `pathLengths` (one search for many destinations, 2026-12-26), `bfsDistance`), `step.js` (`moveArmies`, calls `enterProvince`), `actions.js` (`orderMove`), `positions.js` (2026-12-12: `entrySide`, `routeSide`, `depths`, `positionOf`, `armySpeed`, `depthTolerance`; see Contingents and Army Composition for the alpha decisions)
 ```js
 // today: army.position = provId; path/destination; reroute = new orderMove
 stepAllowed(ctx, a, b, army) -> false | {cost}      // Mountain↔Mountain blocked unless pass; forest hard-block at forestation ≥ war.forest.block unless forest_movement; river crossing costs war.river.cost; hard fortress blocks until reduced
@@ -318,7 +318,7 @@ Code: `internal.js` (`endBloc 'suppressed'`, `martialCost`), `stepInternal`
 - Tests: `tests/internal_conflict.test.js` (suppression).
 
 ### Naval scope (alpha — settled 2026-11-02)
-Code (confirmed 2026-12-17): `war/naval.js` (`lanesFrom`, `shipsHeld`, `shipsNeeded`, `canSail`, `wearShips`); `graph.js` `stepAllowed`/`findPath` use lanes; `step.js` wears Ships on a crossing and lets Supply use lanes. Tests: `tests/naval_epidemic.test.js`. AI orders still plan by land.
+Code (confirmed 2026-12-17): `war/naval.js` (`lanesFrom`, `shipsHeld`, `shipsNeeded`, `canSail`, `wearShips`); `graph.js` `stepAllowed`/`findPath` use lanes (`naval.js` `laneIndex`, built once per search; `canSail` asked once per search); `step.js` wears Ships on a crossing and lets Supply use lanes. Tests: `tests/naval_epidemic.test.js`. AI orders still plan by land.
 - Sea lanes carry transport and supply only; capacity limited by the Ships good (Economics). No fleet combat, no naval pool; fleet battles post-alpha.
 - Free sea lanes (kb 2026-12-24): tuning `war.sea.needShips` (default 1). At 0, `canSail` is true for any army (also without an owner) and `wearShips` does nothing. Set per scenario in `overrides.json` under `tuning`; `elental` sets 0.
 

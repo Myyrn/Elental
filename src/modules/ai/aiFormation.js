@@ -1,6 +1,6 @@
 // ai/aiFormation.js — AI-War Rules 14–16 (ai_war__kb): where each army goes, when an overwhelming army splits, when an army is re-sorted. Called from aiWar.js for each non-player Country at war; no stored state.
 // Same surface as the player: `orderMove`, `splitArmy`, `resortArmy`. Numbers are placeholders.
-import { findPath } from '../war/graph.js'
+import { pathLengths } from '../war/graph.js'
 import { controller } from '../war/internal.js'
 import { autoSort, getTemplate } from '../war/templates.js'
 import { detachmentOf } from '../war/positions.js'
@@ -9,7 +9,10 @@ const key = (ctx, k) => ctx.ruleset?.tuning?.[k]?.value ?? AI_FORMATION_DEFAULTS
 const sum = a => a.reduce((s, x) => s + x, 0), byId = (a, b) => (a < b ? -1 : 1), me = cid => ({ kind: 'government', country: cid })
 const men = (ctx, a) => sum(a.units.map(id => ctx.state.war.units[id]?.n ?? 0))
 const valid = (ctx, order) => { try { return ctx.registry.get(order.type).validate(ctx, order).ok !== false } catch { return false } }
-const dist = (ctx, a, to) => { if (a.position === to) return 0; try { const p = findPath(ctx, a.position, to, a); return p ? p.length : null } catch { return null } }
+/** Route length in steps (null = no route). One search per army serves every objective; make a fresh one for each plan. */
+function distances() { const made = new Map()
+  return (ctx, a, to) => { if (a.position === to) return 0
+    try { let d = made.get(a); if (!d) made.set(a, d = pathLengths(ctx, a.position, a)); return d(to) } catch { return null } } }
 
 /** The places worth marching on: where enemy armies stand (by army id), then enemy-held provinces not already occupied by us (as `simpleWar` chooses them). */
 export function objectives(ctx, cid, enemies) {
@@ -20,7 +23,7 @@ export function objectives(ctx, cid, enemies) {
 
 /** Rule 14, the plan: an army already marching keeps its destination; each idle army, in id order, takes the nearest objective that no army of the Country has yet (the nearest at all when every one is taken).
  *  Returns { target: {armyId: province}, free: objectives nobody has }. */
-export function planFront(ctx, cid, mine, enemies, distance = dist) {
+export function planFront(ctx, cid, mine, enemies, distance = distances()) {
   const objs = objectives(ctx, cid, enemies), target = {}, claimed = new Set()
   for (const a of mine) if (a.path?.length && a.destination) { target[a.id] = a.destination; claimed.add(a.destination) }
   for (const a of mine) { if (target[a.id]) continue

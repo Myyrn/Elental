@@ -12,7 +12,7 @@ import { edgePassable } from '../worldmap/hex.js'
 import { fight, battleReport, casualties } from './combat.js'
 import { enterProvince, advanceDepths, unitSpeed, tacticOf, detachmentOf } from './positions.js'
 import { stepReinforcement } from './reinforce.js'
-import { isLane, lanesFrom, canSail, wearShips } from './naval.js'
+import { isLane, lanesFrom, laneIndex, canSail, wearShips } from './naval.js'
 import { controller, isBloc, stepInternal } from './internal.js'
 const sum = a => a.reduce((s, x) => s + x, 0), clamp01 = x => Math.min(1, Math.max(0, x))
 const W = ctx => ctx.state.war, P = ctx => ctx.state.world.provinces
@@ -42,10 +42,11 @@ export function supplyNetwork(ctx, army) {
   const besieged = p => { const s = W(ctx).sieges?.[p]; return Boolean(s) && s.besieger !== me && atWar(ctx, me, s.besieger) }
   return { friendly, source: p => friendly(p) && !besieged(p) } }
 function supply(ctx) {
+  const lanes = laneIndex(ctx)
   for (const army of Object.values(W(ctx).armies)) {
     const { friendly, source } = supplyNetwork(ctx, army), terrain = p => P(ctx)[p].terrain
-    const sail = canSail(ctx, army), over = p => (sail ? [...ctx.derive.worldmap.neighbors(p), ...lanesFrom(ctx, p)] : ctx.derive.worldmap.neighbors(p))      // supply crosses a sea lane in the same Ships
-    const canEnter = (p, from) => (friendly(p) || p === army.position) && (isLane(ctx, from, p) || edgePassable(from, p, ctx.state.world.edges, terrain))     // Rule 28: supply obeys the Mountain edge rule
+    const sail = canSail(ctx, army), over = p => (sail ? [...ctx.derive.worldmap.neighbors(p), ...lanesFrom(ctx, p, lanes)] : ctx.derive.worldmap.neighbors(p))      // supply crosses a sea lane in the same Ships
+    const canEnter = (p, from) => (friendly(p) || p === army.position) && (isLane(ctx, from, p, lanes) || edgePassable(from, p, ctx.state.world.edges, terrain))     // Rule 28: supply obeys the Mountain edge rule
       && !supplyInterdicted(ctx, army, from, p, friendly)                                              // and a soft Fortress interdicts it unless blockaded
     const units = army.units.map(id => W(ctx).units[id]), need = needOf(ctx, units)
     const src = bfsDistance(ctx, army.position, p => source(p) && stocked(ctx, p, need), canEnter, over) ?? bfsDistance(ctx, army.position, source, canEnter, over)     // a sufficient warehouse first
