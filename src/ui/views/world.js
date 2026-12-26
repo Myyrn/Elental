@@ -41,5 +41,9 @@ export async function render(app) {
       card('Observed Portrait', h('p', { class: 'muted' }, m.portrait.observed), h('div', { class: 'col' }, Object.entries(m.portrait.amalgam).map(([a, v]) => h('div', { class: 'row' }, h('span', { class: 'lbl' }, a), bar(v, { min: -1, max: 1, signed: true }))))))
   }
   const rows = await app.q('countries', { country: me }), n = (key, label) => ({ key, label, num: true })
-  return h('div', null, head, card(`Countries (${rows.length}) · leverage is each Country’s mean over the world`, table([{ key: 'name', label: 'Country' }, n('population', 'population'), n('strength', 'military strength'), n('income', 'output last turn'), n('economic', 'economic lev.'), n('diplomatic', 'diplomatic lev.'), n('military', 'military lev.'), n('cultural', 'cultural lev.')], rows, { sortKey: 'population', onRow: async r => { if (r.id !== me) { await select('country', r.id); await renderAll() } } })))
+  // DEBUG ONLY: tick Countries, then one button ends what forbids the war and declares it
+  const marked = (u.debugWar ??= new Set())
+  const pick = u.debug ? [{ key: 'pick', label: 'war?', render: r => (r.id === me ? '' : h('input', { type: 'checkbox', 'data-war': r.id, checked: marked.has(r.id), onclick: e => e.stopPropagation(), onchange: e => (e.target.checked ? marked.add(r.id) : marked.delete(r.id)) })) }] : []
+  const war = u.debug ? h('div', { class: 'row' }, h('button', { id: 'debug-war', class: 'bad', onclick: async () => { await app.client.debugDeclareWar([...marked]); marked.clear(); await renderAll() } }, 'Debug: break treaties and declare war')) : null
+  return h('div', null, head, card(`Countries (${rows.length}) · leverage is each Country’s mean over the world`, table([...pick, { key: 'name', label: 'Country' }, n('population', 'population'), n('strength', 'military strength'), n('income', 'output last turn'), n('economic', 'economic lev.'), n('diplomatic', 'diplomatic lev.'), n('military', 'military lev.'), n('cultural', 'cultural lev.')], rows, { sortKey: 'population', onRow: async r => { if (r.id !== me) { await select('country', r.id); await renderAll() } } }), war))
 }

@@ -1,6 +1,6 @@
 {"file":"spec/ui__spec.md","headings":[
-  {"l":1,"t":"UI — Specification","s":1,"e":273},
-  {"l":2,"t":"Data Structures","s":5,"e":191},
+  {"l":1,"t":"UI — Specification","s":1,"e":275},
+  {"l":2,"t":"Data Structures","s":5,"e":193},
   {"l":3,"t":"Shell (persistent across workspaces)","s":17,"e":30},
   {"l":3,"t":"Workspace (top-level enum, replaces Screen)","s":31,"e":41},
   {"l":3,"t":"Scope (one syntax, shared with Rights/Duties/Control/Requisition)","s":42,"e":54},
@@ -22,9 +22,9 @@
   {"l":3,"t":"Negotiation Screen (2026-12-25)","s":146,"e":152},
   {"l":3,"t":"Workspace Specs","s":153,"e":179},
   {"l":3,"t":"Docked Detail Panel (live from owning module)","s":180,"e":183},
-  {"l":3,"t":"Debug Mode","s":184,"e":187},
-  {"l":3,"t":"Actions (UI-level)","s":188,"e":191},
-  {"l":2,"t":"Rules","s":192,"e":233},
-  {"l":3,"t":"UI pass 2026-12-24 (kb rules 50-55)","s":227,"e":233},
-  {"l":2,"t":"Status","s":234,"e":273}
+  {"l":3,"t":"Debug Mode","s":184,"e":189},
+  {"l":3,"t":"Actions (UI-level)","s":190,"e":193},
+  {"l":2,"t":"Rules","s":194,"e":235},
+  {"l":3,"t":"UI pass 2026-12-24 (kb rules 50-55)","s":229,"e":235},
+  {"l":2,"t":"Status","s":236,"e":275}
 ]}

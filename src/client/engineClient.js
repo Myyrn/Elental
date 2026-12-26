@@ -7,6 +7,7 @@ import { buildState } from '../data/loaders/buildState.js'
 import { effectiveRuleset } from '../data/loaders/readPackage.js'
 import * as D from '../modules/economics/derive.js'
 import { cloneState } from '../kernel/clone.js'
+import { debugDeclareWar } from './debugWar.js'
 import { TurnStream } from './turnStream.js'
 import { runTurn, summarize } from './turnJob.js'
 import { Precompute } from './precompute.js'
@@ -52,6 +53,12 @@ export class EngineClient {
     for (const m of ctx.modules) m.onAct?.(ctx, a, t)
     t.apply(ctx, a); writeLog(ctx, a, t, loads)
     this.state = state; this.version = (this.version ?? 0) + 1; this._view = null; this.stale(); return true }
+  /** DEBUG ONLY (client/debugWar.js): takes effect at once, outside the order queue. */
+  async debugDeclareWar(targets) { this.guard()
+    const state = cloneState(this.state), ctx = makeCtx(state, this.ruleset, { modules: this.modules, registry: this.registry, start: this.state })
+    const out = debugDeclareWar(ctx, targets)
+    if (out.declared.length) { this.state = state; this.version = (this.version ?? 0) + 1; this._view = null; this.stale(); this.prepare() }
+    return out }
   async setOrders(orders) { this.guard(); this.orders = orders.map(o => this.orderFrom(o)); this.prepare(); return this.orders.length }
   async getOrders() { return structuredClone(this.orders) }
   async clearOrders() { this.guard(); this.orders = []; this.prepare() }
