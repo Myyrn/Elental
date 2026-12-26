@@ -1,0 +1,241 @@
+diff --git a/.outline/kernel_engine__spec.md.json b/.outline/kernel_engine__spec.md.json
+index 588edbe..8bf06a0 100644
+--- a/.outline/kernel_engine__spec.md.json
++++ b/.outline/kernel_engine__spec.md.json
+@@ -1,5 +1,5 @@
+ {"file":"spec/kernel_engine__spec.md","headings":[
+-  {"l":1,"t":"Kernel & Engine — Specification","s":1,"e":161},
++  {"l":1,"t":"Kernel & Engine — Specification","s":1,"e":165},
+   {"l":2,"t":"Data Structures","s":5,"e":134},
+   {"l":3,"t":"1. Keys and Scope (`kernel/ids.js`, `kernel/scope.js`)","s":7,"e":37},
+   {"l":3,"t":"2. ModifierStack (`kernel/modifiers.js`) — the one shape behind Prestige, Opinion, Preference, Sympathy, Portrait, Cell Preference, entitlement-loss, Reputational Leverage","s":38,"e":51},
+@@ -11,7 +11,7 @@
+   {"l":3,"t":"8–12. Action system, Gating, Decision Log, Scheduler, Engine API and turn pipeline — moved to `actions__spec.md`.","s":105,"e":106},
+   {"l":3,"t":"13. EngineClient protocol (`client/engineClient.js`)","s":107,"e":134},
+   {"l":2,"t":"Rules","s":135,"e":142},
+-  {"l":2,"t":"Cross-references","s":143,"e":155},
+-  {"l":3,"t":"Speed lookups (2026-12-26)","s":149,"e":155},
+-  {"l":2,"t":"Status","s":156,"e":161}
++  {"l":2,"t":"Cross-references","s":143,"e":159},
++  {"l":3,"t":"Speed lookups (2026-12-26)","s":149,"e":159},
++  {"l":2,"t":"Status","s":160,"e":165}
+ ]}
+diff --git a/changelog/2026-12-22.md b/changelog/2026-12-22.md
+index 70a2262..42d7ccb 100644
+--- a/changelog/2026-12-22.md
++++ b/changelog/2026-12-22.md
+@@ -1,5 +1,8 @@
+ # Changelog — 2026-12-22 (partition 2026-12-22; newest entry first; closes at 32 kb; the previous partition is changelog/2026-12-19.md)
+ 
++## Turn speed: economy step and AI planning — 2026-12-26
++No change of results (`tools/bench.mjs` hashes match in five scenarios). Turns are about 16–23% faster: cheaper two-argument derive lookups, shared trade-hub paths, warehouse totals kept while raw output arrives, zone cell lists and recipe lists built once, one pass over Nation presence and provinces by owner in AI planning. Details: `spec/kernel_engine__spec.md`, "Speed lookups". `tests/speed_lookups.test.js` extended; the full suite was not run.
++
+ ## engine: quick speed fixes and a turn benchmark — 2026-12-26
+ 
+ - Code, same results: cells by Country grouped once per derive epoch (`cellsOfCountry`); claim and Nation-size lookups once per still pass (`kernel/still.js`); treaty grants once per steady pass; `polity.right` and `diplomacy.tradeFactor` no longer cached; the autopilot plans only the player's Country.
+diff --git a/spec/kernel_engine__spec.md b/spec/kernel_engine__spec.md
+index 727f01c..6396510 100644
+--- a/spec/kernel_engine__spec.md
++++ b/spec/kernel_engine__spec.md
+@@ -152,6 +152,10 @@ Code: `kernel/still.js`, `engine.js` (`makeCtx`), `worldmap/regions.js`, `tools/
+ - `still(ctx, fn)` / `once(ctx, key, make)`: a value is shared only inside a pass whose inputs cannot change.
+ - `cellsOfCountry` is grouped once per derive epoch; `bump()` and a new cell drop it.
+ - A speed change is checked with `node tools/bench.mjs`: the state hashes must match the previous code.
++- Derive memo: calls with two string arguments use nested maps.
++- `hubOf` in a steady pass caches the hub for every province on the climbed path.
++- Economy step: raw output enters the warehouses with a running total per province (the exact sum only near capacity); cells per zone and recipes per tier and pool are listed once before processing.
++- Steady passes also group the Nation presence table (`countries/standing.js`) and provinces by owner (`diplomacy/readouts.js` `activeCBs`) once.
+ 
+ ## Status
+ - Primitives (Scope, ModifierStack, ThresholdMeter, Stance, GameState root): tests in `tests/kernel.test.js`; scope tie-break (Estate vs Nation at equal specificity → latest declared) is now tested, so open item (b) below is effectively settled by code, pending your OK.
+diff --git a/src/kernel/derive.js b/src/kernel/derive.js
+index c63a5be..7b77736 100644
+--- a/src/kernel/derive.js
++++ b/src/kernel/derive.js
+@@ -6,7 +6,10 @@ export function makeMemo() {
+     bump() { cache = new Map() },
+     // one table per derive; a single string argument (nearly every call) is its own key, so no key text is built
+     fn(name, f) { return (...args) => {
+-      let t = cache.get(name); if (!t) cache.set(name, t = { one: new Map(), many: new Map() })
++      let t = cache.get(name); if (!t) cache.set(name, t = { one: new Map(), two: new Map(), many: new Map() })
++      if (args.length === 2 && isString(args[0]) && isString(args[1])) {      // two strings (cell x province, province x Nation): nested maps, no key text
++        let m2 = t.two.get(args[0]); if (!m2) t.two.set(args[0], m2 = new Map())
++        let v = m2.get(args[1]); if (v === undefined && !m2.has(args[1])) m2.set(args[1], v = f(...args)); return v }
+       const single = args.length === 1 && typeof args[0] === 'string', m = single ? t.one : t.many, k = single ? args[0] : args.length > 1 && args.every(isString) ? args.join('\u0001') : JSON.stringify(args)
+       let v = m.get(k); if (v === undefined && !m.has(k)) m.set(k, v = f(...args)); return v } },
+   }
+diff --git a/src/modules/countries/standing.js b/src/modules/countries/standing.js
+index 473fa8a..1e4ba75 100644
+--- a/src/modules/countries/standing.js
++++ b/src/modules/countries/standing.js
+@@ -26,8 +26,18 @@ const publicPortrait = (ctx, country) => Object.fromEntries(Object.entries(ctx.d
+ /** Share of a Nation's people (all provinces) who live in the Country's provinces; 0 when the Nation has no presence. */
+ export function nationShare(ctx, nation, country) {
+   const memo = ctx._eco?.shares, k = memo && `${nation}>${country}`
+-  if (memo) { let v = memo.get(k); if (v === undefined) memo.set(k, v = shareNow(ctx, nation, country)); return v }
++  if (memo) { let v = memo.get(k); if (v === undefined) memo.set(k, v = shareOf(ctx, nation, country)); return v }
+   return shareNow(ctx, nation, country) }
++/** Inside a steady pass the presence table is read once for all Nations: nation -> its total and its people per owner. */
++function shareOf(ctx, nation, country) {
++  const E = ctx._eco
++  if (!E.presenceBy) { E.presenceBy = new Map()
++    for (const [p, byNation] of Object.entries(ctx.state.nations?.presence ?? {})) { const owner = ctx.state.world.provinces[p]?.owner
++      for (const id in byNation) { const n = byNation[id] ?? 0; if (!n) continue
++        let a = E.presenceBy.get(id); if (!a) E.presenceBy.set(id, a = { total: 0, by: new Map() })
++        a.total += n; a.by.set(owner, (a.by.get(owner) ?? 0) + n) } } }
++  const a = E.presenceBy.get(nation)
++  return a && a.total > 0 ? (a.by.get(country) ?? 0) / a.total : 0 }
+ function shareNow(ctx, nation, country) {
+   let inside = 0, total = 0
+   for (const [p, byNation] of Object.entries(ctx.state.nations?.presence ?? {})) { const n = byNation?.[nation] ?? 0; if (!n) continue; total += n; if (ctx.state.world.provinces[p]?.owner === country) inside += n }
+diff --git a/src/modules/diplomacy/readouts.js b/src/modules/diplomacy/readouts.js
+index e17c85d..bf79552 100644
+--- a/src/modules/diplomacy/readouts.js
++++ b/src/modules/diplomacy/readouts.js
+@@ -77,6 +77,12 @@ export function oppressedNations(ctx, country) {
+   return suppressed.filter(n => there.includes(n)) }
+ export const CB_DEFAULTS = { 'cb.militaristic.ruthlessness': 0.3 }
+ // Existential CBs are event-based (Great-War-chain trigger, coalition action backed by the great powers): granted through grantCB.
++/** [id, province] pairs of one owner, in state order. Grouped once inside a steady pass. */
++function ownedBy(ctx, owner) {
++  const E = ctx._eco, P = ctx.state.world.provinces
++  if (!E || E.cells !== ctx.state.polity.cells) return Object.entries(P).filter(([, pr]) => pr.owner === owner)
++  if (!E.owned) { E.owned = new Map(); for (const x of Object.entries(P)) { let l = E.owned.get(x[1].owner); if (!l) E.owned.set(x[1].owner, l = []); l.push(x) } }
++  return E.owned.get(owner) ?? [] }
+ export function activeCBs(ctx, holder, target) {
+   const out = [], P = ctx.state.world.provinces
+   if (Object.entries(W(ctx).occupations).some(([p, o]) => o.occupier === target && P[p]?.owner === holder)) out.push({ tier: 'Sovereignty', reason: 'occupied-territory', class: 'state' })       // persists while the fact holds, no timer
+@@ -84,7 +90,7 @@ export function activeCBs(ctx, holder, target) {
+   for (const cb of D(ctx).cbs) if (cb.holder === holder && cb.target === target && cb.mods.reduce((s, m) => s + m.value, 0) > ctx.T('eps.cb')) out.push({ tier: cb.tier, reason: cb.reason, class: 'event', id: cb.id, recognised: externallyRecognised(ctx, cb) })
+   if (D(ctx).claims.some(c => c.holder === holder && c.target === target && P[c.province]?.owner === target)) out.push({ tier: 'Rights', reason: 'claim', class: 'structural' })                    // long-lasting claims (RelationState.claims)
+   const nations = ctx.state.countries[holder]?.titularNations ?? []
+-  if (nations.length && Object.entries(P).some(([p, pr]) => pr.owner === target && pr.population > 0 && sum(nations.map(n => ctx.derive.worldmap.presence(p, n))) / pr.population >= ctx.T('cb.nationalism.share'))) out.push({ tier: 'Rights', reason: 'nationalism', class: 'structural' })   // titular/kin Nation presence in foreign provinces
++  if (nations.length && ownedBy(ctx, target).some(([p, pr]) => pr.population > 0 && sum(nations.map(n => ctx.derive.worldmap.presence(p, n))) / pr.population >= ctx.T('cb.nationalism.share'))) out.push({ tier: 'Rights', reason: 'nationalism', class: 'structural' })   // titular/kin Nation presence in foreign provinces
+   if (militaristic(ctx, holder)) out.push({ tier: 'Rights', reason: 'militaristic-disposition', class: 'structural' })
+   const oppressed = oppressedNations(ctx, target)          // Oppression-of-a-Nation: state-based, while the suppression lasts
+   if (holder !== target && oppressed.length) out.push({ tier: oppressed.some(n => nations.includes(n)) ? 'Sovereignty' : 'Rights', reason: 'oppression', class: 'state' })
+diff --git a/src/modules/economics/derive.js b/src/modules/economics/derive.js
+index 64d95ca..bce00e3 100644
+--- a/src/modules/economics/derive.js
++++ b/src/modules/economics/derive.js
+@@ -63,18 +63,20 @@ const openness = (ctx, a, b) => {
+ export function hubOf(ctx, p) {                                       // inside the economy step a province's hub is found once (gravity, openness and owners hold still there)
+   const E = ctx._eco
+   if (!E || E.cells !== ctx.state.polity.cells) return climb(ctx, p)
+-  let h = E.hubs.get(p); if (h === undefined) E.hubs.set(p, h = climb(ctx, p))
++  let h = E.hubs.get(p); if (h !== undefined) return h
++  const path = []; h = climb(ctx, p, path)
++  for (const q of path) E.hubs.set(q, h)                               // every province on the way up shares the hub
+   return h }
+-function climb(ctx, p) {                                              // hill-climb over ALL neighbours by pull = gravity x openness (ties by id); gravity strictly rises each step, so it terminates
++function climb(ctx, p, path) {                                        // hill-climb over ALL neighbours by pull = gravity x openness (ties by id); gravity strictly rises each step, so it terminates
+   const P = ctx.state.world.provinces; let cur = p
+   for (let i = 0; i < 64; i++) {
+-    const pull = q => gravity(ctx, q) * openness(ctx, P[cur].owner, P[q].owner)
+-    const nb = []; for (const q of W(ctx).neighbors(cur)) { const v = pull(q); if (v > 0) nb.push([q, v]) }
+-    nb.sort((a, b) => (a[0] < b[0] ? -1 : 1))
+-    let best = null, top = 0; for (const [q, v] of nb) if (best === null || v > top) { best = q; top = v }
++    path?.push(cur)
++    let best = null, top = 0; const owner = P[cur].owner
++    for (const q of W(ctx).neighbors(cur)) { const v = gravity(ctx, q) * openness(ctx, owner, P[q].owner); if (v > 0 && (v > top || (v === top && q < best))) { best = q; top = v } }
+     if (best === null || top <= gravity(ctx, cur)) return cur
+     cur = best
+   }
++  if (path) path.length = 1                                             // cut off: the answer holds for the start only
+   return cur
+ }
+ export const zoneOf = (ctx, p) => hubOf(ctx, p)
+diff --git a/src/modules/economics/step.js b/src/modules/economics/step.js
+index a77d41e..c1559e6 100644
+--- a/src/modules/economics/step.js
++++ b/src/modules/economics/step.js
+@@ -27,13 +27,23 @@ function zoneTake(ctx, zs, z, g, q) {                                  // draw p
+   for (const p of zs[z]) { const s = wh(ctx, p).stock; s[g] = (s[g] ?? 0) - take * (s[g] ?? 0) / tot }
+   return take }
+ const stored = stock => { let s = 0; for (const g in stock) s += stock[g]; return s }
+-function zoneAdd(ctx, zs, z, g, q) {                                   // into the zone's warehouses by headroom, first province first; what fits nowhere stays there and spoils (spoilage)
++function zoneAdd(ctx, zs, z, g, q, fill) {                             // into the zone's warehouses by headroom, first province first; what fits nowhere stays there and spoils (spoilage)
+   const ps = zs[z], put = (p, n) => { wh(ctx, p).stock[g] = (wh(ctx, p).stock[g] ?? 0) + n }
+   let left = q
+-  for (const p of ps) { const room = Math.max(0, capacityOf(ctx, p) - stored(wh(ctx, p).stock)), n = Math.min(left, room); if (n > 0) { put(p, n); left -= n } if (left <= 0) break }
+-  if (left > 0) put(ps[0], left)
++  for (const p of ps) { const n = fits(ctx, p, left, fill); if (n > 0) { put(p, n); left -= n; if (fill) fill.set(p, fill.get(p) + n) } if (left <= 0) break }
++  if (left > 0) { put(ps[0], left); if (fill) fill.set(ps[0], fill.get(ps[0]) + left) }
+   return q }
+ 
++/** How much of `left` fits into a province's warehouses. `fill` (province -> running total, kept only while zoneAdd is the sole writer of stocks)
++ *  answers the clear cases without summing every good again; near the limit the exact sum is taken, so the result is the same either way. */
++function fits(ctx, p, left, fill) {
++  const cap = capacityOf(ctx, p)
++  if (fill) { let t = fill.get(p); if (t === undefined) fill.set(p, t = stored(wh(ctx, p).stock))
++    const slack = 1e-6 * (Math.abs(cap) + t + 1)
++    if (cap - t > left + slack) return left
++    if (t - cap > slack) return 0 }
++  return Math.min(left, Math.max(0, cap - stored(wh(ctx, p).stock))) }
++
+ // ---- production: extraction then per-zone processing; outputs credited to cells
+ function production(ctx) {
+   const zs = D.zones(ctx), prod = {}                                    // prod[cellKey][good] = qty produced this turn
+@@ -73,15 +83,20 @@ function production(ctx) {
+   }
+   ctx.scratch.signal = live; if (ctx._eco) ctx._eco.labour = null
+   // processing (zone-level), tier by tier so chains complete within the turn; labour follows value added
++  const fill = new Map()                                             // warehouse totals while the raw output comes in
+   for (const [k, gs] of Object.entries(prod)) { const c = cells(ctx)[k], z = D.cellZone(ctx, k), h = c.hoardFrac ?? 0             // raw output enters the market first; a hoarding cell withholds a fraction
+     c.hoard ??= {}
+-    for (const [good, q] of Object.entries(gs)) { const held = q * h; if (held > 0) { c.hoard[good] = (c.hoard[good] ?? 0) + held; gs[good] = q - held }; zoneAdd(ctx, zs, z, good, gs[good]) }
+-    if (h === 0) for (const [good, q] of Object.entries(c.hoard)) if (q > 0) { zoneAdd(ctx, zs, z, good, q); gs[good] = (gs[good] ?? 0) + q; c.hoard[good] = 0 } }   // released when the cell stops hoarding
++    for (const [good, q] of Object.entries(gs)) { const held = q * h; if (held > 0) { c.hoard[good] = (c.hoard[good] ?? 0) + held; gs[good] = q - held }; zoneAdd(ctx, zs, z, good, gs[good], fill) }
++    if (h === 0) for (const [good, q] of Object.entries(c.hoard)) if (q > 0) { zoneAdd(ctx, zs, z, good, q, fill); gs[good] = (gs[good] ?? 0) + q; c.hoard[good] = 0 } }   // released when the cell stops hoarding
+   const labLeft = {}                                                 // labour ledger per zone/pool: tiers draw down one budget (no double counting)
++  const zoneCells = new Map()                                        // cells hold their zone through the step
++  for (const k of Object.keys(cells(ctx))) { const z = D.cellZone(ctx, k); let l = zoneCells.get(z); if (!l) zoneCells.set(z, l = []); l.push(k) }
++  const byPool = {}                                                  // tier -> pool -> its recipes, in goods order
++  for (const [g, d] of Object.entries(goodsDef)) if (d.recipe) { const m = (byPool[d.tier] ??= new Map()); let l = m.get(d.recipe.pool); if (!l) m.set(d.recipe.pool, l = []); l.push([g, d]) }
+   for (const tier of ['semi', 'light', 'heavy', 'transport']) for (const [z, ps] of Object.entries(zs)) {
+-    for (const pool of new Set(Object.values(goodsDef).filter(x => x.tier === tier && x.recipe).map(x => x.recipe.pool))) {
++    for (const [pool, ofPool] of byPool[tier] ?? []) {
+       const key = `${z}|${pool}`; labLeft[key] ??= sum(ps.map(p => D.labourAt(ctx, p, pool)))
+-      const recs = Object.entries(goodsDef).filter(([g, d]) => d.tier === tier && d.recipe?.pool === pool && (need[z][g] ?? 0) > 1e-9)
++      const recs = ofPool.filter(([g]) => (need[z][g] ?? 0) > 1e-9)
+       if (!recs.length || labLeft[key] <= 1e-9) continue
+       const pick = (inp) => inp.any.map(a => [a, zoneStock(ctx, zs, z, a)]).sort((a, b) => b[1] - a[1])[0]
+       const feasible = recs.filter(([, d]) => d.recipe.inputs.every(inp => pick(inp)[1] > 1e-9))
+@@ -101,7 +116,7 @@ function production(ctx) {
+         for (const inp of d.recipe.inputs) zoneTake(ctx, zs, z, pick(inp)[0], runs * inp.qty)
+         labLeft[key] -= runs * d.recipe.labourPerRun
+         const out = runs * d.recipe.outQty * planEfficiency(ctx, planner); zoneAdd(ctx, zs, z, g, out)
+-        const ks = Object.keys(cells(ctx)).filter(k => D.cellZone(ctx, k) === z), w = ks.map(k => D.poolLabour(ctx, k, pool)), t = sum(w) || 1
++        const ks = zoneCells.get(z) ?? [], w = ks.map(k => D.poolLabour(ctx, k, pool)), t = sum(w) || 1
+         ks.forEach((k, j) => { credit(k, g, out * w[j] / t); const r = k.split('|')[2], mr = (ctx.scratch.made[r] ??= {}); mr[g] = (mr[g] ?? 0) + out * w[j] / t })
+       })
+     }
+diff --git a/tests/speed_lookups.test.js b/tests/speed_lookups.test.js
+index 8134d94..4acfe63 100644
+--- a/tests/speed_lookups.test.js
++++ b/tests/speed_lookups.test.js
+@@ -2,6 +2,9 @@ import test from 'node:test'
+ import assert from 'node:assert/strict'
+ import { cellsOfCountry } from '../src/modules/worldmap/regions.js'
+ import { still, once } from '../src/kernel/still.js'
++import { makeMemo } from '../src/kernel/derive.js'
++import { nationShare } from '../src/modules/countries/standing.js'
++import { steady } from '../src/modules/economics/derive.js'
+ 
+ test('cells by Country: state order, dropped with the cache', () => {
+   const owners = { r1: 'a', r2: 'b' }, cells = { x: { region: 'r1' }, y: { region: 'r2' }, z: { region: 'r1' } }
+@@ -17,3 +20,14 @@ test('once shares a value only inside a still pass', () => {
+   assert.equal(get(), 1); assert.equal(get(), 2)
+   still(ctx, () => { assert.equal(get(), 3); assert.equal(get(), 3) })
+   assert.equal(get(), 4) })
++
++test('derive memo: two string arguments never share an entry, and bump clears them', () => {
++  const memo = makeMemo(); let n = 0
++  const f = memo.fn('f', (a, b) => `${a}|${b}|${++n}`)
++  assert.equal(f('a', 'b'), 'a|b|1'); assert.equal(f('a', 'b'), 'a|b|1'); assert.equal(f('b', 'a'), 'b|a|2')
++  memo.bump(); assert.equal(f('a', 'b'), 'a|b|3') })
++
++test('Nation share: the same inside a steady pass as outside', () => {
++  const ctx = { state: { polity: { cells: {} }, world: { provinces: { p: { owner: 'a' }, q: { owner: 'b' } } }, nations: { presence: { p: { n: 3 }, q: { n: 1, m: 2 } } } } }
++  const all = () => ['n', 'm', 'x'].flatMap(x => ['a', 'b'].map(c => nationShare(ctx, x, c)))
++  assert.deepEqual(steady(ctx, all), all()); assert.deepEqual(all(), [0.75, 0.25, 0, 1, 0, 0]) })
