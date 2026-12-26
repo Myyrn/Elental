@@ -1,0 +1,636 @@
+From 31d2fbbf61a34dfa3d34ccc3965f1060e242b3a6 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 06:49:30 +0000
+Subject: [PATCH] diplomacy/ui: negotiation screen rules; no player walk-out,
+ ledger strength, diplomacy badge, infinite run
+
+---
+ .outline/ai_diplomacy__kb.md.json    |  8 ++--
+ .outline/diplomacy__kb.md.json       | 23 ++++++------
+ .outline/diplomacy__spec.md.json     | 22 +++++------
+ .outline/ui__kb.md.json              | 55 ++++++++++++++--------------
+ .outline/ui__spec.md.json            | 19 +++++-----
+ changelog/2026-12-22.md              |  8 ++++
+ kb/ai_diplomacy__kb.md               |  3 +-
+ kb/diplomacy__kb.md                  | 17 ++++++---
+ kb/ui__kb.md                         | 37 +++++++++++++++----
+ spec/ai_diplomacy__spec.md           |  2 +-
+ spec/diplomacy__spec.md              |  8 ++--
+ spec/ui__spec.md                     | 17 ++++++---
+ src/client/readouts.js               |  6 ++-
+ src/modules/diplomacy/negotiation.js |  2 +-
+ src/ui/app.js                        | 14 ++++---
+ src/ui/extras.js                     | 13 +++++++
+ tests/negotiation.test.js            |  7 ++++
+ 17 files changed, 166 insertions(+), 95 deletions(-)
+
+diff --git a/.outline/ai_diplomacy__kb.md.json b/.outline/ai_diplomacy__kb.md.json
+index a56a4e2..3992534 100644
+--- a/.outline/ai_diplomacy__kb.md.json
++++ b/.outline/ai_diplomacy__kb.md.json
+@@ -1,5 +1,5 @@
+ {"file":"kb/ai_diplomacy__kb.md","headings":[
+-  {"l":1,"t":"AI — Diplomacy — Knowledge Base","s":1,"e":90},
++  {"l":1,"t":"AI — Diplomacy — Knowledge Base","s":1,"e":91},
+   {"l":2,"t":"Data Structures","s":5,"e":53},
+   {"l":3,"t":"Principles","s":7,"e":11},
+   {"l":3,"t":"Posture(A → B) (derived)","s":12,"e":22},
+@@ -7,7 +7,7 @@
+   {"l":3,"t":"Leverage weights (decision-time)","s":33,"e":35},
+   {"l":3,"t":"Contested Asset (derived readout)","s":36,"e":46},
+   {"l":3,"t":"Action Score","s":47,"e":53},
+-  {"l":2,"t":"Rules","s":54,"e":68},
+-  {"l":2,"t":"Cross-references","s":69,"e":75},
+-  {"l":2,"t":"Status","s":76,"e":90}
++  {"l":2,"t":"Rules","s":54,"e":69},
++  {"l":2,"t":"Cross-references","s":70,"e":76},
++  {"l":2,"t":"Status","s":77,"e":91}
+ ]}
+diff --git a/.outline/diplomacy__kb.md.json b/.outline/diplomacy__kb.md.json
+index 43eb64b..7805472 100644
+--- a/.outline/diplomacy__kb.md.json
++++ b/.outline/diplomacy__kb.md.json
+@@ -1,20 +1,19 @@
+ {"file":"kb/diplomacy__kb.md","headings":[
+-  {"l":1,"t":"Diplomacy — Knowledge Base","s":1,"e":435},
+-  {"l":2,"t":"Data Structures","s":37,"e":332},
++  {"l":1,"t":"Diplomacy — Knowledge Base","s":1,"e":442},
++  {"l":2,"t":"Data Structures","s":37,"e":337},
+   {"l":3,"t":"Casus Belli (CB)","s":39,"e":81},
+   {"l":3,"t":"Reputational Leverage","s":82,"e":94},
+   {"l":3,"t":"Great-power backing (derived — replaces \"Concert\", 2026-11-03)","s":95,"e":99},
+   {"l":3,"t":"Government-to-Government standing (settled 2026-11-03)","s":100,"e":102},
+   {"l":3,"t":"Leverage (general)","s":103,"e":107},
+   {"l":3,"t":"Leverage Categories (readouts settled 2026-11-02; weights by AI-Diplomacy from the Portrait, settled 2026-11-03)","s":108,"e":138},
+-  {"l":3,"t":"Negotiation Session (2026-11-10)","s":139,"e":180},
+-  {"l":3,"t":"Axis Bundle (shared substrate — Sanctions/Dependency/Alliance)","s":181,"e":201},
+-  {"l":3,"t":"Sanction / Dependency / Alliance","s":202,"e":224},
+-  {"l":3,"t":"Cooperation / Facilitation Grant","s":225,"e":231},
+-  {"l":3,"t":"Diplomacy/Espionage Action Threshold (settled 2026-11-02)","s":232,"e":242},
+-  {"l":3,"t":"Action Catalogue (2026-11-10)","s":243,"e":313},
+-  {"l":3,"t":"Covert Faction Influence & Foreign Propaganda (settled shape 2026-11-01)","s":314,"e":332},
+-  {"l":2,"t":"Rules","s":333,"e":385},
+-  {"l":2,"t":"Cross-references","s":386,"e":398},
+-  {"l":2,"t":"Status","s":399,"e":435}
++  {"l":3,"t":"Negotiation Session (2026-11-10)","s":139,"e":206},
++  {"l":3,"t":"Sanction / Dependency / Alliance","s":207,"e":229},
++  {"l":3,"t":"Cooperation / Facilitation Grant","s":230,"e":236},
++  {"l":3,"t":"Diplomacy/Espionage Action Threshold (settled 2026-11-02)","s":237,"e":247},
++  {"l":3,"t":"Action Catalogue (2026-11-10)","s":248,"e":318},
++  {"l":3,"t":"Covert Faction Influence & Foreign Propaganda (settled shape 2026-11-01)","s":319,"e":337},
++  {"l":2,"t":"Rules","s":338,"e":391},
++  {"l":2,"t":"Cross-references","s":392,"e":404},
++  {"l":2,"t":"Status","s":405,"e":442}
+ ]}
+diff --git a/.outline/diplomacy__spec.md.json b/.outline/diplomacy__spec.md.json
+index 2f97f95..6af4455 100644
+--- a/.outline/diplomacy__spec.md.json
++++ b/.outline/diplomacy__spec.md.json
+@@ -1,19 +1,19 @@
+ {"file":"spec/diplomacy__spec.md","headings":[
+-  {"l":1,"t":"Diplomacy — Specification","s":1,"e":338},
+-  {"l":2,"t":"Data Structures","s":5,"e":266},
++  {"l":1,"t":"Diplomacy — Specification","s":1,"e":340},
++  {"l":2,"t":"Data Structures","s":5,"e":268},
+   {"l":3,"t":"Casus Belli (CB)","s":18,"e":45},
+   {"l":3,"t":"Reputational Leverage","s":46,"e":56},
+   {"l":3,"t":"Great-power backing (derived — replaces \"Concert\", 2026-11-03)","s":57,"e":64},
+   {"l":3,"t":"Government-to-Government standing (settled 2026-11-03)","s":65,"e":71},
+   {"l":3,"t":"Leverage (general)","s":72,"e":75},
+   {"l":3,"t":"Leverage Categories (readouts settled 2026-11-02; weights by AI-Diplomacy from the Portrait, settled 2026-11-03)","s":76,"e":90},
+-  {"l":3,"t":"Negotiation Session (2026-11-10)","s":91,"e":159},
+-  {"l":3,"t":"Axis Bundle (shared substrate — Sanctions/Dependency/Alliance)","s":160,"e":187},
+-  {"l":3,"t":"Sanction / Dependency / Alliance","s":188,"e":205},
+-  {"l":3,"t":"Cooperation / Facilitation Grant","s":206,"e":214},
+-  {"l":3,"t":"Diplomacy/Espionage Action Threshold (settled 2026-11-02)","s":215,"e":226},
+-  {"l":3,"t":"Action Catalogue (2026-11-10)","s":227,"e":248},
+-  {"l":3,"t":"Covert Faction Influence & Foreign Propaganda (settled shape 2026-11-01)","s":249,"e":266},
+-  {"l":2,"t":"Rules","s":267,"e":305},
+-  {"l":2,"t":"Status","s":306,"e":338}
++  {"l":3,"t":"Negotiation Session (2026-11-10)","s":91,"e":161},
++  {"l":3,"t":"Axis Bundle (shared substrate — Sanctions/Dependency/Alliance)","s":162,"e":189},
++  {"l":3,"t":"Sanction / Dependency / Alliance","s":190,"e":207},
++  {"l":3,"t":"Cooperation / Facilitation Grant","s":208,"e":216},
++  {"l":3,"t":"Diplomacy/Espionage Action Threshold (settled 2026-11-02)","s":217,"e":228},
++  {"l":3,"t":"Action Catalogue (2026-11-10)","s":229,"e":250},
++  {"l":3,"t":"Covert Faction Influence & Foreign Propaganda (settled shape 2026-11-01)","s":251,"e":268},
++  {"l":2,"t":"Rules","s":269,"e":307},
++  {"l":2,"t":"Status","s":308,"e":340}
+ ]}
+diff --git a/.outline/ui__kb.md.json b/.outline/ui__kb.md.json
+index 90ab2fb..0ecbc1d 100644
+--- a/.outline/ui__kb.md.json
++++ b/.outline/ui__kb.md.json
+@@ -1,29 +1,30 @@
+ {"file":"kb/ui__kb.md","headings":[
+-  {"l":1,"t":"UI — Knowledge Base","s":1,"e":466},
+-  {"l":2,"t":"Data Structures","s":17,"e":355},
+-  {"l":3,"t":"Shell (persistent across workspaces)","s":19,"e":43},
+-  {"l":3,"t":"Workspace (top-level enum, replaces Screen)","s":44,"e":56},
+-  {"l":3,"t":"Scope (one syntax, shared with Rights/Duties/Control/Requisition)","s":57,"e":83},
+-  {"l":3,"t":"Lens System (Map workspace — togglable, instant, non-destructive)","s":84,"e":115},
+-  {"l":3,"t":"Map Symbols and Army Markers (2026-11-10)","s":116,"e":130},
+-  {"l":3,"t":"Army Orders (click-to-move — 2026-11-10)","s":131,"e":137},
+-  {"l":3,"t":"Occupation and Siege Display (2026-11-10, confirmed)","s":138,"e":144},
+-  {"l":3,"t":"Battle Report message (2026-11-10)","s":145,"e":151},
+-  {"l":3,"t":"Mobilization and Standing Army controls (2026-11-10)","s":152,"e":156},
+-  {"l":3,"t":"Veto Factors Panel (2026-11-10)","s":157,"e":159},
+-  {"l":3,"t":"Grid (rendering)","s":160,"e":166},
+-  {"l":3,"t":"Edge Rendering (structural, identical across lenses)","s":167,"e":171},
+-  {"l":3,"t":"Habitability Visual States / Resource Iconography","s":172,"e":176},
+-  {"l":3,"t":"Visibility Stamp (on every political, covert or foreign readout)","s":177,"e":186},
+-  {"l":3,"t":"Allocation Dial (the generic dial widget — settled 2026-11-03)","s":187,"e":230},
+-  {"l":3,"t":"Threshold Meter (fixed-threshold actions)","s":231,"e":240},
+-  {"l":3,"t":"Event Draft (staged pipeline for events)","s":241,"e":254},
+-  {"l":3,"t":"Analysis Widgets","s":255,"e":276},
+-  {"l":3,"t":"Workspace Specs","s":277,"e":333},
+-  {"l":3,"t":"Docked Detail Panel (live from owning module)","s":334,"e":340},
+-  {"l":3,"t":"Debug Mode","s":341,"e":348},
+-  {"l":3,"t":"Actions (UI-level)","s":349,"e":355},
+-  {"l":2,"t":"Rules","s":356,"e":415},
+-  {"l":2,"t":"Cross-references","s":416,"e":426},
+-  {"l":2,"t":"Status","s":427,"e":466}
++  {"l":1,"t":"UI — Knowledge Base","s":1,"e":487},
++  {"l":2,"t":"Data Structures","s":17,"e":372},
++  {"l":3,"t":"Shell (persistent across workspaces)","s":19,"e":44},
++  {"l":3,"t":"Workspace (top-level enum, replaces Screen)","s":45,"e":57},
++  {"l":3,"t":"Scope (one syntax, shared with Rights/Duties/Control/Requisition)","s":58,"e":84},
++  {"l":3,"t":"Lens System (Map workspace — togglable, instant, non-destructive)","s":85,"e":116},
++  {"l":3,"t":"Map Symbols and Army Markers (2026-11-10)","s":117,"e":131},
++  {"l":3,"t":"Army Orders (click-to-move — 2026-11-10)","s":132,"e":138},
++  {"l":3,"t":"Occupation and Siege Display (2026-11-10, confirmed)","s":139,"e":145},
++  {"l":3,"t":"Battle Report message (2026-11-10)","s":146,"e":152},
++  {"l":3,"t":"Mobilization and Standing Army controls (2026-11-10)","s":153,"e":157},
++  {"l":3,"t":"Veto Factors Panel (2026-11-10)","s":158,"e":162},
++  {"l":3,"t":"Grid (rendering)","s":163,"e":169},
++  {"l":3,"t":"Edge Rendering (structural, identical across lenses)","s":170,"e":174},
++  {"l":3,"t":"Habitability Visual States / Resource Iconography","s":175,"e":179},
++  {"l":3,"t":"Visibility Stamp (on every political, covert or foreign readout)","s":180,"e":189},
++  {"l":3,"t":"Allocation Dial (the generic dial widget — settled 2026-11-03)","s":190,"e":233},
++  {"l":3,"t":"Threshold Meter (fixed-threshold actions)","s":234,"e":243},
++  {"l":3,"t":"Event Draft (staged pipeline for events)","s":244,"e":257},
++  {"l":3,"t":"Analysis Widgets","s":258,"e":279},
++  {"l":3,"t":"Negotiation Screen (2026-12-25)","s":280,"e":289},
++  {"l":3,"t":"Workspace Specs","s":290,"e":350},
++  {"l":3,"t":"Docked Detail Panel (live from owning module)","s":351,"e":357},
++  {"l":3,"t":"Debug Mode","s":358,"e":365},
++  {"l":3,"t":"Actions (UI-level)","s":366,"e":372},
++  {"l":2,"t":"Rules","s":373,"e":435},
++  {"l":2,"t":"Cross-references","s":436,"e":446},
++  {"l":2,"t":"Status","s":447,"e":487}
+ ]}
+diff --git a/.outline/ui__spec.md.json b/.outline/ui__spec.md.json
+index 2d99aec..2311e7e 100644
+--- a/.outline/ui__spec.md.json
++++ b/.outline/ui__spec.md.json
+@@ -1,6 +1,6 @@
+ {"file":"spec/ui__spec.md","headings":[
+-  {"l":1,"t":"UI — Specification","s":1,"e":264},
+-  {"l":2,"t":"Data Structures","s":5,"e":184},
++  {"l":1,"t":"UI — Specification","s":1,"e":271},
++  {"l":2,"t":"Data Structures","s":5,"e":189},
+   {"l":3,"t":"Shell (persistent across workspaces)","s":17,"e":30},
+   {"l":3,"t":"Workspace (top-level enum, replaces Screen)","s":31,"e":41},
+   {"l":3,"t":"Scope (one syntax, shared with Rights/Duties/Control/Requisition)","s":42,"e":54},
+@@ -19,11 +19,12 @@
+   {"l":3,"t":"Threshold Meter (fixed-threshold actions)","s":111,"e":113},
+   {"l":3,"t":"Event Draft (staged pipeline for events)","s":114,"e":139},
+   {"l":3,"t":"Analysis Widgets","s":140,"e":145},
+-  {"l":3,"t":"Workspace Specs","s":146,"e":172},
+-  {"l":3,"t":"Docked Detail Panel (live from owning module)","s":173,"e":176},
+-  {"l":3,"t":"Debug Mode","s":177,"e":180},
+-  {"l":3,"t":"Actions (UI-level)","s":181,"e":184},
+-  {"l":2,"t":"Rules","s":185,"e":225},
+-  {"l":3,"t":"UI pass 2026-12-24 (kb rules 50-55)","s":219,"e":225},
+-  {"l":2,"t":"Status","s":226,"e":264}
++  {"l":3,"t":"Negotiation Screen (2026-12-25)","s":146,"e":150},
++  {"l":3,"t":"Workspace Specs","s":151,"e":177},
++  {"l":3,"t":"Docked Detail Panel (live from owning module)","s":178,"e":181},
++  {"l":3,"t":"Debug Mode","s":182,"e":185},
++  {"l":3,"t":"Actions (UI-level)","s":186,"e":189},
++  {"l":2,"t":"Rules","s":190,"e":231},
++  {"l":3,"t":"UI pass 2026-12-24 (kb rules 50-55)","s":225,"e":231},
++  {"l":2,"t":"Status","s":232,"e":271}
+ ]}
+diff --git a/changelog/2026-12-22.md b/changelog/2026-12-22.md
+index bd97027..29d7ea0 100644
+--- a/changelog/2026-12-22.md
++++ b/changelog/2026-12-22.md
+@@ -1,5 +1,13 @@
+ # Changelog — 2026-12-22 (partition 2026-12-22; newest entry first; closes at 32 kb; the previous partition is changelog/2026-12-19.md)
+ 
++## diplomacy/ui: negotiation screen rules, badge, ∞ run — 2026-12-26
++
++- Designer: ledger strength counts the mobilizable levy; diplomacy badge for new things only; a modal Negotiation / Peace Conference screen with drafts; diplomatic lens; run slider 1–100 then ∞; sessions stay two-sided with participants; the player never walks out automatically; AI offers reach the player as sessions (kb: diplomacy, ui, ai_diplomacy).
++- Code: walk-out for AI sides only; Country and Empire ledger strength; `diploNews` (badge, stops a multi-turn run); ∞ on the slider.
++- Not built: the Negotiation screen, the diplomatic lens, AI offers as sessions.
++- Chosen by Claude, awaiting OK: strength is a headcount; a war declared on the player also stops a run.
++- Tests: one written, the suite not run (the designer runs it).
++
+ ## war/worldmap/ui: emptying a Region, plan editing, auto-assign, defended countries — 2026-12-25
+ 
+ - Designer: a province transfer may empty its donor Region; a plan's goals are edited in place; Auto-assign spreads manual-command armies over the plans by strength; defend the whole country takes a list of Countries, own preselected.
+diff --git a/kb/ai_diplomacy__kb.md b/kb/ai_diplomacy__kb.md
+index 6c9f98c..9fcb018 100644
+--- a/kb/ai_diplomacy__kb.md
++++ b/kb/ai_diplomacy__kb.md
+@@ -65,6 +65,7 @@ The Decision Log is read as evidence (what has already been tried, what worked,
+ 10. **Internal politics on autopilot.** The AI uses only actions the player also has (Allocation Dial defaults, the standing spending dial with its reserve floor). It has no hidden stability number; neglect has the same consequences as it would for a neglectful player. Internal nuance is deferred.
+ 11. **Fog.** Alpha reads exact data; once fog-of-war exists the AI reads estimates (post-alpha).
+ 12. **Treaty talks (confirmed 2026-12-15)**: an AI Country opens a Negotiation Session and, a turn later, offers one term: Defensive Pact, Benevolent Neutrality or trade Cooperation, the first it would sign itself (and, between AI Countries, the other would sign). Not with a Country it is at war with or shares a CB with. One talk of its own at a time; 4 turns' rest with a partner after a closed one.
++13. **(2026-12-25, designer)** Where an AI Country would send a one-shot treaty proposal to the **player**, it opens a Negotiation Session and puts that term (or puts it in the pair's open session), so every offer reaches the player on one screen. Between AI Countries the one-shot proposal stays.
+ 
+ ## Cross-references
+ - **Diplomacy** — Action Catalogue, Leverage readouts, CB tiers and persistence, false flags (a self-targeted false flag is post-alpha), Negotiation Session, `diplomacy__kb.md`.
+@@ -86,4 +87,4 @@ The Decision Log is read as evidence (what has already been tried, what worked,
+   - Data Structures > Leverage weights (decision-time) = 1
+   - Data Structures > Contested Asset (derived readout) = 2
+   - Data Structures > Action Score = 1
+-  - Rules = 4
++  - Rules = 5
+diff --git a/kb/diplomacy__kb.md b/kb/diplomacy__kb.md
+index d3b1944..cc5c227 100644
+--- a/kb/diplomacy__kb.md
++++ b/kb/diplomacy__kb.md
+@@ -151,7 +151,7 @@ Negotiation(A, B) = { terms (each side's proposals; the Peace Conference's are s
+ - **Alpha shape (2026-12-01, confirmed by the designer)**:
+   - **The table.** A session is opened by one Country with another (one open session per pair at a time). Each side puts **terms** on the table; a term is a treaty of the existing kinds (the alliance tiers, Dependency, Confederation, Cooperation, Merger — a Sanction or Embargo is a unilateral act and is never a treaty-session term; for peace terms see Rules). A term is checked like a treaty proposal when it is put (unknown axis, overlord or senior not a party, a Merger's preconditions) and an identical term is refused. Terms can be removed by the side that put them. The alliance chain applies on the table: putting a higher link replaces the lower chain links already there, and a lower link is refused while a higher one stands; Coalition and Guarantee are independent.
+   - **Sign-off.** The side that edits the table (puts or removes a term) signs off on it as it then stands, and any edit clears the other side's sign-off. The other side signs off with an explicit accept; an AI Government signs off by itself once its satisfaction reaches the approval level of the treaty stance. When both have signed off, the session **concludes** at the Diplomacy step: every term goes through ratification as for a proposal — the treaty Veto holders of both Countries, ForeignPolicy consent, a Merger's preconditions checked again — and a term that fails is struck with its reason while the others are installed. The session then closes.
+-  - **Satisfaction and walk-out.** The satisfaction of a side is the **mean over the terms on the table of its treaty stance** (the stance of the ratification skeleton: material self-interest of the term × a modifier from the other Country's Reputational Leverage); an empty table reads 0. The walk-out threshold is the approval level lowered by a gap (**placeholders**; numbers pass). A side whose satisfaction is below it **withdraws automatically** at the Diplomacy step, which counts as a withdrawal for the mark.
++  - **Satisfaction and walk-out.** The satisfaction of a side is the **mean over the terms on the table of its treaty stance** (the stance of the ratification skeleton: material self-interest of the term × a modifier from the other Country's Reputational Leverage); an empty table reads 0. The walk-out threshold is the approval level lowered by a gap (**placeholders**; numbers pass). An **AI side** whose satisfaction is below it **withdraws automatically** at the Diplomacy step, which counts as a withdrawal for the mark. **A player side never withdraws automatically** (2026-12-25): only the player's own withdrawal closes its side.
+   - **The mark.** The withdrawing Country is the stronger party when it wins **more of the four Leverage categories** against the other than the other wins against it (categories compared one by one, never summed; a tie leaves no mark). The mark is a negative modifier of fixed size on **the other Country's Reputational Leverage stack toward the withdrawing Country**, which lowers the withdrawer's Diplomatic Leverage over it, and decays like the rest of the stack. Bloc-pair scoping applies to the comparison (confirmed 2026-12-17): the other side counts with its bloc.
+   - **Meter.** A side sees the other side's satisfaction, walk-out threshold and sign-off, stamped `live` (exact in alpha).
+   - **Not in the alpha slice**: the fog-of-war estimate. (Bloc-pair scoping and AI Countries in a treaty session are in the slice since 2026-12-17.)
+@@ -175,10 +175,15 @@ Negotiation(A, B) = { terms (each side's proposals; the Peace Conference's are s
+   - **Sign-off and the `war` Veto (2026-12-03).** Signing off is the Government decision that ends the war and is gated by the `war` Veto domain of the signing Country; putting and removing terms is not gated. In a Peace Conference an edit signs nobody off and clears both sign-offs. An AI side signs off only when the same gate would not block it.
+   - **White Peace (2026-12-03).** No obligatory term and no accepted optional term at conclusion: the war ends, nothing changes hands, no treaty is made, the Occupation of both sides is removed. Shown in the UI as **White Peace** with an explanation, never as a lack of terms; derived, never stored.
+   - **Conclusion** installs the obligatory terms and the accepted optional terms **without the treaty Veto ratification**, removes Occupation and ends the war; the conference then closes. A Cede whose province no longer belongs to the ceding side is struck (2026-12-03, built on the designer's order, to be confirmed; proposed 2026-12-04: the same check guards the one-shot Propose Peace, `war__kb.md`). A conference whose war ends by another path closes without a mark.
+-  - **AI Countries (2026-12-04, proposed)** open a conference and put their demands with the player's own acts (`openPeaceConference`, `putTerm`; the rules are `ai_war__kb.md`); their sign-off, optional-term choices and walk-out are this file's automatic step above. A treaty session has no AI proposer yet.
++  - **AI Countries (2026-12-04, proposed)** open a conference and put their demands with the player's own acts (`openPeaceConference`, `putTerm`; the rules are `ai_war__kb.md`); their sign-off, optional-term choices and walk-out are this file's automatic step above. AI proposals in a treaty session: `ai_diplomacy__kb.md`, Rules 12-13.
+   - **Internal wars** open the same session with Concession and Secession terms (`war__kb.md`, Internal armed conflict — sizing and resolution; confirmed by the designer 2026-12-16). **Not in this shape**: a Merger or Sanction as a peace term, an AI proposing in a treaty session.
+ 
+-### Axis Bundle (shared substrate — Sanctions/Dependency/Alliance)
++  - **The negotiation screen (2026-12-25, designer; drawn by `ui__kb.md`, Negotiation Screen).**
++    - A session stays **two-sided**. Around each side are shown its **participants**, which are not all its allies: in a Peace Conference the Countries fighting on that side now (one out by a separate peace, or that never joined, is absent); in a treaty session the Countries the side's terms would bind (its bloc).
++    - **Draft**: the player's changes are saved as queued orders when the screen is left and take effect when the next turn is calculated; until then they can be edited or discarded.
++    - **Term weight** (derived): the side's satisfaction with the term minus without it. **Leverage factors** (derived): the five largest signed contributions to each of the four categories (reputation entries; cross-border trade edges; armies, Exhaustion and Show of Force; cell groups), never summed across categories.
++
++ — Sanctions/Dependency/Alliance)
+ ```
+ Axis ∈ { CultureLanguageSovereignty, MilitaryCap, ForeignPolicy,
+          TradeAccess, Succession, Fortification, ResourceExportBan,
+@@ -382,6 +387,7 @@ deniability cost.
+ - **Demand**: a treaty kind in which the target grants the demander the listed axes (Disarmament = MilitaryCap, Fortification, LaborMigrationBan, trade axes). A refused great-power-backed Demand marks the refuser with the supporters. A Fortification demand in `dismantle` mode takes down the target's fortresses in the named Regions; `ban-new-construction` has nothing to stop yet.
+ 
+ **One alliance per pair (confirmed 2026-12-17)**: two Countries hold at most one active Benevolent Neutrality, Defensive or Standing Offensive alliance; signing another tier replaces it. The same offer made by both sides signs once. Guarantees (directed) and Coalitions are not affected.
++33. **(2026-12-25, designer)** Walk-out is automatic for AI sides only. Negotiations stay two-sided with participants shown around the sides; the player's edits are a draft until the next turn is calculated.
+ 
+ ## Cross-references
+ - **Internal Politics** — Ratification/Veto reads IP's `treaty` Veto domain directly; Foreign Standing is a per-(cell, foreign Country) derived value (Nation Sympathy + cell-specific terms); propaganda and covert influence write into the cell-specific terms; nothing aggregates back into Sympathy. The Domain checklist of Demand a Say in Domestic Law reads IP's Veto domain list. **(2026-12-07)** Internal Politics' default hand-off (step 5) asks this file for the Restitution CB of a foreign creditor's Country (`internal_politics__kb.md`, Credit default consequences).
+@@ -417,6 +423,7 @@ deniability cost.
+ - **2026-12-03 — Peace Conference, designer-confirmed with changes (Negotiation Session rev 5, Rule 31; `war__kb.md` Peace Conference rev 3)**: **confirmed as proposed**: peace terms, satisfaction, optional terms, the one-shot path, the forms and the Negotiations card. **Changed**: the `war` Veto gates signing off the deal, not opening a conference (editing is not gated, signs nobody off, and clears both sign-offs); a white peace is displayed as **White Peace** with an explanation. **Answered**: a peace-term session is a different mechanic from a negotiation in peace on the same engine (table in Negotiation Session). **Built on the designer's order, to be confirmed**: the re-check at conclusion that a ceded province still belongs to the ceding side. **Open**: concessions in the Rights/Duties vocabulary and internal conflicts on the session; a Merger or Sanction as a peace term; bloc-pair scoping; AI proposals in a treaty session.
+ - **2026-12-04 — proposed (Negotiation Session rev 6, Rule 31)**: AI Countries open and fill a Peace Conference with the player's own acts (designer's instruction; rules in `ai_war__kb.md`); no rule of this file changed, the pointers were corrected; the cession re-check also guards the one-shot Propose Peace (`war__kb.md`).
+ - **2026-12-07 — settled (designer; Casus Belli rev 2, Rule 32)**: a Government default on a foreign creditor's debt gives the creditor's Country a **Rights-tier CB, Restitution**; **all three proposals confirmed the same day**: the CB is event-based (a decaying modifier, Rights-tier persistence), the automatic default creates it too, and "Restitution" names the consequence. No separate Reputational Leverage penalty. Code and tests written 2026-12-07 (`polity/step.js` `readPolityQueue` calls this file's `grantCB`; not run). **Open**: the CB's magnitude (`cb.mag.default`, numbers pass); whether a debt a Merger passes to a senior opens a CB for a creditor of the lesser (not designed).
++- **2026-12-25 — settled (designer)**: the player never walks out automatically; two-sided sessions with participants; draft until the next turn; AI one-shot proposals to the player arrive as sessions. Walk-out in code; the rest is a target.
+ - **Rev:** (tracked = every `###` under Data Structures; `Rules` as one section while it has no `###`; bootstrap 2026-11-12)
+   - Data Structures > Casus Belli (CB) = 3
+   - Data Structures > Reputational Leverage = 1
+@@ -424,11 +431,11 @@ deniability cost.
+   - Data Structures > Government-to-Government standing (settled 2026-11-03) = 1
+   - Data Structures > Leverage (general) = 1
+   - Data Structures > Leverage Categories (readouts settled 2026-11-02; weights by AI-Diplomacy from the Portrait, settled 2026-11-03) = 3
+-  - Data Structures > Negotiation Session (2026-11-10) = 9
++  - Data Structures > Negotiation Session (2026-11-10) = 10
+   - Data Structures > Axis Bundle (shared substrate — Sanctions/Dependency/Alliance) = 2
+   - Data Structures > Sanction / Dependency / Alliance = 3
+   - Data Structures > Cooperation / Facilitation Grant = 1
+   - Data Structures > Diplomacy/Espionage Action Threshold (settled 2026-11-02) = 1
+   - Data Structures > Action Catalogue (2026-11-10) = 3
+   - Data Structures > Covert Faction Influence & Foreign Propaganda (settled shape 2026-11-01) = 1
+-  - Rules = 11
++  - Rules = 12
+diff --git a/kb/ui__kb.md b/kb/ui__kb.md
+index 27dc39c..510251c 100644
+--- a/kb/ui__kb.md
++++ b/kb/ui__kb.md
+@@ -21,7 +21,8 @@ open. The **Allocation Dial** semantics are confirmed (2026-11-03) and written i
+ Shell = { TopBar, ScopePicker, OrdersTray, CommitmentsLedger, MessageFeed, DockedDetailPanel }
+ TopBar = { turn/phase, pool meters (Control, Coordination, Observation: produced vs committed),
+            Ledger balance + net flow, alert counts (live Questions; unobserved-state notice),
+-           End Turn, RunTurns (slider 1–100, default 5) }
++           End Turn, RunTurns (slider 1–100 then ∞, default 5) }
++// ∞ is the position after 100: turns run until Stop. Any multi-turn run stops on an urgent message, diplomacy news and a war declared on the player included.
+ ```
+ - **ScopePicker** is global: every workspace reads the current Scope.
+ - **OrdersTray** collects this turn's queued dial changes, commitments and
+@@ -157,6 +158,8 @@ Each battle is **one Message Feed message** rendered from War's `BattleReport` (
+ ### Veto Factors Panel (2026-11-10)
+ Part of the Event Draft **gating panel**. For each covering Veto/Council holder it lists, next to the stance estimate (self-interest × Preference alignment), the **factors that could keep it from using the Veto in this vote**: the acceptance factors (crisis severity, its own exposure, burden share, visible alternatives), concessions or benefits the Government could add (compensation, a Right granted, which offset an entitlement loss), its Opinion-toward-Government and the Control cost and entitlement loss it would face if the act is forced through; the factors pushing the other way are listed too. Each factor links to its source (Why? entry or stock); factors the player cannot observe show `unknown` under the visibility stamp, never a guess.
+ 
++**Diplomacy lens (2026-12-25)**: native resolution Country. Fill = that Country's opinion (Foreign Standing) of the player. Diagonal stripes = ties with the player: cooperation and alliance (green), sanction or embargo (red), dependency (orange; the direction is named in the tooltip and legend); several ties alternate their colours. The occupation cross-hatch stays distinct.
++
+ ### Grid (rendering)
+ Pointy-top, odd-r offset hex, 25×20 at alpha; **every hex is a province** (Sea and lake hexes included, 2026-11-09/10 — 500 provinces), sourced from
+ World Map's 157×114 @16px/cell raw terrain grid by majority-vote/centroid
+@@ -274,6 +277,16 @@ Decision Log visibility (public / covert).
+   - **Peace Conference rows (2026-12-03, confirmed)**: a Peace Conference is a row of the same card, also reachable from the Military tab through **Open a Peace Conference** (offered for any active war between two Countries; opening is not gated). Each term shows its **class** (obligatory or optional) and whose it is; the player's own terms are removable. **Sign off** is an explicit button (editing the table signs nobody off and clears both sign-offs, shown as such), and it goes through the gating panel because the `war` Veto gates it: a refused sign-off shows the holders that refused (a message of kind "order refused"). A recipient chooses which optional terms to accept when signing off (none ticked = all). The meter shows the other side's satisfaction (its `peace_evaluation` of the obligatory terms) and walk-out threshold as for any session.
+   - **White Peace (2026-12-03, designer)**: when the table holds no obligatory term and no accepted optional term, the row is headed **White Peace** instead of an empty list, with the explanation: *"Both sides end the war with no terms: no province changes owner, no treaty is made, and every occupation ends so that occupied provinces return to the control of their owners."* It can be signed off like any other table. A table that holds only optional terms reads **White Peace unless an optional term is accepted**. The label is drawn from War's derived `white_peace` readout; the UI never shows this case as a lack of terms and never explains the shared session mechanic (Rule 13).
+ 
++### Negotiation Screen (2026-12-25)
++A modal screen for one Negotiation Session, opened from the Negotiations card, a message or the Country card. The Peace Conference uses the same screen (plus optional-term choices, White Peace and the `war` Veto on sign-off).
++- **Sides**: the two sides, each with its participants around it (`diplomacy__kb.md`, Negotiation Session).
++- **Table ledger**: every term, who put it, obligatory or optional, its status (on the table, in your draft, signed, optional accepted) and its weight.
++- **Leverage**: the four categories, never summed; each expands to its five strongest factors.
++- **Cession** (Peace Conference only): select provinces on the screen's map or in a list, or **Cede all**; only provinces of the two parties are listed. A multi-selection is one expandable ledger row.
++- **Terms in plain language**: each kind and axis is written as what it does to whom ("Force them to recognise your culture and language as official"), never as a kind-and-axis code.
++- **Direct effects**: beside a term, what it changes for both sides: trade capacity, tariffs and Leverage at once; production and income from a simulated turn, filled in after and labelled "next turn". A term with no computable effect states what it forbids or permits.
++- **Draft**: **Save draft** (also on leaving) keeps the changes as queued orders, applied when the next turn is calculated; **Discard draft** removes them.
++
+ ### Workspace Specs
+ **Polity**
+ - *Questions*: all live Questions sorted by severity with an **attention line**
+@@ -323,6 +336,10 @@ Money: `price_level`, fineness per issuer, Mint draft.
+ - *Military*: Army roster/fielding queue (units marked levy or standing), Mobilization controls, the standing-share dial, Supply, garrison priority (scalar dial per Region, War), Tactics/stance dials, Show of Force readout (formerly the Troop Training commitment), War Score
+   ledger by cell, Exhaustion readout, Peace Conference negotiation — a **stack editor** per side (each proposal marked obligatory or optional; obligatory proposals only accepted/refused, optional ones accepted or refused individually; no size limit) with the negotiation meter and Withdraw, an **Open a Peace Conference** button for each active war, and the **White Peace** display when the table holds no terms (Analysis Widgets).
+ 
++**Military strength in the Country and Empire ledgers (2026-12-25)**: headcount of the standing army + levies in the field + levies that can still be mobilized, so mobilizing does not change it by itself. Military Leverage and AI judgements keep fielded men.
++
++**Diplomacy badge (2026-12-25)**: a message and tab badge for a session opened by the other side, a term the other side adds, or an incoming proposal; once each, never again for an unchanged table.
++
+ **Military tabs added (2026-12-24)**
+ - *Plans*: a form (objective, target, setting) creating a Battle Plan (War); one card per plan and one for armies under manual command; armies are **dragged onto a plan** (a per-army select does the same without a mouse); **Auto-assign** shares all armies under manual command among the plans by strength; a card's **Edit goals** changes that plan's objective and targets; an army on a manual order is marked. Changes are queued orders, and the cards show the queued state.
+ - *Forts*: one row per fortress of the Country (held by it or on its land), however many borders it covers: borders, Region, controller, hard/soft, standing/reduced, upkeep (garrison men under arms), garrison strength and full strength. No build button here.
+@@ -351,7 +368,7 @@ Set Scope / SliceOrder · Scope Back / Forward · Toggle Lens (domain, metric, p
+ (map/regions/table/detail) · Click province/Region/army/cell/Country → Docked Detail
+ Panel · Select army → click target province (queue move order) · Mobilize / Demobilize (cell, Region, Empire) · Edit standing-share dial · Edit Allocation Dial (add per-cell/aggregate/group entry; floor, priority, surplus ratios, cap, sink; reserve floor on the spending dial) ·
+ Open/stage Event Draft · Queue to Orders tray · Release/renew in Commitments
+-ledger · Open a Peace Conference / Edit its table / Sign off / Edit Peace Conference stack / Withdraw from negotiation · End Turn · Run N turns (slider 1–100) · Open Message Feed / message (incl. Battle Report) · Expand a bar's breakdown · Toggle Debug Mode · View Raw.
++ledger · Open a Peace Conference / Edit its table / Sign off / Edit Peace Conference stack / Withdraw from negotiation · End Turn · Run N turns (slider 1–100, ∞) · Open the Negotiation screen · Save draft / Discard draft · Open Message Feed / message (incl. Battle Report) · Expand a bar's breakdown · Toggle Debug Mode · View Raw.
+ 
+ ## Rules
+ 1. Every workspace obeys the global Scope; Scope uses the shared filter syntax.
+@@ -411,7 +428,10 @@ ledger · Open a Peace Conference / Edit its table / Sign off / Edit Peace Confe
+ 53. **There is no Actions button: actions are a context menu on right click on the map (2026-12-24).** Your own province offers every group except Foreign; a foreign one offers Foreign and Military. Military actions are the same on both, except the diplomatic ones (declare war, propose peace, Peace Conference), which show on foreign land only.
+ 54. **Merge order: pick the meeting province and drag armies into the merge list (2026-12-24).**
+ 55. **Provinces are moved between Regions by painting them on the map (2026-12-24)**; the veto verdict shows before the order is queued.
+-
++56. **The Negotiation Session and the Peace Conference have their own modal screen; leaving it keeps a draft that the next turn applies (2026-12-25).**
++57. **Diplomacy news raises a badge only for something new (2026-12-25).**
++58. **Ledger military strength = standing + levied + still mobilizable men (2026-12-25).**
++59. **The run slider ends in ∞ after 100 (2026-12-25).**
+ 
+ ## Cross-references
+ - **World Map** — sole source of terrain/edge/Region/ownership ground truth, administrative Region partition (including each Region's stored capital province) and the grid substrate; both infrastructure stocks are rendered as separate lenses; sea and lake provinces render as water (2026-11-10).
+@@ -440,10 +460,10 @@ ledger · Open a Peace Conference / Edit its table / Sign off / Edit Peace Confe
+ - **2026-12-23 — designer input**: the scope tree shows only the Country's 50 biggest cells; the map is zoomable (mouse wheel over it) from a single hex filling the viewport to a bird view, independently of the page.
+ - **2026-12-24 — designer input (UI rules 38-47)**: map click scoping, Back to Empire, fortress colours, Forts tab, building moved, absolute Leverage, dominant nations, Empire ledger, Battle Plans (`war__kb.md`). **Open**: right mouse button actions (possible, none assigned).
+ - **Rev:** (tracked = every `###` under Data Structures; `Rules` as one section while it has no `###`; bootstrap 2026-11-14)
+-  - Data Structures > Shell (persistent across workspaces) = 1
++  - Data Structures > Shell (persistent across workspaces) = 2
+   - Data Structures > Workspace (top-level enum, replaces Screen) = 1
+   - Data Structures > Scope (one syntax, shared with Rights/Duties/Control/Requisition) = 3
+-  - Data Structures > Lens System (Map workspace — togglable, instant, non-destructive) = 2
++  - Data Structures > Lens System (Map workspace — togglable, instant, non-destructive) = 3
+   - Data Structures > Map Symbols and Army Markers (2026-11-10) = 3
+   - Data Structures > Army Orders (click-to-move — 2026-11-10) = 2
+   - Data Structures > Occupation and Siege Display (2026-11-10, confirmed) = 1
+@@ -458,8 +478,9 @@ ledger · Open a Peace Conference / Edit its table / Sign off / Edit Peace Confe
+   - Data Structures > Threshold Meter (fixed-threshold actions) = 1
+   - Data Structures > Event Draft (staged pipeline for events) = 1
+   - Data Structures > Analysis Widgets = 3
+-  - Data Structures > Workspace Specs = 6
++  - Data Structures > Negotiation Screen (2026-12-25) = 1
++  - Data Structures > Workspace Specs = 7
+   - Data Structures > Docked Detail Panel (live from owning module) = 1
+   - Data Structures > Debug Mode = 1
+-  - Data Structures > Actions (UI-level) = 2
+-  - Rules = 10
++  - Data Structures > Actions (UI-level) = 3
++  - Rules = 11
+diff --git a/spec/ai_diplomacy__spec.md b/spec/ai_diplomacy__spec.md
+index 16a62d5..c0d063a 100644
+--- a/spec/ai_diplomacy__spec.md
++++ b/spec/ai_diplomacy__spec.md
+@@ -108,4 +108,4 @@ Turn procedure (per non-player Country; the player is read as an ordinary B): `s
+   - Data Structures > Leverage weights (decision-time) = 1 / 1
+   - Data Structures > Contested Asset (derived readout) = 2 / 2
+   - Data Structures > Action Score = 1 / 1
+-  - Rules = 4 / -
++  - Rules = 5 / -
+diff --git a/spec/diplomacy__spec.md b/spec/diplomacy__spec.md
+index 4825dbe..f4700b5 100644
+--- a/spec/diplomacy__spec.md
++++ b/spec/diplomacy__spec.md
+@@ -122,7 +122,7 @@ vetoedByWar(ctx, n, country, terms) = false when ctx has no registry or no polit
+ hooks = { stronger: strongerParty, vetoed: vetoedByWar }          // exported, so a test can stand in for the Leverage readout and the Veto gate
+ step7 → resolveNegotiations: for each open session, in id order:
+   a party no longer a Country, or merged away → closed 'withdrawn', closedBy null, reason 'a party no longer exists (merged)';  a peace session whose war is missing, ended or inactive → closed 'withdrawn', closedBy null, reason 'the war has ended', mark 0
+-  sat = {a, b}; a side with sat < walkout withdraws (`a` first when both are low) → withdraw(ctx, n, thatSide, 'walkout')
++  sat = {a, b}; a side that is not `isPlayer` with sat < walkout withdraws (`a` first when both are low; a player side never does, kb rev 10) → withdraw(ctx, n, thatSide, 'walkout')
+   peace: aiOptIn FIRST — for every optional term whose recipient is an AI Government, optIn[term] = approves(peaceEvaluation(recipient, proposer, obligatory + that term))
+   an AI side (not `isPlayer`) with canSign (treaty: a non-empty table; peace: always) and sat ≥ T('stance.approve') sets accepted[side] = true — in a peace session ONLY IF hooks.vetoed(ctx, n, country, ids of the optional terms of the other side it accepted) is false (the war Veto holders of its Government would not refuse the deal it would sign); otherwise no sign-off this turn
+   accepted.a && accepted.b && canSign → conclude (treaty) or concludePeace (peace)
+@@ -157,6 +157,8 @@ Treaties tab → card "Negotiations (n open)": per session the table (your terms
+   buttons put term, accept (treaty session) or sign off (peace session), withdraw; "Open a negotiation", "Open a Peace Conference" (also on the Military tab)
+ ```
+ 
++- **(target, kb rev 10)**: participants per side; term weight = satisfaction(with) − satisfaction(without); `leverageFactors(a, b)` (top five per category); AI one-shot proposals to the player become sessions (`ai_diplomacy__kb.md` Rule 13).
++
+ ### Axis Bundle (shared substrate — Sanctions/Dependency/Alliance)
+ Code: `readouts.js` (`axisGrants`, `grantsOver`), `treaties.js` (axis hooks), `border.js` (`ownerTradeFactor`, `borderOpenness`), `ruleset.axes`
+ ```js
+@@ -327,11 +329,11 @@ Code: per-rule notes
+   - Data Structures > Government-to-Government standing (settled 2026-11-03) = 1 / 1
+   - Data Structures > Leverage (general) = 1 / -
+   - Data Structures > Leverage Categories (readouts settled 2026-11-02; weights by AI-Diplomacy from the Portrait, settled 2026-11-03) = 3 / 3
+-  - Data Structures > Negotiation Session (2026-11-10) = 9 / 9
++  - Data Structures > Negotiation Session (2026-11-10) = 10 / 9
+   - Data Structures > Axis Bundle (shared substrate — Sanctions/Dependency/Alliance) = 2 / 2
+   - Data Structures > Sanction / Dependency / Alliance = 3 / 3
+   - Data Structures > Cooperation / Facilitation Grant = 1 / 1
+   - Data Structures > Diplomacy/Espionage Action Threshold (settled 2026-11-02) = 1 / 1
+   - Data Structures > Action Catalogue (2026-11-10) = 3 / -
+   - Data Structures > Covert Faction Influence & Foreign Propaganda (settled shape 2026-11-01) = 1 / 1
+-  - Rules = 11 / 11
++  - Rules = 12 / 11
+diff --git a/spec/ui__spec.md b/spec/ui__spec.md
+index 8ea563d..a2c507c 100644
+--- a/spec/ui__spec.md
++++ b/spec/ui__spec.md
+@@ -143,6 +143,11 @@ Code: `ui/dom.js` (`bar`, `radar`, `table`, `badge`, `kv`, `rawView`; not read),
+ - **The negotiation meter (2026-12-01, `src/ui/views/world.js`; kb Analysis Widgets rev 3: placement confirmed 2026-12-03)**: in a session row of the Negotiations card, `n.meter` (the other side's satisfaction, its walk-out threshold, `stamp`) draws a signed bar over [−3, 3] (`bar(satisfaction, {min: -3, max: 3, signed: true})`) and the text "walks out below <threshold> · <stamp>". No threshold marker is drawn on the bar (the number is printed instead). **Since 2026-12-03 the same meter serves the Peace Conference rows** (the session readout's `meter` is the same shape: the other side's `peace_evaluation` of the obligatory terms and its walk-out threshold).
+ - **The White Peace display (2026-12-03, `world.js`, written and re-read 2026-12-04; kb Analysis Widgets rev 3, Rule 29)**: for a row with `n.kind === 'peace' && n.whitePeace` the table cell shows a badge **White Peace** and the explanation constant `WHITE_PEACE` ("Both sides end the war with no terms: no province changes owner, no treaty is made, and every occupation ends so that occupied provinces return to the control of their owners."; also its tooltip); with terms on the table (only optional ones, none accepted) the badge is followed by "unless an optional term is accepted." for an open session; an empty table of a peace session is never printed as "empty" (a treaty session's empty table still reads `empty`). `whitePeace` is the readout's derived flag (`diplomacy/negotiation.js` `negotiationReadout`); the view computes nothing. The wording is a working draft (kb Status: open).
+ 
++### Negotiation Screen (2026-12-25)
++Code: none yet (target).
++- `ui/views/negotiation.js`, a modal reading one query `negotiationScreen {id}`: sides with participants, terms with weight and plain-language text, Leverage factors, direct effects. The next-turn effects come from a dry run of the turn with and without the draft, run in the worker.
++- The draft is the session's orders in the Orders queue; Discard removes them.
++
+ ### Workspace Specs
+ Code: `ui/views/{polity,apparatus,economy,world}.js`
+ - **Polity — Questions**: all live Questions of the Country, sorted existential > structural > routine then gap; columns tier, need, cell, gap bar, momentum, rung, population; routine count; the blocs (`factions`, first 40, raw JSON) card. The `note` says the slate/attention line is **not modelled** (no Threshold Meter, no above/below line); **since 2026-11-21 the slate, the debates and the assembly queue are shown in the Apparatus workspace instead (below)**. **Estates**: scope-filtered flat table (not a matrix) with Opinion, Subsistence, Grievance (max), Compliance bars and rung; row click opens the cell card. **Laws**: matrix rows = every ruleset Right and Duty, columns = **Empire, each Estate, each Nation** (`laws` readout; no Cell, Regional-Estate or Region columns, no tech gate), each cell = effective value or `mixed`, highlighted when set at exactly that scope; clicking a cell sets the filter and opens a prefilled `reformRightsDuties` draft; a card shows Convergence candidates and Mobility gaps with the `setMobilityGap`/`declareConvergence` drafts. **No** pending-law lighting, predefined value controls (ruleset-declared choices) or `narrative`. **Government**: Ledger, upkeep unmet, Control supply and bonus, martial-law cost, Coordination and Observation supply (effective, from `slate`), tax-law table with a tax draft, amalgam bars, requisitions. No Emergency Powers (see the Apparatus card), no debt table (the `govCard` readout carries `debts` since 2026-12-08, the view does not show them) or observed Portrait.
+@@ -183,6 +188,7 @@ Code: `ui/app.js` and the views above
+ - In code: set Scope (filters, slice order), toggle lens and parameter, switch Map/Table/Detail, click province/row/node → docked card, open and queue drafts, remove/clear orders, Commitments ledger (release for propaganda), End Turn, Run 5, Debug toggle; **Persuade / Extend debate / Lift from the slate card (2026-11-21/22); Declare / Replace / Lift from the Emergency Powers card (2026-11-29); open / put term / remove term / accept / withdraw from the Negotiations card (2026-12-01); since 2026-12-03 also Open a Peace Conference (Negotiations card and Military tab), and Sign off (the same `acceptTerms` draft, labelled for a peace session); since 2026-12-07 the `defaultDebt` draft from the Draft menu (a creditor select since 2026-12-08)**. **Not in code**: Scope Back/Forward, army-then-province click, Mobilize, standing-share dial, group/aggregate dial editing, a dedicated Peace Conference stack editor (the card's table is it), Run N slider, Message Feed, bar breakdown, View Raw per element (only per card), proposing an answer from the slate card (the form is in the Draft menu) and voting on it.
+ 
+ ## Rules
++2026-12-25 (kb rules 56-59): `ui/app.js` slider position 101 = `Infinity`; `ui/extras.js` `diploNews` (seen keys per player Country; urgent, so it stops a run); `client/readouts.js` `strengthOf`. Rules 56 and the Diplomacy lens are targets.
+ Code: per-rule notes
+ 1. Scope is global: the filter is read by Polity tables, Laws, Estates, drafts and `scopeTree`; the Map lens ignores it (no highlight).
+ 2. Slice order is reorderable (six permutations); aggregation: extensive sums, intensive by max grievance for heat (not Weight-weighted); hottest child marked.
+@@ -238,10 +244,10 @@ Code: per-rule notes
+ - **Corrections to other specs found here**: `actions__spec.md` says `preview`, `listActions` are not in code — the client `preview` and `catalog` readouts exist (the engine-level pure `preview` and Preflight do not); its rows for the six negotiation actions were added 2026-12-04 and its `defaultDebt` rows 2026-12-07. `economics__spec.md`/`countries__spec.md` list `opinion`, `satisfaction` and the observed Portrait as not in code in the UI: no readout shows them (the `opinion` derive exists since 2026-11-29, `countries__spec.md`).
+ - **Open (kb/UI)**: wireframes, icon set, palette, stipple technique, density thresholds, treemap default measures, table column sets per lens, End Turn behaviour with an empty tray, green/orange semantics, tech-gate hiding vs greying, `narrative` content; the Negotiations card as a card or a tab; the White Peace wording; how a refused sign-off lists the `war` Veto holders.
+ - **Sync:** (`<section> = <kb rev> / <code rev>`; `-` = no or insufficient code+tests)
+-  - Data Structures > Shell (persistent across workspaces) = 1 / -
++  - Data Structures > Shell (persistent across workspaces) = 2 / -
+   - Data Structures > Workspace (top-level enum, replaces Screen) = 1 / -
+   - Data Structures > Scope (one syntax, shared with Rights/Duties/Control/Requisition) = 3 / -
+-  - Data Structures > Lens System (Map workspace — togglable, instant, non-destructive) = 1 / -
++  - Data Structures > Lens System (Map workspace — togglable, instant, non-destructive) = 3 / -
+   - Data Structures > Map Symbols and Army Markers (2026-11-10) = 3 / -
+   - Data Structures > Army Orders (click-to-move — 2026-11-10) = 2 / -
+   - Data Structures > Occupation and Siege Display (2026-11-10, confirmed) = 1 / -
+@@ -256,8 +262,9 @@ Code: per-rule notes
+   - Data Structures > Threshold Meter (fixed-threshold actions) = 1 / -
+   - Data Structures > Event Draft (staged pipeline for events) = 1 / -
+   - Data Structures > Analysis Widgets = 3 / -
+-  - Data Structures > Workspace Specs = 6 / -
++  - Data Structures > Negotiation Screen (2026-12-25) = 1 / -
++  - Data Structures > Workspace Specs = 7 / -
+   - Data Structures > Docked Detail Panel (live from owning module) = 1 / -
+   - Data Structures > Debug Mode = 1 / -
+-  - Data Structures > Actions (UI-level) = 2 / -
+-  - Rules = 10 / -
++  - Data Structures > Actions (UI-level) = 3 / -
++  - Rules = 11 / -
+diff --git a/src/client/readouts.js b/src/client/readouts.js
+index 3edad56..57ba0ac 100644
+--- a/src/client/readouts.js
++++ b/src/client/readouts.js
+@@ -15,6 +15,8 @@ import { activeCBs, reputation, leverage, greatPowerBacked, treatyTier, power }
+ import { convergenceCandidates } from '../modules/polity/convergence.js'
+ import { amalgam } from '../modules/polity/propaganda.js'
+ import { governmentTypes } from '../engine/preview.js'
++// Men under arms (standing and levied) plus the levy that can still be raised, so mobilizing alone does not move it (ui__kb, Rule 58).
++const strengthOf = (ctx, id) => Math.round(sum(Object.values(ctx.state.war.armies).filter(a => a.owner === id).flatMap(a => a.units.map(u => ctx.state.war.units[u].n))) + sum(mobilizationPlan(ctx, id, { kind: 'empire' }).map(p => p.men)))
+ const sum = a => a.reduce((s, x) => s + x, 0), r2 = x => Math.round(x * 100) / 100
+ const owner = (ctx, c) => ctx.derive.worldmap.regionOwner(c.region)
+ const cellsOf = (ctx, country) => Object.values(ctx.state.polity.cells).filter(c => !country || owner(ctx, c) === country).sort((a, b) => (a.key < b.key ? -1 : 1))
+@@ -186,7 +188,7 @@ export const readouts = {
+     const W = ctx.state.war, ids = Object.keys(ctx.state.countries).filter(c => ctx.state.countries[c].dissolved === undefined)
+     const menOf = id => sum(Object.values(W.armies).filter(a => a.owner === id).flatMap(a => a.units.map(u => W.units[u].n)))
+     return ids.map(id => { const others = ids.filter(o => o !== id), Ls = others.map(o => { const L = leverage(ctx, id, o); return { ...L, military: L.military + menOf(o) } })      // without the other side's men
+-      return { id, name: ctx.state.countries[id].name, population: Math.round(sum(cellsOf(ctx, id).map(c => c.population))), strength: Math.round(sum(Object.values(W.armies).filter(a => a.owner === id).flatMap(a => a.units.map(u => W.units[u].n * W.units[u].cohesion * W.units[u].supply)))),
++      return { id, name: ctx.state.countries[id].name, population: Math.round(sum(cellsOf(ctx, id).map(c => c.population))), strength: strengthOf(ctx, id),
+         income: Math.round(sum(provincesOf(ctx, id).map(p => ctx.state.economy.lastOutput?.[p] ?? 0))), ...Object.fromEntries(['economic', 'diplomatic', 'military', 'cultural'].map(k => [k, Ls.length ? r2(sum(Ls.map(L => L[k])) / Ls.length) : null])) } }) },
+   /** One row per living Country: the Region ledger's figures for a whole Empire, plus its counts, Wealth and military strength (ui__kb, Rule 47). */
+   empires(client, ctx) {
+@@ -194,7 +196,7 @@ export const readouts = {
+     return Object.keys(ctx.state.countries).filter(c => ctx.state.countries[c].dissolved === undefined).map(id => { const cs = cellsOf(ctx, id).filter(c => c.population > 0), pop = sum(cs.map(c => c.population)), avg = f => r2(sum(cs.map(c => f(c) * c.population)) / (pop || 1)), ps = provincesOf(ctx, id)
+       return { id, name: ctx.state.countries[id].name, population: Math.round(pop), grievance: avg(c => Math.max(0, ...Object.values(c.grievance ?? {}))), compliance: avg(c => ctx.derive.polity.compliance(c.key).total), opinion: avg(c => ctx.derive.polity.opinionGov(c.key)),
+         wealth: Math.round(sum(cs.map(c => c.wealth))), cells: cs.length, regions: new Set(ps.map(p => ctx.state.world.regionSnapshot.assignment[p]).filter(Boolean)).size, nations: new Set(cs.map(c => c.nation)).size, provinces: ps.length,
+-        strength: Math.round(sum(Object.values(W.armies).filter(a => a.owner === id).flatMap(a => a.units.map(u => W.units[u].n * W.units[u].cohesion * W.units[u].supply)))) } }) },
++        strength: strengthOf(ctx, id) } }) },
+   /** The Country's fortresses: held by it or standing on its land. Upkeep = the men its guarded provinces hold under arms; a fortress costs no coin. */
+   forts(client, ctx, { country }) {
+     const P = ctx.state.world.provinces, W = ctx.state.war
+diff --git a/src/modules/diplomacy/negotiation.js b/src/modules/diplomacy/negotiation.js
+index cc23c0d..e867ffe 100644
+--- a/src/modules/diplomacy/negotiation.js
++++ b/src/modules/diplomacy/negotiation.js
+@@ -152,7 +152,7 @@ export function resolveNegotiations(ctx) {
+     const sides = isInternal(n) ? [n.a] : [n.a, n.b]                                                  // a rebel bloc ends with its war (checked below)
+     if (!sides.every(c => isCountry(ctx, c) && !ctx.state.countries[c].mergedInto)) { n.state = 'withdrawn'; n.closedBy = null; n.closed = turn; n.reason = 'a party no longer exists'; n.mark = 0; continue }
+     if (isPeace(n)) { const w = warOf(ctx, n); if (!w || w.ended || !w.active) { n.state = 'withdrawn'; n.closedBy = null; n.closed = turn; n.reason = 'the war has ended'; n.mark = 0; continue } }
+-    const sat = { a: satisfaction(ctx, n, n.a), b: satisfaction(ctx, n, n.b) }, low = ['a', 'b'].find(s => sat[s] < n.walkout[s])
++    const sat = { a: satisfaction(ctx, n, n.a), b: satisfaction(ctx, n, n.b) }, low = ['a', 'b'].find(s => !ctx.state.countries[n[s]]?.isPlayer && sat[s] < n.walkout[s])          // a player side never walks out by itself
+     if (low) { withdraw(ctx, n, n[low], 'walkout'); continue }
+     if (isPeace(n) && !isInternal(n)) aiOptIn(ctx, n)
+     for (const s of ['a', 'b']) { const c = n[s]; if (ctx.state.countries[c]?.isPlayer || !canSign(n) || sat[s] < ctx.T('stance.approve')) continue
+diff --git a/src/ui/app.js b/src/ui/app.js
+index b328406..4e680d0 100644
+--- a/src/ui/app.js
++++ b/src/ui/app.js
+@@ -35,16 +35,17 @@ export async function boot(root = document) {
+   await app.client.init(pkg, ruleset); app.ui.country = pkg.scenario.playerCountry; app.pkg = pkg; app.rules = await app.q('rules')
+   if (typeof Worker === 'function') app.client.enablePrecompute(() => new Worker(new URL('../client/turnWorker.js', import.meta.url), { type: 'module' }))
+   runAhead()
++  await X.diploNews(app, 0)
+   window.elental = app                                  // handle for tests and the console (read-only use)
+   $('scn').textContent = pkg.manifest.name; buildTop(); await renderAll(); return app }
+ 
+ function buildTop() {
+   const cs = Object.entries(app.pkg.countries.countries)
+   $('country').replaceChildren(...cs.map(([id, c]) => h('option', { value: id, selected: id === app.ui.country }, c.name)))
+-  $('country').onchange = async () => { app.ui.country = $('country').value; app.ui.filter = {}; app.ui.selected = null; await renderAll() }
++  $('country').onchange = async () => { app.ui.country = $('country').value; app.ui.filter = {}; app.ui.selected = null; await X.diploNews(app, 0); await renderAll() }
+   $('end').onclick = () => X.preflightSheet(app, () => run(1))
+-  const label = () => `Run ${app.ui.runN}`, r5 = $('run5'); r5.textContent = label(); r5.onclick = () => run(app.ui.runN)
+-  r5.before(h('input', { type: 'range', id: 'runN', min: 1, max: 100, value: app.ui.runN, oninput: e => { app.ui.runN = +e.target.value; r5.textContent = label() }, onchange: runAhead }))
++  const label = () => `Run ${app.ui.runN === Infinity ? '∞' : app.ui.runN}`, r5 = $('run5'); r5.textContent = label(); r5.onclick = () => run(app.ui.runN)
++  r5.before(h('input', { type: 'range', id: 'runN', min: 1, max: 101, value: Math.min(app.ui.runN, 101), oninput: e => { app.ui.runN = +e.target.value > 100 ? Infinity : +e.target.value; r5.textContent = label() }, onchange: runAhead }))
+   window.addEventListener('unhandledrejection', e => { if (!/being resolved/.test(e.reason?.message)) return; e.preventDefault(); $('status').textContent = 'orders are locked while turns are resolving' })
+   document.addEventListener('keydown', async e => { if (e.key !== 'Escape') return; closeContextMenu(); if (app.ui.paint) { app.ui.paint = null; return renderAll() } if (!$('draft').firstChild) await clearFocus() })
+   $('debug').onchange = async e => { app.ui.debug = e.target.checked; await renderAll() }
+@@ -57,16 +58,17 @@ export async function run(n) {
+   $('status').textContent = 'resolving…'; let rep
+   if (n > 1) rep = await runMany(n)
+   else { document.body.inert = true                                                // no orders or clicks while the turn is resolved
+-    try { const r = await app.client.endTurn(); rep = r.report; X.collect(app, rep, r.turn) } finally { document.body.inert = false } }
++    try { const r = await app.client.endTurn(); rep = r.report; X.collect(app, rep, r.turn); await X.diploNews(app, r.turn) } finally { document.body.inert = false } }
+   app.ui.report = rep; $('status').textContent = ''; app.ui.armed = null; app.ui.feedOpen ||= app.ui.feed.some(m => m.unread && m.urgent); await renderAll() }
+ 
+ /** Run N: the page stays usable (look, pan, switch views; orders are locked), shows each turn as it arrives and can be stopped. */
+ async function runMany(n) {
+   const stop = h('button', { id: 'run-stop', onclick: () => app.client.stop() }, 'Stop'), locked = ['run5', 'runN', 'end', 'country'].map($); let rep, done = 0
+-  const progress = () => { $('status').textContent = `resolving turn ${done + 1} of ${n}…` }
++  const progress = () => { $('status').textContent = `resolving turn ${done + 1} of ${n === Infinity ? '∞' : n}…` }
+   locked.forEach(e => { e.disabled = true }); $('status').after(stop); progress()
+   try { await app.client.runTurns(n, { onTurn: async (report, turn) => { rep = report; done++
+-    if (X.collect(app, report, turn)) return true
++    const urgent = X.collect(app, report, turn)
++    if (await X.diploNews(app, turn) || urgent) return true
+     if (done < n) { progress(); await renderAll({ quiet: true }) } } }) } finally { stop.remove(); locked.forEach(e => { e.disabled = false }) }
+   return rep }
+ const runAhead = () => { if ((navigator.hardwareConcurrency ?? 0) >= 4) app.client.setRunAhead(app.ui.runN) }      // the second worker needs a core to spare
+diff --git a/src/ui/extras.js b/src/ui/extras.js
+index b07024f..fa85c6e 100644
+--- a/src/ui/extras.js
++++ b/src/ui/extras.js
+@@ -15,6 +15,19 @@ export function collect(app, rep, turn) {
+   if (rep.entitlementLosses?.length) add('entitlement', 'Polity', `${rep.entitlementLosses.length} entitlement loss(es)`)
+   app.ui.feed.length = Math.min(app.ui.feed.length, 200)
+   return app.ui.feed.some(m => m.turn === turn && m.urgent) }
++/** Diplomacy news for the player: a session or term from the other side, an incoming proposal, a war declared on it. Each is reported once; the first look at a Country only records what is there. */
++export async function diploNews(app, turn) {
++  const me = app.me(), [ng, tr, mil] = await Promise.all([app.q('negotiations', { country: me }), app.q('treaties', { country: me }), app.q('military', { country: me })]), news = []
++  for (const n of ng.filter(x => x.state === 'open')) { const other = n.a === me ? n.b : n.a, peace = n.kind === 'peace' ? 'Peace Conference' : 'Negotiation'
++    if (n.a !== me) news.push([`ng:${n.id}`, 'Diplomacy', `${peace} opened by ${other}`])
++    for (const t of n.terms.filter(t => t.by !== me)) news.push([`term:${n.id}:${t.id}`, 'Diplomacy', `${peace} with ${other}: new terms on the table`]) }
++  for (const p of tr.proposals.filter(p => p.incoming)) news.push([`pr:${p.id}`, 'Diplomacy', `Proposal from ${p.from}`])
++  for (const w of mil.wars.filter(w => w.b === me && !w.internal)) news.push([`war:${w.id}`, 'Military', `${w.a} declared war on you`])
++  const first = app.ui.seen?.country !== me; if (first) app.ui.seen = { country: me, keys: new Set() }
++  const fresh = news.filter(([key]) => !app.ui.seen.keys.has(key)); for (const [key] of fresh) app.ui.seen.keys.add(key)
++  if (first) return false
++  for (const [, ws, text] of new Map(fresh.map(f => [f[2], f])).values()) app.ui.feed.unshift({ turn, kind: 'diplomacy', ws, text, urgent: true, unread: true })
++  return fresh.length > 0 }
+ export const badgeCount = (app, ws) => app.ui.feed.filter(m => m.unread && m.ws === ws).length
+ export const read = (app, ws) => app.ui.feed.forEach(m => { if (m.ws === ws) m.unread = false })
+ export const feedList = (app, battleCard) => app.ui.feed.length ? table([{ key: 'turn', label: 'turn' }, { key: 'kind', label: 'kind', render: m => badge(m.kind, m.urgent ? 'warn' : 'muted') },
+diff --git a/tests/negotiation.test.js b/tests/negotiation.test.js
+index 13cbbb5..39f188e 100644
+--- a/tests/negotiation.test.js
++++ b/tests/negotiation.test.js
+@@ -102,3 +102,10 @@ test('after a withdrawal a new session starts from scratch; a closed session acc
+   for (let i = 0; i < 25; i++) { const k = open(ctx); act(ctx, 'withdrawNegotiation', 'A', { id: k.id }) }
+   resolveNegotiations(ctx); assert.ok(N(ctx).filter(x => x.state !== 'open').length <= 20, 'the last 20 closed sessions are kept')
+ })
++
++test('step 7: a player side below its walk-out threshold stays at the table', () => {
++  const ctx = mk(), n = open(ctx, 'B', 'A'); hooks.stronger = () => null; ctx.state.countries.B.isPlayer = true
++  act(ctx, 'putTerm', 'A', { id: n.id, term: { kind: 'Dependency', overlord: 'A', axes: Array(6).fill({ axis: 'MilitaryCap' }) } })
++  resolveNegotiations(ctx)
++  assert.equal(n.state, 'open')
++})
+-- 
+2.43.0
