@@ -24,6 +24,7 @@ const PLAYER_ONLY = new Set(['declareWar', 'proposePeace', 'annexProvince', 'set
 export function autopilotOrders(ctx, queued = []) {
   const me = ctx.state.player, co = ctx.state.countries[me]; if (!co) return []
   co.isPlayer = false; co.aiProfile ??= 'default'
+  ctx.onlyCountry = me                                          // the planners skip everyone else: their orders would be dropped below
   const taken = new Set(queued.map(o => o.type)), busy = id => { const ar = ctx.state.war.armies[id]; return !!(ar?.plan || ar?.merge || ar?.manual) }
   return aiOrders(ctx).filter(o => o.actor?.country === me && !PLAYER_ONLY.has(o.type) && !taken.has(o.type) && ctx.registry.get(o.type).module !== 'diplomacy' && !busy(o.params?.armyId) && !busy(o.params?.from))
     .map(o => ({ ...o, id: `auto.${o.id}` })) }

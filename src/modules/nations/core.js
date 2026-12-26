@@ -1,6 +1,7 @@
 // nations/core.js — Core, influence and the titular readouts (kb nations__kb.md rev 1; spec nations__spec.md, Core and Titular Nation). DERIVES ONLY: nothing here is stored (Rule 1).
 // Spec: nations__spec.md "Data Structures > Core (emergent, computed)" and "Data Structures > Titular Nation (set, settled 2026-11-02)".
 // Formulas are (spec decision), coefficients are placeholders (numbers pass): `core.shareExp`, `core.lambda`, `titular.cost`.
+import { once } from '../../kernel/still.js'
 import { distance } from '../worldmap/hex.js'
 const sum = a => a.reduce((s, x) => s + x, 0)
 const presence = ctx => ctx.state.nations?.presence ?? {}
@@ -30,9 +31,10 @@ export function cores(ctx, n) {
 
 export const titularOf = (ctx, country) => ctx.state.countries?.[country]?.titularNations ?? []
 export const isTitular = (ctx, country, n) => titularOf(ctx, country).includes(n)
-const countryProvinces = (ctx, c) => Object.keys(provinces(ctx)).filter(p => provinces(ctx)[p].owner === c)
+const countryProvinces = (ctx, c) => once(ctx, 'nations.owned', () => { const m = new Map(); for (const [p, v] of Object.entries(provinces(ctx))) { let l = m.get(v.owner); if (!l) m.set(v.owner, l = []); l.push(p) } return m }).get(c) ?? []
 /** size(n, c) = the Nation's share of the Country's people; concentration(n, c) = Σ_p (presence[p][n] / the Nation's people in c)² (1 = all in one province; (spec decision), reading "Σ_p presence share²"). */
-export function sizeAndConcentration(ctx, n, c) {
+export const sizeAndConcentration = (ctx, n, c) => once(ctx, `nations.size|${n}|${c}`, () => sizeNow(ctx, n, c))
+function sizeNow(ctx, n, c) {
   const ps = countryProvinces(ctx, c), mine = ps.map(p => presence(ctx)[p]?.[n] ?? 0), total = sum(ps.map(p => sum(Object.values(presence(ctx)[p] ?? {})))), own = sum(mine)
   return { size: total > 0 ? own / total : 0, concentration: own > 0 ? sum(mine.map(x => (x / own) ** 2)) : 0 } }
 /** nonTitularCost(cell) = titular.cost × size × concentration for a cell whose Nation is not titular in its Country, else 0. It adds to the Identity/Autonomy shortfall (polity `updateGrievance`). Derived. */

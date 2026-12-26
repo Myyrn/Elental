@@ -2,6 +2,7 @@
 // Everything here is DERIVED ON READ and never stored (IP Rule 1). Every alpha form is a SPEC DECISION awaiting the designer's OK (see spec/countries__spec.md): the kb fixes the shape, not these forms.
 // Sympathy is Nations' quantity (kb nations__kb.md); there is no Nations module, so the alpha stand-in lives here. Nothing writes `state.nations.standing` yet (the decaying modifiers are read when present).
 // The four `standing.*` keys fall back to DEFAULTS until they are in the tuning file (a numbers-pass item).
+import { cellsOfCountry } from '../worldmap/regions.js'
 import { parseCellKey } from '../../kernel/ids.js'
 import { value as stackValue } from '../../kernel/modifiers.js'
 import { amalgam as polityAmalgam } from '../polity/propaganda.js'
@@ -18,7 +19,7 @@ export function alignment(ctx, prefs, obs) {
   for (const [ax, o] of Object.entries(obs)) { const m = 1 - Math.abs((prefs[ax] ?? 0) - o); total += Math.abs(o) * (m > 0 ? gain * m : m) }
   return total }
 /** The Country's cell keys (sorted). */
-export const cellsOf = (ctx, country) => Object.keys(ctx.state.polity.cells).filter(k => ctx.derive.worldmap.regionOwner(parseCellKey(k).region) === country).sort()
+export const cellsOf = (ctx, country) => cellsOfCountry(ctx, country).map(([k]) => k).sort()
 /** What a Government has visibly done, squashed into (-1, +1) per axis: its public action record (polity/portrait.js `actionRecord`). */
 const publicPortrait = (ctx, country) => Object.fromEntries(Object.entries(ctx.derive.polity.actionRecord(country) ?? {}).map(([ax, r]) => [ax, sat(r)]))
 

@@ -1,4 +1,5 @@
 // polity/derive.js — derived readouts (Rule 1: derived on read). All values 0..1 where stated.
+import { cellsOfCountry } from '../worldmap/regions.js'
 import { parseCellKey } from '../../kernel/ids.js'
 import { resolveState, resolveEntry } from '../../kernel/scope.js'
 import { value as stackValue } from '../../kernel/modifiers.js'
@@ -28,7 +29,7 @@ export const awareness = (ctx, key) => { const c = cell(ctx, key), tot = sum(Obj
 /** kb Pressure(Country): Σ severity × Population × Weight over the Country's cells; severity = the sum of the grievance buckets (proposed). `mean` is that severity averaged by Population × Weight. */
 export function pressure(ctx, country) {
   let total = 0, base = 0
-  for (const [k, c] of Object.entries(ctx.state.polity.cells)) { if (countryOf(ctx, k) !== country) continue
+  for (const [k, c] of cellsOfCountry(ctx, country)) {
     const w = c.population * ctx.derive.polity.weight(k); base += w; total += w * sum(Object.values(c.grievance ?? {})) }
   return { total, mean: base > 0 ? total / base : 0 } }
 export const prestige = (ctx, key) => { const c = cell(ctx, key), R = ctx.ruleset.rights ?? {}, Du = ctx.ruleset.duties ?? {}

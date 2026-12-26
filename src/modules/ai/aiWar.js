@@ -55,7 +55,7 @@ function stanceOrders(ctx, cid, army, want) {
 export function aiWarOrders(ctx) {
   const out = [], W = ctx.state.war, turn = ctx.state.meta.turn, camps = ctx.state.ai?.diplomacy?.campaigns ?? {}, P = ctx.state.world.provinces
   for (const [cid, c] of Object.entries(ctx.state.countries).sort(([x], [y]) => x.localeCompare(y))) {
-    if (c.isPlayer) continue
+    if (c.isPlayer || (ctx.onlyCountry && cid !== ctx.onlyCountry)) continue
     const mine = Object.values(W.armies).filter(a => a.owner === cid).sort((x, y) => x.id.localeCompare(y.id)), mineCamps = camps[cid] ?? []
     const enemies = Object.keys(ctx.state.countries).filter(o => o !== cid && atWar(ctx, cid, o))
     if (!mine.length) {                                                                                   // 1. deployment toward a hostile-campaign target we are not at war with

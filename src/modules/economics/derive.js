@@ -1,4 +1,5 @@
 // economics/derive.js — pure readouts. Every number via ctx.T / ruleset.
+import { cellsOfCountry } from '../worldmap/regions.js'
 import { parseCellKey } from '../../kernel/ids.js'
 const sum = a => a.reduce((s, x) => s + x, 0), clamp01 = x => Math.min(1, Math.max(0, x))
 const W = ctx => ctx.derive.worldmap
@@ -11,7 +12,7 @@ export function steady(ctx, fn) {
   if (ctx._eco || !ctx.state?.polity) return fn()
   openSteady(ctx)
   try { return fn() } finally { ctx._eco = null } }
-export const openSteady = ctx => { ctx._eco = { cells: ctx.state.polity.cells, hubs: new Map(), cellZones: new Map(), byRegion: null, edges: null, shares: new Map() } }
+export const openSteady = ctx => { ctx._eco = { cells: ctx.state.polity.cells, hubs: new Map(), cellZones: new Map(), byRegion: null, edges: null, shares: new Map(), grants: null } }
 /** Cell keys of one Region, in state order. Inside a steady pass (`ctx._eco`) the grouping is made once. */
 export function regionCells(ctx, region) {
   const cells = ctx.state.polity.cells, E = ctx._eco
@@ -111,7 +112,7 @@ const envelopeOf = (ctx, country, cells) => {
     for (const ax of Object.keys(out)) out[ax] += units * (env[ax] ?? 0) * f }
   return out }
 export function produceCCO(ctx, country) {
-  return envelopeOf(ctx, country, Object.entries(ctx.state.polity.cells).filter(([key]) => W(ctx).regionOwner(parseCellKey(key).region) === country).map(([, c]) => c)) }
+  return envelopeOf(ctx, country, cellsOfCountry(ctx, country).map(([, c]) => c)) }
 /** The same envelope restricted to the pools staffed from ONE Region's cells (administration__kb: an assembly's debating capacity follows the Coordination produced by its Region); degraded by the owner's upkeep shortfall like the Country's.
  *  Σ over a Country's Regions = produceCCO(country). */
 export function produceCCOByRegion(ctx, region) {

@@ -1,5 +1,6 @@
 // polity/portrait.js — Government Portrait (Country-level root trait bundle) and the Opinion-alignment channel.
 // kb: internal_politics__kb.md (Government Portrait rev 3, Cell Preferences & Propaganda rev 3; designer-confirmed 2026-11-16). All derives are pure reads (Rule 1), memoised per bump.
+import { cellsOfCountry } from '../worldmap/regions.js'
 import { parseCellKey } from '../../kernel/ids.js'
 import { value as stackValue, tick } from '../../kernel/modifiers.js'
 import { amalgam } from './propaganda.js'
@@ -51,7 +52,7 @@ export function reinforcePortraitFromActs(ctx) {
  *  Better by `portrait.outcomeMin` or more = success: the Portrait is nudged a second step toward the pole the act acted on; worse = failure: the same step the other way.
  *  Size = portrait.reinforce x stakes x min(1, |change| / portrait.outcomeFull); stakes = portrait.stakesMin + (1 - portrait.stakesMin) x the touched cells' share of the Country's people. */
 function satOf(ctx, country, keys) {
-  const cells = ctx.state.polity.cells ?? {}, mine = Object.entries(cells).filter(([k, c]) => c.satisfaction && countryOf(ctx, k) === country)
+  const cells = ctx.state.polity.cells ?? {}, mine = cellsOfCountry(ctx, country).filter(([, c]) => c.satisfaction)
   const pick = keys?.length ? mine.filter(([k]) => keys.includes(k)) : mine
   const w = c => Math.max(0, c.population ?? 0), W = pick.reduce((s, [, c]) => s + w(c), 0), T = mine.reduce((s, [, c]) => s + w(c), 0)
   if (!(W > 0)) return null

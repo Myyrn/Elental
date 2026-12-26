@@ -11,7 +11,7 @@ export function aiEconomyOrders(ctx) {
   const cells = Object.values(ctx.state.polity.cells), owner = c => ctx.derive.worldmap.regionOwner(c.region)
   for (const country of Object.keys(ctx.state.countries).sort()) {
     const co = ctx.state.countries[country], g = ctx.state.admin?.governments?.[country]
-    if (co.isPlayer || co.mergedInto || co.dissolved !== undefined || !g) continue
+    if ((ctx.onlyCountry && country !== ctx.onlyCountry) || co.isPlayer || co.mergedInto || co.dissolved !== undefined || !g) continue
     const order = (type, params, tag = type) => ({ id: `ai.${country}.${tag}.${turn}`, actor: { kind: 'government', country }, type, params })
     const valid = o => ctx.registry.get(o.type).validate(ctx, { actor: o.actor, params: o.params }).ok
     const first = (list, make) => { for (const x of list) { const o = make(x); if (valid(o)) { out.push(o); return true } } return false }

@@ -12,7 +12,7 @@ export function aiRelationsOrders(ctx) {
   const active = (D.treaties ?? []).filter(t => t.status === 'active')
   for (const country of Object.keys(countries).sort()) {
     const co = countries[country], g = ctx.state.admin?.governments?.[country]
-    if (co.isPlayer || !alive(country) || !g) continue
+    if ((ctx.onlyCountry && country !== ctx.onlyCountry) || co.isPlayer || !alive(country) || !g) continue
     const order = (type, params, tag = type) => ({ id: `ai.${country}.${tag}.${turn}`, actor: { kind: 'government', country }, type, params })
     const add = o => { const ok = ctx.registry.get(o.type).validate(ctx, { actor: o.actor, params: o.params }).ok; if (ok) out.push(o); return ok }
     const foes = foesOf(country)

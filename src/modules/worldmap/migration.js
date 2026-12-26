@@ -38,6 +38,7 @@ function promote(ctx, q) {
 /** The cell `nation|estate|region`, created when missing: zero stocks, preferences and labour profile copied from `like`, so migrants keep their Nation and Estate. */
 function ensureCell(ctx, like, region) {
   const key = cellKey(like.nation, like.estate, region), cells = ctx.state.polity.cells
+  if (!cells[key]) ctx._byCountry = null
   return (cells[key] ??= { key, nation: like.nation, estate: like.estate, region, population: 0, wealth: 0, labour: {}, labourCommitted: {}, grievance: {},
     satisfaction: structuredClone(like.satisfaction ?? { subsistence: 1, comfort: 1, luxury: 1 }), target: {}, delivered: {}, opinionGovMods: [], prestigeMods: [], fairnessMods: [], cash: 0,
     pref: { ...(like.pref ?? {}) }, defiance: {}, hoard: {}, hoardFrac: 0, laborProfile: { ...(like.laborProfile ?? {}) }, prefMods: {}, flags: {} }) }

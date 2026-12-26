@@ -4,6 +4,7 @@
 //  * Detection (per defender, per Region) = committed Observation + committed counter-intelligence Espionage, ADDITIVE; the act is detected at the concealment tier's act threshold, the
 //    sender is revealed only at a higher separate threshold; a false flag points the blame at a chosen apparent sender until detection reaches the false-flag threshold.
 //  * Effects write into foreign (Nation, Estate, Region) cells' existing Internal-Politics fields: Opinion-toward-Government, Grievance, Preference modifiers.
+import { cellsOfCountry } from '../worldmap/regions.js'
 import { threshold, applyThreshold } from '../../kernel/threshold.js'
 import { resolveAllocation, grantFor } from '../../kernel/allocation.js'
 import { scopeCtx } from '../administration/module.js'
@@ -29,12 +30,12 @@ export const observationSupply = (ctx, country) => ctx.derive.administration.obs
 export const observationResult = (ctx, country) => resolveAllocation(ctx.state.admin.governments[country].observationDial ?? { entries: [] }, observationSupply(ctx, country), scopeCtx(ctx, country))
 export function observationAt(ctx, country, region) {
   const g = ctx.state.admin.governments[country], mine = cellsIn(ctx, region, country); if (!mine.length) return 0
-  if (!g.observationDial?.entries?.length) { const all = Object.values(ctx.state.polity.cells).filter(c => ctx.derive.worldmap.regionOwner(c.region) === country), tp = sum(all.map(c => c.population)) || 1
+  if (!g.observationDial?.entries?.length) { const all = cellsOfCountry(ctx, country).map(([, c]) => c), tp = sum(all.map(c => c.population)) || 1
     return ctx.T('obs.defaultSpread') * observationSupply(ctx, country) * sum(mine.map(c => c.population)) / tp }
   const r = observationResult(ctx, country); return sum(mine.map(c => grantFor(r, c.key))) }
 export const counterIntel = (ctx, country, region) => sum(covertCommitments(ctx, 'counterIntel').filter(c => c.actor.country === country && c.params.region === region).map(c => c.params.labour))
 export const detectionStrength = (ctx, country, region) => observationAt(ctx, country, region) + counterIntel(ctx, country, region)       // additive: two ways of noticing
-export const espionageTotal = (ctx, country) => sum(Object.values(ctx.state.polity.cells).filter(c => ctx.derive.worldmap.regionOwner(c.region) === country).map(c => Math.max(0, (c.labour.Espionage ?? 0) - (c.labourCommitted?.Espionage ?? 0))))
+export const espionageTotal = (ctx, country) => sum(cellsOfCountry(ctx, country).map(([, c]) => c).map(c => Math.max(0, (c.labour.Espionage ?? 0) - (c.labourCommitted?.Espionage ?? 0))))
 export const espionageCommitted = (ctx, country) => sum([...covertCommitments(ctx, 'covert'), ...covertCommitments(ctx, 'counterIntel')].filter(c => c.actor.country === country).map(c => c.params.labour))
 export const espionageFree = (ctx, country) => espionageTotal(ctx, country) - espionageCommitted(ctx, country)
 

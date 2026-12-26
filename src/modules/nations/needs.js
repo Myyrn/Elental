@@ -1,5 +1,6 @@
 // nations/needs.js — Nations' read of the delivered cultural need (kb nations__kb.md: Sympathy's base term and the titular Identity bonus; spec nations__spec.md). (spec decision), proposed 2026-12-12.
 // Both read `cell.target` / `cell.delivered` for Identity/Autonomy, written by Economics' non-material channel (economics/nonmaterial.js). With the channel off (`nonmat.target` 0) there is no target and both are 0.
+import { cellsOfCountry } from '../worldmap/regions.js'
 import { titularOf } from './core.js'
 export const NEEDS_DEFAULTS = { 'titular.identity': 0 }                                   // placeholder (numbers pass); 0 = no bonus
 const TK = (ctx, k) => ctx.ruleset?.tuning?.[k]?.value ?? NEEDS_DEFAULTS[k]
@@ -13,8 +14,8 @@ export function identityMet(ctx, key) {
 /** Population-weighted mean of identityMet over the Nation's cells in the Country; null when none of them has a target. This is how well the Country serves the Nation's cultural need. */
 export function needSatisfaction(ctx, nation, country) {
   let w = 0, s = 0
-  for (const [k, c] of Object.entries(ctx.state.polity.cells)) {
-    if (c.nation !== nation || ctx.derive.worldmap.regionOwner(c.region) !== country) continue
+  for (const [k, c] of cellsOfCountry(ctx, country)) {
+    if (c.nation !== nation) continue
     const m = identityMet(ctx, k); if (m === null) continue
     w += c.population; s += c.population * m }
   return w > 0 ? s / w : null }

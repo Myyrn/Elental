@@ -1,4 +1,5 @@
 // administration/module.js — Control dial -> involuntary compliance; Observation; the Question slate and the assembly queue (step 6); debate extensions; resolution of a debate by decision; Emergency Powers (emergency.js).
+import { cellsOfCountry } from '../worldmap/regions.js'
 import { resolveAllocation, grantFor } from '../../kernel/allocation.js'
 import { parseCellKey } from '../../kernel/ids.js'
 import { covers } from '../../kernel/scope.js'
@@ -10,7 +11,7 @@ import { emergencyFactors, applyEmergencyCosts, emergencyReadout } from './emerg
 export function scopeCtx(ctx, country) {
   const owner = k => ctx.derive.worldmap.regionOwner(parseCellKey(k).region)
   let keys                                                                   // listed on first use: a Right or Duty lookup never needs the Country's cells
-  return { country, cellKeys: () => (keys ??= Object.keys(ctx.state.polity.cells).filter(k => owner(k) === country)), cellCountry: owner, T: ctx.T }
+  return { country, cellKeys: () => (keys ??= cellsOfCountry(ctx, country).map(([k]) => k)), cellCountry: owner, T: ctx.T }
 }
 const gov = (ctx, c) => ctx.state.admin.governments[c]
 const TIER = { existential: 0, structural: 1, routine: 2 }

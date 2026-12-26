@@ -4,7 +4,7 @@ import { controller } from '../war/internal.js'
 export function simpleWarOrders(ctx) {
   const out = [], W = ctx.state.war
   for (const [cid, c] of Object.entries(ctx.state.countries)) {
-    if (c.isPlayer) continue
+    if (c.isPlayer || (ctx.onlyCountry && cid !== ctx.onlyCountry)) continue
     const enemies = [...Object.keys(ctx.state.countries), ...Object.keys(W.blocs ?? {})].filter(o => o !== cid && atWar(ctx, cid, o)); if (!enemies.length) continue
     const mine = Object.values(W.armies).filter(a => a.owner === cid)
     if (!mine.length) {                                                                              // raise one army in the Region nearest the enemy

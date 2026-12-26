@@ -2,6 +2,7 @@
 // Two routes, one rule: an unowned land province that borders the claimant joins that neighbouring Region as frontier, paid in money and free Builders labour.
 // The Government pays from its Ledger; a cell (Settlement not forbidden) pays from its Wealth, goes there with a cohort, and does so only when grievance, land
 // scarcity or low standing gives it a motive. Both are queued and applied at step 8 (migration.js applyPendingMoves), so a Builder funds one claim per turn.
+import { once } from '../../kernel/still.js'
 import { dropRegionIndex } from './regions.js'
 import { parseCellKey } from '../../kernel/ids.js'
 import { neighbors, parseId } from './hex.js'
@@ -39,13 +40,16 @@ export function planClaim(ctx, country, q, used = {}) {
     .sort((a, b) => (size(a) >= 8) - (size(b) >= 8) || hits[b] - hits[a] || (a < b ? -1 : 1))[0]
   return region ? { ok: true, region } : no('not enough free Builders beside the province') }
 
+const grouped = (pairs) => { const m = new Map(); for (const [k, v] of pairs) { let l = m.get(k); if (!l) m.set(k, l = []); l.push(v) } return m }
+const provsByRegion = (ctx, r) => once(ctx, 'claim.provs', () => grouped(Object.entries(ctx.state.world.regionSnapshot.assignment).map(([p, x]) => [x, p]))).get(r) ?? []      // assignment order
+const cellsByRegion = (ctx, r) => once(ctx, 'claim.cells', () => grouped(Object.values(ctx.state.polity.cells).map(x => [x.region, x]))).get(r) ?? []
 /** How hard the cell is pushed out, 0..: max(worst grievance, crowding of its Region) + claim.statusK x low standing among the Region's cells (1 = the lowest). */
 export function claimMotive(ctx, key) {
   const c = ctx.state.polity.cells[key], P = ctx.state.world.provinces
-  const ps = Object.entries(ctx.state.world.regionSnapshot.assignment).filter(([, r]) => r === c.region).map(([p]) => p).filter(p => P[p].habitability !== 'Wasteland')
+  const ps = provsByRegion(ctx, c.region).filter(p => P[p].habitability !== 'Wasteland')
   const cap = sum(ps.map(p => ceilingOf(P[p]))), crowd = Number.isFinite(cap) && cap > 0 ? clamp01(sum(ps.map(p => P[p].population)) / cap) : 0
   const grievance = clamp01(Math.max(0, ...Object.values(c.grievance ?? {})))
-  const ranks = Object.values(ctx.state.polity.cells).filter(x => x.region === c.region && x.population > 0).map(x => ctx.derive.polity.prestige(x.key))
+  const ranks = cellsByRegion(ctx, c.region).filter(x => x.population > 0).map(x => ctx.derive.polity.prestige(x.key))
   const lo = Math.min(...ranks), hi = Math.max(...ranks), low = hi > lo ? 1 - (ctx.derive.polity.prestige(key) - lo) / (hi - lo) : 0
   return Math.max(grievance, crowd) + ctx.T('claim.statusK') * low }
 
@@ -65,7 +69,7 @@ export function checkClaimLand(ctx, key, params, used = {}) {
 
 export function claimLandProposal(ctx, key) {
   const c = ctx.state.polity.cells[key]; if (!c || !(c.wealth >= ctx.T('claim.cost')) || claimMotive(ctx, key) < ctx.T('claim.motiveMin')) return null
-  const P = ctx.state.world.provinces, mine = Object.entries(ctx.state.world.regionSnapshot.assignment).filter(([, r]) => r === c.region).map(([p]) => p)
+  const P = ctx.state.world.provinces, mine = provsByRegion(ctx, c.region)
   const amount = Math.max(c.population * ctx.T('settle.cohort'), ctx.T('settle.frontierMin'))
   if (amount > c.population / 2) return null
   const cand = [...new Set(mine.flatMap(p => nbrs(ctx, p)))].filter(q => checkClaimLand(ctx, key, { province: q, amount }).ok)

@@ -19,7 +19,7 @@ export function aiAnswerOrders(ctx) {
   const out = [], turn = ctx.state.meta.turn
   for (const q of ctx.derive.polity.factionQuestions().sort((a, b) => (a.key < b.key ? -1 : 1))) {
     const d = ctx.state.polity.debate?.[q.key], country = countryOf(ctx, q), co = ctx.state.countries[country]
-    if (!d || !d.assembly || d.proposal || d.decided || d.expired || !co || co.isPlayer) continue
+    if (!d || !d.assembly || d.proposal || d.decided || d.expired || !co || co.isPlayer || (ctx.onlyCountry && country !== ctx.onlyCountry)) continue
     if (!addressed(ctx, q, ctx.state.admin?.governments?.[country])) continue
     const act = answerFor(ctx, q); if (!act) continue
     out.push({ id: `ai.${country}.answer.${q.key}.${turn}`, actor: { kind: 'government', country }, type: 'proposeAnswer', params: { questionKey: q.key, act } }) }

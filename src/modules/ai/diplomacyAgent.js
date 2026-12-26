@@ -24,7 +24,7 @@ export function diplomacyOrders(ctx, rd = reads) {
   if (ctx.ruleset?.aiDiplomacy?.enabled !== true) return []
   const out = [], turn = rd.turn(ctx)
   return steady(ctx, () => {                                   // planning only reads, so trade zones and Nation shares are worked out once
-    for (const a of rd.countries(ctx)) { if (rd.isPlayer(ctx, a)) continue
+    for (const a of rd.countries(ctx)) { if (rd.isPlayer(ctx, a) || (ctx.onlyCountry && a !== ctx.onlyCountry)) continue
       const { orders, cache } = planDiplomacy(ctx, a, rd)
       out.push(...orders, { id: `ai.${a}.memo.${turn}`, actor: { kind: 'government', country: a }, type: 'aiMemo', params: { country: a, cache } }) }
     return out }) }

@@ -1,12 +1,13 @@
 // polity/reforms.js — Government actions on the Ledger and on cells: direct intervention, debt forgiveness, the two Labor Profile channels, border policy
 // (kb internal_politics / administration). All numbers are placeholders.
+import { cellsOfCountry } from '../worldmap/regions.js'
 import { parseCellKey } from '../../kernel/ids.js'
 import { addOpinionMod } from './cellstate.js'
 const sum = a => a.reduce((s, x) => s + x, 0), clamp01 = x => Math.min(1, Math.max(0, x))
 export const REFORM_DEFAULTS = { 'gift.opinion': 0.2, 'forgive.opinion': 0.3, 'reform.grievance': 0.5, 'reform.costPerHead': 1, 'reform.maxShift': 0.1, 'persuade.standingPop': 10 }
 export const reformKey = (ctx, k) => ctx.ruleset?.tuning?.[k]?.value ?? REFORM_DEFAULTS[k]
 const cells = ctx => ctx.state.polity.cells
-const countryCells = (ctx, country) => Object.keys(cells(ctx)).filter(k => ctx.derive.worldmap.regionOwner(parseCellKey(k).region) === country).sort()
+const countryCells = (ctx, country) => cellsOfCountry(ctx, country).map(([k]) => k).sort()
 /** Cells of the Country inside `{cell}` or `{region}`. */
 export const targetCells = (ctx, country, p) => countryCells(ctx, country).filter(k => (p.cell ? k === p.cell : p.region ? parseCellKey(k).region === p.region : false))
 const reformCells = (ctx, country, p) => countryCells(ctx, country).filter(k => { const x = parseCellKey(k); return x.nation === p.nation && (!p.estate || x.estate === p.estate) })

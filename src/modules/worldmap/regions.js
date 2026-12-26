@@ -13,7 +13,16 @@ export function provincesOfRegion(ctx, region) {
     for (const l of map.values()) l.sort()
     x = ctx._regIdx = { asg, map } }
   return x.map.get(region)?.slice() ?? [] }
-export const dropRegionIndex = ctx => { ctx._regIdx = null }
+export const dropRegionIndex = ctx => { ctx._regIdx = null; ctx._byCountry = null }
+/** The Country's cells as [key, cell] in state order. Grouped once per derive epoch, like `regionOwner`; dropped by `ctx.bump()` and when a cell is added. Do not mutate the list. */
+export function cellsOfCountry(ctx, country) {
+  const cells = ctx.state.polity.cells, owner = c => ctx.derive.worldmap.regionOwner(c.region)
+  if (!ctx.bump) return Object.entries(cells).filter(([, c]) => owner(c) === country)     // hand-built ctx: nothing drops a cache
+  let x = ctx._byCountry
+  if (!x || x.cells !== cells) { const map = new Map()
+    for (const e of Object.entries(cells)) { const o = owner(e[1]); let l = map.get(o); if (!l) map.set(o, l = []); l.push(e) }
+    x = ctx._byCountry = { cells, map } }
+  return x.map.get(country) ?? [] }
 export function deriveRegions(world, owners, prev = null, {target = 7, minSize = 6, maxSize = 8} = {}) {
   const provs = Object.keys(owners).filter(p => owners[p])
   const memo = new Map()                                                  // owners are fixed for the whole call: each adjacency list is built once (large Countries)

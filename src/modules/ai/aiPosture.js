@@ -10,7 +10,7 @@ export function aiPostureOrders(ctx) {
   const out = [], turn = ctx.state.meta.turn, W = ctx.state.war, countries = ctx.state.countries
   const others = [...Object.keys(countries), ...Object.keys(W.blocs ?? {})]
   for (const cid of Object.keys(countries).sort()) {
-    const co = countries[cid]; if (co.isPlayer || co.mergedInto || co.dissolved !== undefined) continue
+    const co = countries[cid]; if ((ctx.onlyCountry && cid !== ctx.onlyCountry) || co.isPlayer || co.mergedInto || co.dissolved !== undefined) continue
     const order = (type, params, tag) => ({ id: `ai.${cid}.${tag}.${turn}`, actor: { kind: 'government', country: cid }, type, params })
     const add = o => { if (ctx.registry.get(o.type).validate(ctx, { actor: o.actor, params: o.params }).ok) out.push(o) }
     const enemies = others.filter(o => o !== cid && atWar(ctx, cid, o))

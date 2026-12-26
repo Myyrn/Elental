@@ -17,9 +17,9 @@ export function makeCtx(state, ruleset, {modules, registry, start, viewer}) {
   const ctx = { state, ruleset, start, viewer, rng, modules, registry,
     T: key => { const t = ruleset.tuning[key]; if (!t) throw new Error(`missing tuning key ${key}`); return t.value },
     derive: {}, handlers: {}, decayFns: Object.assign({}, ...modules.map(m => m.decayFns ?? {})), report: null, harmQueue: [], polityQueue: {requisitionHits: []},
-    bump: () => { memo.bump(); ctx._regIdx = null }, module: id => modules.find(m => m.id === id), schedule: spec => schedule(ctx, spec), nextId: prefix => nextId(ctx, prefix) }
+    bump: () => { memo.bump(); ctx._regIdx = null; ctx._byCountry = null }, module: id => modules.find(m => m.id === id), schedule: spec => schedule(ctx, spec), nextId: prefix => nextId(ctx, prefix) }
   ctx.services = {}
-  for (const m of modules) { ctx.services[m.id] = Object.fromEntries(Object.entries(m.services ?? {}).map(([k, f]) => [k, (...a) => f(ctx, ...a)])); ctx.derive[m.id] = {}; for (const [k, f] of Object.entries(m.derive ?? {})) ctx.derive[m.id][k] = memo.fn(`${m.id}.${k}`, (...a) => f(ctx, ...a)); Object.assign(ctx.handlers, m.handlers ?? {}) }
+  for (const m of modules) { ctx.services[m.id] = Object.fromEntries(Object.entries(m.services ?? {}).map(([k, f]) => [k, (...a) => f(ctx, ...a)])); ctx.derive[m.id] = {}; for (const [k, f] of Object.entries(m.derive ?? {})) ctx.derive[m.id][k] = m.direct?.includes(k) ? (...a) => f(ctx, ...a) : memo.fn(`${m.id}.${k}`, (...a) => f(ctx, ...a)); Object.assign(ctx.handlers, m.handlers ?? {}) }
   return ctx
 }
 

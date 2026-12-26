@@ -146,6 +146,13 @@ Rules 1–5, 7 and 9 (action classes, simultaneous planning, gating, Decision Lo
 - `scenario_editor__spec.md` — `ruleset.tuning` supplies every `ctx.T(...)`; `thresholds.*` table.
 - `ui__kb.md` — Orders tray, Preflight, Event Draft consume `preview`/`preflight`.
 
+### Speed lookups (2026-12-26)
+Code: `kernel/still.js`, `engine.js` (`makeCtx`), `worldmap/regions.js`, `tools/bench.mjs`
+- A module may list derives in `direct`: they are computed on every call, not cached.
+- `still(ctx, fn)` / `once(ctx, key, make)`: a value is shared only inside a pass whose inputs cannot change.
+- `cellsOfCountry` is grouped once per derive epoch; `bump()` and a new cell drop it.
+- A speed change is checked with `node tools/bench.mjs`: the state hashes must match the previous code.
+
 ## Status
 - Primitives (Scope, ModifierStack, ThresholdMeter, Stance, GameState root): tests in `tests/kernel.test.js`; scope tie-break (Estate vs Nation at equal specificity → latest declared) is now tested, so open item (b) below is effectively settled by code, pending your OK.
 - **(spec decision)**: tie-break for equal-specificity scopes = latest declared; query/stamp wire format.

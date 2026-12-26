@@ -1,4 +1,5 @@
 // economics/trade.js — Warehousing (capacity, construction, upkeep, overflow losses), State tariffs and the Government as buyer (economics kb). All numbers are placeholders.
+import { regionCells as keysIn } from './derive.js'
 import { parseCellKey } from '../../kernel/ids.js'
 import * as D from './derive.js'
 const sum = a => a.reduce((s, x) => s + x, 0), clamp01 = x => Math.min(1, Math.max(0, x))
@@ -8,7 +9,7 @@ export const BUILDERS = 'Builders'
 const store = (ctx, p) => (ctx.state.economy.warehouses[p] ??= { capacity: null, stock: {} })
 /** A scenario `capacity` wins; otherwise the province's own granaries (capPerPop x population) plus what was built. */
 export const capacityOf = (ctx, p) => { const w = store(ctx, p); return w.capacity ?? tradeKey(ctx, 'warehouse.capPerPop') * (ctx.state.world.provinces[p]?.population ?? 0) + (w.built ?? 0) + (w.private ?? 0) }
-const regionCells = (ctx, p) => { const region = ctx.state.world.regionSnapshot?.assignment?.[p]; return Object.entries(ctx.state.polity.cells).filter(([k]) => parseCellKey(k).region === region).map(([, c]) => c) }
+const regionCells = (ctx, p) => { const region = ctx.state.world.regionSnapshot?.assignment?.[p]; return keysIn(ctx, region).map(k => ctx.state.polity.cells[k]) }
 /** Share of the Region's people who are rebelling or refusing (tax, hoarding). */
 export function unrest(ctx, p) { const cs = regionCells(ctx, p), pop = sum(cs.map(c => c.population))
   return pop > 0 ? sum(cs.filter(c => c.flags?.rebel || (c.defiance?.tax ?? 0) > 0 || (c.hoardFrac ?? 0) > 0).map(c => c.population)) / pop : 0 }

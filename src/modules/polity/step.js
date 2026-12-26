@@ -1,4 +1,5 @@
 // polity/step.js — step 5 (order matters): grievance, attribution, decay, Questions, momentum/rungs.
+import { still } from '../../kernel/still.js'
 import { standingPersuasion } from './reforms.js'
 import { parseCellKey } from '../../kernel/ids.js'
 import { tick, push, makeStack } from '../../kernel/modifiers.js'
@@ -90,7 +91,7 @@ export const QUESTION_REOPEN = 5      // turns after a debate ended before the s
 export function step5(ctx) {
   const P = ctx.state.polity; P.rung ??= {}
   stepRemainingPolity(ctx)                                  // propaganda, Mobility, Demotion, divergence: before grievance/opinion read the new cells
-  for (const k of Object.keys(P.cells)) updateGrievance(ctx, k)
+  still(ctx, () => { for (const k of Object.keys(P.cells)) updateGrievance(ctx, k) })      // presence and owners hold still here
   standingPersuasion(ctx)
   readDecisionLog(ctx)
   for (const c of Object.values(P.cells)) { for (const key of ['opinionGovMods', 'prestigeMods', 'fairnessMods']) { if (!c[key]) continue

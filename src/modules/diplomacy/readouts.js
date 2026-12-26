@@ -1,4 +1,5 @@
 // diplomacy/readouts.js — derived, never stored: Reputational Leverage, Leverage Categories, power ranking, great-power backing, CBs, closeness.
+import { cellsOfCountry } from '../worldmap/regions.js'
 import { tick, value as stackValue } from '../../kernel/modifiers.js'
 import { D, TIERS, rank, NON_AGGRESSION, treatiesOf, pairKey, partiesOf, countryIds, sum, clamp01 } from './common.js'
 import { parseCellKey } from '../../kernel/ids.js'
@@ -30,7 +31,10 @@ export function treatyTier(ctx, a, b) {
   return best }
 export const warForbidden = (ctx, a, b) => treatiesOf(ctx).some(t => (t.kind === 'Confederation' || (t.kind === 'Alliance' && NON_AGGRESSION.includes(t.tier))) && t.parties.includes(a) && t.parties.includes(b))
 /** Every axis grant in force: grantor (the party that gives something up) -> grantee. Dependency: subject->overlord; Sanction: target->imposers; Confederation/Alliance axes are symmetric. */
-export function axisGrants(ctx) {
+export function axisGrants(ctx) {                                  // treaties hold still inside a steady pass (`ctx._eco`): listed once there
+  const E = ctx._eco
+  return E && E.cells === ctx.state.polity.cells ? (E.grants ??= grantsNow(ctx)) : grantsNow(ctx) }
+function grantsNow(ctx) {
   const out = []
   for (const t of treatiesOf(ctx)) { const push = (grantor, grantee, g) => out.push({ grantor, grantee, axis: g.axis, terms: g.terms ?? {}, scope: g.scope, treaty: t.id })
     for (const g of t.axes ?? []) {
@@ -45,7 +49,7 @@ export const grantsOver = (ctx, grantor, axis) => axisGrants(ctx).filter(g => g.
 export const armyMen = (ctx, owner) => sum(Object.values(W(ctx).armies).filter(a => a.owner === owner).map(a => sum(a.units.map(id => W(ctx).units[id]?.n ?? 0))))
 export function power(ctx, country) {
   const ids = countryIds(ctx), men = sum(ids.map(c => armyMen(ctx, c))) || 1, pop = sum(Object.values(ctx.state.polity.cells).map(c => c.population)) || 1
-  const mine = sum(Object.values(ctx.state.polity.cells).filter(c => ctx.derive.worldmap.regionOwner(c.region) === country).map(c => c.population))
+  const mine = sum(cellsOfCountry(ctx, country).map(([, c]) => c.population))
   return ctx.T('gp.milWeight') * armyMen(ctx, country) / men + (1 - ctx.T('gp.milWeight')) * mine / pop }
 export const greatPowerBacked = (ctx, imposers) => { const all = sum(countryIds(ctx).map(c => power(ctx, c))) || 1; return sum(imposers.map(c => power(ctx, c))) / all >= ctx.T('gp.share') }
 
@@ -69,7 +73,7 @@ export function militaristic(ctx, country) {
 export function oppressedNations(ctx, country) {
   const suppressed = Object.entries(ctx.state.countries[country]?.assimilationPolicy ?? {}).filter(([, p]) => p === 'suppress').map(([n]) => n)
   if (!suppressed.length) return []
-  const there = Object.entries(ctx.state.polity.cells).filter(([, c]) => c.population > 0 && ctx.derive.worldmap.regionOwner(c.region) === country).map(([k]) => parseCellKey(k).nation)
+  const there = cellsOfCountry(ctx, country).filter(([, c]) => c.population > 0).map(([k]) => parseCellKey(k).nation)
   return suppressed.filter(n => there.includes(n)) }
 export const CB_DEFAULTS = { 'cb.militaristic.ruthlessness': 0.3 }
 // Existential CBs are event-based (Great-War-chain trigger, coalition action backed by the great powers): granted through grantCB.

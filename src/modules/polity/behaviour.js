@@ -1,4 +1,6 @@
 // polity/behaviour.js — acceptance, entitlement loss, gating hooks, cell action choice, factions.
+import { still } from '../../kernel/still.js'
+import { cellsOfCountry } from '../worldmap/regions.js'
 import { stance, approves } from '../../kernel/stance.js'
 import { scopeCtx } from '../administration/module.js'
 import { covers } from '../../kernel/scope.js'
@@ -14,14 +16,14 @@ export function crisisSeverity(ctx, addresses, country) {            // read fro
   return Math.max(0, ...ctx.derive.polity.questions().filter(q => addresses.includes(q.need) && countryOf(ctx, q.cell) === country).map(q => clamp01(q.gap) * w(q.need))) }
 export function acceptance(ctx, key, a, cost) {
   const country = countryOf(ctx, key), addr = a.params?.addresses ?? [], c = cells(ctx)[key]
-  const costs = Object.keys(cells(ctx)).filter(k => countryOf(ctx, k) === country).map(k => ctx.registry.get(a.type).impact?.(ctx, a, k)?.cost ?? 0), mean = sum(costs) / (costs.length || 1)
+  const costs = cellsOfCountry(ctx, country).map(([k]) => k).map(k => ctx.registry.get(a.type).impact?.(ctx, a, k)?.cost ?? 0), mean = sum(costs) / (costs.length || 1)
   const burden = (ctx.ruleset.tuning?.['war.standing.burden']?.value ?? 0) * (ctx.derive.war?.standingBurden?.(key) ?? 0)      // uncompensated standing-army cost borne by this cell (war/standing.js; 0 while off)
   const burdenShare = clamp01(0.5 * (cost + burden) / (mean + 1e-9)), g = ctx.state.admin.governments[country], alt = clamp01((g?.ledger ?? 0) / ((g?.ledger ?? 0) + ctx.T('acc.altScale')))
   return clamp01(ctx.T('acc.w0') + ctx.T('acc.crisis') * crisisSeverity(ctx, addr, country) + ctx.T('acc.exposure') * Math.max(0, ...addr.map(n => c.grievance?.[n] ?? 0))
                  + ctx.T('acc.burden') * (1 - burdenShare) - ctx.T('acc.alt') * alt) }
 export function gateHolders(ctx, actor, domain) {                      // cells holding the covering Veto, or a Council seat whose law names the domain (privileges, not a parameter)
   const country = actor.country ?? countryOf(ctx, actor.key)
-  return Object.keys(cells(ctx)).filter(k => countryOf(ctx, k) === country && (ctx.derive.polity.right(k, `Veto.${domain}`) === true || !!ctx.derive.polity.councilDomains?.(k).includes(domain))).sort() }
+  return cellsOfCountry(ctx, country).map(([k]) => k).filter(k => ctx.derive.polity.right(k, `Veto.${domain}`) === true || !!ctx.derive.polity.councilDomains?.(k).includes(domain)).sort() }
 export function stanceFns(ctx, type) {
   const t = ctx.registry.get(type)
   return { selfInterest: (key, a) => { const { cost = 0, relief = 0 } = t.impact?.(ctx, a, key) ?? {}; return acceptance(ctx, key, a, cost) + relief - cost },
@@ -39,7 +41,8 @@ export const decayFns = { lossDecay: (ctx, mod) => {                   // read f
   return live ? ctx.T('loss.decay.live') : (mod.addresses ?? []).length ? ctx.T('loss.decay.restored') : ctx.T('loss.decay.inForce') } }
 
 /** Cells act. Available = permitted ∪ granted (held Right) ∪ defiance (capability). Chosen by the shared stance skeleton; rung gates availability. */
-export function decideCellActions(ctx) {
+export const decideCellActions = ctx => still(ctx, () => decide(ctx))      // cells only propose here: owners, Regions and populations hold still
+function decide(ctx) {
   const out = []
   for (const key of Object.keys(cells(ctx)).sort()) {
     const c = cells(ctx)[key]; c.defiance = {}; c.hoardFrac = 0                                      // commitments are re-decided every turn
