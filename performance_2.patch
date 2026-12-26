@@ -1,0 +1,759 @@
+diff --git a/.outline/kernel_engine__spec.md.json b/.outline/kernel_engine__spec.md.json
+index 028922b..588edbe 100644
+--- a/.outline/kernel_engine__spec.md.json
++++ b/.outline/kernel_engine__spec.md.json
+@@ -1,5 +1,5 @@
+ {"file":"spec/kernel_engine__spec.md","headings":[
+-  {"l":1,"t":"Kernel & Engine — Specification","s":1,"e":154},
++  {"l":1,"t":"Kernel & Engine — Specification","s":1,"e":161},
+   {"l":2,"t":"Data Structures","s":5,"e":134},
+   {"l":3,"t":"1. Keys and Scope (`kernel/ids.js`, `kernel/scope.js`)","s":7,"e":37},
+   {"l":3,"t":"2. ModifierStack (`kernel/modifiers.js`) — the one shape behind Prestige, Opinion, Preference, Sympathy, Portrait, Cell Preference, entitlement-loss, Reputational Leverage","s":38,"e":51},
+@@ -11,6 +11,7 @@
+   {"l":3,"t":"8–12. Action system, Gating, Decision Log, Scheduler, Engine API and turn pipeline — moved to `actions__spec.md`.","s":105,"e":106},
+   {"l":3,"t":"13. EngineClient protocol (`client/engineClient.js`)","s":107,"e":134},
+   {"l":2,"t":"Rules","s":135,"e":142},
+-  {"l":2,"t":"Cross-references","s":143,"e":148},
+-  {"l":2,"t":"Status","s":149,"e":154}
++  {"l":2,"t":"Cross-references","s":143,"e":155},
++  {"l":3,"t":"Speed lookups (2026-12-26)","s":149,"e":155},
++  {"l":2,"t":"Status","s":156,"e":161}
+ ]}
+diff --git a/changelog/2026-12-22.md b/changelog/2026-12-22.md
+index 4d105ef..70a2262 100644
+--- a/changelog/2026-12-22.md
++++ b/changelog/2026-12-22.md
+@@ -1,5 +1,12 @@
+ # Changelog — 2026-12-22 (partition 2026-12-22; newest entry first; closes at 32 kb; the previous partition is changelog/2026-12-19.md)
+ 
++## engine: quick speed fixes and a turn benchmark — 2026-12-26
++
++- Code, same results: cells by Country grouped once per derive epoch (`cellsOfCountry`); claim and Nation-size lookups once per still pass (`kernel/still.js`); treaty grants once per steady pass; `polity.right` and `diplomacy.tradeFactor` no longer cached; the autopilot plans only the player's Country.
++- New `tools/bench.mjs`: time per module step and state hashes.
++- Measured (Node, one core), ms per turn before -> after: `elental_shattered` 2532 -> 1896; same with all neighbours at war and autopilot 3162 -> 2227; `elental` 1468 -> 1242. Hashes identical in those runs and `demo`.
++- Test `tests/speed_lookups.test.js` (run alone); the suite not run.
++
+ ## ui: debug button to break treaties and declare war — 2026-12-26
+ 
+ - Debug only: checkboxes in World > Countries and `EngineClient.debugDeclareWar`; overrides Vetoes and validation, no penalties. No rules change.
+diff --git a/package.json b/package.json
+index 97bc18b..ded2507 100644
+--- a/package.json
++++ b/package.json
+@@ -3,7 +3,7 @@
+   "private": true,
+   "type": "module",
+   "scripts": {
+-    "test": "node --test tests/precompute.test.mjs tests/battle_plans.test.js tests/debt_merge.test.js tests/kernel.test.js tests/kb_audit.test.js tests/worldmap.test.js tests/engine.test.js tests/econ_polity.test.js tests/client.test.js tests/behaviour.test.js tests/war.test.js tests/editor.test.js tests/politics_remaining.test.js tests/internal_conflict.test.js tests/internal_peace.test.js tests/countries_lifecycle.test.js tests/player_loss.test.js tests/observation.test.js tests/admin_investigate.test.js tests/nations_autonomy.test.js tests/naval_epidemic.test.js tests/diplomacy.test.js tests/population.test.js tests/ui.test.js tests/espionage.test.js tests/ai_diplomacy.test.js tests/economics_upkeep.test.js tests/economics_zones.test.js tests/polity_queue.test.js tests/portrait.test.js tests/portrait_outcome.test.js tests/administration.test.js tests/worldmap_reorg.test.js tests/worldmap_migration.test.js tests/worldmap_claim.test.js tests/slate_colonize.test.js tests/debate.test.js tests/queue.test.js tests/handling.test.js tests/decision.test.js tests/worldgen_terrain.test.js tests/worldgen_imagemap.test.js tests/worldmap_sea.test.js tests/worldmap_reverse_fish.test.js tests/alpha_world.test.js tests/alpha_estates.test.js tests/emergency.test.js tests/countries.test.js tests/emergency_ui.test.js tests/merger.test.js tests/economics_gov.test.js tests/merger_debts.test.js tests/forms_gov.test.js tests/negotiation.test.js tests/negotiation_ui.test.js tests/peace_conference.test.js tests/ai_peace.test.js tests/ai_peace_soften.test.js tests/trade_acts.test.js tests/enact_peace.test.js tests/default_debt.test.js tests/default_cb.test.js tests/govcard_debts.test.js tests/nations.test.js tests/nations_profile.test.js tests/war_mage.test.js tests/nations_needs.test.js tests/nations_standing.test.js tests/war_showofforce.test.js tests/war_readouts.test.js tests/ai_answer.test.js tests/war_mobilize.test.js tests/war_reinforce.test.js tests/war_armor.test.js tests/war_retinue.test.js tests/war_templates.test.js tests/war_standing.test.js tests/war_generation.test.js tests/war_formation.test.js tests/war_depths.test.js tests/war_tactics.test.js tests/ai_war.test.js tests/war_supply_report.test.js tests/war_gaps.test.js tests/war_paths.test.js tests/debug_war.test.js tests/war_build_fortress.test.js tests/economics_gaps.test.js tests/economics_planning.test.js tests/economics_treasury.test.js tests/economics_ritual.test.js tests/economics_cells.test.js tests/politics_reforms.test.js tests/politics_more.test.js tests/diplomacy_relations.test.js tests/diplomacy_demands.test.js tests/ai_talks.test.js tests/casus_belli.test.js tests/engine_interface.test.js tests/ai_economy.test.js tests/ai_security.test.js tests/ai_relations.test.js tests/economics_alternatives.test.js tests/ai_posture.test.js tests/economics_supply.test.js tests/ai_treasury.test.js tests/ai_policy.test.js tests/ai_formation.test.js tests/mapview.test.js tests/faction_questions.test.js",
++    "test": "node --test tests/precompute.test.mjs tests/battle_plans.test.js tests/debt_merge.test.js tests/kernel.test.js tests/kb_audit.test.js tests/worldmap.test.js tests/engine.test.js tests/econ_polity.test.js tests/client.test.js tests/behaviour.test.js tests/war.test.js tests/editor.test.js tests/politics_remaining.test.js tests/internal_conflict.test.js tests/internal_peace.test.js tests/countries_lifecycle.test.js tests/player_loss.test.js tests/observation.test.js tests/admin_investigate.test.js tests/nations_autonomy.test.js tests/naval_epidemic.test.js tests/diplomacy.test.js tests/population.test.js tests/ui.test.js tests/espionage.test.js tests/ai_diplomacy.test.js tests/economics_upkeep.test.js tests/economics_zones.test.js tests/polity_queue.test.js tests/portrait.test.js tests/portrait_outcome.test.js tests/administration.test.js tests/worldmap_reorg.test.js tests/worldmap_migration.test.js tests/worldmap_claim.test.js tests/slate_colonize.test.js tests/debate.test.js tests/queue.test.js tests/handling.test.js tests/decision.test.js tests/worldgen_terrain.test.js tests/worldgen_imagemap.test.js tests/worldmap_sea.test.js tests/worldmap_reverse_fish.test.js tests/alpha_world.test.js tests/alpha_estates.test.js tests/emergency.test.js tests/countries.test.js tests/emergency_ui.test.js tests/merger.test.js tests/economics_gov.test.js tests/merger_debts.test.js tests/forms_gov.test.js tests/negotiation.test.js tests/negotiation_ui.test.js tests/peace_conference.test.js tests/ai_peace.test.js tests/ai_peace_soften.test.js tests/trade_acts.test.js tests/enact_peace.test.js tests/default_debt.test.js tests/default_cb.test.js tests/govcard_debts.test.js tests/nations.test.js tests/nations_profile.test.js tests/war_mage.test.js tests/nations_needs.test.js tests/nations_standing.test.js tests/war_showofforce.test.js tests/war_readouts.test.js tests/ai_answer.test.js tests/war_mobilize.test.js tests/war_reinforce.test.js tests/war_armor.test.js tests/war_retinue.test.js tests/war_templates.test.js tests/war_standing.test.js tests/war_generation.test.js tests/war_formation.test.js tests/war_depths.test.js tests/war_tactics.test.js tests/ai_war.test.js tests/war_supply_report.test.js tests/war_gaps.test.js tests/war_paths.test.js tests/debug_war.test.js tests/speed_lookups.test.js tests/war_build_fortress.test.js tests/economics_gaps.test.js tests/economics_planning.test.js tests/economics_treasury.test.js tests/economics_ritual.test.js tests/economics_cells.test.js tests/politics_reforms.test.js tests/politics_more.test.js tests/diplomacy_relations.test.js tests/diplomacy_demands.test.js tests/ai_talks.test.js tests/casus_belli.test.js tests/engine_interface.test.js tests/ai_economy.test.js tests/ai_security.test.js tests/ai_relations.test.js tests/economics_alternatives.test.js tests/ai_posture.test.js tests/economics_supply.test.js tests/ai_treasury.test.js tests/ai_policy.test.js tests/ai_formation.test.js tests/mapview.test.js tests/faction_questions.test.js",
+     "serve": "python3 serve.py",
+     "headless": "node tools/headless.mjs demo 20",
+     "build:data": "node tools/buildRuleset.mjs && node tools/makeDemo.mjs && node tools/makeAlpha.mjs && node tools/makeElental.mjs",
+diff --git a/spec/kernel_engine__spec.md b/spec/kernel_engine__spec.md
+index af40d0c..727f01c 100644
+--- a/spec/kernel_engine__spec.md
++++ b/spec/kernel_engine__spec.md
+@@ -146,6 +146,13 @@ Rules 1–5, 7 and 9 (action classes, simultaneous planning, gating, Decision Lo
+ - `scenario_editor__spec.md` — `ruleset.tuning` supplies every `ctx.T(...)`; `thresholds.*` table.
+ - `ui__kb.md` — Orders tray, Preflight, Event Draft consume `preview`/`preflight`.
+ 
++### Speed lookups (2026-12-26)
++Code: `kernel/still.js`, `engine.js` (`makeCtx`), `worldmap/regions.js`, `tools/bench.mjs`
++- A module may list derives in `direct`: they are computed on every call, not cached.
++- `still(ctx, fn)` / `once(ctx, key, make)`: a value is shared only inside a pass whose inputs cannot change.
++- `cellsOfCountry` is grouped once per derive epoch; `bump()` and a new cell drop it.
++- A speed change is checked with `node tools/bench.mjs`: the state hashes must match the previous code.
++
+ ## Status
+ - Primitives (Scope, ModifierStack, ThresholdMeter, Stance, GameState root): tests in `tests/kernel.test.js`; scope tie-break (Estate vs Nation at equal specificity → latest declared) is now tested, so open item (b) below is effectively settled by code, pending your OK.
+ - **(spec decision)**: tie-break for equal-specificity scopes = latest declared; query/stamp wire format.
+diff --git a/src/engine/engine.js b/src/engine/engine.js
+index e2340c7..7072e34 100644
+--- a/src/engine/engine.js
++++ b/src/engine/engine.js
+@@ -17,9 +17,9 @@ export function makeCtx(state, ruleset, {modules, registry, start, viewer}) {
+   const ctx = { state, ruleset, start, viewer, rng, modules, registry,
+     T: key => { const t = ruleset.tuning[key]; if (!t) throw new Error(`missing tuning key ${key}`); return t.value },
+     derive: {}, handlers: {}, decayFns: Object.assign({}, ...modules.map(m => m.decayFns ?? {})), report: null, harmQueue: [], polityQueue: {requisitionHits: []},
+-    bump: () => { memo.bump(); ctx._regIdx = null }, module: id => modules.find(m => m.id === id), schedule: spec => schedule(ctx, spec), nextId: prefix => nextId(ctx, prefix) }
++    bump: () => { memo.bump(); ctx._regIdx = null; ctx._byCountry = null }, module: id => modules.find(m => m.id === id), schedule: spec => schedule(ctx, spec), nextId: prefix => nextId(ctx, prefix) }
+   ctx.services = {}
+-  for (const m of modules) { ctx.services[m.id] = Object.fromEntries(Object.entries(m.services ?? {}).map(([k, f]) => [k, (...a) => f(ctx, ...a)])); ctx.derive[m.id] = {}; for (const [k, f] of Object.entries(m.derive ?? {})) ctx.derive[m.id][k] = memo.fn(`${m.id}.${k}`, (...a) => f(ctx, ...a)); Object.assign(ctx.handlers, m.handlers ?? {}) }
++  for (const m of modules) { ctx.services[m.id] = Object.fromEntries(Object.entries(m.services ?? {}).map(([k, f]) => [k, (...a) => f(ctx, ...a)])); ctx.derive[m.id] = {}; for (const [k, f] of Object.entries(m.derive ?? {})) ctx.derive[m.id][k] = m.direct?.includes(k) ? (...a) => f(ctx, ...a) : memo.fn(`${m.id}.${k}`, (...a) => f(ctx, ...a)); Object.assign(ctx.handlers, m.handlers ?? {}) }
+   return ctx
+ }
+ 
+diff --git a/src/kernel/still.js b/src/kernel/still.js
+new file mode 100644
+index 0000000..3e63619
+--- /dev/null
++++ b/src/kernel/still.js
+@@ -0,0 +1,3 @@
++// kernel/still.js — values shared across one pass whose inputs cannot change. Outside `still`, `once` computes afresh, so nothing goes stale.
++export function still(ctx, fn) { if (ctx._still) return fn(); ctx._still = new Map(); try { return fn() } finally { ctx._still = null } }
++export function once(ctx, key, make) { const m = ctx._still; if (!m) return make(); let v = m.get(key); if (v === undefined) m.set(key, v = make()); return v }
+diff --git a/src/modules/administration/module.js b/src/modules/administration/module.js
+index 34877a2..05acb62 100644
+--- a/src/modules/administration/module.js
++++ b/src/modules/administration/module.js
+@@ -1,4 +1,5 @@
+ // administration/module.js — Control dial -> involuntary compliance; Observation; the Question slate and the assembly queue (step 6); debate extensions; resolution of a debate by decision; Emergency Powers (emergency.js).
++import { cellsOfCountry } from '../worldmap/regions.js'
+ import { resolveAllocation, grantFor } from '../../kernel/allocation.js'
+ import { parseCellKey } from '../../kernel/ids.js'
+ import { covers } from '../../kernel/scope.js'
+@@ -10,7 +11,7 @@ import { emergencyFactors, applyEmergencyCosts, emergencyReadout } from './emerg
+ export function scopeCtx(ctx, country) {
+   const owner = k => ctx.derive.worldmap.regionOwner(parseCellKey(k).region)
+   let keys                                                                   // listed on first use: a Right or Duty lookup never needs the Country's cells
+-  return { country, cellKeys: () => (keys ??= Object.keys(ctx.state.polity.cells).filter(k => owner(k) === country)), cellCountry: owner, T: ctx.T }
++  return { country, cellKeys: () => (keys ??= cellsOfCountry(ctx, country).map(([k]) => k)), cellCountry: owner, T: ctx.T }
+ }
+ const gov = (ctx, c) => ctx.state.admin.governments[c]
+ const TIER = { existential: 0, structural: 1, routine: 2 }
+diff --git a/src/modules/ai/aiAnswer.js b/src/modules/ai/aiAnswer.js
+index a27c54c..ca3ae8b 100644
+--- a/src/modules/ai/aiAnswer.js
++++ b/src/modules/ai/aiAnswer.js
+@@ -19,7 +19,7 @@ export function aiAnswerOrders(ctx) {
+   const out = [], turn = ctx.state.meta.turn
+   for (const q of ctx.derive.polity.factionQuestions().sort((a, b) => (a.key < b.key ? -1 : 1))) {
+     const d = ctx.state.polity.debate?.[q.key], country = countryOf(ctx, q), co = ctx.state.countries[country]
+-    if (!d || !d.assembly || d.proposal || d.decided || d.expired || !co || co.isPlayer) continue
++    if (!d || !d.assembly || d.proposal || d.decided || d.expired || !co || co.isPlayer || (ctx.onlyCountry && country !== ctx.onlyCountry)) continue
+     if (!addressed(ctx, q, ctx.state.admin?.governments?.[country])) continue
+     const act = answerFor(ctx, q); if (!act) continue
+     out.push({ id: `ai.${country}.answer.${q.key}.${turn}`, actor: { kind: 'government', country }, type: 'proposeAnswer', params: { questionKey: q.key, act } }) }
+diff --git a/src/modules/ai/aiEconomy.js b/src/modules/ai/aiEconomy.js
+index 2e17c8e..5087ad3 100644
+--- a/src/modules/ai/aiEconomy.js
++++ b/src/modules/ai/aiEconomy.js
+@@ -11,7 +11,7 @@ export function aiEconomyOrders(ctx) {
+   const cells = Object.values(ctx.state.polity.cells), owner = c => ctx.derive.worldmap.regionOwner(c.region)
+   for (const country of Object.keys(ctx.state.countries).sort()) {
+     const co = ctx.state.countries[country], g = ctx.state.admin?.governments?.[country]
+-    if (co.isPlayer || co.mergedInto || co.dissolved !== undefined || !g) continue
++    if ((ctx.onlyCountry && country !== ctx.onlyCountry) || co.isPlayer || co.mergedInto || co.dissolved !== undefined || !g) continue
+     const order = (type, params, tag = type) => ({ id: `ai.${country}.${tag}.${turn}`, actor: { kind: 'government', country }, type, params })
+     const valid = o => ctx.registry.get(o.type).validate(ctx, { actor: o.actor, params: o.params }).ok
+     const first = (list, make) => { for (const x of list) { const o = make(x); if (valid(o)) { out.push(o); return true } } return false }
+diff --git a/src/modules/ai/aiGovern.js b/src/modules/ai/aiGovern.js
+index 7835786..279871c 100644
+--- a/src/modules/ai/aiGovern.js
++++ b/src/modules/ai/aiGovern.js
+@@ -9,14 +9,14 @@ export function aiGovernOrders(ctx) {
+   const valid = o => ctx.registry.get(o.type).validate(ctx, { actor: o.actor, params: o.params }).ok
+   for (const q of ctx.derive.polity.factionQuestions().sort((a, b) => (a.key < b.key ? -1 : 1))) {
+     const d = ctx.state.polity.debate?.[q.key], country = countryOf(ctx, q), co = ctx.state.countries[country]
+-    if (!d || d.decided || d.expired || !co || co.isPlayer || !addressed(ctx, q, ctx.state.admin?.governments?.[country])) continue
++    if (!d || d.decided || d.expired || !co || co.isPlayer || (ctx.onlyCountry && country !== ctx.onlyCountry) || !addressed(ctx, q, ctx.state.admin?.governments?.[country])) continue
+     if (d.proposal && turn - d.since >= (d.duration ?? Infinity) - 1) {                               // the vote is pending and time is short: keep it open
+       const extend = { id: `ai.${country}.extend.${q.key}.${turn}`, actor: me(country), type: 'extendDebates', params: { questionKey: q.key } }; if (valid(extend)) out.push(extend) }
+     else if (!d.proposal && !d.conceded) {                                                            // nothing to offer yet: talk the faction round once
+       const persuade = { id: `ai.${country}.persuade.${q.key}.${turn}`, actor: me(country), type: 'persuade', params: { questionKey: q.key, amount: key(ctx, 'ai.persuade.amount') } }
+       if (valid({ ...persuade, params: { questionKey: q.key, amount: key(ctx, 'ai.persuade.amount') * key(ctx, 'ai.persuade.reserve') } })) out.push(persuade) } }
+   const blocs = Object.values(ctx.state.war?.blocs ?? {}).filter(b => b.status === 'active')
+-  for (const country of Object.keys(ctx.state.countries).sort()) { const co = ctx.state.countries[country]; if (co.isPlayer || co.mergedInto || co.dissolved !== undefined) continue
++  for (const country of Object.keys(ctx.state.countries).sort()) { const co = ctx.state.countries[country]; if ((ctx.onlyCountry && country !== ctx.onlyCountry) || co.isPlayer || co.mergedInto || co.dissolved !== undefined) continue
+     const revolt = blocs.some(b => (ctx.state.war.wars ?? []).some(w => w.active && ((w.a === country && w.b === b.id) || (w.b === country && w.a === b.id))))
+     const held = (ctx.state.commitments ?? []).find(c => c.type === EMERGENCY && c.actor.country === country)
+     const order = revolt && !held ? { id: `ai.${country}.emergency.${turn}`, actor: me(country), type: EMERGENCY, params: { magnitude: key(ctx, 'ai.emergency.magnitude') } }
+diff --git a/src/modules/ai/aiPolicy.js b/src/modules/ai/aiPolicy.js
+index 99658bb..1942773 100644
+--- a/src/modules/ai/aiPolicy.js
++++ b/src/modules/ai/aiPolicy.js
+@@ -12,7 +12,7 @@ export function aiPolicyOrders(ctx) {
+   const cells = Object.values(ctx.state.polity.cells).filter(c => c.population > 0)
+   for (const country of Object.keys(ctx.state.countries).sort()) {
+     const co = ctx.state.countries[country], g = ctx.state.admin?.governments?.[country]
+-    if (co.isPlayer || co.mergedInto || co.dissolved !== undefined || !g) continue
++    if ((ctx.onlyCountry && country !== ctx.onlyCountry) || co.isPlayer || co.mergedInto || co.dissolved !== undefined || !g) continue
+     const order = (type, params, tag = type) => ({ id: `ai.${country}.${tag}.${turn}`, actor: { kind: 'government', country }, type, params })
+     const add = o => { const ok = ctx.registry.get(o.type).validate(ctx, { actor: o.actor, params: o.params }).ok; if (ok) out.push(o); return ok }
+     const reserve = key(ctx, 'ai.econ.reserve'), ledger = g.ledger ?? 0, spare = ledger - reserve
+diff --git a/src/modules/ai/aiPosture.js b/src/modules/ai/aiPosture.js
+index 9720b3c..2e98a82 100644
+--- a/src/modules/ai/aiPosture.js
++++ b/src/modules/ai/aiPosture.js
+@@ -10,7 +10,7 @@ export function aiPostureOrders(ctx) {
+   const out = [], turn = ctx.state.meta.turn, W = ctx.state.war, countries = ctx.state.countries
+   const others = [...Object.keys(countries), ...Object.keys(W.blocs ?? {})]
+   for (const cid of Object.keys(countries).sort()) {
+-    const co = countries[cid]; if (co.isPlayer || co.mergedInto || co.dissolved !== undefined) continue
++    const co = countries[cid]; if ((ctx.onlyCountry && cid !== ctx.onlyCountry) || co.isPlayer || co.mergedInto || co.dissolved !== undefined) continue
+     const order = (type, params, tag) => ({ id: `ai.${cid}.${tag}.${turn}`, actor: { kind: 'government', country: cid }, type, params })
+     const add = o => { if (ctx.registry.get(o.type).validate(ctx, { actor: o.actor, params: o.params }).ok) out.push(o) }
+     const enemies = others.filter(o => o !== cid && atWar(ctx, cid, o))
+diff --git a/src/modules/ai/aiRelations.js b/src/modules/ai/aiRelations.js
+index be2222f..c041078 100644
+--- a/src/modules/ai/aiRelations.js
++++ b/src/modules/ai/aiRelations.js
+@@ -12,7 +12,7 @@ export function aiRelationsOrders(ctx) {
+   const active = (D.treaties ?? []).filter(t => t.status === 'active')
+   for (const country of Object.keys(countries).sort()) {
+     const co = countries[country], g = ctx.state.admin?.governments?.[country]
+-    if (co.isPlayer || !alive(country) || !g) continue
++    if ((ctx.onlyCountry && country !== ctx.onlyCountry) || co.isPlayer || !alive(country) || !g) continue
+     const order = (type, params, tag = type) => ({ id: `ai.${country}.${tag}.${turn}`, actor: { kind: 'government', country }, type, params })
+     const add = o => { const ok = ctx.registry.get(o.type).validate(ctx, { actor: o.actor, params: o.params }).ok; if (ok) out.push(o); return ok }
+     const foes = foesOf(country)
+diff --git a/src/modules/ai/aiSecurity.js b/src/modules/ai/aiSecurity.js
+index 8b1c19f..dd72cc9 100644
+--- a/src/modules/ai/aiSecurity.js
++++ b/src/modules/ai/aiSecurity.js
+@@ -15,7 +15,7 @@ export function aiSecurityOrders(ctx) {
+   const garrison = p => garrisonStrength(ctx, p) * tk(ctx, 'war.garrison.men')
+   for (const country of Object.keys(ctx.state.countries).sort()) {
+     const co = ctx.state.countries[country], g = ctx.state.admin?.governments?.[country]
+-    if (co.isPlayer || co.mergedInto || co.dissolved !== undefined || !g) continue
++    if ((ctx.onlyCountry && country !== ctx.onlyCountry) || co.isPlayer || co.mergedInto || co.dissolved !== undefined || !g) continue
+     const order = (type, params, tag = type) => ({ id: `ai.${country}.${tag}.${turn}`, actor: { kind: 'government', country }, type, params })
+     const add = o => { if (ctx.registry.get(o.type).validate(ctx, { actor: o.actor, params: o.params }).ok) out.push(o) }
+ 
+diff --git a/src/modules/ai/aiTreasury.js b/src/modules/ai/aiTreasury.js
+index 8afbda1..1cc079d 100644
+--- a/src/modules/ai/aiTreasury.js
++++ b/src/modules/ai/aiTreasury.js
+@@ -12,7 +12,7 @@ export function aiTreasuryOrders(ctx) {
+   const out = [], turn = ctx.state.meta.turn, P = ctx.state.world.provinces
+   for (const country of Object.keys(ctx.state.countries).sort()) {
+     const co = ctx.state.countries[country], g = ctx.state.admin?.governments?.[country]
+-    if (co.isPlayer || co.mergedInto || co.dissolved !== undefined || !g) continue
++    if ((ctx.onlyCountry && country !== ctx.onlyCountry) || co.isPlayer || co.mergedInto || co.dissolved !== undefined || !g) continue
+     const order = (type, params, tag = type) => ({ id: `ai.${country}.${tag}.${turn}`, actor: { kind: 'government', country }, type, params })
+     const add = o => { const ok = ctx.registry.get(o.type).validate(ctx, { actor: o.actor, params: o.params }).ok; if (ok) out.push(o); return ok }
+     const reserve = key(ctx, 'ai.econ.reserve'), ledger = g.ledger ?? 0, spare = ledger - reserve
+diff --git a/src/modules/ai/aiWar.js b/src/modules/ai/aiWar.js
+index 0df5448..0401b9f 100644
+--- a/src/modules/ai/aiWar.js
++++ b/src/modules/ai/aiWar.js
+@@ -55,7 +55,7 @@ function stanceOrders(ctx, cid, army, want) {
+ export function aiWarOrders(ctx) {
+   const out = [], W = ctx.state.war, turn = ctx.state.meta.turn, camps = ctx.state.ai?.diplomacy?.campaigns ?? {}, P = ctx.state.world.provinces
+   for (const [cid, c] of Object.entries(ctx.state.countries).sort(([x], [y]) => x.localeCompare(y))) {
+-    if (c.isPlayer) continue
++    if (c.isPlayer || (ctx.onlyCountry && cid !== ctx.onlyCountry)) continue
+     const mine = Object.values(W.armies).filter(a => a.owner === cid).sort((x, y) => x.id.localeCompare(y.id)), mineCamps = camps[cid] ?? []
+     const enemies = Object.keys(ctx.state.countries).filter(o => o !== cid && atWar(ctx, cid, o))
+     if (!mine.length) {                                                                                   // 1. deployment toward a hostile-campaign target we are not at war with
+diff --git a/src/modules/ai/aiWelfare.js b/src/modules/ai/aiWelfare.js
+index 64c3596..daa1811 100644
+--- a/src/modules/ai/aiWelfare.js
++++ b/src/modules/ai/aiWelfare.js
+@@ -12,7 +12,7 @@ export function aiWelfareOrders(ctx) {
+   const cells = Object.values(ctx.state.polity.cells).filter(c => c.population > 0)
+   for (const country of Object.keys(ctx.state.countries).sort()) {
+     const co = ctx.state.countries[country], g = ctx.state.admin?.governments?.[country]
+-    if (co.isPlayer || co.mergedInto || co.dissolved !== undefined || !g) continue
++    if ((ctx.onlyCountry && country !== ctx.onlyCountry) || co.isPlayer || co.mergedInto || co.dissolved !== undefined || !g) continue
+     const order = (type, params, tag = type) => ({ id: `ai.${country}.${tag}.${turn}`, actor: { kind: 'government', country }, type, params })
+     const add = o => { const ok = ctx.registry.get(o.type).validate(ctx, { actor: o.actor, params: o.params }).ok; if (ok) out.push(o); return ok }
+     const home = cells.filter(c => ctx.derive.worldmap.regionOwner(c.region) === country)
+diff --git a/src/modules/ai/diplomacyAgent.js b/src/modules/ai/diplomacyAgent.js
+index 092a036..6e7a6f5 100644
+--- a/src/modules/ai/diplomacyAgent.js
++++ b/src/modules/ai/diplomacyAgent.js
+@@ -24,7 +24,7 @@ export function diplomacyOrders(ctx, rd = reads) {
+   if (ctx.ruleset?.aiDiplomacy?.enabled !== true) return []
+   const out = [], turn = rd.turn(ctx)
+   return steady(ctx, () => {                                   // planning only reads, so trade zones and Nation shares are worked out once
+-    for (const a of rd.countries(ctx)) { if (rd.isPlayer(ctx, a)) continue
++    for (const a of rd.countries(ctx)) { if (rd.isPlayer(ctx, a) || (ctx.onlyCountry && a !== ctx.onlyCountry)) continue
+       const { orders, cache } = planDiplomacy(ctx, a, rd)
+       out.push(...orders, { id: `ai.${a}.memo.${turn}`, actor: { kind: 'government', country: a }, type: 'aiMemo', params: { country: a, cache } }) }
+     return out }) }
+diff --git a/src/modules/ai/index.js b/src/modules/ai/index.js
+index d5bbbdb..2c67f2d 100644
+--- a/src/modules/ai/index.js
++++ b/src/modules/ai/index.js
+@@ -24,6 +24,7 @@ const PLAYER_ONLY = new Set(['declareWar', 'proposePeace', 'annexProvince', 'set
+ export function autopilotOrders(ctx, queued = []) {
+   const me = ctx.state.player, co = ctx.state.countries[me]; if (!co) return []
+   co.isPlayer = false; co.aiProfile ??= 'default'
++  ctx.onlyCountry = me                                          // the planners skip everyone else: their orders would be dropped below
+   const taken = new Set(queued.map(o => o.type)), busy = id => { const ar = ctx.state.war.armies[id]; return !!(ar?.plan || ar?.merge || ar?.manual) }
+   return aiOrders(ctx).filter(o => o.actor?.country === me && !PLAYER_ONLY.has(o.type) && !taken.has(o.type) && ctx.registry.get(o.type).module !== 'diplomacy' && !busy(o.params?.armyId) && !busy(o.params?.from))
+     .map(o => ({ ...o, id: `auto.${o.id}` })) }
+diff --git a/src/modules/ai/simpleWar.js b/src/modules/ai/simpleWar.js
+index 6ebd0c1..8d08bb4 100644
+--- a/src/modules/ai/simpleWar.js
++++ b/src/modules/ai/simpleWar.js
+@@ -4,7 +4,7 @@ import { controller } from '../war/internal.js'
+ export function simpleWarOrders(ctx) {
+   const out = [], W = ctx.state.war
+   for (const [cid, c] of Object.entries(ctx.state.countries)) {
+-    if (c.isPlayer) continue
++    if (c.isPlayer || (ctx.onlyCountry && cid !== ctx.onlyCountry)) continue
+     const enemies = [...Object.keys(ctx.state.countries), ...Object.keys(W.blocs ?? {})].filter(o => o !== cid && atWar(ctx, cid, o)); if (!enemies.length) continue
+     const mine = Object.values(W.armies).filter(a => a.owner === cid)
+     if (!mine.length) {                                                                              // raise one army in the Region nearest the enemy
+diff --git a/src/modules/countries/standing.js b/src/modules/countries/standing.js
+index 30d323a..473fa8a 100644
+--- a/src/modules/countries/standing.js
++++ b/src/modules/countries/standing.js
+@@ -2,6 +2,7 @@
+ // Everything here is DERIVED ON READ and never stored (IP Rule 1). Every alpha form is a SPEC DECISION awaiting the designer's OK (see spec/countries__spec.md): the kb fixes the shape, not these forms.
+ // Sympathy is Nations' quantity (kb nations__kb.md); there is no Nations module, so the alpha stand-in lives here. Nothing writes `state.nations.standing` yet (the decaying modifiers are read when present).
+ // The four `standing.*` keys fall back to DEFAULTS until they are in the tuning file (a numbers-pass item).
++import { cellsOfCountry } from '../worldmap/regions.js'
+ import { parseCellKey } from '../../kernel/ids.js'
+ import { value as stackValue } from '../../kernel/modifiers.js'
+ import { amalgam as polityAmalgam } from '../polity/propaganda.js'
+@@ -18,7 +19,7 @@ export function alignment(ctx, prefs, obs) {
+   for (const [ax, o] of Object.entries(obs)) { const m = 1 - Math.abs((prefs[ax] ?? 0) - o); total += Math.abs(o) * (m > 0 ? gain * m : m) }
+   return total }
+ /** The Country's cell keys (sorted). */
+-export const cellsOf = (ctx, country) => Object.keys(ctx.state.polity.cells).filter(k => ctx.derive.worldmap.regionOwner(parseCellKey(k).region) === country).sort()
++export const cellsOf = (ctx, country) => cellsOfCountry(ctx, country).map(([k]) => k).sort()
+ /** What a Government has visibly done, squashed into (-1, +1) per axis: its public action record (polity/portrait.js `actionRecord`). */
+ const publicPortrait = (ctx, country) => Object.fromEntries(Object.entries(ctx.derive.polity.actionRecord(country) ?? {}).map(([ax, r]) => [ax, sat(r)]))
+ 
+diff --git a/src/modules/diplomacy/covert.js b/src/modules/diplomacy/covert.js
+index eace615..34e00e8 100644
+--- a/src/modules/diplomacy/covert.js
++++ b/src/modules/diplomacy/covert.js
+@@ -4,6 +4,7 @@
+ //  * Detection (per defender, per Region) = committed Observation + committed counter-intelligence Espionage, ADDITIVE; the act is detected at the concealment tier's act threshold, the
+ //    sender is revealed only at a higher separate threshold; a false flag points the blame at a chosen apparent sender until detection reaches the false-flag threshold.
+ //  * Effects write into foreign (Nation, Estate, Region) cells' existing Internal-Politics fields: Opinion-toward-Government, Grievance, Preference modifiers.
++import { cellsOfCountry } from '../worldmap/regions.js'
+ import { threshold, applyThreshold } from '../../kernel/threshold.js'
+ import { resolveAllocation, grantFor } from '../../kernel/allocation.js'
+ import { scopeCtx } from '../administration/module.js'
+@@ -29,12 +30,12 @@ export const observationSupply = (ctx, country) => ctx.derive.administration.obs
+ export const observationResult = (ctx, country) => resolveAllocation(ctx.state.admin.governments[country].observationDial ?? { entries: [] }, observationSupply(ctx, country), scopeCtx(ctx, country))
+ export function observationAt(ctx, country, region) {
+   const g = ctx.state.admin.governments[country], mine = cellsIn(ctx, region, country); if (!mine.length) return 0
+-  if (!g.observationDial?.entries?.length) { const all = Object.values(ctx.state.polity.cells).filter(c => ctx.derive.worldmap.regionOwner(c.region) === country), tp = sum(all.map(c => c.population)) || 1
++  if (!g.observationDial?.entries?.length) { const all = cellsOfCountry(ctx, country).map(([, c]) => c), tp = sum(all.map(c => c.population)) || 1
+     return ctx.T('obs.defaultSpread') * observationSupply(ctx, country) * sum(mine.map(c => c.population)) / tp }
+   const r = observationResult(ctx, country); return sum(mine.map(c => grantFor(r, c.key))) }
+ export const counterIntel = (ctx, country, region) => sum(covertCommitments(ctx, 'counterIntel').filter(c => c.actor.country === country && c.params.region === region).map(c => c.params.labour))
+ export const detectionStrength = (ctx, country, region) => observationAt(ctx, country, region) + counterIntel(ctx, country, region)       // additive: two ways of noticing
+-export const espionageTotal = (ctx, country) => sum(Object.values(ctx.state.polity.cells).filter(c => ctx.derive.worldmap.regionOwner(c.region) === country).map(c => Math.max(0, (c.labour.Espionage ?? 0) - (c.labourCommitted?.Espionage ?? 0))))
++export const espionageTotal = (ctx, country) => sum(cellsOfCountry(ctx, country).map(([, c]) => c).map(c => Math.max(0, (c.labour.Espionage ?? 0) - (c.labourCommitted?.Espionage ?? 0))))
+ export const espionageCommitted = (ctx, country) => sum([...covertCommitments(ctx, 'covert'), ...covertCommitments(ctx, 'counterIntel')].filter(c => c.actor.country === country).map(c => c.params.labour))
+ export const espionageFree = (ctx, country) => espionageTotal(ctx, country) - espionageCommitted(ctx, country)
+ 
+diff --git a/src/modules/diplomacy/module.js b/src/modules/diplomacy/module.js
+index df56fa9..b458c87 100644
+--- a/src/modules/diplomacy/module.js
++++ b/src/modules/diplomacy/module.js
+@@ -20,6 +20,7 @@ export function capBreaches(ctx) {
+     for (const o of [...near].sort()) if (!ctx.state.diplomacy.cbs.some(c => c.holder === o && c.target === country && c.reason === 'cap-breach')) grantCB(ctx, o, country, 'Grievance', 'cap-breach', ctx.T('cb.mag.sanction')) } }
+ export function step7(ctx) { expireTradeActs(ctx); resolveNegotiations(ctx); resolveProposals(ctx); resolveCovert(ctx); decayStacks(ctx); decayGoodwill(ctx); tariffAsymmetry(ctx); capBreaches(ctx) }      // detection uses this turn's Observation + counter-intelligence claims; a concluded session installs its treaties before the proposals resolve
+ export const diplomacyModule = { id: 'diplomacy', steps: { 7: step7 }, handlers: { 'diplomacy.warDeclared': warDeclared }, foreignVetoes,
++  direct: ['tradeFactor'],                                        // nearly every call has new arguments: cheaper to compute than to cache
+   derive: { fortificationBanned, rivalOffer, recognitionRoute, observationAt, detectionStrength, counterIntel, espionageFree, targetScale, opThreshold, reputation, leverage, activeCBs, bestCBRank, greatPowerBacked, power, warForbidden, tradeDependency, treatyTier, axisGrants, militaryCap, tradeFactor, borderOpenness, tariffRate, tradeAccess, tariffExemption, titularForced, laborMigrationBanned, recognizersOf, mergerReadout, negotiation: negotiationReadout, negotiations: negotiationsOf,
+     externallyRecognisedCB: (ctx, cb) => externallyRecognised(ctx, cb), treaties: ctx => ctx.state.diplomacy.treaties.filter(t => t.status === 'active'), proposals: ctx => ctx.state.diplomacy.proposals,
+     foreignStanding: (ctx, bloc, country) => (recognizersOf(ctx, bloc).includes(country) ? ctx.T('recog.standing') : 0) },
+diff --git a/src/modules/diplomacy/readouts.js b/src/modules/diplomacy/readouts.js
+index 5d060f0..e17c85d 100644
+--- a/src/modules/diplomacy/readouts.js
++++ b/src/modules/diplomacy/readouts.js
+@@ -1,4 +1,5 @@
+ // diplomacy/readouts.js — derived, never stored: Reputational Leverage, Leverage Categories, power ranking, great-power backing, CBs, closeness.
++import { cellsOfCountry } from '../worldmap/regions.js'
+ import { tick, value as stackValue } from '../../kernel/modifiers.js'
+ import { D, TIERS, rank, NON_AGGRESSION, treatiesOf, pairKey, partiesOf, countryIds, sum, clamp01 } from './common.js'
+ import { parseCellKey } from '../../kernel/ids.js'
+@@ -30,7 +31,10 @@ export function treatyTier(ctx, a, b) {
+   return best }
+ export const warForbidden = (ctx, a, b) => treatiesOf(ctx).some(t => (t.kind === 'Confederation' || (t.kind === 'Alliance' && NON_AGGRESSION.includes(t.tier))) && t.parties.includes(a) && t.parties.includes(b))
+ /** Every axis grant in force: grantor (the party that gives something up) -> grantee. Dependency: subject->overlord; Sanction: target->imposers; Confederation/Alliance axes are symmetric. */
+-export function axisGrants(ctx) {
++export function axisGrants(ctx) {                                  // treaties hold still inside a steady pass (`ctx._eco`): listed once there
++  const E = ctx._eco
++  return E && E.cells === ctx.state.polity.cells ? (E.grants ??= grantsNow(ctx)) : grantsNow(ctx) }
++function grantsNow(ctx) {
+   const out = []
+   for (const t of treatiesOf(ctx)) { const push = (grantor, grantee, g) => out.push({ grantor, grantee, axis: g.axis, terms: g.terms ?? {}, scope: g.scope, treaty: t.id })
+     for (const g of t.axes ?? []) {
+@@ -45,7 +49,7 @@ export const grantsOver = (ctx, grantor, axis) => axisGrants(ctx).filter(g => g.
+ export const armyMen = (ctx, owner) => sum(Object.values(W(ctx).armies).filter(a => a.owner === owner).map(a => sum(a.units.map(id => W(ctx).units[id]?.n ?? 0))))
+ export function power(ctx, country) {
+   const ids = countryIds(ctx), men = sum(ids.map(c => armyMen(ctx, c))) || 1, pop = sum(Object.values(ctx.state.polity.cells).map(c => c.population)) || 1
+-  const mine = sum(Object.values(ctx.state.polity.cells).filter(c => ctx.derive.worldmap.regionOwner(c.region) === country).map(c => c.population))
++  const mine = sum(cellsOfCountry(ctx, country).map(([, c]) => c.population))
+   return ctx.T('gp.milWeight') * armyMen(ctx, country) / men + (1 - ctx.T('gp.milWeight')) * mine / pop }
+ export const greatPowerBacked = (ctx, imposers) => { const all = sum(countryIds(ctx).map(c => power(ctx, c))) || 1; return sum(imposers.map(c => power(ctx, c))) / all >= ctx.T('gp.share') }
+ 
+@@ -69,7 +73,7 @@ export function militaristic(ctx, country) {
+ export function oppressedNations(ctx, country) {
+   const suppressed = Object.entries(ctx.state.countries[country]?.assimilationPolicy ?? {}).filter(([, p]) => p === 'suppress').map(([n]) => n)
+   if (!suppressed.length) return []
+-  const there = Object.entries(ctx.state.polity.cells).filter(([, c]) => c.population > 0 && ctx.derive.worldmap.regionOwner(c.region) === country).map(([k]) => parseCellKey(k).nation)
++  const there = cellsOfCountry(ctx, country).filter(([, c]) => c.population > 0).map(([k]) => parseCellKey(k).nation)
+   return suppressed.filter(n => there.includes(n)) }
+ export const CB_DEFAULTS = { 'cb.militaristic.ruthlessness': 0.3 }
+ // Existential CBs are event-based (Great-War-chain trigger, coalition action backed by the great powers): granted through grantCB.
+diff --git a/src/modules/economics/derive.js b/src/modules/economics/derive.js
+index 81371cb..64d95ca 100644
+--- a/src/modules/economics/derive.js
++++ b/src/modules/economics/derive.js
+@@ -1,4 +1,5 @@
+ // economics/derive.js — pure readouts. Every number via ctx.T / ruleset.
++import { cellsOfCountry } from '../worldmap/regions.js'
+ import { parseCellKey } from '../../kernel/ids.js'
+ const sum = a => a.reduce((s, x) => s + x, 0), clamp01 = x => Math.min(1, Math.max(0, x))
+ const W = ctx => ctx.derive.worldmap
+@@ -11,7 +12,7 @@ export function steady(ctx, fn) {
+   if (ctx._eco || !ctx.state?.polity) return fn()
+   openSteady(ctx)
+   try { return fn() } finally { ctx._eco = null } }
+-export const openSteady = ctx => { ctx._eco = { cells: ctx.state.polity.cells, hubs: new Map(), cellZones: new Map(), byRegion: null, edges: null, shares: new Map() } }
++export const openSteady = ctx => { ctx._eco = { cells: ctx.state.polity.cells, hubs: new Map(), cellZones: new Map(), byRegion: null, edges: null, shares: new Map(), grants: null } }
+ /** Cell keys of one Region, in state order. Inside a steady pass (`ctx._eco`) the grouping is made once. */
+ export function regionCells(ctx, region) {
+   const cells = ctx.state.polity.cells, E = ctx._eco
+@@ -111,7 +112,7 @@ const envelopeOf = (ctx, country, cells) => {
+     for (const ax of Object.keys(out)) out[ax] += units * (env[ax] ?? 0) * f }
+   return out }
+ export function produceCCO(ctx, country) {
+-  return envelopeOf(ctx, country, Object.entries(ctx.state.polity.cells).filter(([key]) => W(ctx).regionOwner(parseCellKey(key).region) === country).map(([, c]) => c)) }
++  return envelopeOf(ctx, country, cellsOfCountry(ctx, country).map(([, c]) => c)) }
+ /** The same envelope restricted to the pools staffed from ONE Region's cells (administration__kb: an assembly's debating capacity follows the Coordination produced by its Region); degraded by the owner's upkeep shortfall like the Country's.
+  *  Σ over a Country's Regions = produceCCO(country). */
+ export function produceCCOByRegion(ctx, region) {
+diff --git a/src/modules/economics/trade.js b/src/modules/economics/trade.js
+index 9c4f103..a5a8dbd 100644
+--- a/src/modules/economics/trade.js
++++ b/src/modules/economics/trade.js
+@@ -1,4 +1,5 @@
+ // economics/trade.js — Warehousing (capacity, construction, upkeep, overflow losses), State tariffs and the Government as buyer (economics kb). All numbers are placeholders.
++import { regionCells as keysIn } from './derive.js'
+ import { parseCellKey } from '../../kernel/ids.js'
+ import * as D from './derive.js'
+ const sum = a => a.reduce((s, x) => s + x, 0), clamp01 = x => Math.min(1, Math.max(0, x))
+@@ -8,7 +9,7 @@ export const BUILDERS = 'Builders'
+ const store = (ctx, p) => (ctx.state.economy.warehouses[p] ??= { capacity: null, stock: {} })
+ /** A scenario `capacity` wins; otherwise the province's own granaries (capPerPop x population) plus what was built. */
+ export const capacityOf = (ctx, p) => { const w = store(ctx, p); return w.capacity ?? tradeKey(ctx, 'warehouse.capPerPop') * (ctx.state.world.provinces[p]?.population ?? 0) + (w.built ?? 0) + (w.private ?? 0) }
+-const regionCells = (ctx, p) => { const region = ctx.state.world.regionSnapshot?.assignment?.[p]; return Object.entries(ctx.state.polity.cells).filter(([k]) => parseCellKey(k).region === region).map(([, c]) => c) }
++const regionCells = (ctx, p) => { const region = ctx.state.world.regionSnapshot?.assignment?.[p]; return keysIn(ctx, region).map(k => ctx.state.polity.cells[k]) }
+ /** Share of the Region's people who are rebelling or refusing (tax, hoarding). */
+ export function unrest(ctx, p) { const cs = regionCells(ctx, p), pop = sum(cs.map(c => c.population))
+   return pop > 0 ? sum(cs.filter(c => c.flags?.rebel || (c.defiance?.tax ?? 0) > 0 || (c.hoardFrac ?? 0) > 0).map(c => c.population)) / pop : 0 }
+diff --git a/src/modules/nations/core.js b/src/modules/nations/core.js
+index 2eed842..09beecd 100644
+--- a/src/modules/nations/core.js
++++ b/src/modules/nations/core.js
+@@ -1,6 +1,7 @@
+ // nations/core.js — Core, influence and the titular readouts (kb nations__kb.md rev 1; spec nations__spec.md, Core and Titular Nation). DERIVES ONLY: nothing here is stored (Rule 1).
+ // Spec: nations__spec.md "Data Structures > Core (emergent, computed)" and "Data Structures > Titular Nation (set, settled 2026-11-02)".
+ // Formulas are (spec decision), coefficients are placeholders (numbers pass): `core.shareExp`, `core.lambda`, `titular.cost`.
++import { once } from '../../kernel/still.js'
+ import { distance } from '../worldmap/hex.js'
+ const sum = a => a.reduce((s, x) => s + x, 0)
+ const presence = ctx => ctx.state.nations?.presence ?? {}
+@@ -30,9 +31,10 @@ export function cores(ctx, n) {
+ 
+ export const titularOf = (ctx, country) => ctx.state.countries?.[country]?.titularNations ?? []
+ export const isTitular = (ctx, country, n) => titularOf(ctx, country).includes(n)
+-const countryProvinces = (ctx, c) => Object.keys(provinces(ctx)).filter(p => provinces(ctx)[p].owner === c)
++const countryProvinces = (ctx, c) => once(ctx, 'nations.owned', () => { const m = new Map(); for (const [p, v] of Object.entries(provinces(ctx))) { let l = m.get(v.owner); if (!l) m.set(v.owner, l = []); l.push(p) } return m }).get(c) ?? []
+ /** size(n, c) = the Nation's share of the Country's people; concentration(n, c) = Σ_p (presence[p][n] / the Nation's people in c)² (1 = all in one province; (spec decision), reading "Σ_p presence share²"). */
+-export function sizeAndConcentration(ctx, n, c) {
++export const sizeAndConcentration = (ctx, n, c) => once(ctx, `nations.size|${n}|${c}`, () => sizeNow(ctx, n, c))
++function sizeNow(ctx, n, c) {
+   const ps = countryProvinces(ctx, c), mine = ps.map(p => presence(ctx)[p]?.[n] ?? 0), total = sum(ps.map(p => sum(Object.values(presence(ctx)[p] ?? {})))), own = sum(mine)
+   return { size: total > 0 ? own / total : 0, concentration: own > 0 ? sum(mine.map(x => (x / own) ** 2)) : 0 } }
+ /** nonTitularCost(cell) = titular.cost × size × concentration for a cell whose Nation is not titular in its Country, else 0. It adds to the Identity/Autonomy shortfall (polity `updateGrievance`). Derived. */
+diff --git a/src/modules/nations/needs.js b/src/modules/nations/needs.js
+index c12b2e0..e746a21 100644
+--- a/src/modules/nations/needs.js
++++ b/src/modules/nations/needs.js
+@@ -1,5 +1,6 @@
+ // nations/needs.js — Nations' read of the delivered cultural need (kb nations__kb.md: Sympathy's base term and the titular Identity bonus; spec nations__spec.md). (spec decision), proposed 2026-12-12.
+ // Both read `cell.target` / `cell.delivered` for Identity/Autonomy, written by Economics' non-material channel (economics/nonmaterial.js). With the channel off (`nonmat.target` 0) there is no target and both are 0.
++import { cellsOfCountry } from '../worldmap/regions.js'
+ import { titularOf } from './core.js'
+ export const NEEDS_DEFAULTS = { 'titular.identity': 0 }                                   // placeholder (numbers pass); 0 = no bonus
+ const TK = (ctx, k) => ctx.ruleset?.tuning?.[k]?.value ?? NEEDS_DEFAULTS[k]
+@@ -13,8 +14,8 @@ export function identityMet(ctx, key) {
+ /** Population-weighted mean of identityMet over the Nation's cells in the Country; null when none of them has a target. This is how well the Country serves the Nation's cultural need. */
+ export function needSatisfaction(ctx, nation, country) {
+   let w = 0, s = 0
+-  for (const [k, c] of Object.entries(ctx.state.polity.cells)) {
+-    if (c.nation !== nation || ctx.derive.worldmap.regionOwner(c.region) !== country) continue
++  for (const [k, c] of cellsOfCountry(ctx, country)) {
++    if (c.nation !== nation) continue
+     const m = identityMet(ctx, k); if (m === null) continue
+     w += c.population; s += c.population * m }
+   return w > 0 ? s / w : null }
+diff --git a/src/modules/polity/behaviour.js b/src/modules/polity/behaviour.js
+index 61f117f..9eafe0d 100644
+--- a/src/modules/polity/behaviour.js
++++ b/src/modules/polity/behaviour.js
+@@ -1,4 +1,6 @@
+ // polity/behaviour.js — acceptance, entitlement loss, gating hooks, cell action choice, factions.
++import { still } from '../../kernel/still.js'
++import { cellsOfCountry } from '../worldmap/regions.js'
+ import { stance, approves } from '../../kernel/stance.js'
+ import { scopeCtx } from '../administration/module.js'
+ import { covers } from '../../kernel/scope.js'
+@@ -14,14 +16,14 @@ export function crisisSeverity(ctx, addresses, country) {            // read fro
+   return Math.max(0, ...ctx.derive.polity.questions().filter(q => addresses.includes(q.need) && countryOf(ctx, q.cell) === country).map(q => clamp01(q.gap) * w(q.need))) }
+ export function acceptance(ctx, key, a, cost) {
+   const country = countryOf(ctx, key), addr = a.params?.addresses ?? [], c = cells(ctx)[key]
+-  const costs = Object.keys(cells(ctx)).filter(k => countryOf(ctx, k) === country).map(k => ctx.registry.get(a.type).impact?.(ctx, a, k)?.cost ?? 0), mean = sum(costs) / (costs.length || 1)
++  const costs = cellsOfCountry(ctx, country).map(([k]) => k).map(k => ctx.registry.get(a.type).impact?.(ctx, a, k)?.cost ?? 0), mean = sum(costs) / (costs.length || 1)
+   const burden = (ctx.ruleset.tuning?.['war.standing.burden']?.value ?? 0) * (ctx.derive.war?.standingBurden?.(key) ?? 0)      // uncompensated standing-army cost borne by this cell (war/standing.js; 0 while off)
+   const burdenShare = clamp01(0.5 * (cost + burden) / (mean + 1e-9)), g = ctx.state.admin.governments[country], alt = clamp01((g?.ledger ?? 0) / ((g?.ledger ?? 0) + ctx.T('acc.altScale')))
+   return clamp01(ctx.T('acc.w0') + ctx.T('acc.crisis') * crisisSeverity(ctx, addr, country) + ctx.T('acc.exposure') * Math.max(0, ...addr.map(n => c.grievance?.[n] ?? 0))
+                  + ctx.T('acc.burden') * (1 - burdenShare) - ctx.T('acc.alt') * alt) }
+ export function gateHolders(ctx, actor, domain) {                      // cells holding the covering Veto, or a Council seat whose law names the domain (privileges, not a parameter)
+   const country = actor.country ?? countryOf(ctx, actor.key)
+-  return Object.keys(cells(ctx)).filter(k => countryOf(ctx, k) === country && (ctx.derive.polity.right(k, `Veto.${domain}`) === true || !!ctx.derive.polity.councilDomains?.(k).includes(domain))).sort() }
++  return cellsOfCountry(ctx, country).map(([k]) => k).filter(k => ctx.derive.polity.right(k, `Veto.${domain}`) === true || !!ctx.derive.polity.councilDomains?.(k).includes(domain)).sort() }
+ export function stanceFns(ctx, type) {
+   const t = ctx.registry.get(type)
+   return { selfInterest: (key, a) => { const { cost = 0, relief = 0 } = t.impact?.(ctx, a, key) ?? {}; return acceptance(ctx, key, a, cost) + relief - cost },
+@@ -39,7 +41,8 @@ export const decayFns = { lossDecay: (ctx, mod) => {                   // read f
+   return live ? ctx.T('loss.decay.live') : (mod.addresses ?? []).length ? ctx.T('loss.decay.restored') : ctx.T('loss.decay.inForce') } }
+ 
+ /** Cells act. Available = permitted ∪ granted (held Right) ∪ defiance (capability). Chosen by the shared stance skeleton; rung gates availability. */
+-export function decideCellActions(ctx) {
++export const decideCellActions = ctx => still(ctx, () => decide(ctx))      // cells only propose here: owners, Regions and populations hold still
++function decide(ctx) {
+   const out = []
+   for (const key of Object.keys(cells(ctx)).sort()) {
+     const c = cells(ctx)[key]; c.defiance = {}; c.hoardFrac = 0                                      // commitments are re-decided every turn
+diff --git a/src/modules/polity/derive.js b/src/modules/polity/derive.js
+index 21c58a4..e1e9824 100644
+--- a/src/modules/polity/derive.js
++++ b/src/modules/polity/derive.js
+@@ -1,4 +1,5 @@
+ // polity/derive.js — derived readouts (Rule 1: derived on read). All values 0..1 where stated.
++import { cellsOfCountry } from '../worldmap/regions.js'
+ import { parseCellKey } from '../../kernel/ids.js'
+ import { resolveState, resolveEntry } from '../../kernel/scope.js'
+ import { value as stackValue } from '../../kernel/modifiers.js'
+@@ -28,7 +29,7 @@ export const awareness = (ctx, key) => { const c = cell(ctx, key), tot = sum(Obj
+ /** kb Pressure(Country): Σ severity × Population × Weight over the Country's cells; severity = the sum of the grievance buckets (proposed). `mean` is that severity averaged by Population × Weight. */
+ export function pressure(ctx, country) {
+   let total = 0, base = 0
+-  for (const [k, c] of Object.entries(ctx.state.polity.cells)) { if (countryOf(ctx, k) !== country) continue
++  for (const [k, c] of cellsOfCountry(ctx, country)) {
+     const w = c.population * ctx.derive.polity.weight(k); base += w; total += w * sum(Object.values(c.grievance ?? {})) }
+   return { total, mean: base > 0 ? total / base : 0 } }
+ export const prestige = (ctx, key) => { const c = cell(ctx, key), R = ctx.ruleset.rights ?? {}, Du = ctx.ruleset.duties ?? {}
+diff --git a/src/modules/polity/module.js b/src/modules/polity/module.js
+index baa6eea..86c10e5 100644
+--- a/src/modules/polity/module.js
++++ b/src/modules/polity/module.js
+@@ -3,5 +3,5 @@ import { step5 } from './step.js'
+ import { remainingDerive, remainingHandlers } from './remaining.js'
+ import { portraitDerive } from './portrait.js'
+ import { gateHolders, stanceFns, entitlementLoss, imposeLoss, decideCellActions, decayFns, acceptance, cellRung, factions, crisisSeverity } from './behaviour.js'
+-export const polityModule = { id: 'polity', derive: { ...politySvc, ...remainingDerive, ...portraitDerive, acceptance, cellRung, factions, crisisSeverity }, steps: { 5: step5 }, decayFns, handlers: remainingHandlers,
++export const polityModule = { id: 'polity', direct: ['right'], derive: { ...politySvc, ...remainingDerive, ...portraitDerive, acceptance, cellRung, factions, crisisSeverity }, steps: { 5: step5 }, decayFns, handlers: remainingHandlers,
+   gateHolders, stanceFns, entitlementLoss, decideCellActions }
+diff --git a/src/modules/polity/portrait.js b/src/modules/polity/portrait.js
+index 7da7d3a..cba2210 100644
+--- a/src/modules/polity/portrait.js
++++ b/src/modules/polity/portrait.js
+@@ -1,5 +1,6 @@
+ // polity/portrait.js — Government Portrait (Country-level root trait bundle) and the Opinion-alignment channel.
+ // kb: internal_politics__kb.md (Government Portrait rev 3, Cell Preferences & Propaganda rev 3; designer-confirmed 2026-11-16). All derives are pure reads (Rule 1), memoised per bump.
++import { cellsOfCountry } from '../worldmap/regions.js'
+ import { parseCellKey } from '../../kernel/ids.js'
+ import { value as stackValue, tick } from '../../kernel/modifiers.js'
+ import { amalgam } from './propaganda.js'
+@@ -51,7 +52,7 @@ export function reinforcePortraitFromActs(ctx) {
+  *  Better by `portrait.outcomeMin` or more = success: the Portrait is nudged a second step toward the pole the act acted on; worse = failure: the same step the other way.
+  *  Size = portrait.reinforce x stakes x min(1, |change| / portrait.outcomeFull); stakes = portrait.stakesMin + (1 - portrait.stakesMin) x the touched cells' share of the Country's people. */
+ function satOf(ctx, country, keys) {
+-  const cells = ctx.state.polity.cells ?? {}, mine = Object.entries(cells).filter(([k, c]) => c.satisfaction && countryOf(ctx, k) === country)
++  const cells = ctx.state.polity.cells ?? {}, mine = cellsOfCountry(ctx, country).filter(([, c]) => c.satisfaction)
+   const pick = keys?.length ? mine.filter(([k]) => keys.includes(k)) : mine
+   const w = c => Math.max(0, c.population ?? 0), W = pick.reduce((s, [, c]) => s + w(c), 0), T = mine.reduce((s, [, c]) => s + w(c), 0)
+   if (!(W > 0)) return null
+diff --git a/src/modules/polity/reforms.js b/src/modules/polity/reforms.js
+index decf90f..35b368e 100644
+--- a/src/modules/polity/reforms.js
++++ b/src/modules/polity/reforms.js
+@@ -1,12 +1,13 @@
+ // polity/reforms.js — Government actions on the Ledger and on cells: direct intervention, debt forgiveness, the two Labor Profile channels, border policy
+ // (kb internal_politics / administration). All numbers are placeholders.
++import { cellsOfCountry } from '../worldmap/regions.js'
+ import { parseCellKey } from '../../kernel/ids.js'
+ import { addOpinionMod } from './cellstate.js'
+ const sum = a => a.reduce((s, x) => s + x, 0), clamp01 = x => Math.min(1, Math.max(0, x))
+ export const REFORM_DEFAULTS = { 'gift.opinion': 0.2, 'forgive.opinion': 0.3, 'reform.grievance': 0.5, 'reform.costPerHead': 1, 'reform.maxShift': 0.1, 'persuade.standingPop': 10 }
+ export const reformKey = (ctx, k) => ctx.ruleset?.tuning?.[k]?.value ?? REFORM_DEFAULTS[k]
+ const cells = ctx => ctx.state.polity.cells
+-const countryCells = (ctx, country) => Object.keys(cells(ctx)).filter(k => ctx.derive.worldmap.regionOwner(parseCellKey(k).region) === country).sort()
++const countryCells = (ctx, country) => cellsOfCountry(ctx, country).map(([k]) => k).sort()
+ /** Cells of the Country inside `{cell}` or `{region}`. */
+ export const targetCells = (ctx, country, p) => countryCells(ctx, country).filter(k => (p.cell ? k === p.cell : p.region ? parseCellKey(k).region === p.region : false))
+ const reformCells = (ctx, country, p) => countryCells(ctx, country).filter(k => { const x = parseCellKey(k); return x.nation === p.nation && (!p.estate || x.estate === p.estate) })
+diff --git a/src/modules/polity/step.js b/src/modules/polity/step.js
+index 91a1f0d..b3861cc 100644
+--- a/src/modules/polity/step.js
++++ b/src/modules/polity/step.js
+@@ -1,4 +1,5 @@
+ // polity/step.js — step 5 (order matters): grievance, attribution, decay, Questions, momentum/rungs.
++import { still } from '../../kernel/still.js'
+ import { standingPersuasion } from './reforms.js'
+ import { parseCellKey } from '../../kernel/ids.js'
+ import { tick, push, makeStack } from '../../kernel/modifiers.js'
+@@ -90,7 +91,7 @@ export const QUESTION_REOPEN = 5      // turns after a debate ended before the s
+ export function step5(ctx) {
+   const P = ctx.state.polity; P.rung ??= {}
+   stepRemainingPolity(ctx)                                  // propaganda, Mobility, Demotion, divergence: before grievance/opinion read the new cells
+-  for (const k of Object.keys(P.cells)) updateGrievance(ctx, k)
++  still(ctx, () => { for (const k of Object.keys(P.cells)) updateGrievance(ctx, k) })      // presence and owners hold still here
+   standingPersuasion(ctx)
+   readDecisionLog(ctx)
+   for (const c of Object.values(P.cells)) { for (const key of ['opinionGovMods', 'prestigeMods', 'fairnessMods']) { if (!c[key]) continue
+diff --git a/src/modules/worldmap/claim.js b/src/modules/worldmap/claim.js
+index 390a205..6967d38 100644
+--- a/src/modules/worldmap/claim.js
++++ b/src/modules/worldmap/claim.js
+@@ -2,6 +2,7 @@
+ // Two routes, one rule: an unowned land province that borders the claimant joins that neighbouring Region as frontier, paid in money and free Builders labour.
+ // The Government pays from its Ledger; a cell (Settlement not forbidden) pays from its Wealth, goes there with a cohort, and does so only when grievance, land
+ // scarcity or low standing gives it a motive. Both are queued and applied at step 8 (migration.js applyPendingMoves), so a Builder funds one claim per turn.
++import { once } from '../../kernel/still.js'
+ import { dropRegionIndex } from './regions.js'
+ import { parseCellKey } from '../../kernel/ids.js'
+ import { neighbors, parseId } from './hex.js'
+@@ -39,13 +40,16 @@ export function planClaim(ctx, country, q, used = {}) {
+     .sort((a, b) => (size(a) >= 8) - (size(b) >= 8) || hits[b] - hits[a] || (a < b ? -1 : 1))[0]
+   return region ? { ok: true, region } : no('not enough free Builders beside the province') }
+ 
++const grouped = (pairs) => { const m = new Map(); for (const [k, v] of pairs) { let l = m.get(k); if (!l) m.set(k, l = []); l.push(v) } return m }
++const provsByRegion = (ctx, r) => once(ctx, 'claim.provs', () => grouped(Object.entries(ctx.state.world.regionSnapshot.assignment).map(([p, x]) => [x, p]))).get(r) ?? []      // assignment order
++const cellsByRegion = (ctx, r) => once(ctx, 'claim.cells', () => grouped(Object.values(ctx.state.polity.cells).map(x => [x.region, x]))).get(r) ?? []
+ /** How hard the cell is pushed out, 0..: max(worst grievance, crowding of its Region) + claim.statusK x low standing among the Region's cells (1 = the lowest). */
+ export function claimMotive(ctx, key) {
+   const c = ctx.state.polity.cells[key], P = ctx.state.world.provinces
+-  const ps = Object.entries(ctx.state.world.regionSnapshot.assignment).filter(([, r]) => r === c.region).map(([p]) => p).filter(p => P[p].habitability !== 'Wasteland')
++  const ps = provsByRegion(ctx, c.region).filter(p => P[p].habitability !== 'Wasteland')
+   const cap = sum(ps.map(p => ceilingOf(P[p]))), crowd = Number.isFinite(cap) && cap > 0 ? clamp01(sum(ps.map(p => P[p].population)) / cap) : 0
+   const grievance = clamp01(Math.max(0, ...Object.values(c.grievance ?? {})))
+-  const ranks = Object.values(ctx.state.polity.cells).filter(x => x.region === c.region && x.population > 0).map(x => ctx.derive.polity.prestige(x.key))
++  const ranks = cellsByRegion(ctx, c.region).filter(x => x.population > 0).map(x => ctx.derive.polity.prestige(x.key))
+   const lo = Math.min(...ranks), hi = Math.max(...ranks), low = hi > lo ? 1 - (ctx.derive.polity.prestige(key) - lo) / (hi - lo) : 0
+   return Math.max(grievance, crowd) + ctx.T('claim.statusK') * low }
+ 
+@@ -65,7 +69,7 @@ export function checkClaimLand(ctx, key, params, used = {}) {
+ 
+ export function claimLandProposal(ctx, key) {
+   const c = ctx.state.polity.cells[key]; if (!c || !(c.wealth >= ctx.T('claim.cost')) || claimMotive(ctx, key) < ctx.T('claim.motiveMin')) return null
+-  const P = ctx.state.world.provinces, mine = Object.entries(ctx.state.world.regionSnapshot.assignment).filter(([, r]) => r === c.region).map(([p]) => p)
++  const P = ctx.state.world.provinces, mine = provsByRegion(ctx, c.region)
+   const amount = Math.max(c.population * ctx.T('settle.cohort'), ctx.T('settle.frontierMin'))
+   if (amount > c.population / 2) return null
+   const cand = [...new Set(mine.flatMap(p => nbrs(ctx, p)))].filter(q => checkClaimLand(ctx, key, { province: q, amount }).ok)
+diff --git a/src/modules/worldmap/migration.js b/src/modules/worldmap/migration.js
+index 754c0ca..1819d9a 100644
+--- a/src/modules/worldmap/migration.js
++++ b/src/modules/worldmap/migration.js
+@@ -38,6 +38,7 @@ function promote(ctx, q) {
+ /** The cell `nation|estate|region`, created when missing: zero stocks, preferences and labour profile copied from `like`, so migrants keep their Nation and Estate. */
+ function ensureCell(ctx, like, region) {
+   const key = cellKey(like.nation, like.estate, region), cells = ctx.state.polity.cells
++  if (!cells[key]) ctx._byCountry = null
+   return (cells[key] ??= { key, nation: like.nation, estate: like.estate, region, population: 0, wealth: 0, labour: {}, labourCommitted: {}, grievance: {},
+     satisfaction: structuredClone(like.satisfaction ?? { subsistence: 1, comfort: 1, luxury: 1 }), target: {}, delivered: {}, opinionGovMods: [], prestigeMods: [], fairnessMods: [], cash: 0,
+     pref: { ...(like.pref ?? {}) }, defiance: {}, hoard: {}, hoardFrac: 0, laborProfile: { ...(like.laborProfile ?? {}) }, prefMods: {}, flags: {} }) }
+diff --git a/src/modules/worldmap/regions.js b/src/modules/worldmap/regions.js
+index 785c0f5..8b68507 100644
+--- a/src/modules/worldmap/regions.js
++++ b/src/modules/worldmap/regions.js
+@@ -13,7 +13,16 @@ export function provincesOfRegion(ctx, region) {
+     for (const l of map.values()) l.sort()
+     x = ctx._regIdx = { asg, map } }
+   return x.map.get(region)?.slice() ?? [] }
+-export const dropRegionIndex = ctx => { ctx._regIdx = null }
++export const dropRegionIndex = ctx => { ctx._regIdx = null; ctx._byCountry = null }
++/** The Country's cells as [key, cell] in state order. Grouped once per derive epoch, like `regionOwner`; dropped by `ctx.bump()` and when a cell is added. Do not mutate the list. */
++export function cellsOfCountry(ctx, country) {
++  const cells = ctx.state.polity.cells, owner = c => ctx.derive.worldmap.regionOwner(c.region)
++  if (!ctx.bump) return Object.entries(cells).filter(([, c]) => owner(c) === country)     // hand-built ctx: nothing drops a cache
++  let x = ctx._byCountry
++  if (!x || x.cells !== cells) { const map = new Map()
++    for (const e of Object.entries(cells)) { const o = owner(e[1]); let l = map.get(o); if (!l) map.set(o, l = []); l.push(e) }
++    x = ctx._byCountry = { cells, map } }
++  return x.map.get(country) ?? [] }
+ export function deriveRegions(world, owners, prev = null, {target = 7, minSize = 6, maxSize = 8} = {}) {
+   const provs = Object.keys(owners).filter(p => owners[p])
+   const memo = new Map()                                                  // owners are fixed for the whole call: each adjacency list is built once (large Countries)
+diff --git a/tests/speed_lookups.test.js b/tests/speed_lookups.test.js
+new file mode 100644
+index 0000000..8134d94
+--- /dev/null
++++ b/tests/speed_lookups.test.js
+@@ -0,0 +1,19 @@
++import test from 'node:test'
++import assert from 'node:assert/strict'
++import { cellsOfCountry } from '../src/modules/worldmap/regions.js'
++import { still, once } from '../src/kernel/still.js'
++
++test('cells by Country: state order, dropped with the cache', () => {
++  const owners = { r1: 'a', r2: 'b' }, cells = { x: { region: 'r1' }, y: { region: 'r2' }, z: { region: 'r1' } }
++  const ctx = { bump() {}, state: { polity: { cells } }, derive: { worldmap: { regionOwner: r => owners[r] } } }
++  assert.deepEqual(cellsOfCountry(ctx, 'a').map(([k]) => k), ['x', 'z'])
++  assert.deepEqual(cellsOfCountry(ctx, 'nobody'), [])
++  owners.r2 = 'a'; ctx._byCountry = null
++  assert.deepEqual(cellsOfCountry(ctx, 'a').map(([k]) => k), ['x', 'y', 'z']) })
++
++test('once shares a value only inside a still pass', () => {
++  const ctx = {}; let n = 0
++  const get = () => once(ctx, 'k', () => ++n)
++  assert.equal(get(), 1); assert.equal(get(), 2)
++  still(ctx, () => { assert.equal(get(), 3); assert.equal(get(), 3) })
++  assert.equal(get(), 4) })
+diff --git a/tools/bench.mjs b/tools/bench.mjs
+new file mode 100644
+index 0000000..7d33948
+--- /dev/null
++++ b/tools/bench.mjs
+@@ -0,0 +1,45 @@
++// tools/bench.mjs — turn time by part, and state hashes to show that a speed change kept the results.
++// node tools/bench.mjs [scenario=elental_shattered] [--turns 10] [--warm 4] [--autopilot] [--wars]
++import { readFileSync, existsSync } from 'node:fs'
++import { createHash } from 'node:crypto'
++import { resolve } from 'node:path'
++import { pathToFileURL } from 'node:url'
++
++const argv = process.argv.slice(2), flag = n => argv.includes('--' + n), opt = (n, d) => (flag(n) ? Number(argv[argv.indexOf('--' + n) + 1]) : d)
++const name = argv[0] && !argv[0].startsWith('--') ? argv[0] : 'elental_shattered', turns = opt('turns', 10), warm = opt('warm', 4), autopilot = flag('autopilot')
++const root = resolve(process.env.ROOT ?? '.'), load = p => import(pathToFileURL(`${root}/${p}`))     // ROOT: measure another checkout
++const json = p => JSON.parse(readFileSync(`${root}/${p}`, 'utf8'))
++const { EngineClient } = await load('src/client/engineClient.js'), { effectiveRuleset, readPackage } = await load('src/data/loaders/readPackage.js')
++const { planAi, runTurn } = await load('src/client/turnJob.js')
++
++const bundle = `scenarios/${name}/${name}_bundle.json`, c = new EngineClient()
++const pkg = existsSync(`${root}/${bundle}`) ? json(bundle).docs : await readPackage(async p => json(p), `scenarios/${name}`)
++await c.init(pkg, pkg.ruleset ? effectiveRuleset(json('data/ruleset.json'), pkg.ruleset) : json('data/ruleset.json'))
++
++if (flag('wars')) {                                                      // every pair of neighbouring Countries at war
++  const P = c.state.world.provinces, ctx = c.ctx(), pairs = new Set()
++  for (const [p, v] of Object.entries(P)) for (const n of ctx.derive.worldmap.neighbors(p)) { const o = P[n]?.owner; if (v.owner && o && o !== v.owner) pairs.add([v.owner, o].sort().join(':')) }
++  for (const [i, k] of [...pairs].sort().entries()) { const [a, b] = k.split(':'); c.state.war.wars.push({ id: `bench${i}`, a, b, active: true, startedTurn: 0, goals: [] }) } }
++
++const part = new Map(), add = (k, ms) => part.set(k, (part.get(k) ?? 0) + ms)
++let counting = false
++const timed = (k, f) => (...args) => { const t = performance.now(); try { return f(...args) } finally { if (counting) add(k, performance.now() - t) } }
++for (const m of c.modules) for (const [n, f] of Object.entries(m.steps ?? {})) m.steps[n] = timed(`${m.id} step ${n}`, f)
++
++const deps = { modules: c.modules, registry: c.registry }, hashes = [], totals = []
++let state = c.state
++for (let i = 0; i < warm + turns; i++) {
++  counting = i >= warm
++  const t0 = performance.now(), ai = planAi(state, c.ruleset, deps), t1 = performance.now()
++  state = runTurn({ state, ruleset: c.ruleset, orders: [], ai, autopilot }, deps).state
++  const t2 = performance.now()
++  if (counting) { add('AI planning', t1 - t0); add('resolution', t2 - t1); totals.push(t2 - t0) }
++  hashes.push(createHash('md5').update(JSON.stringify(state)).digest('hex').slice(0, 6)) }
++
++const ms = v => (v / turns).toFixed(0).padStart(6), inSteps = [...part].filter(([k]) => / step /.test(k))
++console.log(`${name}: ${turns} turns after ${warm} warm-up${autopilot ? ', autopilot' : ''}${flag('wars') ? ', wars' : ''} (ms per turn)`)
++console.log(ms(part.get('AI planning')), 'AI planning')
++for (const [k, v] of inSteps.sort((a, b) => b[1] - a[1])) console.log(ms(v), k)
++console.log(ms(part.get('resolution') - inSteps.reduce((s, [, v]) => s + v, 0)), `actions, state copy, the rest${autopilot ? ' (and the autopilot plan)' : ''}`)
++console.log(ms(totals.reduce((a, b) => a + b, 0)), `total (median ${[...totals].sort((a, b) => a - b)[totals.length >> 1].toFixed(0)})`)
++console.log('hashes', hashes.join(' '))
