@@ -26,8 +26,18 @@ const publicPortrait = (ctx, country) => Object.fromEntries(Object.entries(ctx.d
 /** Share of a Nation's people (all provinces) who live in the Country's provinces; 0 when the Nation has no presence. */
 export function nationShare(ctx, nation, country) {
   const memo = ctx._eco?.shares, k = memo && `${nation}>${country}`
-  if (memo) { let v = memo.get(k); if (v === undefined) memo.set(k, v = shareNow(ctx, nation, country)); return v }
+  if (memo) { let v = memo.get(k); if (v === undefined) memo.set(k, v = shareOf(ctx, nation, country)); return v }
   return shareNow(ctx, nation, country) }
+/** Inside a steady pass the presence table is read once for all Nations: nation -> its total and its people per owner. */
+function shareOf(ctx, nation, country) {
+  const E = ctx._eco
+  if (!E.presenceBy) { E.presenceBy = new Map()
+    for (const [p, byNation] of Object.entries(ctx.state.nations?.presence ?? {})) { const owner = ctx.state.world.provinces[p]?.owner
+      for (const id in byNation) { const n = byNation[id] ?? 0; if (!n) continue
+        let a = E.presenceBy.get(id); if (!a) E.presenceBy.set(id, a = { total: 0, by: new Map() })
+        a.total += n; a.by.set(owner, (a.by.get(owner) ?? 0) + n) } } }
+  const a = E.presenceBy.get(nation)
+  return a && a.total > 0 ? (a.by.get(country) ?? 0) / a.total : 0 }
 function shareNow(ctx, nation, country) {
   let inside = 0, total = 0
   for (const [p, byNation] of Object.entries(ctx.state.nations?.presence ?? {})) { const n = byNation?.[nation] ?? 0; if (!n) continue; total += n; if (ctx.state.world.provinces[p]?.owner === country) inside += n }

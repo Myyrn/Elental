@@ -63,18 +63,20 @@ const openness = (ctx, a, b) => {
 export function hubOf(ctx, p) {                                       // inside the economy step a province's hub is found once (gravity, openness and owners hold still there)
   const E = ctx._eco
   if (!E || E.cells !== ctx.state.polity.cells) return climb(ctx, p)
-  let h = E.hubs.get(p); if (h === undefined) E.hubs.set(p, h = climb(ctx, p))
+  let h = E.hubs.get(p); if (h !== undefined) return h
+  const path = []; h = climb(ctx, p, path)
+  for (const q of path) E.hubs.set(q, h)                               // every province on the way up shares the hub
   return h }
-function climb(ctx, p) {                                              // hill-climb over ALL neighbours by pull = gravity x openness (ties by id); gravity strictly rises each step, so it terminates
+function climb(ctx, p, path) {                                        // hill-climb over ALL neighbours by pull = gravity x openness (ties by id); gravity strictly rises each step, so it terminates
   const P = ctx.state.world.provinces; let cur = p
   for (let i = 0; i < 64; i++) {
-    const pull = q => gravity(ctx, q) * openness(ctx, P[cur].owner, P[q].owner)
-    const nb = []; for (const q of W(ctx).neighbors(cur)) { const v = pull(q); if (v > 0) nb.push([q, v]) }
-    nb.sort((a, b) => (a[0] < b[0] ? -1 : 1))
-    let best = null, top = 0; for (const [q, v] of nb) if (best === null || v > top) { best = q; top = v }
+    path?.push(cur)
+    let best = null, top = 0; const owner = P[cur].owner
+    for (const q of W(ctx).neighbors(cur)) { const v = gravity(ctx, q) * openness(ctx, owner, P[q].owner); if (v > 0 && (v > top || (v === top && q < best))) { best = q; top = v } }
     if (best === null || top <= gravity(ctx, cur)) return cur
     cur = best
   }
+  if (path) path.length = 1                                             // cut off: the answer holds for the start only
   return cur
 }
 export const zoneOf = (ctx, p) => hubOf(ctx, p)

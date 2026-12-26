@@ -1,5 +1,5 @@
 {"file":"spec/kernel_engine__spec.md","headings":[
-  {"l":1,"t":"Kernel & Engine — Specification","s":1,"e":161},
+  {"l":1,"t":"Kernel & Engine — Specification","s":1,"e":165},
   {"l":2,"t":"Data Structures","s":5,"e":134},
   {"l":3,"t":"1. Keys and Scope (`kernel/ids.js`, `kernel/scope.js`)","s":7,"e":37},
   {"l":3,"t":"2. ModifierStack (`kernel/modifiers.js`) — the one shape behind Prestige, Opinion, Preference, Sympathy, Portrait, Cell Preference, entitlement-loss, Reputational Leverage","s":38,"e":51},
@@ -11,7 +11,7 @@
   {"l":3,"t":"8–12. Action system, Gating, Decision Log, Scheduler, Engine API and turn pipeline — moved to `actions__spec.md`.","s":105,"e":106},
   {"l":3,"t":"13. EngineClient protocol (`client/engineClient.js`)","s":107,"e":134},
   {"l":2,"t":"Rules","s":135,"e":142},
-  {"l":2,"t":"Cross-references","s":143,"e":155},
-  {"l":3,"t":"Speed lookups (2026-12-26)","s":149,"e":155},
-  {"l":2,"t":"Status","s":156,"e":161}
+  {"l":2,"t":"Cross-references","s":143,"e":159},
+  {"l":3,"t":"Speed lookups (2026-12-26)","s":149,"e":159},
+  {"l":2,"t":"Status","s":160,"e":165}
 ]}

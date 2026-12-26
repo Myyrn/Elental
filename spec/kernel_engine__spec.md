@@ -152,6 +152,10 @@ Code: `kernel/still.js`, `engine.js` (`makeCtx`), `worldmap/regions.js`, `tools/
 - `still(ctx, fn)` / `once(ctx, key, make)`: a value is shared only inside a pass whose inputs cannot change.
 - `cellsOfCountry` is grouped once per derive epoch; `bump()` and a new cell drop it.
 - A speed change is checked with `node tools/bench.mjs`: the state hashes must match the previous code.
+- Derive memo: calls with two string arguments use nested maps.
+- `hubOf` in a steady pass caches the hub for every province on the climbed path.
+- Economy step: raw output enters the warehouses with a running total per province (the exact sum only near capacity); cells per zone and recipes per tier and pool are listed once before processing.
+- Steady passes also group the Nation presence table (`countries/standing.js`) and provinces by owner (`diplomacy/readouts.js` `activeCBs`) once.
 
 ## Status
 - Primitives (Scope, ModifierStack, ThresholdMeter, Stance, GameState root): tests in `tests/kernel.test.js`; scope tie-break (Estate vs Nation at equal specificity → latest declared) is now tested, so open item (b) below is effectively settled by code, pending your OK.

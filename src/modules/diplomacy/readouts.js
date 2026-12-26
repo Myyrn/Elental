@@ -77,6 +77,12 @@ export function oppressedNations(ctx, country) {
   return suppressed.filter(n => there.includes(n)) }
 export const CB_DEFAULTS = { 'cb.militaristic.ruthlessness': 0.3 }
 // Existential CBs are event-based (Great-War-chain trigger, coalition action backed by the great powers): granted through grantCB.
+/** [id, province] pairs of one owner, in state order. Grouped once inside a steady pass. */
+function ownedBy(ctx, owner) {
+  const E = ctx._eco, P = ctx.state.world.provinces
+  if (!E || E.cells !== ctx.state.polity.cells) return Object.entries(P).filter(([, pr]) => pr.owner === owner)
+  if (!E.owned) { E.owned = new Map(); for (const x of Object.entries(P)) { let l = E.owned.get(x[1].owner); if (!l) E.owned.set(x[1].owner, l = []); l.push(x) } }
+  return E.owned.get(owner) ?? [] }
 export function activeCBs(ctx, holder, target) {
   const out = [], P = ctx.state.world.provinces
   if (Object.entries(W(ctx).occupations).some(([p, o]) => o.occupier === target && P[p]?.owner === holder)) out.push({ tier: 'Sovereignty', reason: 'occupied-territory', class: 'state' })       // persists while the fact holds, no timer
@@ -84,7 +90,7 @@ export function activeCBs(ctx, holder, target) {
   for (const cb of D(ctx).cbs) if (cb.holder === holder && cb.target === target && cb.mods.reduce((s, m) => s + m.value, 0) > ctx.T('eps.cb')) out.push({ tier: cb.tier, reason: cb.reason, class: 'event', id: cb.id, recognised: externallyRecognised(ctx, cb) })
   if (D(ctx).claims.some(c => c.holder === holder && c.target === target && P[c.province]?.owner === target)) out.push({ tier: 'Rights', reason: 'claim', class: 'structural' })                    // long-lasting claims (RelationState.claims)
   const nations = ctx.state.countries[holder]?.titularNations ?? []
-  if (nations.length && Object.entries(P).some(([p, pr]) => pr.owner === target && pr.population > 0 && sum(nations.map(n => ctx.derive.worldmap.presence(p, n))) / pr.population >= ctx.T('cb.nationalism.share'))) out.push({ tier: 'Rights', reason: 'nationalism', class: 'structural' })   // titular/kin Nation presence in foreign provinces
+  if (nations.length && ownedBy(ctx, target).some(([p, pr]) => pr.population > 0 && sum(nations.map(n => ctx.derive.worldmap.presence(p, n))) / pr.population >= ctx.T('cb.nationalism.share'))) out.push({ tier: 'Rights', reason: 'nationalism', class: 'structural' })   // titular/kin Nation presence in foreign provinces
   if (militaristic(ctx, holder)) out.push({ tier: 'Rights', reason: 'militaristic-disposition', class: 'structural' })
   const oppressed = oppressedNations(ctx, target)          // Oppression-of-a-Nation: state-based, while the suppression lasts
   if (holder !== target && oppressed.length) out.push({ tier: oppressed.some(n => nations.includes(n)) ? 'Sovereignty' : 'Rights', reason: 'oppression', class: 'state' })

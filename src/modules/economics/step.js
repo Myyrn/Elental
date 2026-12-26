@@ -27,12 +27,22 @@ function zoneTake(ctx, zs, z, g, q) {                                  // draw p
   for (const p of zs[z]) { const s = wh(ctx, p).stock; s[g] = (s[g] ?? 0) - take * (s[g] ?? 0) / tot }
   return take }
 const stored = stock => { let s = 0; for (const g in stock) s += stock[g]; return s }
-function zoneAdd(ctx, zs, z, g, q) {                                   // into the zone's warehouses by headroom, first province first; what fits nowhere stays there and spoils (spoilage)
+function zoneAdd(ctx, zs, z, g, q, fill) {                             // into the zone's warehouses by headroom, first province first; what fits nowhere stays there and spoils (spoilage)
   const ps = zs[z], put = (p, n) => { wh(ctx, p).stock[g] = (wh(ctx, p).stock[g] ?? 0) + n }
   let left = q
-  for (const p of ps) { const room = Math.max(0, capacityOf(ctx, p) - stored(wh(ctx, p).stock)), n = Math.min(left, room); if (n > 0) { put(p, n); left -= n } if (left <= 0) break }
-  if (left > 0) put(ps[0], left)
+  for (const p of ps) { const n = fits(ctx, p, left, fill); if (n > 0) { put(p, n); left -= n; if (fill) fill.set(p, fill.get(p) + n) } if (left <= 0) break }
+  if (left > 0) { put(ps[0], left); if (fill) fill.set(ps[0], fill.get(ps[0]) + left) }
   return q }
+
+/** How much of `left` fits into a province's warehouses. `fill` (province -> running total, kept only while zoneAdd is the sole writer of stocks)
+ *  answers the clear cases without summing every good again; near the limit the exact sum is taken, so the result is the same either way. */
+function fits(ctx, p, left, fill) {
+  const cap = capacityOf(ctx, p)
+  if (fill) { let t = fill.get(p); if (t === undefined) fill.set(p, t = stored(wh(ctx, p).stock))
+    const slack = 1e-6 * (Math.abs(cap) + t + 1)
+    if (cap - t > left + slack) return left
+    if (t - cap > slack) return 0 }
+  return Math.min(left, Math.max(0, cap - stored(wh(ctx, p).stock))) }
 
 // ---- production: extraction then per-zone processing; outputs credited to cells
 function production(ctx) {
@@ -73,15 +83,20 @@ function production(ctx) {
   }
   ctx.scratch.signal = live; if (ctx._eco) ctx._eco.labour = null
   // processing (zone-level), tier by tier so chains complete within the turn; labour follows value added
+  const fill = new Map()                                             // warehouse totals while the raw output comes in
   for (const [k, gs] of Object.entries(prod)) { const c = cells(ctx)[k], z = D.cellZone(ctx, k), h = c.hoardFrac ?? 0             // raw output enters the market first; a hoarding cell withholds a fraction
     c.hoard ??= {}
-    for (const [good, q] of Object.entries(gs)) { const held = q * h; if (held > 0) { c.hoard[good] = (c.hoard[good] ?? 0) + held; gs[good] = q - held }; zoneAdd(ctx, zs, z, good, gs[good]) }
-    if (h === 0) for (const [good, q] of Object.entries(c.hoard)) if (q > 0) { zoneAdd(ctx, zs, z, good, q); gs[good] = (gs[good] ?? 0) + q; c.hoard[good] = 0 } }   // released when the cell stops hoarding
+    for (const [good, q] of Object.entries(gs)) { const held = q * h; if (held > 0) { c.hoard[good] = (c.hoard[good] ?? 0) + held; gs[good] = q - held }; zoneAdd(ctx, zs, z, good, gs[good], fill) }
+    if (h === 0) for (const [good, q] of Object.entries(c.hoard)) if (q > 0) { zoneAdd(ctx, zs, z, good, q, fill); gs[good] = (gs[good] ?? 0) + q; c.hoard[good] = 0 } }   // released when the cell stops hoarding
   const labLeft = {}                                                 // labour ledger per zone/pool: tiers draw down one budget (no double counting)
+  const zoneCells = new Map()                                        // cells hold their zone through the step
+  for (const k of Object.keys(cells(ctx))) { const z = D.cellZone(ctx, k); let l = zoneCells.get(z); if (!l) zoneCells.set(z, l = []); l.push(k) }
+  const byPool = {}                                                  // tier -> pool -> its recipes, in goods order
+  for (const [g, d] of Object.entries(goodsDef)) if (d.recipe) { const m = (byPool[d.tier] ??= new Map()); let l = m.get(d.recipe.pool); if (!l) m.set(d.recipe.pool, l = []); l.push([g, d]) }
   for (const tier of ['semi', 'light', 'heavy', 'transport']) for (const [z, ps] of Object.entries(zs)) {
-    for (const pool of new Set(Object.values(goodsDef).filter(x => x.tier === tier && x.recipe).map(x => x.recipe.pool))) {
+    for (const [pool, ofPool] of byPool[tier] ?? []) {
       const key = `${z}|${pool}`; labLeft[key] ??= sum(ps.map(p => D.labourAt(ctx, p, pool)))
-      const recs = Object.entries(goodsDef).filter(([g, d]) => d.tier === tier && d.recipe?.pool === pool && (need[z][g] ?? 0) > 1e-9)
+      const recs = ofPool.filter(([g]) => (need[z][g] ?? 0) > 1e-9)
       if (!recs.length || labLeft[key] <= 1e-9) continue
       const pick = (inp) => inp.any.map(a => [a, zoneStock(ctx, zs, z, a)]).sort((a, b) => b[1] - a[1])[0]
       const feasible = recs.filter(([, d]) => d.recipe.inputs.every(inp => pick(inp)[1] > 1e-9))
@@ -101,7 +116,7 @@ function production(ctx) {
         for (const inp of d.recipe.inputs) zoneTake(ctx, zs, z, pick(inp)[0], runs * inp.qty)
         labLeft[key] -= runs * d.recipe.labourPerRun
         const out = runs * d.recipe.outQty * planEfficiency(ctx, planner); zoneAdd(ctx, zs, z, g, out)
-        const ks = Object.keys(cells(ctx)).filter(k => D.cellZone(ctx, k) === z), w = ks.map(k => D.poolLabour(ctx, k, pool)), t = sum(w) || 1
+        const ks = zoneCells.get(z) ?? [], w = ks.map(k => D.poolLabour(ctx, k, pool)), t = sum(w) || 1
         ks.forEach((k, j) => { credit(k, g, out * w[j] / t); const r = k.split('|')[2], mr = (ctx.scratch.made[r] ??= {}); mr[g] = (mr[g] ?? 0) + out * w[j] / t })
       })
     }
